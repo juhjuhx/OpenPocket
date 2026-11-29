@@ -1,0 +1,125 @@
+File: r2.test
+Type: cpu
+Time: Nov 29, 2026 at 2:27pm (UTC)
+Duration: 1.81s, Total samples = 2.10s (116.13%)
+Showing nodes accounting for 1.84s, 87.62% of 2.10s total
+Dropped 74 nodes (cum <= 0.01s)
+      flat  flat%   sum%        cum   cum%
+     0.35s 16.67% 16.67%      0.47s 22.38%  runtime.mapiternext
+     0.11s  5.24% 21.90%      0.77s 36.67%  openpocket.eligible
+     0.11s  5.24% 27.14%      0.61s 29.05%  runtime.mallocgc
+     0.10s  4.76% 31.90%      0.10s  4.76%  runtime.futex
+     0.09s  4.29% 36.19%      0.09s  4.29%  runtime.memclrNoHeapPointers
+     0.08s  3.81% 40.00%      0.66s 31.43%  openpocket.zeroCache
+     0.07s  3.33% 43.33%      0.12s  5.71%  runtime.findObject
+     0.05s  2.38% 45.71%      0.05s  2.38%  runtime.duffcopy
+     0.05s  2.38% 48.10%      0.05s  2.38%  runtime.nextFreeFast (inline)
+     0.05s  2.38% 50.48%      0.05s  2.38%  runtime.scanblock
+     0.05s  2.38% 52.86%      0.14s  6.67%  runtime.wbBufFlush1
+     0.04s  1.90% 54.76%      0.10s  4.76%  runtime.deductAssistCredit
+     0.04s  1.90% 56.67%      0.05s  2.38%  runtime.typePointers.next
+     0.03s  1.43% 58.10%      0.03s  1.43%  internal/chacha8rand.block
+     0.03s  1.43% 59.52%      1.55s 73.81%  openpocket.chooseTask
+     0.03s  1.43% 60.95%      0.03s  1.43%  runtime.(*mspan).base (inline)
+     0.03s  1.43% 62.38%      0.03s  1.43%  runtime.(*mspan).divideByElemSize (inline)
+     0.03s  1.43% 63.81%      0.06s  2.86%  runtime.(*mspan).writeHeapBitsSmall
+     0.03s  1.43% 65.24%      0.03s  1.43%  runtime.madvise
+     0.03s  1.43% 66.67%      0.39s 18.57%  runtime.mapiterinit
+     0.03s  1.43% 68.10%      0.03s  1.43%  runtime.osyield
+     0.03s  1.43% 69.52%      0.04s  1.90%  runtime.pageIndexOf (inline)
+     0.02s  0.95% 70.48%      0.02s  0.95%  internal/runtime/syscall.Syscall6
+     0.02s  0.95% 71.43%      0.02s  0.95%  runtime.(*bmap).overflow (inline)
+     0.02s  0.95% 72.38%      0.02s  0.95%  runtime.(*mLockProfile).recordUnlock
+     0.02s  0.95% 73.33%      0.03s  1.43%  runtime.(*mspan).heapBits
+     0.02s  0.95% 74.29%      0.02s  0.95%  runtime.(*sysMemStat).add
+     0.02s  0.95% 75.24%      0.02s  0.95%  runtime.bucketShift (inline)
+     0.02s  0.95% 76.19%      0.08s  3.81%  runtime.heapSetType
+     0.02s  0.95% 77.14%      0.02s  0.95%  runtime.isEmpty (inline)
+     0.02s  0.95% 78.10%      0.15s  7.14%  runtime.scanobject
+     0.02s  0.95% 79.05%      0.02s  0.95%  runtime.spanOf (inline)
+     0.02s  0.95% 80.00%      0.02s  0.95%  runtime.typePointers.nextFast (inline)
+     0.01s  0.48% 80.48%      1.56s 74.29%  openpocket.BenchmarkRoute
+     0.01s  0.48% 80.95%      0.10s  4.76%  runtime.(*mcache).nextFree
+     0.01s  0.48% 81.43%      0.09s  4.29%  runtime.(*mcache).refill
+     0.01s  0.48% 81.90%      0.08s  3.81%  runtime.(*mcentral).cacheSpan
+     0.01s  0.48% 82.38%      0.04s  1.90%  runtime.(*mheap).allocSpan
+     0.01s  0.48% 82.86%      0.04s  1.90%  runtime.(*mspan).objIndex (inline)
+     0.01s  0.48% 83.33%      0.02s  0.95%  runtime.(*spanSet).pop
+     0.01s  0.48% 83.81%      0.08s  3.81%  runtime.(*wbBuf).get2 (inline)
+     0.01s  0.48% 84.29%      0.10s  4.76%  runtime.bgsweep
+     0.01s  0.48% 84.76%      0.09s  4.29%  runtime.bulkBarrierPreWrite
+     0.01s  0.48% 85.24%      0.61s 29.05%  runtime.newobject
+     0.01s  0.48% 85.71%      0.03s  1.43%  runtime.notetsleep
+     0.01s  0.48% 86.19%      0.02s  0.95%  runtime.notetsleep_internal
+     0.01s  0.48% 86.67%      0.05s  2.38%  runtime.rand
+     0.01s  0.48% 87.14%      0.06s  2.86%  runtime.sweepone
+     0.01s  0.48% 87.62%      0.04s  1.90%  runtime.unlock2
+         0     0% 87.62%      0.07s  3.33%  gcWriteBarrier
+         0     0% 87.62%      0.03s  1.43%  internal/chacha8rand.(*State).Refill
+         0     0% 87.62%      0.02s  0.95%  internal/runtime/syscall.EpollWait
+         0     0% 87.62%      0.07s  3.33%  runtime.(*mcentral).grow
+         0     0% 87.62%      0.04s  1.90%  runtime.(*mheap).alloc
+         0     0% 87.62%      0.04s  1.90%  runtime.(*mheap).alloc.func1
+         0     0% 87.62%      0.02s  0.95%  runtime.(*mheap).freeSpan (inline)
+         0     0% 87.62%      0.02s  0.95%  runtime.(*mheap).freeSpanLocked
+         0     0% 87.62%      0.02s  0.95%  runtime.(*mheap).nextSpanForSweep
+         0     0% 87.62%      0.03s  1.43%  runtime.(*mspan).initHeapBits
+         0     0% 87.62%      0.03s  1.43%  runtime.(*pageAlloc).scavenge
+         0     0% 87.62%      0.03s  1.43%  runtime.(*pageAlloc).scavenge.func1
+         0     0% 87.62%      0.03s  1.43%  runtime.(*pageAlloc).scavengeOne
+         0     0% 87.62%      0.03s  1.43%  runtime.(*scavengerState).init.func2
+         0     0% 87.62%      0.03s  1.43%  runtime.(*scavengerState).run
+         0     0% 87.62%      0.02s  0.95%  runtime.(*sweepLocked).sweep
+         0     0% 87.62%      0.02s  0.95%  runtime.(*sweepLocked).sweep.(*mheap).freeSpan.func3
+         0     0% 87.62%      0.03s  1.43%  runtime.bgscavenge
+         0     0% 87.62%      0.09s  4.29%  runtime.findRunnable
+         0     0% 87.62%      0.04s  1.90%  runtime.forEachP (inline)
+         0     0% 87.62%      0.04s  1.90%  runtime.forEachPInternal
+         0     0% 87.62%      0.03s  1.43%  runtime.futexsleep
+         0     0% 87.62%      0.07s  3.33%  runtime.futexwakeup
+         0     0% 87.62%      0.06s  2.86%  runtime.gcAssistAlloc
+         0     0% 87.62%      0.06s  2.86%  runtime.gcAssistAlloc.func1
+         0     0% 87.62%      0.06s  2.86%  runtime.gcAssistAlloc1
+         0     0% 87.62%      0.26s 12.38%  runtime.gcBgMarkWorker
+         0     0% 87.62%      0.20s  9.52%  runtime.gcBgMarkWorker.func2
+         0     0% 87.62%      0.20s  9.52%  runtime.gcDrain
+         0     0% 87.62%      0.11s  5.24%  runtime.gcDrainMarkWorkerDedicated (inline)
+         0     0% 87.62%      0.09s  4.29%  runtime.gcDrainMarkWorkerIdle (inline)
+         0     0% 87.62%      0.06s  2.86%  runtime.gcDrainN
+         0     0% 87.62%      0.06s  2.86%  runtime.gcMarkDone
+         0     0% 87.62%      0.04s  1.90%  runtime.gcMarkDone.forEachP.func5
+         0     0% 87.62%      0.02s  0.95%  runtime.gcStart
+         0     0% 87.62%      0.02s  0.95%  runtime.gcStart.func3
+         0     0% 87.62%      0.04s  1.90%  runtime.gcmarknewobject
+         0     0% 87.62%      0.02s  0.95%  runtime.gcstopm
+         0     0% 87.62%      0.08s  3.81%  runtime.gopreempt_m (inline)
+         0     0% 87.62%      0.08s  3.81%  runtime.goschedImpl
+         0     0% 87.62%      0.05s  2.38%  runtime.greyobject
+         0     0% 87.62%      0.04s  1.90%  runtime.lock (inline)
+         0     0% 87.62%      0.04s  1.90%  runtime.lock2
+         0     0% 87.62%      0.04s  1.90%  runtime.lockWithRank (inline)
+         0     0% 87.62%      0.09s  4.29%  runtime.markroot
+         0     0% 87.62%      0.03s  1.43%  runtime.markroot.func1
+         0     0% 87.62%      0.05s  2.38%  runtime.markrootBlock
+         0     0% 87.62%      0.06s  2.86%  runtime.mcall
+         0     0% 87.62%      0.08s  3.81%  runtime.morestack
+         0     0% 87.62%      0.02s  0.95%  runtime.netpoll
+         0     0% 87.62%      0.08s  3.81%  runtime.newstack
+         0     0% 87.62%      0.06s  2.86%  runtime.notewakeup
+         0     0% 87.62%      0.06s  2.86%  runtime.park_m
+         0     0% 87.62%      0.03s  1.43%  runtime.runSafePointFn
+         0     0% 87.62%      0.10s  4.76%  runtime.schedule
+         0     0% 87.62%      0.02s  0.95%  runtime.startTheWorldWithSema
+         0     0% 87.62%      0.03s  1.43%  runtime.startm
+         0     0% 87.62%      0.03s  1.43%  runtime.stopm
+         0     0% 87.62%      0.03s  1.43%  runtime.sysUnused (inline)
+         0     0% 87.62%      0.03s  1.43%  runtime.sysUnusedOS
+         0     0% 87.62%      0.56s 26.67%  runtime.systemstack
+         0     0% 87.62%      0.04s  1.90%  runtime.unlock (inline)
+         0     0% 87.62%      0.04s  1.90%  runtime.unlockWithRank (inline)
+         0     0% 87.62%      0.03s  1.43%  runtime.wakep
+         0     0% 87.62%      0.14s  6.67%  runtime.wbBufFlush
+         0     0% 87.62%      0.14s  6.67%  runtime.wbBufFlush.func1
+         0     0% 87.62%      0.09s  4.29%  runtime.wbMove
+         0     0% 87.62%      1.56s 74.29%  testing.(*B).launch
+         0     0% 87.62%      1.56s 74.29%  testing.(*B).runN

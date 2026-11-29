@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: openpocket
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkRoute-5   	   33199	      9988 ns/op	     257 B/op	       2 allocs/op
+BenchmarkRoute-5   	   34713	      9916 ns/op	     257 B/op	       2 allocs/op
+BenchmarkRoute-5   	   35836	     10013 ns/op	     257 B/op	       2 allocs/op
+PASS
+ok  	openpocket	1.524s

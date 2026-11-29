@@ -1,0 +1,115 @@
+package main
+
+import "strings"
+
+type Cost struct {
+	Input  *float64       `json:"input"`
+	Output *float64       `json:"output"`
+	Cache  map[string]any `json:"cache"`
+}
+type Model struct {
+	ID           string `json:"id"`
+	Provider     string `json:"providerID"`
+	Name         string `json:"name"`
+	Enabled      bool   `json:"enabled"`
+	Status       string `json:"status"`
+	Cost         []Cost `json:"cost"`
+	Capabilities struct {
+		Tools bool     `json:"tools"`
+		Input []string `json:"input"`
+	} `json:"capabilities"`
+}
+
+func (m Model) key() string { return m.Provider + "/" + m.ID }
+func zeroCache(v any) bool {
+	switch x := v.(type) {
+	case float64:
+		return x == 0
+	case map[string]any:
+		if len(x) == 0 {
+			return false
+		}
+		for _, v := range x {
+			if !zeroCache(v) {
+				return false
+			}
+		}
+		return true
+	default:
+		return false
+	}
+}
+func eligible(m Model) bool {
+	if !m.Enabled || m.ID == "" || (m.Provider != "opencode" && m.Provider != "opencode-go") || (m.Status != "active" && m.Status != "alpha" && m.Status != "beta") || len(m.Cost) == 0 {
+		return false
+	}
+	for _, c := range m.Cost {
+		if c.Input == nil || c.Output == nil || *c.Input != 0 || *c.Output != 0 || !zeroCache(c.Cache) {
+			return false
+		}
+	}
+	return true
+}
+func pick(models []Model, sticky string, blocked map[string]bool) *Model {
+	var best *Model
+	for _, m := range models {
+		if !eligible(m) || blocked[m.key()] {
+			continue
+		}
+		if m.key() == sticky {
+			return &m
+		}
+		if best == nil {
+			copy := m
+			best = &copy
+		}
+	}
+	return best
+}
+
+// Route only on declared capabilities; never guess availability from a model name.
+func choose(models []Model, sticky, text string) *Model {
+	lower := strings.ToLower(text)
+	toolTask := false
+	for _, term := range []string{"執行測試", "修改程式", "程式開發", "修改檔案", "run tests", "edit code", "write code"} {
+		if strings.Contains(lower, term) {
+			toolTask = true
+			break
+		}
+	}
+	if toolTask {
+		filtered := []Model{}
+		for _, m := range models {
+			if m.Capabilities.Tools {
+				filtered = append(filtered, m)
+			}
+		}
+		models = filtered
+	}
+	return pick(models, sticky, nil)
+}
+
+// Explicit work intent requires tool support; normal text uses the existing router.
+func chooseTask(models []Model, sticky, text, intent string) *Model {
+	switch intent {
+	case "", "chat", "write", "research":
+		return choose(models, sticky, text)
+	case "work", "document":
+		var best *Model
+		for _, m := range models {
+			if !m.Capabilities.Tools || !eligible(m) {
+				continue
+			}
+			if sticky == "" || m.key() == sticky {
+				return &m
+			}
+			if best == nil {
+				copy := m
+				best = &copy
+			}
+		}
+		return best
+	default:
+		return nil
+	}
+}

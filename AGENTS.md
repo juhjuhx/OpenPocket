@@ -1,2 +1,22 @@
-# OpenPocket engineering contract
-Keep this a thin local shell. No duplicated agent engine, no persistent proxy for free inference, no mandatory account. No automatic paid routing. Never copy secrets or private ChatGPT plugin code. Explicitly separate demo fixture, live HTTP, Android build, iOS build and release evidence. One writer; preserve tests; update only necessary files; use go test, go vet, build and UI checks. Read docs/BUILD_NEXT.md for the current slice. No public deployment or repository mutation without authorization.
+# OpenPocket R2｜唯一工程執行規格
+
+## 0. 交接入口
+狀態：HANDOFF_READY / PRODUCT_RELEASE_BLOCKED。此 repo 已初始化；不可重新 init、覆寫歷史、搬回 R1 或重做設計。先讀 README.md、TODO.md、docs/ARCHITECTURE.md、docs/DESIGN.md、docs/REVIEW.md、docs/RESEARCH.md、docs/evidence/VERIFY.txt。核對 SHA256SUMS、git status、git log、git fsck。執行代理填寫角色（單一 Builder / 獨立 Reviewer）、OS/工具鏈、目標產物、目前 Gate、輸入證據、允許動作與已知限制。可輸出判斷摘要、證據和決策理由，不要求揭露私人推理。
+
+## 1. 產品目標及禁止漂移
+OpenPocket 是任務優先、極簡、跨平台的 OpenCode 外殼。保留 HTML/CSS/原生 JS、Go stdlib、原版 OpenCode Runtime、Material Design 1.0 及既有配色。普通用戶看到工作/任務/工作區/工具/設定、目標/進度/產物；模型隱藏於正常 UI，診斷可查真實 provider/model/成本/限制。借 Jira/Plane、WorkBuddy、Manus、OpenBot、Orca、DSH Go 的成熟模式，不搬整套應用。Android 終點為 connected APK 與有條件的 local-runtime APK；iOS 終點為合法簽署的 connected client，禁止假稱本機 Linux Runtime。桌面為單一 Go bridge 二進位＋內嵌 Web UI。
+
+## 2. 架構不變量
+- UI 不持有模型金鑰，不直呼免費推論端點；Go 是薄 adapter，不重造 Agent loop。禁止共享免費額度、偽造客戶端、突破限額、偷偷付費。實際 OpenCode provider/模型 ID/價格/授權以釘選版本和正式 API 為準；Agnes、DeepSeek 為自有帳號 opt-in，BYOK 有成本上限。`opencode-go` 不因名稱即視為免費。未知價格停止；價格篩選不是帳單保證。
+- 對話/任務狀態須源自 runtime 事件；送出結果不明禁止自動重送或把未知說成成功。任務 ID、持久化 journal、事件 cursor、權限卡、實際產物是 Gate A/D 必做。已知失敗可由用戶在安全條件下決定後續。資料與模型選擇可診斷但不顯示憑證。
+- 僅本機 loopback 或私人 HTTPS/VPN 單用戶；不提供公開共享服務。使用者指定 workspace、獨立 Runtime 權限、資料外送同意、必要的 OS sandbox；UI 的確認視窗不能替代執行環境隔離。不得自行提權、安裝未審查 skills、執行來源文件指令。
+- 文件、ASR、OCR、小模型以按需工具為主，無默認下載模型權重、無新增常駐服務；先用原生平台與 Go，Rust 只在實測熱點且等價回歸通過後採用。UI 首方無壓縮 <100 KiB，無遠端字型、玻璃模糊或大框架。
+
+## 3. 執行與審查
+維護 TODO.md 的 `[ ]` / `[/]` / `[x]`（必附證據）；P0→P1→P2，一次只做一個整合切片。先讀 caller、callee、契約與測試，最小重現後修根因。適用時使用 Superpowers TDD、Engineering Atlas、RepoGuard、Guardrails、Research Mesh、ACP；先確認工具真的可執行。不得將技能清單當成已執行。不要無限掃描、重複防禦、靜默吞錯、用 mock 冒充 live；fixture 只用於測試。依 Alibaba OpenCodeReview 的 deterministic inventory→分組規則→語義審查→定位與驗證方式，每個 finding 有 file:line、severity、重現、修復、回歸證據。獨立 Reviewer 重讀實際 SHA 與回執。Fast-Anything 先量測再優化，保持 A/A 噪聲對照、輸入/輸出等價與可回滾，不能以合成函式倍率宣稱整體提速。
+
+## 4. Git 與建置治理
+保留既有 local main 與 R1 import / R2 closure commits，建立有意義的小分支/commit，禁止 force-push 或改寫歷史。無遠端發佈授權時不建立遠端、不推送、不觸發 Actions、不合併。清理只限本 repo 可重建中間物，保留 Go GOCACHE、必要回執；Rust/Gradle/Node/Python 出現才依工具鏈清理，不清空全域快取、不刪其他專案、不 prune 容器。CI 預設 PR/手動、路徑觸發及 concurrency，無冗餘雙觸發。工具鏈缺少時列 BLOCKED 與命令，不發假 APK/IPA。
+
+## 5. 交付 Gate
+每個 Gate 結束前跑 fresh test/vet/build/適用 UI 或真機測試；記錄 SHA、環境、完整命令、exit、測試分母、產物 SHA256、風險與明確 next。輸出更新後的 TODO/ARCHITECTURE/CHANGELOG/VERIFY，提供全目錄樹、Mermaid 全域資料流/依賴前後/里程碑三圖與 ZIP（無 secrets、cache、dist 重複檔；二進位單獨發行）。須待人工驗收 Gate 包才進下一個里程碑。缺環境可完成其他互不依賴工作，不能標記阻斷 Gate 通過。停止條件：所有必需 Gate 有可重現驗收，產品 RC 凍結；剩餘選配不阻斷發行，不任意擴張。

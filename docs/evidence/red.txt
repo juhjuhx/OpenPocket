@@ -1,0 +1,9 @@
+--- FAIL: TestRejectTrailingRuntimeJSON (0.00s)
+    closure_test.go:17: accepted trailing runtime JSON
+--- FAIL: TestRejectTrailingPromptJSON (0.00s)
+    closure_test.go:28: accepted {"text":"hi"} {}: 502
+--- FAIL: TestStatusDoesNotWaitForSlowRuntime (0.25s)
+    closure_test.go:62: unrelated session blocked by slow catalog
+FAIL
+FAIL	openpocket	0.262s
+FAIL

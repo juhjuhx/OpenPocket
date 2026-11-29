@@ -8,31 +8,6 @@ import (
 	"strings"
 )
 
-// Explicit work intent requires tool support; normal text uses the existing router.
-func chooseTask(models []Model, sticky, text, intent string) *Model {
-	switch intent {
-	case "", "chat", "write", "research":
-		return choose(models, sticky, text)
-	case "work", "document":
-		var best *Model
-		for _, m := range models {
-			if !m.Capabilities.Tools || !eligible(m) {
-				continue
-			}
-			if m.key() == sticky {
-				return &m
-			}
-			if best == nil {
-				copy := m
-				best = &copy
-			}
-		}
-		return best
-	default:
-		return nil
-	}
-}
-
 // Remote mode is deliberately single-user. The TLS listener is configured by the owner.
 func protectRemote(next http.Handler, origin, password string) http.Handler {
 	u, err := url.Parse(origin)

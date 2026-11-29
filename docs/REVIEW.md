@@ -1,0 +1,40 @@
+# R2 審查回執｜2026-11-29
+
+## 範圍與方法
+Baseline Git import `7824b87`；R2 工作樹全量清單見 TREE.txt / evidence/INVENTORY.tsv。檔案分組採 Alibaba OpenCodeReview 的 deterministic selection / rule grouping / semantic evidence / retest 思路；全量讀檔與原生工具核對，非實際執行 Alibaba CLI，亦非第二個獨立模型回執。Fast-Anything 上游 README 已取證，本機兩個 CLI 均未裝，下載嘗試受 DNS 限制。保留 native Go profile/benchmark 及 regression；不假造外部 CLI 或 CI 報告。
+
+| 分組 | 覆蓋項目 | 結論 |
+|---|---|---|
+| Go | 啟動、HTTP、model、runtime、policy、測試 | 本地編譯/測試/race/vet；語義追蹤到 upstream contract candidate。 |
+| Web | HTML/CSS/JS、DOM tests | syntax、DOM fixture、UI screenshot、textContent、資源界線；真實 live browser transport 不在本輪驗收。 |
+| Mobile | Android manifest/gradle/Java、iOS Swift/YAML/script | 靜態閱讀/格式核對；工具鏈、簽名、實機均缺，未編譯。 |
+| Delivery | Go manifest、CI、scripts、ignore、skills | 依賴、操作入口、觸發/路徑、候選 skills 註記；GitHub 未執行。 |
+| Governance | AGENTS/TODO/PROMPT/README/architecture/design/research | 單一規格/清單，歷史文件與圖片保留在 baseline。 |
+
+## 根因與追蹤
+| ID / severity | Source anchor | Finding / fix / proof |
+|---|---|---|
+| R2-01 high | server.go `newHandler`, `lookup`, send/messages/stop | R1 registry mutex 橫跨 upstream HTTP；縮至 map 操作、同 session TryLock、128 容量。`TestStatusDoesNotWaitForSlowRuntime` RED/GREEN，race pass。 |
+| R2-02 medium | server.go `decodeRequest` | R1 接受 trailing JSON；strict JSON、size、unknown fields；`TestRejectTrailingPromptJSON` RED/GREEN。 |
+| R2-03 medium | runtime.go `call` | R1 回應 decode 未驗尾端；限制 8 MiB、完整 unmarshal，`TestRejectTrailingRuntimeJSON` RED/GREEN、`TestRuntimeResponseLimit`。 |
+| R2-04 high | server.go send + web/app.js poll/form | 送出不確定時禁止 replay；對 403/429/502 不自動重送（3 subtests）；UI unknown/人工 requery。只測模擬 Runtime。 |
+| R2-05 medium | web/app.js init/poll/preview | 未初始化就送出、poll notices 增長、附件跨 task、URL 與 async preview 殘留；ready、5 次失敗暫停、64 MiB/20 檔、版本戳及 revoke。DOM fixture 驗基本互動；真機長時間測試仍待。 |
+| R2-06 low | router.go `chooseTask` | 無 sticky 時重複掃描完整 catalog，保留第一個 eligible 直接回傳；150 等價案例，profile/benchmark evidence。 |
+
+## 未結案風險（發行 gate 阻斷）
+| ID / priority | Source anchor | 尚未解決 / 接手條件 |
+|---|---|---|
+| L01 P0 | runtime.go models/create/prompt/messages | 實際 OpenCode 2 schema、版本、免費額度與成本契約未釘選；真實授權 host 使用 synthetic text 先驗。 |
+| L02 P0 | server.go session/pending, runtime.go messages | RAM registry 重啟遺失；最新 100 筆視窗可能遺失起點或 idle。需要 durable journal/完整事件 cursor、idempotency、重啟復原。 |
+| L03 P0 | main.go live gate; policy.go; runtime | 前端權限卡與工具 OS sandbox 尚缺；橋接不等於隔離。限制專用 Runtime workspace、真實 permission/輸出驗收。 |
+| L04 P0 | mobile/android, mobile/ios | 未編譯；驗證 HTTPS/auth、WebView 外部導航/檔案 chooser lifecycle、iOS Safari host boundary、signing、background、實際手機；不宣稱 APK/IPA。 |
+| L05 P0 | web/app.js localStorage, task list | storage quota 錯誤/本機草稿遺失、live 不能跨頁重啟 resume，實際 browser e2e 尚缺；Gate A/D 解決。 |
+| L06 P0 | router.go eligibility | 零價只依 catalogue 欄位與 provider allowlist，非帳單保證；不得憑名稱判免費或繞過限制，Gate A/E 需授權與帳單驗證。 |
+| L07 P1 | tools/skills candidates | PDF/Office/ASR/local SLM/Agnes/DeepSeek 尚未移植；按需選配依 TODO，先完成 core。 |
+| L08 P0 | 全系統 | 獨立 Reviewer/上游 OCR CLI、Fast-Anything 真實 CLI/真機 memory/FD/battery 未驗證；本地測試不證明無資源洩漏。 |
+
+## Fast-Anything 方法實測
+Go 1.23.2 linux/amd64、Xeon Platinum 8573C；同 synthetic BenchmarkRoute（100 eligible models、work intent、空 sticky），3 次 300ms、`-benchmem`、另 pprof。R1 median 9988 ns/op，257 B/op，2 allocs/op；R2 median 164 ns/op，128 B/op，1 alloc/op。函式約 60.9×、記憶體配置 bytes 約減 50.2%；數字只適用此 workload，非 UI、模型或整體應用速度。不是嚴格的 A/A 噪聲對照；沒有 Rust port 或實機 profiling，保持 Go。`TestRouteEquivalence` 150 synthetic cases，非 real recorded inputs，下一 Gate 使用真實 workload 及 A/A。
+
+## 結案判定
+本地 handoff gate 可通過；產品 A–F 0/6 完整真實驗收，發行仍阻斷。重新檢查 evidence/VERIFY.txt、TODO.md。沒有外部發佈權限，不改遠端。依實際證據回報，不因掃描零報錯推論零缺陷。

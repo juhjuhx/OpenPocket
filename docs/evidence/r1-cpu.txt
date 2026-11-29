@@ -1,0 +1,48 @@
+File: r1.test
+Type: cpu
+Time: Nov 29, 2026 at 2:25pm (UTC)
+Duration: 1.51s, Total samples = 1.36s (90.26%)
+Showing nodes accounting for 1.36s, 100% of 1.36s total
+      flat  flat%   sum%        cum   cum%
+     0.32s 23.53% 23.53%      0.39s 28.68%  runtime.mapiternext
+     0.22s 16.18% 39.71%      0.32s 23.53%  runtime.concatstrings
+     0.12s  8.82% 48.53%      0.73s 53.68%  openpocket.eligible
+     0.11s  8.09% 56.62%      1.35s 99.26%  openpocket.chooseTask
+     0.10s  7.35% 63.97%      0.61s 44.85%  openpocket.zeroCache
+     0.10s  7.35% 71.32%      0.10s  7.35%  runtime.duffcopy
+     0.07s  5.15% 76.47%      0.07s  5.15%  runtime.memmove
+     0.05s  3.68% 80.15%      0.05s  3.68%  internal/chacha8rand.block
+     0.05s  3.68% 83.82%      0.33s 24.26%  runtime.mapiterinit
+     0.05s  3.68% 87.50%      0.05s  3.68%  runtime.memclrNoHeapPointers
+     0.04s  2.94% 90.44%      0.04s  2.94%  runtime.isEmpty (inline)
+     0.03s  2.21% 92.65%      0.03s  2.21%  runtime.rawstringtmp
+     0.01s  0.74% 93.38%      0.01s  0.74%  internal/abi.(*MapType).IndirectElem (inline)
+     0.01s  0.74% 94.12%      0.01s  0.74%  runtime.(*bmap).overflow (inline)
+     0.01s  0.74% 94.85%      0.03s  2.21%  runtime.(*mcache).nextFree
+     0.01s  0.74% 95.59%      0.01s  0.74%  runtime.(*mspan).divideByElemSize (inline)
+     0.01s  0.74% 96.32%      0.01s  0.74%  runtime.add (inline)
+     0.01s  0.74% 97.06%      0.01s  0.74%  runtime.bulkBarrierPreWrite
+     0.01s  0.74% 97.79%      0.33s 24.26%  runtime.concatstring3
+     0.01s  0.74% 98.53%      0.08s  5.88%  runtime.newobject
+     0.01s  0.74% 99.26%      0.01s  0.74%  runtime.nextFreeFast (inline)
+     0.01s  0.74%   100%      0.06s  4.41%  runtime.rand
+         0     0%   100%      0.01s  0.74%  gcWriteBarrier
+         0     0%   100%      0.05s  3.68%  internal/chacha8rand.(*State).Refill
+         0     0%   100%      1.36s   100%  openpocket.BenchmarkRoute
+         0     0%   100%      0.33s 24.26%  openpocket.Model.key (inline)
+         0     0%   100%      0.01s  0.74%  openpocket.model (inline)
+         0     0%   100%      0.02s  1.47%  runtime.(*mcache).refill
+         0     0%   100%      0.02s  1.47%  runtime.(*mcentral).cacheSpan
+         0     0%   100%      0.02s  1.47%  runtime.(*mcentral).grow
+         0     0%   100%      0.02s  1.47%  runtime.(*mspan).initHeapBits
+         0     0%   100%      0.01s  0.74%  runtime.(*mspan).objIndex (inline)
+         0     0%   100%      0.01s  0.74%  runtime.findObject
+         0     0%   100%      0.07s  5.15%  runtime.mallocgc
+         0     0%   100%      0.01s  0.74%  runtime.systemstack
+         0     0%   100%      0.01s  0.74%  runtime.wbBufFlush
+         0     0%   100%      0.01s  0.74%  runtime.wbBufFlush.func1
+         0     0%   100%      0.01s  0.74%  runtime.wbBufFlush1
+         0     0%   100%      0.01s  0.74%  runtime.wbMove
+         0     0%   100%      1.35s 99.26%  testing.(*B).launch
+         0     0%   100%      0.01s  0.74%  testing.(*B).run1.func1
+         0     0%   100%      1.36s   100%  testing.(*B).runN

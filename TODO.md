@@ -1,0 +1,40 @@
+# OpenPocket R2｜Canonical TODO
+
+狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過；本地交接 gate 見 VERIFY。
+
+## P0｜本輪可交接基線
+- [x] C01 R1 ZIP 來源、manifest 與 Git 匯入；保留 baseline commit。
+- [x] C02 模組分離：main/router/runtime/server/policy；JSON 與輸入/回應限制；session 鎖縮小；HTTP timeout。
+- [x] C03 UI 初始化/檔案/輪詢與待確認狀態、草稿隔離、預覽回收；移除生成圖及歷史規格重複。
+- [x] C04 回歸測試、race、vet、DOM、桌面建置及本地 HTTP smoke（實際回執見 VERIFY）。
+- [x] C05 Fast-Anything 方法：原生 benchmark/pprof、等價測試、熱點修正；CLI 執行仍待 P1。
+- [x] C06 deterministic 逐模組審查、研究取捨、文件治理與開源授權清單。
+- [x] C07 git init/commits、完整樹、交接 prompt、乾淨 ZIP；本階段不代表產品已發行。
+
+## P0｜本地 Agent 下一階段（必需 A-F）
+- [ ] A1 釘選並取得授權 OpenCode Runtime；記錄版本、hash、API/terms；確認免費模型可用情境、synthetic prompt、帳單/真實 model 診斷。
+- [ ] A2 實際 catalog、create/switch/prompt/interrupt、HTTP 403/429、連線中斷與權限事件契約測試；依實際 schema 替換猜測相容層；無 credential fixture 充當實測。
+- [ ] A3 durable task ID/journal、session 綁定、event cursor 或可驗證 polling、重啟/跨頁 resume，避免重送；消除 100 筆窗口失去完成事件問題；受限 Runtime workspace、工具 permission card 與實際輸出檔。
+- [ ] A4 人工驗收 A：真實單任務完成及停止、故障重啟、無重複 side effect、可見 provider/模型/用量；產出 Gate A ZIP。此 gate 阻斷後續發行。
+- [ ] B1 Android connected：JDK17、Gradle8.9、SDK35，釘選 wrapper/校驗下載，實際 debug APK，ARM64 實機 TLS、AUTH、SAF/分享/下載、生命週期與低記憶體。
+- [ ] B2 Android standalone：比較官方 runtime/既有 Android port/Termux；釘選原始來源及授權，驗證 ABI、啟停/背景、app-private storage、包大小及耗電。選一條可行路徑；不以舊 target SDK 規避商店政策。
+- [ ] B3 Android Gate：APK signature/hash、debug vs release、connected vs standalone 狀態分開；如 standalone 不可分發，交人工選擇 sideload 或僅 connected；Gate B ZIP。
+- [ ] C1 macOS/Xcode：`mobile/ios/build.sh`，XcodeGen 版本與 simulator 測試；修實際編譯錯誤。驗證正確憑證、私有 HTTPS、外部導航、local network 權限、背景與檔案分享。
+- [ ] C2 使用者授權簽署/team，iPhone/iPad 真機測試與合法 distribution。沒有授權則 BLOCKED、交 source/simulator receipt；Gate C ZIP。
+- [ ] D1 workspace/artifacts：工作區 manifest、明確檔案選擇、限定路徑及 symlink 防護、檔案/資料夾/輸出 diff/hash、讀寫核准，下載/分享；測試大檔/壓縮炸彈/取消。
+- [ ] D2 PDF/Office：先 PDF.js + 文字/CSV；需 Office 才選 MarkItDown（主機工具）或與 Go 版本相容的釘選 Excelize；不加入常駐 Python/重型套件。
+- [ ] D3 任務 UI：清晰任務列表、actual status、產物及權限，進階路由診斷；真實使用者流程 E2E；Gate D ZIP。
+- [ ] E1 Agnes 3.0 Flash/DeepSeek：確認官方 API/模型 ID、條款、帳號授權、金鑰 store、費率/限額，使用 OpenCode 原生 provider 設定；必要時建立最薄 adapter。DSH 第二 Runtime 只有使用者確認必要才做。實測同價/限額、錯誤無付費切換。
+- [ ] E2 skills/MCP：以 `skills/` 自有候選為起點，按官方 Runtime 規格釘選裝入隔離工作區；真實工具測試。Research Mesh/RepoGuard 工作方法可重作，不搬私人 plugin/credentials。
+- [ ] E3 Gate E：有授權 provider 與工具的實際回執，未授權服務不阻止基本免費版，但不得宣稱已整合；Gate E ZIP。
+- [ ] F1 Fast-Anything 上游實際 scan/profile（已核可的固定版本）；真機 CPU/RSS/FD/電量/UI 長列表；目標比較需同硬體與工具鏈。沒有明確熱點保留 Go。
+- [ ] F2 Alibaba `ocr scan` 或核可的獨立 review（需授權模型端點，禁止私有碼未授權 egress）；完整檔案清單、精確行號、嚴重度與複核；不以零 findings 代替測試。
+- [ ] F3 release candidate：fresh test/race/vet/build/真實 browser transport、mobile/device gates、release manifests、SBOM/licenses、二進位、ZIP、回滾、獨立審查。人工確認發行許可。Gate F ZIP。
+
+## P1｜後續選配（不阻斷基本 RC，另立 Gate）
+- [ ] O1 本機語音：OS Speech 或 sherpa-onnx/whisper.cpp 擇一；繁中/英文 CER/WER、實機 RTF/耗電、麥克風同意、完全離線檢測與取消。模型包選配。
+- [ ] O2 私密小模型：llama.cpp + 小型量化模型候選；僅在本機分類/摘要/去識別等窄任務證明效益後加入；不能保證去識別無漏失。敏感資料不得自動出網。
+- [ ] O3 搜尋索引/長歷史/文件 OCR：實測資料量後才考慮 SQLite FTS/本地 OCR，按需啟用，必要時釘選授權及資源界線。
+
+## P2｜暫不建置
+多租戶、雲端排程服務、公開免費推論 gateway、帳號集中、第二 Agent engine、大量前端框架、未量測的 Rust 重寫。需重大取捨先回人工審核。
