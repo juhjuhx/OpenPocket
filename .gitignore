@@ -1,4 +1,6 @@
 /dist/
+/.toolchain/
+/.gate-a1/
 /openpocket
 /openpocket.exe
 *.apk

@@ -1,44 +1,51 @@
 OpenPocket/
-  .github/workflows/verify.yml
   .gitignore
   AGENTS.md
   PROMPT.md
   README.md
-  SHA256SUMS
   TODO.md
   closure_test.go
+  go.mod
+  main.go
+  main_test.go
+  policy.go
+  policy_test.go
+  router.go
+  runtime.go
+  server.go
+  .github/workflows/verify.yml
   docs/ARCHITECTURE.md
   docs/CHANGELOG.md
   docs/DESIGN.md
   docs/RESEARCH.md
   docs/REVIEW.md
   docs/TREE.txt
+  docs/evidence/GATE-A1.md
   docs/evidence/INVENTORY.tsv
   docs/evidence/VERIFY.txt
   docs/evidence/r1-bench.txt
   docs/evidence/r1-cpu.txt
+  docs/evidence/r2-a1-models.txt
+  docs/evidence/r2-a1-official-docs.md
+  docs/evidence/r2-a1-stats.json
+  docs/evidence/r2-a1-synthetic.txt
   docs/evidence/r2-bench.txt
   docs/evidence/r2-cpu.txt
+  docs/evidence/r2-local-cover-20261129.txt
+  docs/evidence/r2-local-race-20261129.txt
+  docs/evidence/r2-local-verify-20261129.txt
   docs/evidence/red.txt
-  go.mod
-  main.go
-  main_test.go
   mobile/README.md
+  mobile/android/build.gradle
+  mobile/android/settings.gradle
   mobile/android/app/build.gradle
   mobile/android/app/src/main/AndroidManifest.xml
   mobile/android/app/src/main/java/app/openpocket/client/MainActivity.java
-  mobile/android/build.gradle
-  mobile/android/settings.gradle
   mobile/ios/OpenPocketApp.swift
   mobile/ios/build.sh
   mobile/ios/project.yml
-  policy.go
-  policy_test.go
-  router.go
-  runtime.go
   scripts/build.sh
   scripts/verify.sh
-  server.go
   skills/brief/SKILL.md
   skills/document/SKILL.md
   tests/browser_smoke.py
@@ -46,3 +53,6 @@ OpenPocket/
   web/index.html
   web/style.css
   .git/  (initialized history and objects; not source manifest)
+  .toolchain/  (repo-local verified Go 1.23.2; gitignored, not source manifest)
+  .gate-a1/  (isolated runtime workspace; gitignored, not source manifest)
+  dist/  (build artifacts; gitignored, binaries released separately)

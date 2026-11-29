@@ -62,3 +62,13 @@ PASS native Linux HTTP smoke: status, embedded UI, JS, CSP, demo refuses send; n
 PASS Android XML, Python syntax, CI/iOS YAML parse, shell syntax (not native builds)
 
 Verification scope: 18 top-level Go tests + 3 subtests, statement coverage 75.3%; 5 CGO=0 cross builds; only Linux amd64 binary executed. All named commands above returned successfully; native HTTP preview only. No device/provider/remote CI verification. Fast-Anything and Alibaba OCR CLI NOT_EXECUTED (missing, download DNS failure); native methodology applied. Git/manifest verification is performed during packaging, see external receipt. No global cache or Docker cleanup. No third-party dependencies added. No external reviewer or runtime worker executed.
+
+--- Fresh local verify (macOS 15.8.1 arm64, 2026-11-29) ---
+Go toolchain: repo-local .toolchain/go, go1.23.2 darwin/arm64, official tarball SHA256 d87031194fe3e01abdcaf3c7302148ade97a7add6eac3fec26765bcb3207b80f verified against go.dev JSON.
+sh scripts/verify.sh -> exit 0; 21 "--- PASS:" lines (18 top-level + 3 subtests), 0 FAIL; go vet OK; node --check web/app.js OK; go build OK.
+go test -count=1 -race ./... -> exit 0, ok openpocket 1.344s
+go test -count=1 -cover ./... -> exit 0, coverage: 75.3% of statements
+dist/openpocket SHA256: 945628201c4e1ee412407385d0dccea240392ac088d8a2b113d0b8d7fbe0302c
+Gate A1 runtime: opencode v2.4.2, binary SHA256 9b6f58a81c3f151496f7001fd355020e9e92e9b89681fade4c6f100e09bc8e2e
+Gate A1 synthetic: opencode run --standalone --agent plan --model opencode/hy4-flash-free -> "OPENPOCKET_A1_OK"; stats cost=0, providerID=opencode, model=hy4-flash-free.
+Full A1 receipt: docs/evidence/GATE-A1.md. No paid model, no credentials printed, no global env change.

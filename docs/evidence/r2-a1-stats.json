@@ -1,0 +1,58 @@
+{
+  "range": {
+    "from": 1767196800000,
+    "to": 1795964907322
+  },
+  "sessions": 1,
+  "subagents": 0,
+  "prompts": 1,
+  "steps": 1,
+  "tokens": {
+    "input": 102649,
+    "output": 8,
+    "reasoning": 58,
+    "cache": {
+      "read": 512,
+      "write": 0
+    }
+  },
+  "cost": 0,
+  "tools": {
+    "mode": "detail",
+    "totals": {
+      "calls": 0,
+      "succeeded": 0,
+      "failed": 0,
+      "unfinished": 0
+    },
+    "usage": []
+  },
+  "activeDays": 1,
+  "streak": 1,
+  "activity": [
+    {
+      "date": "2026-11-29",
+      "steps": 1
+    }
+  ],
+  "models": [
+    {
+      "model": {
+        "id": "hy4-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "steps": 1,
+      "tokens": {
+        "input": 102649,
+        "output": 8,
+        "reasoning": 58,
+        "cache": {
+          "read": 512,
+          "write": 0
+        }
+      },
+      "cost": 0
+    }
+  ]
+}
