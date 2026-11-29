@@ -1,0 +1,13 @@
+# Gate A2.1 — minimal real synthetic bridge check (2026-11-30 07:36:39 CST)
+
+首次送出在 standalone server 剛啟動時回 503（官方文件：catalog snapshot may precede initial plugin settlement）；重試成功。
+
+== send ==
+{"admission":"msg_229aacbde001Ot9sXsTQOU5ErG","delivery":"steer","session":"ses_dd655346affeW7mheK4HfBsv0j","state":"admitted"}
+== poll ==
+poll 1: pending=True outcome=unknown texts=[] errors=[]
+poll 2: pending=False outcome=succeeded texts=['OPENPOCKET_A2_1_OK'] errors=[]
+== runtime correlation ==
+providerID= opencode model= seaglass-alpha-free cost= 0 outcome= succeeded
+location= {'directory': '/Users/huang/Desktop/OpenPocket/.gate-a1/workspace'}
+tokens= {'input': 155921, 'output': 12, 'reasoning': 39, 'cache': {'read': 1536, 'write': 0}}

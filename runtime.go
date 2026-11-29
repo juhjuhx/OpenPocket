@@ -111,12 +111,34 @@ func (rt Runtime) switchModel(ctx context.Context, id string, m Model) error {
 	}
 	return rt.call(ctx, "POST", p, map[string]any{"model": ref(m)}, nil)
 }
-func (rt Runtime) prompt(ctx context.Context, id, text string) error {
+
+// Admission is the real v2.4.2 prompt acknowledgement. It proves the message
+// was queued; it does NOT prove the agent ran or completed.
+type Admission struct {
+	ID        string `json:"id"`
+	SessionID string `json:"sessionID"`
+	Type      string `json:"type"`
+	Delivery  string `json:"delivery"`
+}
+
+func (rt Runtime) prompt(ctx context.Context, id, text string) (*Admission, error) {
 	p, e := path(id, "/prompt")
 	if e != nil {
-		return e
+		return nil, e
 	}
-	return rt.call(ctx, "POST", p, map[string]string{"text": text}, nil)
+	var out struct {
+		Data Admission `json:"data"`
+	}
+	if e = rt.call(ctx, "POST", p, map[string]string{"text": text}, &out); e != nil {
+		return nil, e
+	}
+	if out.Data.ID == "" {
+		return nil, errors.New("runtime admission missing id")
+	}
+	if out.Data.SessionID != "" && out.Data.SessionID != id {
+		return nil, errors.New("runtime admission session mismatch")
+	}
+	return &out.Data, nil
 }
 
 type Message struct {

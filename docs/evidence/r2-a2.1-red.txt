@@ -1,0 +1,9 @@
+# openpocket [openpocket.test]
+./a2_1_test.go:69:15: undefined: resolveWorkspace
+./a2_1_test.go:72:15: undefined: resolveWorkspace
+./a2_1_test.go:75:15: undefined: resolveWorkspace
+./a2_1_test.go:82:14: undefined: resolveWorkspace
+./a2_1_test.go:101:17: assignment mismatch: 2 variables but rt.prompt returns 1 value
+./a2_1_test.go:114:12: assignment mismatch: 2 variables but rt.prompt returns 1 value
+FAIL	openpocket [build failed]
+FAIL

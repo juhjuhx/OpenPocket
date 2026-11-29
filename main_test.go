@@ -72,7 +72,7 @@ func TestRuntimeContract(t *testing.T) {
 			if x["text"] != "hello" {
 				t.Error("wrong prompt")
 			}
-			w.Write([]byte(`{}`))
+			w.Write([]byte(`{"data":{"id":"msg_fixture","sessionID":"ses_test","delivery":"steer"}}`))
 		case "/api/session/ses_test/message":
 			w.Write([]byte(`{"data":[{"id":"msg_3","type":"idle","outcome":"succeeded"},{"id":"msg_2","type":"assistant","content":[{"type":"text","text":"world"}]},{"id":"msg_1","type":"user","text":"hello"}]}`))
 		default:
@@ -93,7 +93,7 @@ func TestRuntimeContract(t *testing.T) {
 	if err = rt.switchModel(ctx, id, ms[0]); err != nil {
 		t.Fatal(err)
 	}
-	if err = rt.prompt(ctx, id, "hello"); err != nil {
+	if _, err = rt.prompt(ctx, id, "hello"); err != nil {
 		t.Fatal(err)
 	}
 	msg, err := rt.messages(ctx, id)
@@ -106,7 +106,7 @@ func TestRuntimeContract(t *testing.T) {
 }
 func TestInvalidSession(t *testing.T) {
 	rt := Runtime{}
-	if err := rt.prompt(context.Background(), "../x", "hi"); err == nil {
+	if _, err := rt.prompt(context.Background(), "../x", "hi"); err == nil {
 		t.Fatal("path traversal")
 	}
 }

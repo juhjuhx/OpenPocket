@@ -1,87 +1,34 @@
 {
-  "location": {
-    "directory": "/Users/huang"
-  },
   "data": [
     {
+      "activation": "enabled",
       "id": "opencode",
-      "integrationID": "opencode",
-      "name": "OpenCode",
-      "activation": "enabled",
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "apiKey": "<redacted>",
-        "baseURL": "https://opencode.ai/inference/openai/v1"
-      }
+      "name": "OpenCode"
     },
     {
+      "activation": "enabled",
       "id": "siliconflow",
-      "integrationID": "siliconflow",
-      "name": "SiliconFlow",
-      "activation": "enabled",
-      "package": "@opencode/ai/providers/openai-compatible",
-      "settings": {
-        "apiKey": "<redacted>",
-        "baseURL": "https://cloud.siliconflow.com/v1",
-        "provider": "siliconflow"
-      }
+      "name": "SiliconFlow"
     },
     {
+      "activation": "enabled",
       "id": "agnes",
-      "integrationID": "agnes",
-      "name": "Agnes AI",
-      "activation": "enabled",
-      "package": "@opencode/ai/providers/openai-compatible",
-      "compatibility": {
-        "supportsPromptCacheKey": true
-      },
-      "settings": {
-        "apiKey": "<redacted>",
-        "baseURL": "https://apihub.agnes-ai.com/v1",
-        "provider": "agnes"
-      }
+      "name": "Agnes AI"
     },
     {
+      "activation": "enabled",
       "id": "openrouter",
-      "integrationID": "openrouter",
-      "name": "OpenRouter",
-      "activation": "enabled",
-      "package": "@opencode/ai/providers/anthropic",
-      "compatibility": {
-        "supportsPromptCacheKey": true
-      },
-      "settings": {
-        "apiKey": "<redacted>",
-        "baseURL": "https://openrouter.ai/api/v1"
-      },
-      "headers": {
-        "HTTP-Referer": "https://opencode.ai/",
-        "X-Title": "opencode"
-      }
+      "name": "OpenRouter"
     },
     {
+      "activation": "enabled",
       "id": "deepseek",
-      "integrationID": "deepseek",
-      "name": "DeepSeek",
-      "activation": "enabled",
-      "package": "@opencode/ai/providers/deepseek",
-      "compatibility": {
-        "supportsPromptCacheKey": true
-      },
-      "settings": {
-        "apiKey": "<redacted>",
-        "baseURL": "https://api.deepseek.com/v1"
-      }
+      "name": "DeepSeek"
     },
     {
-      "id": "openaiapikey",
-      "name": "openaiapikey",
       "activation": "enabled",
-      "package": "@opencode/ai/providers/openai",
-      "settings": {
-        "apiKey": "<redacted>",
-        "baseURL": "https://api.openai.com/v1"
-      }
+      "id": "openaiapikey",
+      "name": "openaiapikey"
     }
   ]
 }

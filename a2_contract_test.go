@@ -109,7 +109,7 @@ func TestBridgeReportsInterruptConfirmedNotStopped(t *testing.T) {
 		case "/api/session/ses_test/message":
 			w.Write([]byte(`{"data":[]}`))
 		case "/api/session/ses_test/prompt":
-			w.Write([]byte(`{}`))
+			w.Write([]byte(`{"data":{"id":"msg_fixture","sessionID":"ses_test","delivery":"steer"}}`))
 		case "/api/session/ses_test/interrupt":
 			w.Write([]byte(`{"interrupted":true}`))
 		default:

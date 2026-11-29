@@ -19,10 +19,11 @@ import (
 var assets embed.FS
 
 type session struct {
-	mu      sync.Mutex
-	model   string
-	pending bool
-	before  string
+	mu        sync.Mutex
+	model     string
+	pending   bool
+	before    string
+	admission string // A3 correlation seed only; no durable journal in A2.1
 }
 
 func decodeRequest(w http.ResponseWriter, r *http.Request, limit int64, out any) error {
@@ -143,12 +144,13 @@ func newHandler(rt *Runtime) http.Handler {
 			st.before = prev[len(prev)-1].ID
 		}
 		st.pending = true
-		e = rt.prompt(ctx, id, in.Text)
+		admission, e := rt.prompt(ctx, id, in.Text)
 		if e != nil {
-			sendJSON(w, 502, map[string]string{"error": e.Error(), "session": id})
+			sendJSON(w, 502, map[string]string{"error": e.Error(), "session": id, "state": "unknown"})
 			return
 		}
-		sendJSON(w, 200, map[string]string{"session": id, "state": "admitted"})
+		st.admission = admission.ID
+		sendJSON(w, 200, map[string]string{"session": id, "admission": admission.ID, "delivery": admission.Delivery, "state": "admitted"})
 	})
 	mux.HandleFunc("GET /pocket/messages", func(w http.ResponseWriter, r *http.Request) {
 		id := r.URL.Query().Get("session")
@@ -218,7 +220,7 @@ func newHandler(rt *Runtime) http.Handler {
 		defer st.mu.Unlock()
 		p, e := path(in.Session, "/interrupt")
 		var ack struct {
-			Interrupted bool `json:"interrupted"`
+			Interrupted *bool `json:"interrupted"`
 		}
 		if e == nil {
 			ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
@@ -229,8 +231,12 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 502, e.Error())
 			return
 		}
+		if ack.Interrupted == nil {
+			fail(w, 502, "runtime interrupt ack missing boolean interrupted")
+			return
+		}
 		// acknowledged interrupt is not a confirmed stop; final state comes from messages.
-		sendJSON(w, 200, map[string]any{"state": "interrupt requested", "interrupted": ack.Interrupted})
+		sendJSON(w, 200, map[string]any{"state": "interrupt requested", "interrupted": *ack.Interrupted})
 	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")

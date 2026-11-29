@@ -1,1 +1,103 @@
-{"data":[{"id":"msg_227eb1e08001u2gc0YSDmocweh","time":{"created":1795966049800},"type":"idle","outcome":"succeeded"},{"id":"msg_227eaf4ad001UlTxmvwLOG074Y","time":{"created":1795966039220,"firstToken":1795966048598,"streamed":1795966049762,"completed":1795966049793},"type":"assistant","agent":"plan","model":{"id":"seaglass-alpha-free","providerID":"opencode","variant":"default"},"content":[{"type":"reasoning","text":"The user is asking me to reply with the exact string. First message asked for OPENPOCKET_A2_OK, which I did. Then second asks for OPENPOCKET_A2_SWITCH_OK. Now third asks for OPENPOCKET_A2_SEAGLASS_OK.\n\nSince each new message is the newest version of the ask, I should reply with exactly \"OPENPOCKET_A2_SEAGLASS_OK\" and nothing else.","native":{"reasoningField":"reasoning_content"},"time":{"created":1795966048600,"completed":1795966049759}},{"type":"text","text":"OPENPOCKET_A2_SEAGLASS_OK"}],"snapshot":{"start":"5d7a845c1f78f13b09a0adae0361b7999cb8160c","end":"5d7a845c1f78f13b09a0adae0361b7999cb8160c","files":[]},"finish":"stop","rawFinish":"stop","cost":0,"tokens":{"input":155686,"output":15,"reasoning":128,"cache":{"read":1536,"write":0}}},{"id":"msg_227eaf47f0012YliAoFU2gFdQp","time":{"created":1795966039199},"text":"請精確回覆字串 OPENPOCKET_A2_SEAGLASS_OK","type":"user"},{"id":"msg_227eaf408001AirrJxhZboJS2b","time":{"created":1795966039048},"type":"model-switched","model":{"id":"seaglass-alpha-free","providerID":"opencode"},"previous":{"id":"deepseek-v4.1-flash-free","providerID":"opencode","variant":"default"}},{"id":"msg_227ead1910019nl1FEchfo231R","time":{"created":1795966030225},"type":"idle","outcome":"failed","error":{"type":"provider.free-limit","message":"Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.","status":429,"response":{"body":"{\"type\":\"error\",\"error\":{\"type\":\"FreeUsageLimitError\",\"message\":\"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go\"}}"},"retryAfterMs":33034000}},{"id":"msg_227eacd30001yq90rjIQzy7Kmw","time":{"created":1795966029114,"completed":1795966030221},"type":"assistant","agent":"plan","model":{"id":"deepseek-v4.1-flash-free","providerID":"opencode","variant":"default"},"content":[],"snapshot":{"start":"5d7a845c1f78f13b09a0adae0361b7999cb8160c","end":"5d7a845c1f78f13b09a0adae0361b7999cb8160c","files":[]},"finish":"error","error":{"type":"provider.free-limit","message":"Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.","status":429,"response":{"body":"{\"type\":\"error\",\"error\":{\"type\":\"FreeUsageLimitError\",\"message\":\"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go\"}}"},"retryAfterMs":33034000}},{"id":"msg_227eacd08001GrMfiUwVcpdFlt","time":{"created":1795966029091},"text":"請精確回覆字串 OPENPOCKET_A2_SWITCH_OK","type":"user"},{"id":"msg_227eacc220016PNT082Pi3sGZZ","time":{"created":1795966028834},"type":"model-switched","model":{"id":"deepseek-v4.1-flash-free","providerID":"opencode"},"previous":{"id":"hy4-flash-free","providerID":"opencode","variant":"default"}},{"id":"msg_227ea3e9d001cR56LTBj2A2bm4","time":{"created":1795965992605},"type":"idle","outcome":"succeeded"},{"id":"msg_227ea0f01001G35oSXQCUO8eYv","time":{"created":1795965980606,"firstToken":1795965991813,"streamed":1795965992439,"completed":1795965992554},"type":"assistant","agent":"plan","model":{"id":"hy4-flash-free","providerID":"opencode","variant":"default"},"content":[{"type":"reasoning","text":"The user wants me to reply exactly with the string \"OPENPOCKET_A2_OK\" and nothing else. This is a simple instruction. Let me just do that.\n\nBut wait — there are a lot of instructions about skill loading, plan mode, etc. However, this is a straightforward request to output a specific string. No skill is relevant here. The user explicitly says don't add other text.\n\nI should just reply with the exact string.","native":{"reasoningField":"reasoning_content"},"time":{"created":1795965991870,"completed":1795965992418}},{"type":"text","text":"OPENPOCKET_A2_OK"}],"snapshot":{"start":"5d7a845c1f78f13b09a0adae0361b7999cb8160c","end":"5d7a845c1f78f13b09a0adae0361b7999cb8160c","files":[]},"finish":"stop","rawFinish":"stop","cost":0,"tokens":{"input":101582,"output":8,"reasoning":91,"cache":{"read":1280,"write":0}}},{"id":"msg_227ea0ca9001MxDXt3m7F6h656","time":{"created":1795965980139},"text":"請精確回覆字串 OPENPOCKET_A2_OK，不要添加其他文字。","type":"user"}],"cursor":{"previous":"eyJpZCI6Im1zZ18yMjdlYjFlMDgwMDF1MmdjMFlTRG1vY3dlaCIsIm9yZGVyIjoiZGVzYyIsImRpcmVjdGlvbiI6InByZXZpb3VzIn0","next":"eyJpZCI6Im1zZ18yMjdlYTBjYTkwMDFNeERYdDNtN0Y2aDY1NiIsIm9yZGVyIjoiZGVzYyIsImRpcmVjdGlvbiI6Im5leHQifQ"}}
+{
+  "cursor": {
+    "next": "eyJpZCI6Im1zZ18yMjdlYTBjYTkwMDFNeERYdDNtN0Y2aDY1NiIsIm9yZGVyIjoiZGVzYyIsImRpcmVjdGlvbiI6Im5leHQifQ",
+    "previous": "eyJpZCI6Im1zZ18yMjdlYjFlMDgwMDF1MmdjMFlTRG1vY3dlaCIsIm9yZGVyIjoiZGVzYyIsImRpcmVjdGlvbiI6InByZXZpb3VzIn0"
+  },
+  "data": [
+    {
+      "id": "msg_227eb1e08001u2gc0YSDmocweh",
+      "outcome": "succeeded",
+      "type": "idle"
+    },
+    {
+      "cost": 0,
+      "finish": "stop",
+      "id": "msg_227eaf4ad001UlTxmvwLOG074Y",
+      "model": {
+        "id": "seaglass-alpha-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "text": "OPENPOCKET_A2_SEAGLASS_OK",
+      "type": "assistant"
+    },
+    {
+      "id": "msg_227eaf47f0012YliAoFU2gFdQp",
+      "type": "user"
+    },
+    {
+      "id": "msg_227eaf408001AirrJxhZboJS2b",
+      "model": {
+        "id": "seaglass-alpha-free",
+        "providerID": "opencode"
+      },
+      "type": "model-switched"
+    },
+    {
+      "error": {
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "response": {
+          "body": "{\"type\":\"error\",\"error\":{\"type\":\"FreeUsageLimitError\",\"message\":\"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go\"}}"
+        },
+        "retryAfterMs": 33034000,
+        "status": 429,
+        "type": "provider.free-limit"
+      },
+      "id": "msg_227ead1910019nl1FEchfo231R",
+      "outcome": "failed",
+      "type": "idle"
+    },
+    {
+      "error": {
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "response": {
+          "body": "{\"type\":\"error\",\"error\":{\"type\":\"FreeUsageLimitError\",\"message\":\"Free usage limit reached. Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go to keep going: https://opencode.ai/go\"}}"
+        },
+        "retryAfterMs": 33034000,
+        "status": 429,
+        "type": "provider.free-limit"
+      },
+      "finish": "error",
+      "id": "msg_227eacd30001yq90rjIQzy7Kmw",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "type": "assistant"
+    },
+    {
+      "id": "msg_227eacd08001GrMfiUwVcpdFlt",
+      "type": "user"
+    },
+    {
+      "id": "msg_227eacc220016PNT082Pi3sGZZ",
+      "model": {
+        "id": "deepseek-v4.1-flash-free",
+        "providerID": "opencode"
+      },
+      "type": "model-switched"
+    },
+    {
+      "id": "msg_227ea3e9d001cR56LTBj2A2bm4",
+      "outcome": "succeeded",
+      "type": "idle"
+    },
+    {
+      "cost": 0,
+      "finish": "stop",
+      "id": "msg_227ea0f01001G35oSXQCUO8eYv",
+      "model": {
+        "id": "hy4-flash-free",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "text": "OPENPOCKET_A2_OK",
+      "type": "assistant"
+    },
+    {
+      "id": "msg_227ea0ca9001MxDXt3m7F6h656",
+      "type": "user"
+    }
+  ]
+}

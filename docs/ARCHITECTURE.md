@@ -163,3 +163,57 @@ gantt
 ```
 
 A2 移除未符合 v2.4.2 的 catalog 相容分支；所有 session 必須綁 repo-local workspace。Provider 403/429 與 free-limit 屬真實服務狀態，不自動重送、不切付費。Permission 事件在本次 workspace 無待處理請求；未以 credential fixture 冒充實測。
+
+## Gate A2.1（2026-11-30）：Targeted Closure
+
+```mermaid
+flowchart TD
+  subgraph Boundary[工作區邊界]
+    W1[POCKET_RUNTIME_WORKSPACE] --> W2[EvalSymlinks repo + workspace]
+    W2 --> W3[Rel 必須在 repo 內]
+    W3 --> W4[Runtime location 比對]
+  end
+  subgraph Price[零價契約]
+    P1[catalog cost] --> P2[input/output 指標存在且為 0]
+    P2 --> P3[cache.read + cache.write 皆存在且為 0]
+    P3 --> P4[未知價格 → 停止路由]
+  end
+  subgraph Admission[受理語意]
+    A1[prompt 200] --> A2[admission.id + sessionID + delivery]
+    A2 --> A3[admitted ≠ succeeded]
+    A3 --> A4[中斷 ack 必須有 boolean interrupted]
+  end
+  W4 --> A1
+  P4 --> A1
+```
+
+```mermaid
+flowchart LR
+  subgraph Before[A2.1 前]
+    x[cache 僅 read=0 也放行] --> y[Abs 接受 symlink 越界]
+    y --> z[{} 也算 admitted]
+    z --> w[interrupt 缺欄位當 false]
+  end
+  subgraph After[A2.1 後]
+    a[read+write 皆需為 0] --> b[EvalSymlinks+Rel canonical]
+    b --> c[admission 身分驗證]
+    c --> d[interrupt *bool 必填]
+  end
+  x --> a
+  w --> d
+```
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  title A2.1 / A3 里程碑與建置狀態
+  section 完成
+  A2 REVIEW_PENDING :done, 2026-11-29, 1d
+  A2.1 targeted closure :done, 2026-11-30, 1d
+  section 待審核與接續
+  A2.1 REVIEW_PENDING :milestone, 2026-12-01, 1d
+  A3 durable journal + recovery :2026-12-02, 4d
+  A4 human acceptance :milestone, 2026-12-07, 1d
+```
+
+A3 設計要項（TODO.md 同步）：Durable Task ID、admission identity、session mapping、atomic persistence、cursor pagination、recovery reconciliation、permission event/approval、crash recovery without replay；需驗證 >100 筆訊息、重新整理、Bridge restart、Runtime timeout、中斷後恢復。本輪僅記錄，不提前實作。

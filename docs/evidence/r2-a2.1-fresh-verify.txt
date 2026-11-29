@@ -1,0 +1,18 @@
+# Gate A2.1 fresh verify (2026-11-30 07:36:50 CST)
+go: go version go1.23.2 darwin/arm64
+node: v26.13.1
+== go test ==
+ok  	openpocket	0.640s
+rc=0
+== go test -race ==
+ok  	openpocket	1.752s
+rc=0
+== go test -cover ==
+ok  	openpocket	0.698s	coverage: 77.3% of statements
+rc=0
+== go vet ==
+rc=0
+== node --check ==
+rc=0
+== build ==
+rc=0

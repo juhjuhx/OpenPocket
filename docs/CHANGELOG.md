@@ -38,3 +38,18 @@ Go/Web/Mobile 原始碼未變動；沒有 Runtime 封包、沒有付費切換、
 | `docs/evidence/r2-a2-*` | 真實 API 契約回執（已遮罩憑證）、Bridge E2E、效能對照、fresh verify。 |
 
 未新增第三方依賴；未初始化 Git；未改遠端；未使用付費模型。
+
+## Gate A2.1（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `router.go` | `numericZero` + `zeroCache` 要求 `cache.read` 與 `cache.write` 皆存在且為 0；缺欄位/null/未知價格停止。 |
+| `main.go` | 新增 `resolveWorkspace`：EvalSymlinks + Rel 拒絕 symlink 越界與無效 workspace；路徑邊界不宣稱等同 sandbox。 |
+| `runtime.go` | `Admission` 真實 response fixture 解析；prompt 回傳 admission 身分並驗證 id/sessionID/delivery。 |
+| `server.go` | 保存 admission ID 給 A3 關聯；interrupt ack 必須有合法 `interrupted` 布林；admitted 不等於成功。 |
+| `a2_1_test.go` | RED→GREEN：R05/R06/R07/R08 與隔離 HTTP fixture 重現 Reviewer 案例。 |
+| 既有 `*_test.go` | prompt fixture 改為真實 admission 回執。 |
+| `docs/evidence/r2-a2-*-sanitized.json`, `r2-a2-contract/` | 最小化為本次 synthetic session 的必要診斷欄位；移除無關 session 標題/位置、baseURL/憑證。 |
+| `docs/evidence/GATE-A2.1.md`, `r2-a2.1-*` | 精簡交接回執、RED/GREEN、fresh verify、真實 synthetic 關聯。 |
+
+Runtime 仍為 v2.4.2，未升級、未新增常駐服務、未改寫 history、未推遠端。

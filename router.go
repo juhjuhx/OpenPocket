@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"encoding/json"
+	"strings"
+)
 
 type Cost struct {
 	Input  *float64       `json:"input"`
@@ -21,23 +24,30 @@ type Model struct {
 }
 
 func (m Model) key() string { return m.Provider + "/" + m.ID }
-func zeroCache(v any) bool {
+func numericZero(v any) bool {
 	switch x := v.(type) {
 	case float64:
 		return x == 0
-	case map[string]any:
-		if len(x) == 0 {
-			return false
-		}
-		for _, v := range x {
-			if !zeroCache(v) {
-				return false
-			}
-		}
-		return true
+	case int:
+		return x == 0
+	case json.Number:
+		f, e := x.Float64()
+		return e == nil && f == 0
 	default:
 		return false
 	}
+}
+
+// v2.4.2 requires both cache.read and cache.write to be present and zero.
+// A missing side, null or unknown value is an unknown price -> stop routing.
+func zeroCache(v any) bool {
+	x, ok := v.(map[string]any)
+	if !ok || len(x) < 2 {
+		return false
+	}
+	read, hasRead := x["read"]
+	write, hasWrite := x["write"]
+	return hasRead && hasWrite && numericZero(read) && numericZero(write)
 }
 func eligible(m Model) bool {
 	if !m.Enabled || m.ID == "" || (m.Provider != "opencode" && m.Provider != "opencode-go") || (m.Status != "active" && m.Status != "alpha" && m.Status != "beta") || len(m.Cost) == 0 {

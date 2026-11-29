@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"log"
 	"net"
 	"net/http"
@@ -10,6 +11,36 @@ import (
 	"strings"
 	"time"
 )
+
+// resolveWorkspace canonicalizes both repo root and workspace, then requires
+// the workspace to stay inside the repo. Symlink escapes are rejected.
+// This is a path boundary only, not an OS sandbox claim.
+func resolveWorkspace(repo, workspace string) (string, error) {
+	if workspace == "" {
+		return "", errors.New("empty workspace")
+	}
+	repoReal, e := filepath.EvalSymlinks(repo)
+	if e != nil {
+		return "", e
+	}
+	abs, e := filepath.Abs(workspace)
+	if e != nil {
+		return "", e
+	}
+	real, e := filepath.EvalSymlinks(abs)
+	if e != nil {
+		return "", e
+	}
+	st, e := os.Stat(real)
+	if e != nil || !st.IsDir() {
+		return "", errors.New("workspace must exist and be a directory")
+	}
+	rel, e := filepath.Rel(repoReal, real)
+	if e != nil || filepath.IsAbs(rel) || rel == ".." || strings.HasPrefix(rel, ".."+string(os.PathSeparator)) {
+		return "", errors.New("workspace escapes repo root")
+	}
+	return real, nil
+}
 
 func main() {
 	port := os.Getenv("POCKET_PORT")
@@ -26,18 +57,15 @@ func main() {
 			log.Fatal("live mode requires explicit opt-in and preconfigured restricted agent")
 		}
 		workspace := os.Getenv("POCKET_RUNTIME_WORKSPACE")
-		if abs, e := filepath.Abs(workspace); workspace == "" || e != nil {
-			log.Fatal("live mode requires a repo-local workspace via POCKET_RUNTIME_WORKSPACE")
-		} else {
-			cwd, e := os.Getwd()
-			if e != nil || (abs != cwd && !strings.HasPrefix(abs, cwd+string(os.PathSeparator))) {
-				log.Fatal("runtime workspace must be inside the current repo, not the home directory or another project")
-			}
-			if st, e := os.Stat(abs); e != nil || !st.IsDir() {
-				log.Fatal("runtime workspace must exist and be a directory")
-			}
-			workspace = abs
+		cwd, e := os.Getwd()
+		if e != nil {
+			log.Fatal("cannot determine repo root")
 		}
+		resolved, e := resolveWorkspace(cwd, workspace)
+		if e != nil {
+			log.Fatal("invalid runtime workspace: ", e)
+		}
+		workspace = resolved
 		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Location: workspace, Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	}
 	if origin := os.Getenv("POCKET_PRIVATE_ORIGIN"); origin != "" {

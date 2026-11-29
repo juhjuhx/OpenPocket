@@ -5,6 +5,7 @@ OpenPocket/
   PROMPT.md
   README.md
   TODO.md
+  a2_1_test.go
   a2_contract_test.go
   closure_test.go
   docs/ARCHITECTURE.md
@@ -14,6 +15,7 @@ OpenPocket/
   docs/REVIEW.md
   docs/TREE.txt
   docs/evidence/GATE-A1.md
+  docs/evidence/GATE-A2.1.md
   docs/evidence/GATE-A2.md
   docs/evidence/VERIFY.txt
   docs/evidence/r1-bench.txt
@@ -42,6 +44,10 @@ OpenPocket/
   docs/evidence/r2-a2-provider-list-sanitized.json
   docs/evidence/r2-a2-red.txt
   docs/evidence/r2-a2-session-list-sanitized.json
+  docs/evidence/r2-a2.1-fresh-verify.txt
+  docs/evidence/r2-a2.1-green.txt
+  docs/evidence/r2-a2.1-red.txt
+  docs/evidence/r2-a2.1-synthetic.txt
   docs/evidence/r2-bench.txt
   docs/evidence/r2-cpu.txt
   docs/evidence/r2-local-cover-20261129.txt
@@ -74,6 +80,6 @@ OpenPocket/
   web/index.html
   web/style.css
   .git/  (initialized history and objects; not source manifest)
-  .toolchain/  (repo-local verified Go 1.23.2 and API evidence; gitignored)
+  .toolchain/  (repo-local toolchain and API evidence; gitignored)
   .gate-a1/  (isolated runtime workspace; gitignored)
   dist/  (build artifacts and external RELEASE; gitignored)

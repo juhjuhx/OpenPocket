@@ -1,34 +1,7 @@
 [
   {
-    "id": "70f709c41fb151b181a05b56d66d4d3f71f3acb3",
-    "canonical": "/Users/huang",
-    "time": {
-      "created": 1793957355416,
-      "updated": 1793957355416,
-      "active": 1795965875314
-    },
-    "sandboxes": []
-  },
-  {
-    "id": "7824b8776022312194abafec7454a89245be8886",
     "canonical": "/Users/huang/Desktop/OpenPocket",
-    "vcs": "git",
-    "time": {
-      "created": 1795964890764,
-      "updated": 1795964890764,
-      "active": 1795964892981
-    },
-    "sandboxes": []
-  },
-  {
-    "id": "b2b62daf8395004927ff8afd00e5aec12386db7b",
-    "canonical": "/Users/huang/Desktop/湧智科技/工程工作區/DAS_ENTERPRISE_INTEGRATION_20261106",
-    "vcs": "git",
-    "time": {
-      "created": 1795668858689,
-      "updated": 1795668858689,
-      "active": 1795842517184
-    },
-    "sandboxes": []
+    "id": "7824b8776022312194abafec7454a89245be8886",
+    "vcs": "git"
   }
 ]
