@@ -1,0 +1,14 @@
+name: OpenPocket
+options:
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  OpenPocket:
+    type: application
+    platform: iOS
+    sources: [OpenPocketApp.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.openpocket.client
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: '5.0'

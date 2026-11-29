@@ -1,0 +1,8 @@
+R1 verification / 2026-11-29
+R0 input SHA256SUMS: all 19 listed files OK.
+Red test: go test failed to compile on missing chooseTask/protectRemote before implementation.
+Go 1.23.2 linux/amd64. go test -v ./...: 12 tests PASS, 0 failures (includes original seven, explicit work capability, unknown intent, remote gate, local cross-site, live HTTP handler against mock upstream). go vet ./...: PASS. node --check web/app.js: PASS.
+Synthetic BenchmarkRoute (100 mock zero-price models, 200 ms, Xeon Platinum 8573C): 10713 ns/op, 257 B/op, 2 allocs/op. No device or inference benchmark.
+Chromium DOM fixture: mobile light/dark, no horizontal overflow, command palette, text preview, escaped user text, no fake answer, task list preview state, desktop shortcut. Uses real UI with mock status and injected DOM; no real browser-to-Go transport. Screenshots in docs.
+Build: CGO_ENABLED=0 GOOS=linux/amd64, linux/arm64, windows/amd64, darwin/arm64, darwin/amd64; all exit 0. Linux amd64 binary native HTTP smoke: GET /pocket/status returned live=false mode=demo; root served R1 UI. Other targets cross-compiled, not executed.
+NOT RUN: real OpenCode/Agnes inference, device SDK/Gradle/Xcode compilation, signed APK/IPA, real mobile lifecycle/file export, provider quotas or payment tests, independent external agent review. TLS gate unit-tested via synthetic TLS request; real TLS/mobile end-to-end not tested. Native source candidates not certified. No Rust toolchain; no native hotpath implemented. No GitHub mutation or external Builder dispatch.

@@ -1,0 +1,2 @@
+# OpenPocket engineering contract
+Keep this a thin local shell. No duplicated agent engine, no persistent proxy for free inference, no mandatory account. No automatic paid routing. Never copy secrets or private ChatGPT plugin code. Explicitly separate demo fixture, live HTTP, Android build, iOS build and release evidence. One writer; preserve tests; update only necessary files; use go test, go vet, build and UI checks. Read docs/BUILD_NEXT.md for the current slice. No public deployment or repository mutation without authorization.
