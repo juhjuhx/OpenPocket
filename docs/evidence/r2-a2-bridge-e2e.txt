@@ -1,0 +1,20 @@
+# Gate A2 — 真實 OpenPocket Bridge E2E 回執
+
+時間：2026-11-29T23:34:49+08:00
+路徑：Bridge 127.0.0.1:8899 → OpenCode standalone HTTP 127.0.0.1:49375（Basic auth，憑證不寫入）
+工作區：/Users/huang/Desktop/OpenPocket/.gate-a1/workspace（repo-local，agent=plan）
+
+## 關聯證據
+
+- Bridge `/pocket/send` → `{"session":"ses_dd80f7cc2ffeCq4dxCQMxeXxim","state":"admitted"}`（ADMITTED，非完成）
+- Bridge `/pocket/messages` → `pending=false`、`outcome=succeeded`，assistant text = `OPENPOCKET_A2_BRIDGE_OK`
+- Runtime `/api/session/ses_dd80f7cc2ffeCq4dxCQMxeXxim` → providerID=`opencode`、model=`seaglass-alpha-free`、variant=`default`、cost=0、outcome=succeeded
+- tokens：input=155600、output=38、reasoning=1549、cache.read=11776、cache.write=0
+- created=1795966403444、busy=1795966404465、idle=1795966453315 → 總延遲約 49.9 秒
+- Runtime 訊息：`user` → `assistant(finish=stop)` → `idle(outcome=succeeded)`；bridge 正確區分 admitted / running / succeeded。
+
+## 邊界
+
+- 這是本機 OpenCode Runtime 的真實 API 與真實免費模型，不是 fixture。
+- 模型選擇由 bridge 的嚴格零價政策從真實 catalog 決定（providerID=opencode，cost 全 0）。
+- 未使用付費模型、未規避免費額度、未修改全域設定。

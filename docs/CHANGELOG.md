@@ -24,3 +24,17 @@ No global cache cleanup, no dependencies added, no runtime bundle, no remote cha
 | `.gitignore` | 排除 repo-local 工具鏈 `.toolchain/` 與 A1 隔離工作區 `.gate-a1/`；未改全域環境。 |
 
 Go/Web/Mobile 原始碼未變動；沒有 Runtime 封包、沒有付費切換、沒有遠端操作。
+
+## Gate A2（2026-11-29）
+
+| Changed paths | Scope |
+|---|---|
+| `runtime.go` | 移除猜測 catalog schema 分支；`models()` 只接受真實 `data[]`；`create()` 送 `location.directory`／`agent`／`model{id,providerID}` 且只認 `data.id`；`Message` 補 `finish`／`error`／`outcome` 語意。 |
+| `server.go` | `/pocket/messages` 回傳真實 outcome；`/pocket/stop` 回傳 Runtime 的 `interrupted` 確認，不宣稱已停止。 |
+| `main.go` | live 模式要求 `POCKET_RUNTIME_WORKSPACE` 且必須位於目前 repo 內，避免 session 落到家目錄或其他專案。 |
+| `web/app.js` | 補最小 assistant error 顯示（真實契約欄位，無假進度）。 |
+| `a2_contract_test.go` | RED→GREEN：catalog 嚴格 schema、location、data.id、失敗 outcome/error、interrupt 確認、timeout/斷線 fixture 不重送。 |
+| 既有 `*_test.go` | fixture 的 session create 回執改為真實 `data.id` 形狀。 |
+| `docs/evidence/r2-a2-*` | 真實 API 契約回執（已遮罩憑證）、Bridge E2E、效能對照、fresh verify。 |
+
+未新增第三方依賴；未初始化 Git；未改遠端；未使用付費模型。

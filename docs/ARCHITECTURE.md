@@ -104,3 +104,62 @@ gantt
 ```
 
 A1 邊界：只釘選外部 Runtime 與驗證免費模型通道；Go 橋接仍不持有金鑰、不重造 Agent loop、不自動切換 Provider。阻斷與精確命令見 `docs/evidence/GATE-A1.md` §5。
+
+## Gate A2（2026-11-29）：真實 v2.4.2 契約閉環
+
+```mermaid
+flowchart TD
+  subgraph V1[CLI 驗證 opencode api]
+    C1[provider.list / model.list] --> C2[session.create location.directory]
+    C2 --> C3[session.prompt text]
+    C3 --> C4[experimental.session.wait]
+    C4 --> C5[session.message.list / switchModel / interrupt]
+  end
+  subgraph V2[Go Bridge 驗證]
+    B1[/pocket/send admitted/ --> B2[/pocket/messages outcome/]
+    B2 --> B3[/pocket/stop interrupted bool/]
+  end
+  subgraph V3[真實 Provider 驗證]
+    P1[opencode/seaglass-alpha-free · cost 0] --> P2[outcome=succeeded]
+    P3[opencode/deepseek-v4.1-flash-free] --> P4[429 provider.free-limit]
+  end
+  subgraph V4[Fixture 驗證 非真實故障]
+    F1[403/429/502] --> F2[disconnect/timeout/duplicate]
+  end
+  C5 --> B1
+  B1 --> P1
+  P2 --> B2
+  P4 --> B2
+  F2 --> B3
+```
+
+```mermaid
+flowchart LR
+  subgraph Before[A2 前]
+    a[猜測 catalog: direct/models wrapper] --> b[create 無 location → 家目錄]
+    b --> c[丟棄 finish/error/outcome]
+    c --> d[interrupt 只回 requested]
+  end
+  subgraph After[A2 後]
+    e[嚴格 data schema] --> f[location.directory + repo-local 檢查]
+    f --> g[Message.Finish/ErrorText/Outcome]
+    g --> h[interrupted 確認 + 最終狀態由 messages]
+  end
+  a --> e
+  d --> h
+```
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  title 里程碑與建置狀態（A2 REVIEW_PENDING）
+  section 已完成
+  A1 runtime pin :done, 2026-11-29, 1d
+  A2 contract + bridge E2E :done, 2026-11-29, 1d
+  section 待人工審核
+  Gate A2 review :milestone, 2026-11-30, 1d
+  A3 durable journal :2026-12-01, 3d
+  A4 human acceptance :milestone, 2026-12-05, 1d
+```
+
+A2 移除未符合 v2.4.2 的 catalog 相容分支；所有 session 必須綁 repo-local workspace。Provider 403/429 與 free-limit 屬真實服務狀態，不自動重送、不切付費。Permission 事件在本次 workspace 無待處理請求；未以 credential fixture 冒充實測。

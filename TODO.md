@@ -1,6 +1,6 @@
 # OpenPocket R2｜Canonical TODO
 
-狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1 已完成，Gate A 仍待 A2–A4 與人工驗收）；本地交接 gate 見 VERIFY，A1 回執見 `docs/evidence/GATE-A1.md`。
+狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2 已完成；Gate A 仍待 A3、A4 與人工驗收）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`。
 
 ## P0｜本輪可交接基線
 - [x] C01 R1 ZIP 來源、manifest 與 Git 匯入；保留 baseline commit。
@@ -13,7 +13,7 @@
 
 ## P0｜本地 Agent 下一階段（必需 A-F）
 - [x] A1 釘選並取得授權 OpenCode Runtime；記錄版本、hash、API/terms；確認免費模型可用情境、synthetic prompt、帳單/真實 model 診斷。證據：`docs/evidence/GATE-A1.md`（v2.4.2 / bin SHA256 `9b6f58a8…` / 官方來源摘錄 / 明確 `opencode/hy4-flash-free` synthetic prompt 回 `OPENPOCKET_A1_OK` / stats cost=0 且 provider+model 可追溯）+ `r2-a1-models.txt`、`r2-a1-synthetic.txt`、`r2-a1-stats.json`、`r2-a1-official-docs.md`。本機原無 Go，已於工作區 `.toolchain` 安裝官方 go1.23.2（tar SHA256 核對），fresh verify/race/cover 全過。未改全域、未付費切換。
-- [ ] A2 實際 catalog、create/switch/prompt/interrupt、HTTP 403/429、連線中斷與權限事件契約測試；依實際 schema 替換猜測相容層；無 credential fixture 充當實測。
+- [x] A2 實際 catalog、create/switch/prompt/interrupt、HTTP 403/429、連線中斷與權限事件契約測試；依實際 schema 替換猜測相容層；無 credential fixture 充當實測。證據：`docs/evidence/GATE-A2.md` + `r2-a2-contract/`（v2.4.2 真實 API 操作回執）+ `r2-a2-bridge-e2e.txt`（Bridge → 真實 Runtime，`seaglass-alpha-free`、`cost=0`、`outcome=succeeded`、assistant text `OPENPOCKET_A2_BRIDGE_OK`）+ `r2-a2-fresh-verify.txt`（test/race/cover 76.5%/vet/node/build 全過）。已移除猜測 catalog 相容層、補 `location.directory`、outcome/error 與 interrupt 確認；權限事件無待處理請求，未模擬 credential fixture 充當實測。
 - [ ] A3 durable task ID/journal、session 綁定、event cursor 或可驗證 polling、重啟/跨頁 resume，避免重送；消除 100 筆窗口失去完成事件問題；受限 Runtime workspace、工具 permission card 與實際輸出檔。
 - [ ] A4 人工驗收 A：真實單任務完成及停止、故障重啟、無重複 side effect、可見 provider/模型/用量；產出 Gate A ZIP。此 gate 阻斷後續發行。
 - [ ] B1 Android connected：JDK17、Gradle8.9、SDK35，釘選 wrapper/校驗下載，實際 debug APK，ARM64 實機 TLS、AUTH、SAF/分享/下載、生命週期與低記憶體。

@@ -1,0 +1,7 @@
+# openpocket [openpocket.test]
+./a2_contract_test.go:39:49: unknown field Location in struct literal of type Runtime
+./a2_contract_test.go:85:8: m.Finish undefined (type Message has no field or method Finish)
+./a2_contract_test.go:85:31: m.ErrorText undefined (type Message has no field or method ErrorText)
+./a2_contract_test.go:88:8: m.Finish undefined (type Message has no field or method Finish)
+FAIL	openpocket [build failed]
+FAIL

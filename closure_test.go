@@ -121,7 +121,7 @@ func TestNoAutomaticReplayAfterRateLimit(t *testing.T) {
 				case "/api/model":
 					w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
 				case "/api/session":
-					w.Write([]byte(`{"id":"ses_test"}`))
+					w.Write([]byte(`{"data":{"id":"ses_test"}}`))
 				case "/api/session/ses_test/message":
 					w.Write([]byte(`{"data":[]}`))
 				case "/api/session/ses_test/prompt":

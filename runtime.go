@@ -13,8 +13,8 @@ import (
 )
 
 type Runtime struct {
-	Base, Auth, Agent string
-	Client            *http.Client
+	Base, Auth, Agent, Location string
+	Client                      *http.Client
 }
 
 var validSession = regexp.MustCompile(`^ses[a-zA-Z0-9_-]{1,200}$`)
@@ -65,45 +65,31 @@ func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error
 	}
 	return nil
 }
+
+// v2.4.2 real catalog is {"location":{...},"data":[Model...]}; other shapes are rejected.
 func (rt Runtime) models(ctx context.Context) ([]Model, error) {
-	var raw json.RawMessage
-	if e := rt.call(ctx, "GET", "/api/model", nil, &raw); e != nil {
+	var out struct {
+		Data []Model `json:"data"`
+	}
+	if e := rt.call(ctx, "GET", "/api/model", nil, &out); e != nil {
 		return nil, e
 	}
-	var direct []Model
-	if json.Unmarshal(raw, &direct) == nil && direct != nil {
-		return direct, nil
+	if out.Data == nil {
+		return nil, errors.New("unknown catalog schema; routing stopped")
 	}
-	var wrap struct {
-		Data   json.RawMessage `json:"data"`
-		Models []Model         `json:"models"`
-	}
-	if e := json.Unmarshal(raw, &wrap); e != nil {
-		return nil, e
-	}
-	if wrap.Models != nil {
-		return wrap.Models, nil
-	}
-	if json.Unmarshal(wrap.Data, &direct) == nil && direct != nil {
-		return direct, nil
-	}
-	var nested struct {
-		Models []Model `json:"models"`
-	}
-	if json.Unmarshal(wrap.Data, &nested) == nil && nested.Models != nil {
-		return nested.Models, nil
-	}
-	return nil, errors.New("unknown catalog schema; routing stopped")
+	return out.Data, nil
 }
 func ref(m Model) map[string]string { return map[string]string{"id": m.ID, "providerID": m.Provider} }
 func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
 	var out struct {
-		ID   string `json:"id"`
 		Data struct {
 			ID string `json:"id"`
 		} `json:"data"`
 	}
-	in := map[string]any{"title": "OpenPocket"}
+	in := map[string]any{}
+	if rt.Location != "" {
+		in["location"] = map[string]string{"directory": rt.Location}
+	}
 	if len(ms) > 0 {
 		in["model"] = ref(ms[0])
 	}
@@ -113,13 +99,10 @@ func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
 	if e := rt.call(ctx, "POST", "/api/session", in, &out); e != nil {
 		return "", e
 	}
-	if out.ID == "" {
-		out.ID = out.Data.ID
-	}
-	if !validSession.MatchString(out.ID) {
+	if !validSession.MatchString(out.Data.ID) {
 		return "", errors.New("invalid runtime session response")
 	}
-	return out.ID, nil
+	return out.Data.ID, nil
 }
 func (rt Runtime) switchModel(ctx context.Context, id string, m Model) error {
 	p, e := path(id, "/model")
@@ -137,10 +120,12 @@ func (rt Runtime) prompt(ctx context.Context, id, text string) error {
 }
 
 type Message struct {
-	ID      string `json:"id"`
-	Type    string `json:"type"`
-	Text    string `json:"text"`
-	Outcome string `json:"outcome,omitempty"`
+	ID        string `json:"id"`
+	Type      string `json:"type"`
+	Text      string `json:"text"`
+	Outcome   string `json:"outcome,omitempty"`
+	Finish    string `json:"finish,omitempty"`
+	ErrorText string `json:"error,omitempty"`
 }
 
 func (rt Runtime) messages(ctx context.Context, id string) ([]Message, error) {
@@ -152,6 +137,7 @@ func (rt Runtime) messages(ctx context.Context, id string) ([]Message, error) {
 		Data []struct {
 			Message
 			Content []struct{ Type, Text string } `json:"content"`
+			Error   json.RawMessage               `json:"error"`
 		} `json:"data"`
 	}
 	if e = rt.call(ctx, "GET", p, nil, &out); e != nil {
@@ -164,6 +150,16 @@ func (rt Runtime) messages(ctx context.Context, id string) ([]Message, error) {
 	for i := len(out.Data) - 1; i >= 0; i-- {
 		x := out.Data[i]
 		m := x.Message
+		if len(x.Error) > 0 {
+			var detail struct {
+				Message string `json:"message"`
+			}
+			if json.Unmarshal(x.Error, &detail) == nil && detail.Message != "" {
+				m.ErrorText = detail.Message
+			} else {
+				m.ErrorText = strings.Trim(string(x.Error), `"`)
+			}
+		}
 		if m.Type == "assistant" {
 			for _, c := range x.Content {
 				if c.Type == "text" {

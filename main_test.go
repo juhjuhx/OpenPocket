@@ -63,7 +63,7 @@ func TestRuntimeContract(t *testing.T) {
 		case "/api/model":
 			json.NewEncoder(w).Encode(map[string]any{"data": []Model{model("big-pickle", "opencode", 0, 0)}})
 		case "/api/session":
-			json.NewEncoder(w).Encode(map[string]any{"id": "ses_test"})
+			json.NewEncoder(w).Encode(map[string]any{"data": map[string]string{"id": "ses_test"}})
 		case "/api/session/ses_test/model":
 			w.WriteHeader(204)
 		case "/api/session/ses_test/prompt":

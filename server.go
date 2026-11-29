@@ -185,7 +185,16 @@ func newHandler(rt *Runtime) http.Handler {
 				}
 			}
 		}
-		sendJSON(w, 200, map[string]any{"messages": ms, "pending": st.pending})
+		outcome := "unknown"
+		for _, m := range ms {
+			if m.Type == "idle" {
+				outcome = m.Outcome
+				if outcome == "" {
+					outcome = "unknown"
+				}
+			}
+		}
+		sendJSON(w, 200, map[string]any{"messages": ms, "pending": st.pending, "outcome": outcome})
 	})
 	mux.HandleFunc("POST /pocket/stop", func(w http.ResponseWriter, r *http.Request) {
 		if typ, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || typ != "application/json" {
@@ -208,16 +217,20 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		defer st.mu.Unlock()
 		p, e := path(in.Session, "/interrupt")
+		var ack struct {
+			Interrupted bool `json:"interrupted"`
+		}
 		if e == nil {
 			ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 			defer cancel()
-			e = rt.call(ctx, "POST", p, map[string]any{}, nil)
+			e = rt.call(ctx, "POST", p, map[string]any{}, &ack)
 		}
 		if e != nil {
 			fail(w, 502, e.Error())
 			return
 		}
-		sendJSON(w, 200, map[string]string{"state": "interrupt requested"})
+		// acknowledged interrupt is not a confirmed stop; final state comes from messages.
+		sendJSON(w, 200, map[string]any{"state": "interrupt requested", "interrupted": ack.Interrupted})
 	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")

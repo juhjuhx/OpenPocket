@@ -85,7 +85,7 @@ func TestR1SendPollStop(t *testing.T) {
 			var x struct{ Model struct{ ID string } }
 			json.NewDecoder(r.Body).Decode(&x)
 			selected = x.Model.ID
-			w.Write([]byte(`{"id":"ses_fixture"}`))
+			w.Write([]byte(`{"data":{"id":"ses_fixture"}}`))
 		case "/api/session/ses_fixture/message":
 			if sent {
 				w.Write([]byte(`{"data":[{"id":"msg_3","type":"idle","outcome":"succeeded"},{"id":"msg_2","type":"assistant","content":[{"type":"text","text":"output"}]},{"id":"msg_1","type":"user","text":"task"}]}`))

@@ -72,3 +72,14 @@ dist/openpocket SHA256: 945628201c4e1ee412407385d0dccea240392ac088d8a2b113d0b8d7
 Gate A1 runtime: opencode v2.4.2, binary SHA256 9b6f58a81c3f151496f7001fd355020e9e92e9b89681fade4c6f100e09bc8e2e
 Gate A1 synthetic: opencode run --standalone --agent plan --model opencode/hy4-flash-free -> "OPENPOCKET_A1_OK"; stats cost=0, providerID=opencode, model=hy4-flash-free.
 Full A1 receipt: docs/evidence/GATE-A1.md. No paid model, no credentials printed, no global env change.
+
+--- Gate A2 fresh verify (macOS 15.8.1 arm64, Go 1.23.2, 2026-11-29) ---
+go test -count=1 ./... -> exit 0
+go test -count=1 -race ./... -> exit 0
+go test -count=1 -cover ./... -> exit 0, coverage: 76.5% of statements
+go vet ./... -> exit 0; node --check web/app.js -> exit 0; go build -trimpath -> exit 0
+Full output: docs/evidence/r2-a2-fresh-verify.txt
+Real contract: docs/evidence/r2-a2-contract/ (CLI opencode api transcripts, credentials redacted)
+Real bridge E2E: docs/evidence/r2-a2-bridge-e2e.txt (session ses_dd80f7cc2ffeCq4dxCQMxeXxim, providerID=opencode, model=seaglass-alpha-free, cost=0, outcome=succeeded, text OPENPOCKET_A2_BRIDGE_OK)
+Perf note: docs/evidence/r2-a2-perf.txt (TTFT approx 11s, bridge RSS ~7-11 MB, cache-read accounting; no Rust, no new daemon)
+Error fixtures (403/429/502/disconnect/timeout/duplicate) are labeled fixture, not real provider failures.

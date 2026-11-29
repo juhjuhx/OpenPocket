@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -23,7 +25,20 @@ func main() {
 		if os.Getenv("POCKET_ENABLE_LIVE") != "yes" || os.Getenv("POCKET_RUNTIME_AGENT") == "" {
 			log.Fatal("live mode requires explicit opt-in and preconfigured restricted agent")
 		}
-		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+		workspace := os.Getenv("POCKET_RUNTIME_WORKSPACE")
+		if abs, e := filepath.Abs(workspace); workspace == "" || e != nil {
+			log.Fatal("live mode requires a repo-local workspace via POCKET_RUNTIME_WORKSPACE")
+		} else {
+			cwd, e := os.Getwd()
+			if e != nil || (abs != cwd && !strings.HasPrefix(abs, cwd+string(os.PathSeparator))) {
+				log.Fatal("runtime workspace must be inside the current repo, not the home directory or another project")
+			}
+			if st, e := os.Stat(abs); e != nil || !st.IsDir() {
+				log.Fatal("runtime workspace must exist and be a directory")
+			}
+			workspace = abs
+		}
+		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Location: workspace, Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	}
 	if origin := os.Getenv("POCKET_PRIVATE_ORIGIN"); origin != "" {
 		password := os.Getenv("POCKET_PRIVATE_PASSWORD")

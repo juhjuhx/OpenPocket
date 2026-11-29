@@ -1,0 +1,26 @@
+# Gate A2 — Fast-Anything 方法：少量真實對照 (2026-11-29 23:34:59 CST)
+
+== 方法 ==
+同一 OpenCode v2.4.2 standalone Runtime、同一 repo-local workspace、agent=plan、Bridge zero-price 路由。
+以 2 秒輪詢 /pocket/messages 記錄首次出現 assistant 文字（TTFT 近似）與 pending=false；
+以 ps 取 Bridge 常駐 RSS/%CPU 樣本。不停用任何安全規則或工具描述。
+
+send: {"session":"ses_dd80e056affeNaTgFZPWH2AJRX","state":"admitted"}
+t+0s pending=True text='' outcome=unknown bridge_rss_kb_cpu=11040 2.5
+t+2s pending=True text='' outcome=unknown bridge_rss_kb_cpu=9920 0.0
+t+4s pending=True text='' outcome=unknown bridge_rss_kb_cpu=9920 0.0
+t+6s pending=True text='' outcome=unknown bridge_rss_kb_cpu=9920 0.0
+t+8s pending=True text='' outcome=unknown bridge_rss_kb_cpu=7344 0.1
+t+11s pending=False text='OPENPOCKET_A2_PERF_OK' outcome=succeeded bridge_rss_kb_cpu=7696 0.0
+
+TTFT_approx=11s text=OPENPOCKET_A2_PERF_OK
+TOTAL_poll=11s
+== runtime session stats ==
+model= {'id': 'seaglass-alpha-free', 'providerID': 'opencode', 'variant': 'default'} cost= 0 tokens= {'input': 274, 'output': 13, 'reasoning': 112, 'cache': {'read': 157184, 'write': 0}}
+total_ms= 9886 ttft_note=bridge polls every 2s; not streaming-level
+
+== 口徑限制 ==
+- input token 包含 Runtime 注入的 instructions、skills/tool descriptions 與 session context；Bridge 無法由公開 API 拆分各項，需 Runtime 內部統計（ blocker ）。
+- prompt caching 口徑：首次 input=101582~155600；同 workspace 後續 input=274、cache.read=157184（快取命中），不可解讀為模型變快。
+- 非 A/A 同模型對照；無合成函式倍率宣稱。
+- 無實測 Bridge 熱點；不引入 Rust、不建立額外常駐服務。

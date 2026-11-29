@@ -164,6 +164,7 @@ async function poll() { if (!session || !busy)
     let j = await api('messages?session=' + encodeURIComponent(session));
     pollFailures = 0;
     convs[active].messages = j.messages.filter(x => x.type === 'user' || x.type === 'assistant').filter(x => x.text);
+    for (const x of j.messages) if (x.type === 'assistant' && x.error) convs[active].messages.push({ type: 'notice', text: 'Runtime 錯誤：' + x.error });
     const last = j.messages.at(-1);
     current().state = j.pending ? 'running' : last?.outcome === 'succeeded' ? 'done' : last?.outcome === 'interrupted' ? 'interrupted' : 'failed';
     if (!j.pending && last?.type === 'idle' && last.outcome !== 'succeeded')
