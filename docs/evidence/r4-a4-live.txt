@@ -1,0 +1,9 @@
+# A4 real runtime acceptance (bounded, free model)
+
+turn1: admission=msg_a3_b30be549bd18a31877c68f303b74c5cf cost=0 provider=opencode model=seaglass-alpha-free tokens={'input': 255, 'output': 10, 'reasoning': 44, 'cache': {'read': 157184, 'write': 0}} outcome=succeeded text=['OPENPOCKET_A4_OK']
+turn2: admission=msg_a3_8754b39f976de5cf79dc8aa93ed6260f outcome=succeeded tasks=[{"taskID": "a4-turn2-1796008352", "requestID": "a4-turn2-1796008352", "session": "ses_dd58f576fffeurBZ53MnLVq8Rx", "turn": 2, "turns": 2, "state": "succeeded", "outcome": "succeeded", "admissionID": "msg_a3_8754b39f976de5cf79dc8aa93ed6260f", "providerID": "opencode", "modelID": "seaglass-alpha-free", "createdAt": "2026-11-30T03:12:42.78975Z", "updatedAt": "2026-11-30T03:12:47.925801Z", "awaitingPermission": false}, {"taskID": "a4-turn1-1796008352", "requestID": "a4-turn1-1796008352", "session": "ses_dd58f576fffeurBZ53MnLVq8Rx", "turn": 1, "turns": 1, "state": "succeeded", "outcome": "succeeded", "admissionID": "msg_a3_b30be549bd18a31877c68f303b74c5cf", "providerID": "opencode", "modelID": "seaglass-alpha-free", "createdAt": "2026-11-30T03:12:35.922071Z", "updatedAt": "2026-11-30T03:12:42.776667Z", "awaitingPermission": false}]
+after bridge restart: send=200 outcome=succeeded turns=3
+artifact: file_created=False admission=msg_a3_286efe30496126e2a47a78a130664c63
+interrupt: ack={"interrupted": true, "requestID": "a4-interrupt-1796008352", "state": "stop requested"} terminal=interrupted
+policy: 429 no automatic paid switch is enforced by router.go zero-price gate (fixture tests); live 429 not triggered in this bounded run
+artifact (targeted follow-up, agent=build, verified free model): file_created=True, admission=msg_a3_830cbb50030f216aed5cbdb5de77a3d9; with agent=plan the same prompt produced no file (read-only agent), so no duplicate side effect was claimed

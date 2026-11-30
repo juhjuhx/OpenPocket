@@ -1,0 +1,13 @@
+# Gate A4 RED (2026-11-30 11:17:16 CST)
+# A4 RED (2026-11-30 11:07:17 CST)
+=== RUN   TestPermissionEndpointsRequireRegisteredSession
+    a4_test.go:61: foreign session permission list = 200
+--- FAIL: TestPermissionEndpointsRequireRegisteredSession (0.04s)
+=== RUN   TestRequestIDAtomicityUnderConcurrency
+--- PASS: TestRequestIDAtomicityUnderConcurrency (0.04s)
+=== RUN   TestRejectedSendLeavesNoPreparedRequest
+--- PASS: TestRejectedSendLeavesNoPreparedRequest (0.03s)
+FAIL
+FAIL	openpocket	0.664s
+FAIL
+rc=1

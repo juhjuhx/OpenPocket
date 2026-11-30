@@ -74,8 +74,8 @@ function render() { let c = content(); if (page === 'chat') {
                     const rowEl = el('div', undefined, 'list-row');
                     rowEl.append(el('div', (p.action || '動作') + ' · ' + ((p.resources || []).join(', ') || p.id || ''), 'item'));
                     const act = el('div', undefined, 'actions');
-                    act.append(button('核准', async () => { await api('permission/reply', { session: current().session, requestID: p.id, decision: 'approve' }); current().state = 'running'; render(); }, 'outline'));
-                    act.append(button('拒絕', async () => { await api('permission/reply', { session: current().session, requestID: p.id, decision: 'deny' }); current().state = 'running'; render(); }));
+                    act.append(button('核准', () => replyPermission(current(), p, 'approve'), 'outline'));
+                    act.append(button('拒絕', () => replyPermission(current(), p, 'deny'), 'outline'));
                     rowEl.append(act); c.append(rowEl);
                 }
             }).catch(() => {});
@@ -185,6 +185,12 @@ async function resumeTask(cv) { if (!cv.session) return cv; try {
     for (const x of j.messages) if (x.type === 'assistant' && x.error) cv.messages.push({ type: 'notice', text: 'Runtime 錯誤：' + x.error });
     applyState(cv, j);
 } catch (e) { cv.state = 'unknown'; cv.messages.push({ type: 'notice', text: '對帳失敗：' + e.message + '。未重送任務。' }); } return cv; }
+async function replyPermission(cv, p, decision) { const sid = cv.session; try {
+    const r = await api('permission/reply', { session: sid, requestID: p.id, decision });
+    cv.state = r.state === 'succeeded' ? 'done' : (r.state || cv.state);
+    await resumeTask(cv);
+} catch (e) { cv.state = 'unknown'; cv.messages.push({ type: 'notice', text: '權限回覆結果待確認：' + e.message + '。未重送任務。' }); }
+if (page === 'chat' || page === 'tasks') render(); }
 async function poll() { if (!session || !busy)
     return; try {
     let j = await api('messages?session=' + encodeURIComponent(session));

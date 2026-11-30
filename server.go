@@ -141,6 +141,29 @@ func newHandler(rt *Runtime) http.Handler {
 			req.State == TaskAdmitted || req.State == TaskRunning || req.State == TaskAwaitingPermission || req.State == TaskStopRequested)
 	}
 
+	// permissionSessionRegistered is the ownership gate: permission routes only
+	// accept sessions that OpenPocket itself registered in the journal, at the
+	// expected workspace.
+	permissionSessionRegistered := func(sid string) bool {
+		if store == nil || store.Broken() != nil {
+			return false
+		}
+		snap := store.snapshot()
+		reqID := activeRequestForSession(snap, sid)
+		req := snap.Requests[reqID]
+		if req == nil || req.SessionID != sid {
+			return false
+		}
+		task := snap.Tasks[req.TaskID]
+		if task == nil {
+			return false
+		}
+		if rt != nil && task.Workspace != "" && task.Workspace != rt.Location {
+			return false
+		}
+		return true
+	}
+
 	pendingPerms := func(ctx context.Context, sid string) ([]map[string]any, error) {
 		p, e := path(sid, "/permission")
 		if e != nil {
@@ -345,8 +368,19 @@ func newHandler(rt *Runtime) http.Handler {
 			defer func() { mu.Lock(); creating--; mu.Unlock() }()
 		}
 		// Reserve the new request only after the session has been resolved and
-		// accepted. Any later failure explicitly terminates this request.
+		// accepted. Uniqueness and payload conflicts are checked INSIDE the same
+		// journal transaction so concurrent submissions cannot double-reserve.
+		var existing Request
+		var hasExisting bool
 		e := store.update(func(j *Journal) error {
+			if old := j.Requests[reqID]; old != nil {
+				if old.PayloadHash != "" && old.PayloadHash != hash {
+					return errors.New("clientRequestID reused for a different payload")
+				}
+				existing = *old // deep copy: never retain a pointer into the live journal
+				hasExisting = true
+				return nil
+			}
 			if in.Session != "" {
 				if activeID := activeRequestForSession(*j, in.Session); activeID != "" && activeID != reqID {
 					if active := j.Requests[activeID]; active != nil && !active.Terminal {
@@ -375,11 +409,15 @@ func newHandler(rt *Runtime) http.Handler {
 			return nil
 		})
 		if e != nil {
-			if strings.Contains(e.Error(), "unresolved") {
+			if strings.Contains(e.Error(), "different payload") || strings.Contains(e.Error(), "unresolved") {
 				fail(w, 409, e.Error())
 			} else {
 				fail(w, 503, "task intent not persisted; nothing submitted: "+e.Error())
 			}
+			return
+		}
+		if hasExisting {
+			sendJSON(w, 200, map[string]any{"taskID": existing.TaskID, "requestID": existing.RequestID, "session": existing.SessionID, "turn": existing.Turn, "admission": existing.AdmissionID, "delivery": existing.Delivery, "state": existing.State, "reused": true})
 			return
 		}
 		ms, e := rt.models(ctx)
@@ -720,6 +758,10 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		id := r.URL.Query().Get("session")
+		if !permissionSessionRegistered(id) {
+			fail(w, 404, "session is not registered in this OpenPocket journal")
+			return
+		}
 		p, e := path(id, "/permission")
 		if e != nil {
 			fail(w, 400, e.Error())
@@ -768,6 +810,10 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		if !validClientRequestID.MatchString(in.RequestID) {
 			fail(w, 400, "invalid requestID")
+			return
+		}
+		if !permissionSessionRegistered(in.Session) {
+			fail(w, 404, "session is not registered in this OpenPocket journal")
 			return
 		}
 		p, e := path(in.Session, "/permission/"+in.RequestID+"/reply")

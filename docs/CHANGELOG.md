@@ -93,3 +93,15 @@ Permission/form 真雙向仍 BLOCKED；NOT RUN：Fast-Anything / OpenCodeReview�
 | `docs/evidence/GATE-A3-FINAL.md`、`r3-a3-final-*` | 最終回執、RED/GREEN、fresh verify；長週期基線重跑。 |
 
 Journal v2 schema 未變；未加 SQLite／第三方依賴；Permission 真雙向仍 BLOCKED。
+
+## Gate A4（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `server.go` | permission list/reply 加入 Journal Session + workspace ownership gate；Request ID 唯一性與 payload conflict 移入 `store.update` 交易並以 value copy 避免 pointer race。 |
+| `web/app.js` | `replyPermission` 使用 reply 回傳狀態＋既有 resume/messages 對帳，移除硬寫 running。 |
+| `a4_test.go` | 三項 Reviewer 反例 RED→GREEN（foreign session、24 並行相同 reqID、拒絕後無 prepared）。 |
+| `a3_permission_test.go` | 補上 owned session 種子與 message fixture，配合所有權檢查。 |
+| `docs/evidence/GATE-A4.md`、`r4-a4-*` | A4 回執、RED/GREEN、fresh verify、真實 runtime 驗收與 cross-build 狀態。 |
+
+五平台 cross-build 成功（darwin/arm64 實際執行，其餘 NOT RUN）；Permission 真雙向仍 BLOCKED，交 Owner 裁決。

@@ -335,3 +335,19 @@ flowchart TD
 ```
 
 Send 順序調整為「冪等 → 解析／鎖定既有 Session → 檢查 pending → reserve → 副作用」；reservation 後任何失敗皆明確轉 `failed`/`unknown`。`repairDanglingPrepared` 標記舊 prepared 為 failed，不重送。Permission pending 納入 messages/resume 對帳，reply 綁定 Session 與指定 request。Journal v2 schema 未改變。
+
+## Gate A4：Release Baseline
+
+```mermaid
+flowchart TD
+  P[permission list/reply] --> OWN[Journal Session + workspace ownership gate]
+  OWN -->|foreign| R404[404]
+  OWN -->|owned| API[v2.4.2 once/reject]
+  API --> REC[reconcile -> 真實終態]
+  S[send] --> L[lock session]
+  L --> TX[journal transaction: reqID + payload]
+  TX -->|existing| IDEM[reused=true]
+  TX -->|new| EXEC[promptWithID]
+```
+
+Permission ownership 與 Request ID 唯一性都在 Journal 交易／所有權檢查內完成；UI 不再硬寫 running，改走既有 resume/messages。五平台 cross-build 成功，實際執行僅 darwin/arm64；其餘標 NOT RUN。Journal v2 未變、無新增依賴。

@@ -1,0 +1,217 @@
+# Gate A4 fresh verify (2026-11-30 11:16:36 CST)
+go: go version go1.23.2 darwin/arm64
+node: v26.13.1
+== go test -count=1 -v ./... ==
+=== RUN   TestZeroPriceRequiresBothCacheFields
+=== RUN   TestZeroPriceRequiresBothCacheFields/cache_read_only
+=== RUN   TestZeroPriceRequiresBothCacheFields/cache_write_only
+=== RUN   TestZeroPriceRequiresBothCacheFields/cache_null
+=== RUN   TestZeroPriceRequiresBothCacheFields/input_null
+=== RUN   TestZeroPriceRequiresBothCacheFields/output_null
+=== RUN   TestZeroPriceRequiresBothCacheFields/nonzero
+--- PASS: TestZeroPriceRequiresBothCacheFields (0.00s)
+    --- PASS: TestZeroPriceRequiresBothCacheFields/cache_read_only (0.00s)
+    --- PASS: TestZeroPriceRequiresBothCacheFields/cache_write_only (0.00s)
+    --- PASS: TestZeroPriceRequiresBothCacheFields/cache_null (0.00s)
+    --- PASS: TestZeroPriceRequiresBothCacheFields/input_null (0.00s)
+    --- PASS: TestZeroPriceRequiresBothCacheFields/output_null (0.00s)
+    --- PASS: TestZeroPriceRequiresBothCacheFields/nonzero (0.00s)
+=== RUN   TestBridgeRejectsIncompleteCachePriceOverHTTP
+--- PASS: TestBridgeRejectsIncompleteCachePriceOverHTTP (0.03s)
+=== RUN   TestWorkspaceCanonicalizationRejectsSymlinkEscape
+--- PASS: TestWorkspaceCanonicalizationRejectsSymlinkEscape (0.00s)
+=== RUN   TestPromptAdmissionRejectsInvalidResponses
+=== RUN   TestPromptAdmissionRejectsInvalidResponses/missing_id
+=== RUN   TestPromptAdmissionRejectsInvalidResponses/wrong_session
+=== RUN   TestPromptAdmissionRejectsInvalidResponses/empty
+=== RUN   TestPromptAdmissionRejectsInvalidResponses/empty_object
+--- PASS: TestPromptAdmissionRejectsInvalidResponses (0.00s)
+    --- PASS: TestPromptAdmissionRejectsInvalidResponses/missing_id (0.00s)
+    --- PASS: TestPromptAdmissionRejectsInvalidResponses/wrong_session (0.00s)
+    --- PASS: TestPromptAdmissionRejectsInvalidResponses/empty (0.00s)
+    --- PASS: TestPromptAdmissionRejectsInvalidResponses/empty_object (0.00s)
+=== RUN   TestPromptAdmissionKeepsRealIdentity
+--- PASS: TestPromptAdmissionKeepsRealIdentity (0.00s)
+=== RUN   TestInterruptAckMustContainBoolean
+=== RUN   TestInterruptAckMustContainBoolean/missing
+=== RUN   TestInterruptAckMustContainBoolean/string
+--- PASS: TestInterruptAckMustContainBoolean (0.10s)
+    --- PASS: TestInterruptAckMustContainBoolean/missing (0.05s)
+    --- PASS: TestInterruptAckMustContainBoolean/string (0.05s)
+=== RUN   TestModelsRejectBareArrayAndModelsWrapper
+=== RUN   TestModelsRejectBareArrayAndModelsWrapper/models_wrap
+=== RUN   TestModelsRejectBareArrayAndModelsWrapper/bare_array
+--- PASS: TestModelsRejectBareArrayAndModelsWrapper (0.00s)
+    --- PASS: TestModelsRejectBareArrayAndModelsWrapper/models_wrap (0.00s)
+    --- PASS: TestModelsRejectBareArrayAndModelsWrapper/bare_array (0.00s)
+=== RUN   TestCreateSendsRepoLocalLocationAndUsesDataID
+--- PASS: TestCreateSendsRepoLocalLocationAndUsesDataID (0.00s)
+=== RUN   TestCreateRejectsDirectIDWithoutData
+--- PASS: TestCreateRejectsDirectIDWithoutData (0.00s)
+=== RUN   TestMessagesSurfaceFailureOutcomeAndAssistantError
+--- PASS: TestMessagesSurfaceFailureOutcomeAndAssistantError (0.00s)
+=== RUN   TestBridgeReportsInterruptConfirmedNotStopped
+--- PASS: TestBridgeReportsInterruptConfirmedNotStopped (0.05s)
+=== RUN   TestRuntimeTimeoutIsExplicitAndNotRetried
+--- PASS: TestRuntimeTimeoutIsExplicitAndNotRetried (0.40s)
+=== RUN   TestBridgeDisconnectDoesNotCreateSession
+--- PASS: TestBridgeDisconnectDoesNotCreateSession (0.04s)
+=== RUN   TestBridgeMessagesExposeOutcome
+--- PASS: TestBridgeMessagesExposeOutcome (0.00s)
+=== RUN   TestMultiTurnTaskUsesDistinctRequestIDs
+--- PASS: TestMultiTurnTaskUsesDistinctRequestIDs (0.14s)
+=== RUN   TestActiveTurnIsExplicitNotMapOrder
+--- PASS: TestActiveTurnIsExplicitNotMapOrder (0.01s)
+=== RUN   TestV1JournalMigratesWithoutLoss
+--- PASS: TestV1JournalMigratesWithoutLoss (0.01s)
+=== RUN   TestAdmissionRecoveryAfterPrompt502
+--- PASS: TestAdmissionRecoveryAfterPrompt502 (0.07s)
+=== RUN   TestTerminalStateDoesNotRegressOnShortPage
+--- PASS: TestTerminalStateDoesNotRegressOnShortPage (0.06s)
+=== RUN   TestUnknownActiveRequestBlocksNewSubmission
+--- PASS: TestUnknownActiveRequestBlocksNewSubmission (0.02s)
+=== RUN   TestSaveJournalRenameSyncFailureKeepsMemoryConsistent
+--- PASS: TestSaveJournalRenameSyncFailureKeepsMemoryConsistent (0.01s)
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/empty_delivery
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/missing_sessionID
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/empty_sessionID
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/wrong_sessionID
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/missing_delivery
+--- PASS: TestPromptAdmissionRequiresCompleteIdentity (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/empty_delivery (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/missing_sessionID (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/empty_sessionID (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/wrong_sessionID (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/missing_delivery (0.00s)
+=== RUN   TestCreateRejectsMismatchedRuntimeLocation
+--- PASS: TestCreateRejectsMismatchedRuntimeLocation (0.00s)
+=== RUN   TestCreateAcceptsMatchingRuntimeLocation
+--- PASS: TestCreateAcceptsMatchingRuntimeLocation (0.00s)
+=== RUN   TestSessionGetRejectsMismatchedRuntimeLocation
+--- PASS: TestSessionGetRejectsMismatchedRuntimeLocation (0.00s)
+=== RUN   TestRepoRootRequiresExplicitCanonicalEnv
+--- PASS: TestRepoRootRequiresExplicitCanonicalEnv (0.00s)
+=== RUN   TestResumeVerifiesRuntimeLocation
+--- PASS: TestResumeVerifiesRuntimeLocation (0.09s)
+=== RUN   TestTasksEndpointExposesAwaitingPermission
+--- PASS: TestTasksEndpointExposesAwaitingPermission (0.07s)
+=== RUN   TestClientRequestIDGeneratedWhenAbsent
+--- PASS: TestClientRequestIDGeneratedWhenAbsent (0.18s)
+=== RUN   TestFinalRestartAfterSucceededAllowsNextTurn
+--- PASS: TestFinalRestartAfterSucceededAllowsNextTurn (0.40s)
+=== RUN   TestFinalResumeAfter502ThenNextTurn
+--- PASS: TestFinalResumeAfter502ThenNextTurn (0.23s)
+=== RUN   TestFinalPendingPermissionEntersAwaitingAndResolves
+--- PASS: TestFinalPendingPermissionEntersAwaitingAndResolves (0.15s)
+=== RUN   TestRuntimePromptSendsCallerSuppliedID
+--- PASS: TestRuntimePromptSendsCallerSuppliedID (0.00s)
+=== RUN   TestBridgePassesDeterministicRuntimePromptID
+--- PASS: TestBridgePassesDeterministicRuntimePromptID (0.05s)
+=== RUN   TestPromptFailureAfterCreateStaysUnknownWithoutResend
+--- PASS: TestPromptFailureAfterCreateStaysUnknownWithoutResend (0.05s)
+=== RUN   TestPaginationBeyond100KeepsAdmissionIdentity
+--- PASS: TestPaginationBeyond100KeepsAdmissionIdentity (0.05s)
+=== RUN   TestStopTerminalConfirmation
+--- PASS: TestStopTerminalConfirmation (0.06s)
+=== RUN   TestParallelTasksPersistIndependently
+--- PASS: TestParallelTasksPersistIndependently (0.25s)
+=== RUN   TestPermissionListAndReplyAreForwarded
+--- PASS: TestPermissionListAndReplyAreForwarded (0.03s)
+=== RUN   TestSubmitIsIdempotentByClientRequestID
+--- PASS: TestSubmitIsIdempotentByClientRequestID (0.04s)
+=== RUN   TestClientRequestIDReuseWithDifferentPayloadRejected
+--- PASS: TestClientRequestIDReuseWithDifferentPayloadRejected (0.04s)
+=== RUN   TestTaskIntentPersistedBeforeCreate
+--- PASS: TestTaskIntentPersistedBeforeCreate (0.04s)
+=== RUN   TestRestartReloadsTaskAndMessages
+--- PASS: TestRestartReloadsTaskAndMessages (0.05s)
+=== RUN   TestPersistenceFailureDoesNotClaimAdmitted
+2026/11/30 11:16:41 OpenPocket journal unavailable: open /var/folders/jq/mcbqz2gj0wsgsgstpxjn4zwm0000gn/T/TestPersistenceFailureDoesNotClaimAdmitted4159556177/001/not-a-dir/journal.json: not a directory
+--- PASS: TestPersistenceFailureDoesNotClaimAdmitted (0.00s)
+=== RUN   TestCorruptJournalIsExplicit
+2026/11/30 11:16:41 OpenPocket journal unavailable: corrupt journal: unexpected end of JSON input
+--- PASS: TestCorruptJournalIsExplicit (0.00s)
+=== RUN   TestReconcileUsesAdmissionCorrelatedIdle
+--- PASS: TestReconcileUsesAdmissionCorrelatedIdle (0.05s)
+=== RUN   TestStopPersistsStopRequestedBeforeInterrupt
+--- PASS: TestStopPersistsStopRequestedBeforeInterrupt (0.06s)
+=== RUN   TestPermissionEndpointsRequireRegisteredSession
+--- PASS: TestPermissionEndpointsRequireRegisteredSession (0.04s)
+=== RUN   TestRequestIDAtomicityUnderConcurrency
+--- PASS: TestRequestIDAtomicityUnderConcurrency (0.07s)
+=== RUN   TestRejectedSendLeavesNoPreparedRequest
+--- PASS: TestRejectedSendLeavesNoPreparedRequest (0.03s)
+=== RUN   TestRejectTrailingRuntimeJSON
+--- PASS: TestRejectTrailingRuntimeJSON (0.00s)
+=== RUN   TestRejectTrailingPromptJSON
+--- PASS: TestRejectTrailingPromptJSON (0.01s)
+=== RUN   TestStatusDoesNotWaitForSlowRuntime
+--- PASS: TestStatusDoesNotWaitForSlowRuntime (0.03s)
+=== RUN   TestRouteEquivalence
+--- PASS: TestRouteEquivalence (0.00s)
+=== RUN   TestRuntimeResponseLimit
+--- PASS: TestRuntimeResponseLimit (0.01s)
+=== RUN   TestNoAutomaticReplayAfterRateLimit
+=== RUN   TestNoAutomaticReplayAfterRateLimit/Forbidden
+=== RUN   TestNoAutomaticReplayAfterRateLimit/Too_Many_Requests
+=== RUN   TestNoAutomaticReplayAfterRateLimit/Bad_Gateway
+--- PASS: TestNoAutomaticReplayAfterRateLimit (0.12s)
+    --- PASS: TestNoAutomaticReplayAfterRateLimit/Forbidden (0.04s)
+    --- PASS: TestNoAutomaticReplayAfterRateLimit/Too_Many_Requests (0.04s)
+    --- PASS: TestNoAutomaticReplayAfterRateLimit/Bad_Gateway (0.04s)
+=== RUN   TestJournalAtomicReplaceAndReload
+--- PASS: TestJournalAtomicReplaceAndReload (0.01s)
+=== RUN   TestJournalCorruptIsExplicitNotReset
+--- PASS: TestJournalCorruptIsExplicitNotReset (0.00s)
+=== RUN   TestJournalMutateRollsBackOnSaveFailure
+--- PASS: TestJournalMutateRollsBackOnSaveFailure (0.01s)
+=== RUN   TestRouter
+--- PASS: TestRouter (0.00s)
+=== RUN   TestRouterStickyAndCooldown
+--- PASS: TestRouterStickyAndCooldown (0.00s)
+=== RUN   TestCacheCost
+--- PASS: TestCacheCost (0.00s)
+=== RUN   TestRuntimeContract
+--- PASS: TestRuntimeContract (0.00s)
+=== RUN   TestInvalidSession
+--- PASS: TestInvalidSession (0.00s)
+=== RUN   TestDemoNoRuntime
+--- PASS: TestDemoNoRuntime (0.00s)
+=== RUN   TestTaskAwareRoute
+--- PASS: TestTaskAwareRoute (0.00s)
+=== RUN   TestExplicitWorkCapability
+--- PASS: TestExplicitWorkCapability (0.00s)
+=== RUN   TestUnknownIntent
+--- PASS: TestUnknownIntent (0.00s)
+=== RUN   TestPrivateRemoteGate
+--- PASS: TestPrivateRemoteGate (0.00s)
+=== RUN   TestNoCrossSiteLocal
+--- PASS: TestNoCrossSiteLocal (0.00s)
+=== RUN   TestR1SendPollStop
+--- PASS: TestR1SendPollStop (0.06s)
+=== RUN   TestReconcileIgnoresPriorIdleOutcome
+--- PASS: TestReconcileIgnoresPriorIdleOutcome (0.00s)
+=== RUN   TestReconcileWithoutAdmissionStaysUnknown
+--- PASS: TestReconcileWithoutAdmissionStaysUnknown (0.00s)
+=== RUN   TestReconcileAdmissionAbsentStaysUnknown
+--- PASS: TestReconcileAdmissionAbsentStaysUnknown (0.00s)
+=== RUN   TestReconcileWaitsForIdleAfterAdmission
+--- PASS: TestReconcileWaitsForIdleAfterAdmission (0.00s)
+=== RUN   TestMessagesThroughFollowsRealCursorShape
+--- PASS: TestMessagesThroughFollowsRealCursorShape (0.00s)
+PASS
+ok  	openpocket	3.601s
+rc=0
+== go test -race -count=1 ./... ==
+ok  	openpocket	3.843s
+rc=0
+== go test -cover -count=1 ./... ==
+ok  	openpocket	2.548s	coverage: 73.8% of statements
+rc=0
+== go vet ./... ==
+rc=0
+== node --check web/app.js ==
+rc=0
+== build darwin/arm64 ==
+rc=0

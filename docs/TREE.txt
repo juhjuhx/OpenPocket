@@ -15,6 +15,7 @@ OpenPocket/
   a3_matrix_test.go
   a3_permission_test.go
   a3_server_test.go
+  a4_test.go
   closure_test.go
   docs/ARCHITECTURE.md
   docs/CHANGELOG.md
@@ -28,6 +29,7 @@ OpenPocket/
   docs/evidence/GATE-A3-CLOSURE.md
   docs/evidence/GATE-A3-FINAL.md
   docs/evidence/GATE-A3.md
+  docs/evidence/GATE-A4.md
   docs/evidence/VERIFY.txt
   docs/evidence/r1-bench.txt
   docs/evidence/r1-cpu.txt
@@ -78,6 +80,10 @@ OpenPocket/
   docs/evidence/r3-a3-permission-probe.txt
   docs/evidence/r3-a3-red.txt
   docs/evidence/r3-a3-synthetic.txt
+  docs/evidence/r4-a4-fresh-verify.txt
+  docs/evidence/r4-a4-green.txt
+  docs/evidence/r4-a4-live.txt
+  docs/evidence/r4-a4-red.txt
   docs/evidence/red.txt
   go.mod
   journal.go
