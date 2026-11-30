@@ -1,6 +1,6 @@
 # OpenPocket R2｜Canonical TODO
 
-狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中；`[!]` 有阻斷且已明確標記。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2、A2.1、A3、A3 closure、A3 final closure、A4、B1 已完成；Gate A 正式發行仍 BLOCKED，Gate B1 待人工驗收）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`、`docs/evidence/GATE-A2.1.md`、`docs/evidence/GATE-A3.md`、`docs/evidence/GATE-A3-CLOSURE.md`、`docs/evidence/GATE-A3-FINAL.md`、`docs/evidence/GATE-A4.md`、`docs/evidence/GATE-B1.md`。
+狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中；`[!]` 有阻斷且已明確標記。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2、A2.1、A3、A3 closure、A3 final closure、A4、B1、R02-P0 已完成；Gate A 正式發行仍 BLOCKED，Gate B1 待人工驗收，B0 真機 BLOCKED）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`、`docs/evidence/GATE-A2.1.md`、`docs/evidence/GATE-A3.md`、`docs/evidence/GATE-A3-CLOSURE.md`、`docs/evidence/GATE-A3-FINAL.md`、`docs/evidence/GATE-A4.md`、`docs/evidence/GATE-B1.md`。
 
 ## P0｜本輪可交接基線
 - [x] C01 R1 ZIP 來源、manifest 與 Git 匯入；保留 baseline commit。
@@ -36,6 +36,13 @@
 - [ ] F1 Fast-Anything 上游實際 scan/profile（已核可的固定版本）；真機 CPU/RSS/FD/電量/UI 長列表；目標比較需同硬體與工具鏈。沒有明確熱點保留 Go。
 - [ ] F2 Alibaba `ocr scan` 或核可的獨立 review（需授權模型端點，禁止私有碼未授權 egress）；完整檔案清單、精確行號、嚴重度與複核；不以零 findings 代替測試。
 - [ ] F3 release candidate：fresh test/race/vet/build/真實 browser transport、mobile/device gates、release manifests、SBOM/licenses、二進位、ZIP、回滾、獨立審查。人工確認發行許可。Gate F ZIP。
+
+## R02｜核心修正與 Mobile First 續建
+- [ ] Owner continuity 三文件（PRODUCT_AND_DECISIONS.md / STATUS_AND_ROADMAP.md / NEXT_BUILDER.md）原始包待補；本機搜尋未取得，未杜撰。AGENTS.md 已標記現況與 provenance 要求。
+- [x] R02-P0 permission 狀態契約：resume 在仍有 pending permission 時維持 awaiting_permission；多筆 permission 全部清空才依 Runtime 事件轉移；terminal 不被覆蓋。證據：`docs/evidence/r6-r02-red.txt`/`r6-r02-green.txt`/`r6-r02-fresh-verify.txt`（74.1%）、`r02_test.go`。
+- [x] B0 證據修正：以本機原始資產重新核對，API assets=11（非 13）、SHA256SUMS 9/9 OK（非 10/10），API digest 11/11 MATCH；iroh ELF dynamic/NEEDED/dynsym 與 JS require 路徑精確分析。證據：`b0/B0_EVIDENCE_CORRECTION.md`。
+- [!] B0 真機/Android ARM64 + Termux：**BLOCKED**（無 Owner 授權設備）；未模擬、未裝未授權裝置、未換 Astreele/PRoot/其他版本。
+- [ ] B1 P1/P2 記錄：debug keystore 可重現流程、Activity recreation/連線恢復、SAF URI 最小信任、edge-to-edge inset、Material 1 視覺統一；非本輪必要，不重寫前端。
 
 ## P1｜後續選配（不阻斷基本 RC，另立 Gate）
 - [ ] O1 本機語音：OS Speech 或 sherpa-onnx/whisper.cpp 擇一；繁中/英文 CER/WER、實機 RTF/耗電、麥克風同意、完全離線檢測與取消。模型包選配。

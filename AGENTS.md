@@ -6,6 +6,8 @@
 ## 1. 產品目標及禁止漂移
 OpenPocket 是任務優先、極簡、跨平台的 OpenCode 外殼。保留 HTML/CSS/原生 JS、Go stdlib、原版 OpenCode Runtime、Material Design 1.0 及既有配色。普通用戶看到工作/任務/工作區/工具/設定、目標/進度/產物；模型隱藏於正常 UI，診斷可查真實 provider/model/成本/限制。借 Jira/Plane、WorkBuddy、Manus、OpenBot、Orca、DSH Go 的成熟模式，不搬整套應用。Android 終點為 connected APK 與有條件的 local-runtime APK；iOS 終點為合法簽署的 connected client，禁止假稱本機 Linux Runtime。桌面為單一 Go bridge 二進位＋內嵌 Web UI。
 
+現況（R02）：Mobile First continuity 仍是產品方向；B1 connected client 已實際建置並在 emulator 驗證，但不等於 standalone 完成。Android standalone Runtime 已有一輪靜態可行性查驗（B0），真機／Termux 仍 BLOCKED，不得改寫為通過。iOS 只保留 connected client 與唯讀 ADR 研究。Owner 原始 continuity 三文件（PRODUCT_AND_DECISIONS.md / STATUS_AND_ROADMAP.md / NEXT_BUILDER.md）本機未取得，列為待補，不據此杜撰產品決策；取得後需標明 provenance 再同步。
+
 ## 2. 架構不變量
 - UI 不持有模型金鑰，不直呼免費推論端點；Go 是薄 adapter，不重造 Agent loop。禁止共享免費額度、偽造客戶端、突破限額、偷偷付費。實際 OpenCode provider/模型 ID/價格/授權以釘選版本和正式 API 為準；Agnes、DeepSeek 為自有帳號 opt-in，BYOK 有成本上限。`opencode-go` 不因名稱即視為免費。未知價格停止；價格篩選不是帳單保證。
 - 對話/任務狀態須源自 runtime 事件；送出結果不明禁止自動重送或把未知說成成功。任務 ID、持久化 journal、事件 cursor、權限卡、實際產物是 Gate A/D 必做。已知失敗可由用戶在安全條件下決定後續。資料與模型選擇可診斷但不顯示憑證。

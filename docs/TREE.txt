@@ -17,6 +17,21 @@ OpenPocket/
   a3_permission_test.go
   a3_server_test.go
   a4_test.go
+  b0/ADR_ANDROID_RUNTIME.md
+  b0/B0_REPORT.md
+  b0/COMMANDS.sh
+  b0/RUNTIME_COMPATIBILITY.md
+  b0/SHA256SUMS
+  b0/TOOLCHAIN_AND_DEPENDENCIES.md
+  b0/TREE.txt
+  b0/VERIFY.txt
+  b0/logs/device-inventory.txt
+  b0/logs/elf.txt
+  b0/logs/git-accounting.txt
+  b0/logs/go-verify.txt
+  b0/logs/gpg.txt
+  b0/logs/release-assets.txt
+  b0/logs/sha256sums.txt
   b1_test.go
   closure_test.go
   docs/ARCHITECTURE.md
@@ -95,6 +110,9 @@ OpenPocket/
   docs/evidence/r5-b1-fresh-verify.txt
   docs/evidence/r5-b1-green.txt
   docs/evidence/r5-b1-red.txt
+  docs/evidence/r6-r02-fresh-verify.txt
+  docs/evidence/r6-r02-green.txt
+  docs/evidence/r6-r02-red.txt
   docs/evidence/red.txt
   docs/evidence/screenshots/b1-connect-screen.png
   docs/evidence/screenshots/b1-invalid-url.png
@@ -120,6 +138,7 @@ OpenPocket/
   mobile/ios/project.yml
   policy.go
   policy_test.go
+  r02_test.go
   recovery.go
   recovery_test.go
   router.go
@@ -136,6 +155,6 @@ OpenPocket/
   web/index.html
   web/style.css
   .git/  (initialized history and objects; not source manifest)
-  .toolchain/  (repo-local toolchain, SDK, keystore and API evidence; gitignored)
+  .toolchain/  (repo-local toolchain, runtime assets and caches; gitignored)
   .gate-a1/  (isolated runtime workspace and durable journal; gitignored)
   dist/  (build artifacts and external RELEASE; gitignored)

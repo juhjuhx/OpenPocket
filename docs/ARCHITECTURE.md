@@ -365,3 +365,44 @@ flowchart LR
 ```
 
 B1 保留 Java 原生 Activity + WebView，無新 UI 框架、無 unrestricted JS bridge、無廣域儲存權限。Permission 狀態在 Bridge 以 Journal ownership + Runtime location 雙檢查；`/pocket/messages` 以真實 pending list 決定 awaiting/running/terminal，`refreshSessionLocked` 確保單一狀態來源。Emulator 實際執行限於 APK 安裝、Activity 冷啟動、連線頁、TLS 信任路徑（無 bypass）、invalid URL、背景前景與橫屏；私人 HTTPS handshake、SAF 完整操作與實機皆 BLOCKED。
+
+## R02：共用核心狀態契約
+
+```mermaid
+flowchart TD
+  UI[web/app.js 單一 polling] --> B[Go Bridge /pocket/messages + /pocket/resume + /pocket/permission/reply]
+  B --> P[Runtime permission list]
+  B --> M[Runtime messages + cursor]
+  B --> J[(Journal v2 Request state)]
+  J --> B
+  B --> UI
+  P -->|pending > 0| AW[awaiting_permission]
+  AW -->|all cleared + terminal event| T[succeeded / failed / interrupted]
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> Running
+  Running --> AwaitingPermission: pending request
+  AwaitingPermission --> Running: 錯（R02 前：resume 仍做 timeline reconciliation）
+  AwaitingPermission --> AwaitingPermission: R02 後：仍有 pending
+  AwaitingPermission --> Running: R02 後：pending 全清且無 terminal event
+  AwaitingPermission --> Terminal: pending 全清且有 terminal event
+  Terminal --> AwaitingPermission: 禁止（terminal 不被覆蓋）
+```
+
+B0 現況：Android standalone 靜態可行性完成，11 個 API 資產、9 筆 SHA256SUMS、GPG 簽章可驗證但 publisher identity 未信任；iroh glibc 模組需真機確認；真機／Termux BLOCKED。
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  title R02 里程碑依賴
+  section 完成
+  B1 connected client :done, 2026-11-30, 1d
+  B0 static feasibility :done, 2026-11-30, 1d
+  R02 permission fix :done, 2026-11-30, 1d
+  R02 evidence correction :done, 2026-11-30, 1d
+  section 阻塞
+  B0 real device + Termux :milestone, 2026-12-01, 1d
+  B2 standalone decision :2026-12-02, 3d
+```

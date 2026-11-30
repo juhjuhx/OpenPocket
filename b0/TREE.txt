@@ -1,9 +1,11 @@
 b0/
   ADR_ANDROID_RUNTIME.md
+  B0_EVIDENCE_CORRECTION.md
   B0_REPORT.md
   COMMANDS.sh
   RUNTIME_COMPATIBILITY.md
   TOOLCHAIN_AND_DEPENDENCIES.md
+  TREE.txt
   VERIFY.txt
   logs/device-inventory.txt
   logs/elf.txt
@@ -12,5 +14,4 @@ b0/
   logs/gpg.txt
   logs/release-assets.txt
   logs/sha256sums.txt
-  (logs/ contains raw command outputs; COMMANDS.sh reproduces all checks)
-  (assets are intentionally NOT stored here; they live in gitignored .toolchain/b0/)
+  (original logs preserved; B0_EVIDENCE_CORRECTION.md records errata without altering logs)

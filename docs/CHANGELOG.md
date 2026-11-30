@@ -118,3 +118,15 @@ Journal v2 schema 未變；未加 SQLite／第三方依賴；Permission 真雙�
 | `docs/evidence/GATE-B1.md`、`r5-b1-*`、`b1-emulator.txt`、`screenshots/` | B1 回執、RED/GREEN、fresh verify、emulator/APK/signature 證據。 |
 
 真實 Permission、私人 HTTPS handshake、SAF 完整流程與實機仍 BLOCKED；未加第三方依賴、未改全域 Java/Gradle 設定。
+
+## OPENPOCKET-R02-P0（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `server.go` | `resume` 在仍有 pending permission 時提前回 `awaiting_permission`，不再落入 timeline reconciliation；permission reply 後重新檢查剩餘 pending，全部清空才依 Runtime 事件轉移；terminal 不被覆蓋。 |
+| `r02_test.go` | RED→GREEN：Reviewer `TestReviewerResumeKeepsPendingPermission` 等價重現、多筆 permission 逐筆回覆、resume 重複讀取與終態。 |
+| `AGENTS.md` | 更新 Mobile First 現況；continuity 三文件標為待補、不杜撰。 |
+| `TODO.md` / `docs/ARCHITECTURE.md` / `docs/CHANGELOG.md` / `docs/REVIEW.md` / `docs/evidence/VERIFY.txt` | R02 狀態、三張 Mermaid、證據與限制同步。 |
+| `b0/B0_EVIDENCE_CORRECTION.md` | B0 分母更正（11 assets、9/9 SHA256SUMS）、完整 SHA256SUMS、GPG 指紋、iroh ELF dynamic/dynsym 與 JS require 路徑精確分析；原始 log 未修改。 |
+
+未重做 A1–A4、未另開 Builder、未改 Journal v2／Go stdlib／vanilla JS／Material 1／OpenCode v2.4.2；真機仍 BLOCKED。

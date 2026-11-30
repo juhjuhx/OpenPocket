@@ -38,3 +38,13 @@ Go 1.23.2 linux/amd64、Xeon Platinum 8573C；同 synthetic BenchmarkRoute（100
 
 ## 結案判定
 本地 handoff gate 可通過；產品 A–F 0/6 完整真實驗收，發行仍阻斷。重新檢查 evidence/VERIFY.txt、TODO.md。沒有外部發佈權限，不改遠端。依實際證據回報，不因掃描零報錯推論零缺陷。
+
+## R02-P0 增補（2026-11-30）
+
+| ID / severity | Source anchor | Finding / fix / proof |
+|---|---|---|
+| R02-01 P0 | `server.go` resume handler（約 721–733）、`reconcileAndPersist` | 已處於 `awaiting_permission` 且 Runtime 仍有 pending 時，resume 仍落入 timeline reconciliation，回 `running`。Reviewer 獨立重現。修復：pending 存在時 resume 提前回 awaiting，不做 timeline；reply 後重新列 pending，全部清空才轉移。RED `r6-r02-red.txt` → GREEN `r6-r02-green.txt`，`TestReviewerResumeKeepsPendingPermission`、多筆 permission 回覆通過。 |
+| R02-02 P1 | `b0/B0_REPORT.md` 分母 | 原寫 13 assets / 10/10 OK；原始 log 與本機重新核對為 11 assets / 9/9 OK。保留原 log，另建 `b0/B0_EVIDENCE_CORRECTION.md`；API digest 11/11 MATCH、GPG 指紋逐字記錄。 |
+| R02-03 P1 | `b0` iroh 分析 | 由 ELF `.dynamic`/`.dynsym` 精確解析得出 DT_NEEDED = libgcc_s.so.1/libm.so.6/libc.so.6/ld-linux-aarch64.so.1；JS chunk offset 62815 直接 require 該 node；真機是否載入仍 BLOCKED。 |
+
+結案判定：共用核心定向修正完成，fresh verify/race/cover/vet/JS/build 全過；B0 真機仍 BLOCKED，不進入 B2/B3，等待 ChatGPT 獨立審核。
