@@ -1,0 +1,10 @@
+--- libopentui-j93g54dy.so
+DT_NEEDED-like: ['libc.so', 'libdl.so', 'libm.so', 'libopentui.so']
+--- librust_pty_arm64.so
+DT_NEEDED-like: ['libc.so', 'libdl.so']
+--- libfff_c-fq9npn8n.so
+DT_NEEDED-like: ['libc.so', 'libdl.so', 'libm.so', 'libz.so']
+--- watcher.node
+DT_NEEDED-like: ['libc++_shared.so', 'libc.so', 'libdl.so', 'liblog.so', 'libm.so']
+--- iroh.linux-arm64-gnu-y1p1fc85.node
+DT_NEEDED-like: ['ld-linux-aarch64.so.1', 'libc.so.6', 'libgcc_s.so.1', 'libm.so.6']

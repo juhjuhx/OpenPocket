@@ -1,0 +1,12 @@
+# git accounting 2026-11-30 12:25:07 CST
+HEAD=69503fdc1438c2590b31edaf685225131f1d193a
+status_count=1
+69503fd Gate B1: align tree and manifest with tracked files
+6f1a08e Gate B1: exclude self from SHA256SUMS manifest
+8c9325c Gate B1: manifest strictly from tracked files
+024d6ab Gate B1: exclude Gradle cache from source manifest
+246da19 Gate B1: Android connected client build and emulator verification
+d020935 Gate A4: ownership, request atomicity, UI lifecycle and release baseline
+5e9f37b A3 final closure: unify session state, permission reconciliation, journal error handling
+1fb5539 Gate A3 closure: close reviewer R01-R06 and seal handoff
+fsck_rc=0

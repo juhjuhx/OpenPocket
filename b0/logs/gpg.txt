@@ -1,0 +1,13 @@
+GPG key import and verification
+gpg: Signature made Fri Nov 27 20:29:08 2026 CST
+gpg:                using EDDSA key 0E5A71B65EFC2AFFC6096154A2378F99E71DE07E
+gpg: Good signature from "OpenCode Termux APT <Spectra010s@users.noreply.github.com>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+      0E5A71B65EFC2AFFC6096154A2378F99E71DE07E
+gpg: Signature made Fri Nov 27 20:29:08 2026 CST
+gpg:                using EDDSA key 0E5A71B65EFC2AFFC6096154A2378F99E71DE07E
+gpg: Good signature from "OpenCode Termux APT <Spectra010s@users.noreply.github.com>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+      0E5A71B65EFC2AFFC6096154A2378F99E71DE07E

@@ -1,0 +1,4 @@
+# device inventory 2026-11-30 12:25:08 CST
+List of devices attached
+
+termux_on_host: NOT FOUND

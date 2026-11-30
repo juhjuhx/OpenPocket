@@ -1,0 +1,9 @@
+Packages: OK
+Packages.gz: OK
+Release: OK
+opencode-2.4.2-android-aarch64-bundle.tar.gz: OK
+opencode_2.4.2-1_aarch64.deb: OK
+report.json: OK
+supply-chain-lock.json: OK
+Release.gpg: OK
+InRelease: OK
