@@ -191,14 +191,25 @@ type Admission struct {
 }
 
 func (rt Runtime) prompt(ctx context.Context, id, text string) (*Admission, error) {
+	return rt.promptWithID(ctx, id, text, "")
+}
+
+// promptWithID uses the pinned v2.4.2 caller-supplied message id: repeating the
+// same id in the same session returns the original item instead of queuing a
+// second prompt. Reusing it in another session fails with 409 (verified live).
+func (rt Runtime) promptWithID(ctx context.Context, id, text, clientMsgID string) (*Admission, error) {
 	p, e := path(id, "/prompt")
 	if e != nil {
 		return nil, e
 	}
+	payload := map[string]string{"text": text}
+	if clientMsgID != "" {
+		payload["id"] = clientMsgID
+	}
 	var out struct {
 		Data Admission `json:"data"`
 	}
-	if e = rt.call(ctx, "POST", p, map[string]string{"text": text}, &out); e != nil {
+	if e = rt.call(ctx, "POST", p, payload, &out); e != nil {
 		return nil, e
 	}
 	if out.Data.ID == "" {

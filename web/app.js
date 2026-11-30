@@ -26,12 +26,13 @@ function row(parent, name, description, action) { const r = el('div', undefined,
     r.append(action); parent.append(r); }
 function notice(c, t) { c.append(el('div', t, 'notice')); }
 function current() { return convs[active]; }
-function statusName(cv) { return ({ draft: '草稿', queued: '已送出', running: '處理中', done: '已完成', failed: '需處理', interrupted: '已停止', unknown: '狀態待確認', preview: '預覽草稿' })[cv.state] || '草稿'; }
+function statusName(cv) { return ({ draft: '草稿', prepared: '已準備', submitting: '準備中', queued: '已送出', admitted: '已受理', running: '處理中', awaiting_permission: '待核准', stop_requested: '停止請求中', done: '已完成', succeeded: '已完成', failed: '需處理', interrupted: '已停止', unknown: '狀態待確認', preview: '預覽草稿' })[cv.state] || '草稿'; }
+function taskID(cv) { if (!cv.taskID) cv.taskID = (crypto.randomUUID ? crypto.randomUUID() : 'task-' + Date.now().toString(36) + Math.random().toString(36).slice(2)); return cv.taskID; }
 function setIntent(v) { intent = v; current().intent = v; $('#task-context').textContent = '工作類型：' + ({ chat: '一般對話', write: '寫作整理', document: '文件工作', work: '執行任務', research: '研究分析' }[v] || '一般對話'); if (!live)
     save('pocket-r1-conversations', convs); }
 function exportText(name, text) { const u = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); const a = el('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
-function updateRecent() { let r = $('#recent'); r.replaceChildren(); convs.forEach((cv, i) => r.append(button(cv.title, () => { if (busy || live)
-    return; files = []; renderAttachments(); active = i; $('#prompt').value = ''; setIntent(current().intent || 'chat'); show('chat'); setBusy(false); $('#rail').classList.remove('open'); }))); }
+function updateRecent() { let r = $('#recent'); r.replaceChildren(); convs.forEach((cv, i) => r.append(button(cv.title, async () => { if (busy)
+    return; files = []; renderAttachments(); active = i; session = cv.session || ''; $('#prompt').value = ''; setIntent(current().intent || 'chat'); show('chat'); if (live && session && !current().messages.length) { await resumeTask(current()); render(); } setBusy(false); $('#rail').classList.remove('open'); }))); }
 function show(p) { page = p; document.querySelectorAll('[data-page]').forEach(b => { let yes = b.dataset.page === p; b.classList.toggle('active', yes); b.setAttribute('aria-current', yes ? 'page' : 'false'); }); $('#crumb').textContent = '工作台 / ' + ({ chat: '工作', tasks: '任務紀錄', files: '工作區', tools: '工具與技能', settings: '設定' }[p]); $('#compose').hidden = p !== 'chat'; $('#rail').classList.remove('open'); render(); }
 function render() { let c = content(); if (page === 'chat') {
     const messages = convs[active].messages;
@@ -73,11 +74,11 @@ function render() { let c = content(); if (page === 'chat') {
 else if (page === 'tasks') {
     title(c, 'TASKS', '任務紀錄', '查看工作狀態與已完成的成果。');
     for (const [i, cv] of convs.entries()) {
-        row(c, cv.title, statusName(cv), button('開啟', () => { if (busy || live && i !== active)
-            return; files = []; renderAttachments(); active = i; $('#prompt').value = ''; setIntent(cv.intent || 'chat'); show('chat'); setBusy(false); }, 'outline'));
+        row(c, cv.title, statusName(cv) + (cv.awaitingPermission ? ' · 有待核准動作' : ''), button('開啟', async () => { if (busy)
+            return; files = []; renderAttachments(); active = i; session = cv.session || ''; $('#prompt').value = ''; setIntent(cv.intent || 'chat'); show('chat'); if (live && session && !current().messages.length) { await resumeTask(current()); render(); } setBusy(false); }, 'outline'));
     }
     if (live)
-        notice(c, '本版 live 僅保留目前執行中的 Session；跨重啟恢復尚未實作。');
+        notice(c, '任務由本機 durable journal 讀取；重新整理或 Bridge 重啟後會重新對帳，不自動重送。');
 }
 else if (page === 'files') {
     title(c, 'WORKSPACE', '你的檔案', '本機選取與預覽，不會自動上傳。');
@@ -106,7 +107,7 @@ else {
     row(c, '外觀', '原生字體 · 低動效 · 深淺模式', button('切換', theme, 'outline'));
     row(c, 'AI 路由', live ? 'Runtime 目錄中零價格模型，預設自動選擇' : '尚未連接 Runtime', el('span', '自動', 'pill'));
     row(c, 'Agnes 帳號', '預留正式 Provider 授權；本版未接入', el('span', '待驗證', 'pill'));
-    row(c, '資料儲存', '預覽對話保存在此瀏覽器；附件只存在記憶體');
+    row(c, '資料儲存', live ? '任務與受理身分保存於本機 durable journal；附件只存在記憶體' : '預覽對話保存在此瀏覽器；附件只存在記憶體');
     notice(c, '本版僅限本機或經驗證的私人 HTTPS 服務、不儲存 API Key。正式使用需由操作者配置受限 OpenCode Agent。');
     c.append(button('清除本機預覽紀錄', () => { if (!live && confirm('清除本機預覽對話？')) {
         convs = [{ title: '新任務', messages: [] }];
@@ -159,6 +160,13 @@ finally {
 } }
 function setBusy(v) { busy = v; if (!v)
     $('#resume').hidden = true; $('#send').disabled = v || !ready || current().state === 'unknown'; $('#new').disabled = v || !ready; $('#stop').hidden = !v || !live; $('#footnote').textContent = live ? (v ? 'Runtime 工作中 · 不自動重送' : 'OpenCode Runtime · 自動路由') : '預覽模式 · 尚未連接 AI Runtime'; }
+function applyState(cv, j) { const t = j.task || {}; const last = (j.messages || []).at(-1); let s = t.state; if (s === 'succeeded') s = 'done'; if (!s || s === 'unknown' || s === 'prepared' || s === 'submitting') s = j.pending ? 'running' : (last?.outcome === 'succeeded' ? 'done' : last?.outcome === 'interrupted' ? 'interrupted' : (s || 'unknown')); cv.state = s; cv.outcome = j.outcome || t.outcome || ''; cv.awaitingPermission = s === 'awaiting_permission'; }
+async function resumeTask(cv) { if (!cv.session) return cv; try {
+    const j = await api('messages?session=' + encodeURIComponent(cv.session));
+    cv.messages = j.messages.filter(x => x.type === 'user' || x.type === 'assistant').filter(x => x.text);
+    for (const x of j.messages) if (x.type === 'assistant' && x.error) cv.messages.push({ type: 'notice', text: 'Runtime 錯誤：' + x.error });
+    applyState(cv, j);
+} catch (e) { cv.state = 'unknown'; cv.messages.push({ type: 'notice', text: '對帳失敗：' + e.message + '。未重送任務。' }); } return cv; }
 async function poll() { if (!session || !busy)
     return; try {
     let j = await api('messages?session=' + encodeURIComponent(session));
@@ -166,7 +174,7 @@ async function poll() { if (!session || !busy)
     convs[active].messages = j.messages.filter(x => x.type === 'user' || x.type === 'assistant').filter(x => x.text);
     for (const x of j.messages) if (x.type === 'assistant' && x.error) convs[active].messages.push({ type: 'notice', text: 'Runtime 錯誤：' + x.error });
     const last = j.messages.at(-1);
-    current().state = j.pending ? 'running' : last?.outcome === 'succeeded' ? 'done' : last?.outcome === 'interrupted' ? 'interrupted' : 'failed';
+    applyState(current(), j);
     if (!j.pending && last?.type === 'idle' && last.outcome !== 'succeeded')
         convs[active].messages.push({ type: 'notice', text: 'Runtime 結束：' + last.outcome });
     setBusy(j.pending);
@@ -203,8 +211,9 @@ $('#form').addEventListener('submit', async (e) => { e.preventDefault(); const t
 } if (convs[active].title === '新任務')
     convs[active].title = text.slice(0, 32); current().state = live ? 'queued' : 'preview'; convs[active].messages.push({ type: 'user', text }); $('#prompt').value = ''; persist(); render(); if (!live)
     return; pollFailures = 0; setBusy(true); try {
-    let j = await api('send', { text, session, intent });
-    session = j.session;
+    let j = await api('send', { text, session, intent, clientRequestID: taskID(current()) });
+    session = j.session || session; current().session = session; current().taskID = j.taskID || current().taskID;
+    applyState(current(), j);
     poll();
 }
 catch (err) {
@@ -221,7 +230,7 @@ catch (err) {
     }
     render();
 } });
-$('#resume').onclick = () => { $('#resume').hidden = true; pollFailures = 0; poll(); };
+$('#resume').onclick = async () => { $('#resume').hidden = true; pollFailures = 0; try { await api('resume', { session, taskID: current().taskID }); } catch (e) { current().messages.push({ type: 'notice', text: '重新對帳失敗：' + e.message + '。未重送任務。' }); render(); } poll(); };
 $('#stop').onclick = async () => { try {
     await api('stop', { session });
     $('#footnote').textContent = '已請求停止，等待 Runtime 回報';
@@ -266,9 +275,15 @@ setIntent(current().intent || 'chat');
 updateRecent();
 render();
 setBusy(false);
-api('status').then(j => { live = j.live; if (live) {
-    convs = [{ title: '新任務', messages: [] }];
-    active = 0;
+api('status').then(async j => { live = j.live; if (live) {
+    try {
+        const t = await api('tasks');
+        convs = (t.tasks || []).map(x => ({ title: x.taskID.slice(0, 32), messages: [], state: x.state, outcome: x.outcome || '', taskID: x.taskID, session: x.session || '', providerID: x.providerID || '', modelID: x.modelID || '', awaitingPermission: !!x.awaitingPermission }));
+        active = 0;
+        for (const cv of convs) if (cv.session && !['succeeded', 'failed', 'interrupted', 'done'].includes(cv.state)) await resumeTask(cv);
+        if (!convs.length) convs = [{ title: '新任務', messages: [] }];
+    }
+    catch (e) { convs = [{ title: '新任務', messages: [] }]; }
     setIntent('chat');
     updateRecent();
     render();

@@ -331,7 +331,7 @@ func newHandler(rt *Runtime) http.Handler {
 			st.before = prev[len(prev)-1].ID
 		}
 		st.pending = true
-		admission, e := rt.prompt(ctx, id, in.Text)
+		admission, e := rt.promptWithID(ctx, id, in.Text, "msg_a3_"+hash[:32])
 		if e != nil {
 			setTaskState(reqID, TaskUnknown, "", "", e.Error())
 			sendJSON(w, 502, map[string]string{"error": e.Error(), "session": id, "state": TaskUnknown})
