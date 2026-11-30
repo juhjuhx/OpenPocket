@@ -7,10 +7,12 @@ OpenPocket/
   TODO.md
   a2_1_test.go
   a2_contract_test.go
+  a3_closure_test.go
   a3_contract_test.go
   a3_extra_test.go
   a3_idempotency_test.go
   a3_matrix_test.go
+  a3_permission_test.go
   a3_server_test.go
   closure_test.go
   docs/ARCHITECTURE.md
@@ -22,6 +24,7 @@ OpenPocket/
   docs/evidence/GATE-A1.md
   docs/evidence/GATE-A2.1.md
   docs/evidence/GATE-A2.md
+  docs/evidence/GATE-A3-CLOSURE.md
   docs/evidence/GATE-A3.md
   docs/evidence/VERIFY.txt
   docs/evidence/r1-bench.txt
@@ -59,6 +62,12 @@ OpenPocket/
   docs/evidence/r2-local-cover-20261129.txt
   docs/evidence/r2-local-race-20261129.txt
   docs/evidence/r2-local-verify-20261129.txt
+  docs/evidence/r3-a3-closure-fresh-verify.txt
+  docs/evidence/r3-a3-closure-green.txt
+  docs/evidence/r3-a3-closure-metrics.txt
+  docs/evidence/r3-a3-closure-permission.txt
+  docs/evidence/r3-a3-closure-red.txt
+  docs/evidence/r3-a3-closure-synthetic.txt
   docs/evidence/r3-a3-fresh-verify.txt
   docs/evidence/r3-a3-green.txt
   docs/evidence/r3-a3-permission-probe.txt
@@ -92,6 +101,7 @@ OpenPocket/
   skills/document/SKILL.md
   tests/browser_a3.py
   tests/browser_smoke.py
+  tests/journal_longcycle.py
   web/app.js
   web/index.html
   web/style.css

@@ -1,0 +1,43 @@
+# Gate A3 Closure GREEN consolidation (2026-11-30 10:26:16 CST)
+
+===== a3-closure-green.txt =====
+# Gate A3 Closure GREEN (2026-11-30 10:03:23 CST)
+=== RUN   TestMultiTurnTaskUsesDistinctRequestIDs
+--- PASS: TestMultiTurnTaskUsesDistinctRequestIDs (0.15s)
+=== RUN   TestActiveTurnIsExplicitNotMapOrder
+--- PASS: TestActiveTurnIsExplicitNotMapOrder (0.01s)
+=== RUN   TestV1JournalMigratesWithoutLoss
+--- PASS: TestV1JournalMigratesWithoutLoss (0.01s)
+=== RUN   TestAdmissionRecoveryAfterPrompt502
+--- PASS: TestAdmissionRecoveryAfterPrompt502 (0.05s)
+=== RUN   TestTerminalStateDoesNotRegressOnShortPage
+--- PASS: TestTerminalStateDoesNotRegressOnShortPage (0.04s)
+=== RUN   TestUnknownActiveRequestBlocksNewSubmission
+--- PASS: TestUnknownActiveRequestBlocksNewSubmission (0.01s)
+=== RUN   TestSaveJournalRenameSyncFailureKeepsMemoryConsistent
+--- PASS: TestSaveJournalRenameSyncFailureKeepsMemoryConsistent (0.00s)
+PASS
+ok  	openpocket	0.568s
+rc=0
+== full ==
+ok  	openpocket	2.002s
+rc=0
+== race ==
+ok  	openpocket	3.786s
+rc=0
+== cover ==
+ok  	openpocket	2.075s	coverage: 75.9% of statements
+rc=0
+== vet ==
+rc=0
+
+===== a3-permission-green.txt =====
+# Gate A3 Closure permission GREEN (2026-11-30 10:04:28 CST)
+=== RUN   TestPermissionListAndReplyAreForwarded
+--- PASS: TestPermissionListAndReplyAreForwarded (0.00s)
+PASS
+ok  	openpocket	0.250s
+rc=0
+== full ==
+ok  	openpocket	1.968s
+rc=0

@@ -1,0 +1,19 @@
+# Gate A3 — minimal real synthetic bridge check (2026-11-30 10:25:33 CST)
+
+live=true; runtime=opencode v2.4.2 (pinned); model=seaglass-alpha-free; providerID=opencode; cost=0
+clientRequestID=req-a3-closure-1796005523
+session=ses_dd5ba8282ffeny9vticA210J9t
+admission=msg_a3_37c96111b3ee7e08b432843a4c49e092
+runtime caller-supplied prompt id enabled (msg_a3_<sha256-prefix>); same ID reused in same session returns original item, reused across sessions returns 409 (live probe).
+delivery=steer; bridge state=admitted
+outcome=succeeded; pending=False
+assistant_text=['OPENPOCKET_A3_OK']
+location=/Users/huang/Desktop/OpenPocket/.gate-a1/workspace
+tokens={'input': 271, 'output': 10, 'reasoning': 403, 'cache': {'read': 157184, 'write': 0}}
+task={"outcome": "succeeded", "requestID": "req-a3-closure-1796005523", "state": "succeeded", "taskID": "req-a3-closure-1796005523", "turn": 1}
+
+caller-supplied prompt id must be unique across sessions; reusing an existing id returned 409 in a live probe (documented contract). No paid model, no benchmark, no automatic resend.
+
+raw_restored_tasks=[{"taskID": "req-a3-closure-1796005523", "requestID": "req-a3-closure-1796005523", "session": "ses_dd5ba8282ffeny9vticA210J9t", "turn": 1, "turns": 1, "state": "succeeded", "outcome": "succeeded", "admissionID": "msg_a3_37c96111b3ee7e08b432843a4c49e092", "providerID": "opencode", "modelID": "seaglass-alpha-free", "createdAt": "2026-11-30T02:25:26.861588Z", "updatedAt": "2026-11-30T02:25:33.566461Z", "awaitingPermission": false}]
+bridge restart: tasks=1; restored_admission=msg_a3_37c96111b3ee7e08b432843a4c49e092; restored_state=succeeded; restored_outcome=succeeded
+permission probe: Build agent + harmless write prompt produced 0 pending permission requests -> BLOCKED (no fixture used as real approval).

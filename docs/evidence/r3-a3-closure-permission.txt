@@ -1,0 +1,14 @@
+# Gate A3 closure — permission/form live probe (2026-11-30)
+
+Conclusion: BLOCKED for real approve/deny acceptance. Direct permission.create contract was validated (200, effect=deny, no pending request). Pinned v2.4.2 embedded OpenAPI: Permission.Source={type:"tool",messageID,id}; Permission.Rule effect allow|deny|ask; reply decision enum once|always|reject (bridge maps approve->once, deny->reject). A bounded free-model probe was performed: deepseek-v4.1-flash-free returned provider.free-limit 429; seaglass-alpha-free actually ran the agent (message parts reasoning/text/tool, outcome succeeded, file created) but produced 0 pending permission requests even with session ask rules. No more model reruns, no fixture passed off as real approval.
+
+free_models= [('deepseek-v4.1-flash-free', True), ('seaglass-alpha-free', True), ('tidepool-alpha-free', True), ('hy4-flash-free', True), ('iceman-free', True), ('flint-40b-free', True), ('nemotron-3.5-super-vl-free', True), ('beam-free', True), ('mimo-v2.6-flash-free', True), ('nemotron-3.5-lightning-free', True)]
+model= seaglass-alpha-free
+permission.create= 200 {"data": {"id": "perm_direct_001", "effect": "deny"}}
+permission.list= 200 {"data": []}
+agent prompt= 200
+agent permission_requests= 0
+agent message parts= ['reasoning', 'text', 'tool']
+agent outcomes= ['succeeded']
+agent messages= [{"type": "idle", "outcome": "succeeded", "error": null, "text": ""}, {"type": "assistant", "outcome": null, "error": null, "text": ""}, {"type": "system", "outcome": null, "error": null, "text": "The Code Mode tool catalog has changed.\n\nNew tools are available:\n- scrapling (1"}, {"type": "assistant", "outcome": null, "error": null, "text": ""}, {"type": "user", "outcome": null, "error": null, "text": "\u8acb\u4f7f\u7528\u6a94\u6848\u5beb\u5165\u5de5\u5177\u5728\u76ee\u524d\u5de5\u4f5c\u5340\u5efa\u7acb a3-permission-probe.txt\uff0c\u5167\u5bb9 A3_PROBE\u3002\u4e0d\u8981\u4f7f\u7528 shell\u3002"}]
+file_without_permission= True

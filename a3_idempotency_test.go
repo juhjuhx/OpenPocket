@@ -41,7 +41,8 @@ func TestBridgePassesDeterministicRuntimePromptID(t *testing.T) {
 			w.Write([]byte(`{"data":[]}`))
 		case "/api/session/ses_test/prompt":
 			json.NewDecoder(r.Body).Decode(&sent)
-			w.Write([]byte(`{"data":{"id":"msg_adm","sessionID":"ses_test","delivery":"steer"}}`))
+			id, _ := sent["id"].(string)
+			json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"id": id, "sessionID": "ses_test", "delivery": "steer"}})
 		default:
 			http.NotFound(w, r)
 		}

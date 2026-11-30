@@ -17,7 +17,7 @@ func TestReconcileIgnoresPriorIdleOutcome(t *testing.T) {
 		{ID: "msg_assistant", Type: "assistant", Text: "result"},
 		{ID: "msg_new_idle", Type: "idle", Outcome: "failed"},
 	}
-	task := &Task{AdmissionID: "msg_adm", State: TaskAdmitted, Checkpoint: "msg_old_idle"}
+	task := &Request{AdmissionID: "msg_adm", State: TaskAdmitted, Checkpoint: "msg_old_idle"}
 	r := reconcileTimeline(msgs, task)
 	if r.State != TaskFailed || r.Outcome != "failed" || r.Pending {
 		t.Fatalf("prior idle outcome leaked: %+v", r)
@@ -29,7 +29,7 @@ func TestReconcileIgnoresPriorIdleOutcome(t *testing.T) {
 
 func TestReconcileWithoutAdmissionStaysUnknown(t *testing.T) {
 	msgs := []Message{{ID: "msg_idle", Type: "idle", Outcome: "succeeded"}}
-	r := reconcileTimeline(msgs, &Task{State: TaskPrepared})
+	r := reconcileTimeline(msgs, &Request{State: TaskPrepared})
 	if r.State != TaskUnknown || r.Pending || r.Outcome != "" {
 		t.Fatalf("missing admission claimed terminal: %+v", r)
 	}
@@ -37,7 +37,7 @@ func TestReconcileWithoutAdmissionStaysUnknown(t *testing.T) {
 
 func TestReconcileAdmissionAbsentStaysUnknown(t *testing.T) {
 	msgs := []Message{{ID: "msg_idle", Type: "idle", Outcome: "succeeded"}}
-	r := reconcileTimeline(msgs, &Task{AdmissionID: "msg_absent", State: TaskRunning})
+	r := reconcileTimeline(msgs, &Request{AdmissionID: "msg_absent", State: TaskRunning})
 	if r.State != TaskUnknown || r.Outcome != "" {
 		t.Fatalf("absent admission claimed terminal: %+v", r)
 	}
@@ -49,7 +49,7 @@ func TestReconcileWaitsForIdleAfterAdmission(t *testing.T) {
 		{ID: "msg_adm", Type: "user"},
 		{ID: "msg_assistant", Type: "assistant", Text: "partial"},
 	}
-	r := reconcileTimeline(msgs, &Task{AdmissionID: "msg_adm", State: TaskRunning})
+	r := reconcileTimeline(msgs, &Request{AdmissionID: "msg_adm", State: TaskRunning})
 	if r.State != TaskRunning || !r.Pending {
 		t.Fatalf("premature terminal state: %+v", r)
 	}

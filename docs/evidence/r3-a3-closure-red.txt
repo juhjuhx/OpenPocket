@@ -1,0 +1,22 @@
+# Gate A3 Closure RED consolidation (2026-11-30 10:26:16 CST)
+
+===== a3-closure-red.txt =====
+# Gate A3 Closure RED (2026-11-30 09:54:34 CST)
+# openpocket [openpocket.test]
+./a3_closure_test.go:57:14: snap.Requests undefined (type Journal has no field or method Requests)
+./a3_closure_test.go:58:53: snap.Requests undefined (type Journal has no field or method Requests)
+./a3_closure_test.go:61:13: snap.Requests undefined (type Journal has no field or method Requests)
+./a3_closure_test.go:66:53: snap.Tasks[taskID].ActiveRequestID undefined (type *Task has no field or method ActiveRequestID)
+./a3_closure_test.go:89:5: j.Active undefined (type *Journal has no field or method Active)
+./a3_closure_test.go:114:14: snap.Requests undefined (type Journal has no field or method Requests)
+./a3_closure_test.go:154:23: j.snapshot().Requests undefined (type Journal has no field or method Requests)
+./a3_closure_test.go:205:23: j.snapshot().Requests undefined (type Journal has no field or method Requests)
+./a3_closure_test.go:215:5: j.Requests undefined (type *Journal has no field or method Requests)
+./a3_closure_test.go:215:32: undefined: Request
+./a3_closure_test.go:215:32: too many errors
+FAIL	openpocket [build failed]
+FAIL
+rc=1
+
+===== permission endpoint RED (observed) =====
+GET /pocket/permissions -> 404 page not found (endpoint absent)

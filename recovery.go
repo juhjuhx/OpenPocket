@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net/url"
 )
 
@@ -37,10 +38,12 @@ func (rt Runtime) messagesPage(ctx context.Context, id, cursor string) (MessageP
 	return MessagePage{Messages: convertMessages(out.Data), Next: out.Cursor.Next, Previous: out.Cursor.Previous}, nil
 }
 
-// messagesThrough walks older pages until the admission or checkpoint is seen.
-// The newest page already carries any completion idle; older pages only supply
-// the identity needed to prove that idle belongs to this task.
+// messagesThrough walks older pages until the admission is seen. The checkpoint
+// is deliberately NOT a stop condition: stopping on it produced a short page
+// without the admission and regressed a confirmed terminal to unknown. It is
+// kept in the signature for the history caller only.
 func (rt Runtime) messagesThrough(ctx context.Context, id, checkpoint, admissionID string, maxPages int) ([]Message, error) {
+	_ = checkpoint
 	if maxPages < 1 {
 		maxPages = 1
 	}
@@ -55,9 +58,6 @@ func (rt Runtime) messagesThrough(ctx context.Context, id, checkpoint, admission
 		found := false
 		for _, m := range p.Messages {
 			if admissionID != "" && m.ID == admissionID {
-				found = true
-			}
-			if checkpoint != "" && m.ID == checkpoint {
 				found = true
 			}
 		}
@@ -84,13 +84,13 @@ type ReconcileResult struct {
 // reconcileTimeline only accepts an idle message that appears AFTER the task's
 // admission message. Prior idle outcomes belong to earlier turns and are never
 // reused as the result of this task.
-func reconcileTimeline(msgs []Message, task *Task) ReconcileResult {
-	if task == nil || task.AdmissionID == "" {
+func reconcileTimeline(msgs []Message, req *Request) ReconcileResult {
+	if req == nil || req.AdmissionID == "" {
 		return ReconcileResult{State: TaskUnknown, Error: "no admission identity to correlate"}
 	}
 	idx := -1
 	for i, m := range msgs {
-		if m.ID == task.AdmissionID {
+		if m.ID == req.AdmissionID {
 			idx = i
 			break
 		}
@@ -124,4 +124,22 @@ func reconcileTimeline(msgs []Message, task *Task) ReconcileResult {
 		return r
 	}
 	return ReconcileResult{State: TaskRunning, Pending: true, Checkpoint: checkpoint}
+}
+
+// findAdmission searches the real timeline for a caller-supplied admission id
+// that the bridge never saw an acknowledgement for. It never re-sends anything.
+func (rt Runtime) findAdmission(ctx context.Context, id, expectedID string, maxPages int) ([]Message, bool, error) {
+	if expectedID == "" {
+		return nil, false, errors.New("expected admission id is required")
+	}
+	msgs, err := rt.messagesThrough(ctx, id, "", expectedID, maxPages)
+	if err != nil {
+		return nil, false, err
+	}
+	for _, m := range msgs {
+		if m.ID == expectedID {
+			return msgs, true, nil
+		}
+	}
+	return msgs, false, nil
 }

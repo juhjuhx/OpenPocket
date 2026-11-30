@@ -1,0 +1,9 @@
+# Gate A3 closure long-cycle baseline (12 turns)
+
+baseline goroutines=3 rss_kb=9632 fd=8
+turn=1 journal_bytes=1442 update_ms=113.8 goroutines=3 rss_kb=10736 fd=8
+turn=6 journal_bytes=4738 update_ms=39.1 goroutines=3 rss_kb=12224 fd=8
+turn=12 journal_bytes=8704 update_ms=42.0 goroutines=3 rss_kb=14848 fd=8
+final tasks=1 turns=12 requests=12 journal_bytes=8704
+latency_ms mean=43.6 p50=38.7 max=113.8
+after_idle goroutines=3 rss_kb=14848 fd=8

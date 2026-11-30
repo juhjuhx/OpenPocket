@@ -68,7 +68,7 @@ func TestBridgeRejectsIncompleteCachePriceOverHTTP(t *testing.T) {
 			w.Write([]byte(`{"data":[{"id":"incomplete","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0}}]}]}`))
 		case "/api/session/ses_test/prompt":
 			calls++
-			w.Write([]byte(`{"data":{"id":"msg_1","sessionID":"ses_test","delivery":"steer"}}`))
+			writeTestAdmission(w, r, "msg_1")
 		default:
 			http.NotFound(w, r)
 		}
@@ -164,7 +164,7 @@ func TestInterruptAckMustContainBoolean(t *testing.T) {
 				case "/api/session/ses_test/message":
 					w.Write([]byte(`{"data":[]}`))
 				case "/api/session/ses_test/prompt":
-					w.Write([]byte(`{"data":{"id":"msg_1","sessionID":"ses_test","delivery":"steer"}}`))
+					writeTestAdmission(w, r, "msg_1")
 				case "/api/session/ses_test/interrupt":
 					w.Write([]byte(payload))
 				default:

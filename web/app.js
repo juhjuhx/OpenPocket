@@ -27,7 +27,10 @@ function row(parent, name, description, action) { const r = el('div', undefined,
 function notice(c, t) { c.append(el('div', t, 'notice')); }
 function current() { return convs[active]; }
 function statusName(cv) { return ({ draft: '草稿', prepared: '已準備', submitting: '準備中', queued: '已送出', admitted: '已受理', running: '處理中', awaiting_permission: '待核准', stop_requested: '停止請求中', done: '已完成', succeeded: '已完成', failed: '需處理', interrupted: '已停止', unknown: '狀態待確認', preview: '預覽草稿' })[cv.state] || '草稿'; }
-function taskID(cv) { if (!cv.taskID) cv.taskID = (crypto.randomUUID ? crypto.randomUUID() : 'task-' + Date.now().toString(36) + Math.random().toString(36).slice(2)); return cv.taskID; }
+function uid(prefix) { return prefix + '-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
+function taskID(cv) { if (!cv.taskID) cv.taskID = uid('task'); return cv.taskID; }
+function requestID(cv) { if (!cv.requestID) cv.requestID = uid('req'); return cv.requestID; }
+const terminalStates = ['done', 'succeeded', 'failed', 'interrupted'];
 function setIntent(v) { intent = v; current().intent = v; $('#task-context').textContent = '工作類型：' + ({ chat: '一般對話', write: '寫作整理', document: '文件工作', work: '執行任務', research: '研究分析' }[v] || '一般對話'); if (!live)
     save('pocket-r1-conversations', convs); }
 function exportText(name, text) { const u = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); const a = el('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
@@ -63,6 +66,19 @@ function render() { let c = content(); if (page === 'chat') {
                 n.append(a);
             }
             c.append(n);
+        }
+        if (live && current().state === 'awaiting_permission' && current().session) {
+            notice(c, '有待核准動作。未核准前不會自動繼續；拒絕不會擴張 Agent 權限。');
+            api('permissions?session=' + encodeURIComponent(current().session)).then(j => {
+                for (const p of (j.permissions || [])) {
+                    const rowEl = el('div', undefined, 'list-row');
+                    rowEl.append(el('div', (p.action || '動作') + ' · ' + ((p.resources || []).join(', ') || p.id || ''), 'item'));
+                    const act = el('div', undefined, 'actions');
+                    act.append(button('核准', async () => { await api('permission/reply', { session: current().session, requestID: p.id, decision: 'approve' }); current().state = 'running'; render(); }, 'outline'));
+                    act.append(button('拒絕', async () => { await api('permission/reply', { session: current().session, requestID: p.id, decision: 'deny' }); current().state = 'running'; render(); }));
+                    rowEl.append(act); c.append(rowEl);
+                }
+            }).catch(() => {});
         }
         if (busy)
             notice(c, current().state==='unknown'?'狀態待確認。可停止或重新查詢，無自動重送。':'任務處理中。可停止，無自動重送。');
@@ -160,8 +176,10 @@ finally {
 } }
 function setBusy(v) { busy = v; if (!v)
     $('#resume').hidden = true; $('#send').disabled = v || !ready || current().state === 'unknown'; $('#new').disabled = v || !ready; $('#stop').hidden = !v || !live; $('#footnote').textContent = live ? (v ? 'Runtime 工作中 · 不自動重送' : 'OpenCode Runtime · 自動路由') : '預覽模式 · 尚未連接 AI Runtime'; }
-function applyState(cv, j) { const t = j.task || {}; const last = (j.messages || []).at(-1); let s = t.state; if (s === 'succeeded') s = 'done'; if (!s || s === 'unknown' || s === 'prepared' || s === 'submitting') s = j.pending ? 'running' : (last?.outcome === 'succeeded' ? 'done' : last?.outcome === 'interrupted' ? 'interrupted' : (s || 'unknown')); cv.state = s; cv.outcome = j.outcome || t.outcome || ''; cv.awaitingPermission = s === 'awaiting_permission'; }
+function applyState(cv, j) { const t = j.task || {}; let s = t.state || ''; if (s === 'succeeded') s = 'done'; if (!s || s === 'prepared' || s === 'submitting' || s === 'admitted') s = j.pending ? 'running' : (s || 'unknown'); cv.state = s; cv.outcome = j.outcome || t.outcome || ''; cv.taskID = t.taskID || cv.taskID; cv.requestID = t.requestID || cv.requestID; cv.turn = t.turn || cv.turn || 1; cv.turns = Math.max(cv.turns || 0, cv.turn); cv.awaitingPermission = s === 'awaiting_permission'; }
 async function resumeTask(cv) { if (!cv.session) return cv; try {
+    const r = await api('resume', { session: cv.session, taskID: cv.taskID, requestID: cv.requestID });
+    cv.taskID = r.taskID || cv.taskID; cv.requestID = r.requestID || cv.requestID; cv.turn = r.turn || cv.turn; cv.state = r.state === 'succeeded' ? 'done' : (r.state || cv.state);
     const j = await api('messages?session=' + encodeURIComponent(cv.session));
     cv.messages = j.messages.filter(x => x.type === 'user' || x.type === 'assistant').filter(x => x.text);
     for (const x of j.messages) if (x.type === 'assistant' && x.error) cv.messages.push({ type: 'notice', text: 'Runtime 錯誤：' + x.error });
@@ -209,10 +227,10 @@ $('#form').addEventListener('submit', async (e) => { e.preventDefault(); const t
     render();
     return;
 } if (convs[active].title === '新任務')
-    convs[active].title = text.slice(0, 32); current().state = live ? 'queued' : 'preview'; convs[active].messages.push({ type: 'user', text }); $('#prompt').value = ''; persist(); render(); if (!live)
+    convs[active].title = text.slice(0, 32); if (live && (terminalStates.includes(current().state) || !current().requestID)) { current().requestID = uid('req'); current().turn = (current().turns || current().turn || 0) + 1; if (!current().taskID) taskID(current()); } current().state = live ? 'queued' : 'preview'; convs[active].messages.push({ type: 'user', text }); $('#prompt').value = ''; persist(); render(); if (!live)
     return; pollFailures = 0; setBusy(true); try {
-    let j = await api('send', { text, session, intent, clientRequestID: taskID(current()) });
-    session = j.session || session; current().session = session; current().taskID = j.taskID || current().taskID;
+    let j = await api('send', { text, session, intent, clientRequestID: requestID(current()), taskID: taskID(current()), turn: current().turn || 1 });
+    session = j.session || session; current().session = session; current().taskID = j.taskID || current().taskID; current().requestID = j.requestID || current().requestID; current().turn = j.turn || current().turn;
     applyState(current(), j);
     poll();
 }
@@ -278,7 +296,7 @@ setBusy(false);
 api('status').then(async j => { live = j.live; if (live) {
     try {
         const t = await api('tasks');
-        convs = (t.tasks || []).map(x => ({ title: x.taskID.slice(0, 32), messages: [], state: x.state, outcome: x.outcome || '', taskID: x.taskID, session: x.session || '', providerID: x.providerID || '', modelID: x.modelID || '', awaitingPermission: !!x.awaitingPermission }));
+        convs = (t.tasks || []).map(x => ({ title: x.taskID.slice(0, 32), messages: [], state: x.state === 'succeeded' ? 'done' : x.state, outcome: x.outcome || '', taskID: x.taskID, requestID: x.requestID || '', session: x.session || '', turn: x.turn || 1, turns: x.turns || x.turn || 1, providerID: x.providerID || '', modelID: x.modelID || '', awaitingPermission: !!x.awaitingPermission }));
         active = 0;
         for (const cv of convs) if (cv.session && !['succeeded', 'failed', 'interrupted', 'done'].includes(cv.state)) await resumeTask(cv);
         if (!convs.length) convs = [{ title: '新任務', messages: [] }];

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,6 +14,26 @@ import (
 )
 
 // Gate A3 — durable bridge integration. RED first.
+
+func testPromptID(r *http.Request) string {
+	b, _ := io.ReadAll(r.Body)
+	r.Body = io.NopCloser(bytes.NewReader(b))
+	var in map[string]any
+	json.Unmarshal(b, &in)
+	id, _ := in["id"].(string)
+	return id
+}
+
+func writeTestAdmission(w http.ResponseWriter, r *http.Request, fallback string) {
+	id := testPromptID(r)
+	if id == "" {
+		id = fallback
+	}
+	parts := strings.Split(r.URL.Path, "/")
+	sid := parts[3]
+	json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{
+		"id": id, "sessionID": sid, "type": "user", "delivery": "steer"}})
+}
 
 func testHandler(t *testing.T, rt *Runtime) http.Handler {
 	if rt.Journal == "" {
@@ -48,10 +70,13 @@ func a3Upstream(f *a3Fixture) *httptest.Server {
 		case "/api/session/ses_test":
 			json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"id": "ses_test", "location": map[string]string{"directory": f.loc}}})
 		case "/api/session/ses_test/message":
-			w.Write([]byte(f.msgs))
+			w.Write([]byte(strings.ReplaceAll(f.msgs, "msg_adm", f.admID)))
 		case "/api/session/ses_test/prompt":
 			atomic.AddInt32(&f.prompts, 1)
-			w.Write([]byte(`{"data":{"id":"` + f.admID + `","sessionID":"ses_test","type":"user","delivery":"steer"}}`))
+			if id := testPromptID(r); id != "" {
+				f.admID = id
+			}
+			writeTestAdmission(w, r, f.admID)
 		case "/api/session/ses_test/interrupt":
 			atomic.AddInt32(&f.stops, 1)
 			w.Write([]byte(`{"interrupted":true}`))
@@ -145,7 +170,7 @@ func TestRestartReloadsTaskAndMessages(t *testing.T) {
 	r := httptest.NewRequest("GET", "http://localhost/pocket/tasks", nil)
 	w := httptest.NewRecorder()
 	h2.ServeHTTP(w, r)
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "msg_adm") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"admissionID"`) {
 		t.Fatalf("tasks after restart %d %s", w.Code, w.Body.String())
 	}
 	r = httptest.NewRequest("GET", "http://localhost/pocket/messages?session=ses_test", nil)

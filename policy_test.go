@@ -94,7 +94,7 @@ func TestR1SendPollStop(t *testing.T) {
 			}
 		case "/api/session/ses_fixture/prompt":
 			sent = true
-			w.Write([]byte(`{"data":{"id":"msg_fixture","sessionID":"ses_fixture","delivery":"steer"}}`))
+			writeTestAdmission(w, r, "msg_fixture")
 		case "/api/session/ses_fixture/interrupt":
 			w.Write([]byte(`{"interrupted":true}`))
 		default:

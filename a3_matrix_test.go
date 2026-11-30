@@ -58,7 +58,7 @@ func TestPaginationBeyond100KeepsAdmissionIdentity(t *testing.T) {
 		page1 = append(page1, map[string]any{"id": fmt.Sprintf("msg_a%d", i), "type": "assistant", "text": "x"})
 	}
 	page1json, _ := json.Marshal(map[string]any{"cursor": map[string]string{"next": "tok-old", "previous": ""}, "data": page1})
-	page2 := `{"cursor":{"next":"","previous":"tok-new"},"data":[{"id":"msg_a0","type":"assistant","text":"first"},{"id":"msg_adm","type":"user"},{"id":"msg_old_idle","type":"idle","outcome":"succeeded"}]}`
+	var admissionID string
 	var mu sync.Mutex
 	queries := []string{}
 	var reads int32
@@ -76,12 +76,14 @@ func TestPaginationBeyond100KeepsAdmissionIdentity(t *testing.T) {
 			if atomic.AddInt32(&reads, 1) == 1 {
 				w.Write([]byte(`{"data":[]}`)) // timeline before submit
 			} else if r.URL.Query().Get("cursor") == "tok-old" {
+				page2 := `{"cursor":{"next":"","previous":"tok-new"},"data":[{"id":"msg_a0","type":"assistant","text":"first"},{"id":"` + admissionID + `","type":"user"},{"id":"msg_old_idle","type":"idle","outcome":"succeeded"}]}`
 				w.Write([]byte(page2))
 			} else {
 				w.Write([]byte(f.msgs))
 			}
 		case "/api/session/ses_test/prompt":
-			w.Write([]byte(`{"data":{"id":"msg_adm","sessionID":"ses_test","delivery":"steer"}}`))
+			admissionID = testPromptID(r)
+			writeTestAdmission(w, r, "msg_adm")
 		default:
 			http.NotFound(w, r)
 		}
@@ -162,8 +164,7 @@ func TestParallelTasksPersistIndependently(t *testing.T) {
 			w.Write([]byte(`{"data":[]}`))
 		default:
 			if strings.HasSuffix(r.URL.Path, "/prompt") {
-				sid := strings.Split(r.URL.Path, "/")[3]
-				w.Write([]byte(`{"data":{"id":"msg_adm","sessionID":"` + sid + `","delivery":"steer"}}`))
+				writeTestAdmission(w, r, "msg_adm")
 				return
 			}
 			http.NotFound(w, r)

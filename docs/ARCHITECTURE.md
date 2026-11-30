@@ -267,3 +267,51 @@ gantt
 ```
 
 限制：permission/form 真雙向測試 BLOCKED（真實環境 0 pending 事件）；不宣稱 exactly-once 或 OS sandbox；SQLite 未引入，無 ADR。完整產物功能留 Gate D。
+
+## Gate A3 Closure：統一身分與穩定終態
+
+```mermaid
+flowchart TD
+  UI[web/app.js] -->|taskID + requestID + turn| BRIDGE[Go Bridge]
+  BRIDGE -->|intent before side effect| J[(v2 journal: Tasks / Requests / Active)]
+  BRIDGE -->|promptWithID expected| RT[(OpenCode v2.4.2)]
+  RT -->|admission id| BRIDGE
+  BRIDGE -->|admitted ≠ succeeded| J
+  RT -->|messages + cursor| REC[reconcileAndPersist]
+  REC -->|only idle after admission| J
+  J -->|/pocket/tasks + /pocket/messages| UI
+  UI -->|refresh / resume| BRIDGE
+```
+
+```mermaid
+flowchart LR
+  subgraph Before[A3 Closure 前]
+    x1[Task ID = Request ID] --> y1[第二輪不同內容回 409]
+    x2[map 迭代選 Session 第一筆] --> y2[六次查詢 one/two 漂移]
+    x3[checkpoint 提前中止分頁] --> y3[succeeded 倒退 unknown]
+  end
+  subgraph After[A3 Closure 後]
+    a1[Task + Request + Turn + Admission] --> b1[每輪新 requestID；重試沿用]
+    a2[Active session -> requestID] --> b2[明確活動 Turn]
+    a3[只認 admission 後 idle] --> b3[terminal 不倒退]
+  end
+  x1 --> a1
+  x2 --> a2
+  x3 --> a3
+```
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  title A3 Closure 建置管線
+  section 完成
+  RED 反例重現 :done, 2026-11-30, 1d
+  v2 journal + migration :done, 2026-11-30, 1d
+  admission recovery :done, 2026-11-30, 1d
+  UI + browser E2E :done, 2026-11-30, 1d
+  fresh verify + ZIP :done, 2026-11-30, 1d
+  section 待審核
+  REVIEW_PENDING :milestone, 2026-12-01, 1d
+```
+
+R01–R06 已收官；permission/form 真雙向仍 BLOCKED（有 bounded 證據），不宣稱 exactly-once 或 OS sandbox。

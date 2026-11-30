@@ -29,7 +29,7 @@ func TestResumeVerifiesRuntimeLocation(t *testing.T) {
 		case "/api/session/ses_test/message":
 			w.Write([]byte(f.msgs))
 		case "/api/session/ses_test/prompt":
-			w.Write([]byte(`{"data":{"id":"msg_adm","sessionID":"ses_test","delivery":"steer"}}`))
+			writeTestAdmission(w, r, "msg_adm")
 		default:
 			http.NotFound(w, r)
 		}

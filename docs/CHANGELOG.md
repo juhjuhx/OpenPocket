@@ -69,3 +69,17 @@ Runtime 仍為 v2.4.2，未升級、未新增常駐服務、未改寫 history、
 | `docs/evidence/GATE-A3.md`、`r3-a3-*` | 交接回執、RED/GREEN、fresh verify、最小真實 synthetic、permission BLOCKED 探測。 |
 
 未引入 SQLite／第三方依賴、未升級 Runtime、未改寫 history、未推遠端。Permission/form 真雙向測試 BLOCKED。
+
+## Gate A3 Closure（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `journal.go` | schemaVersion 2：Tasks（taskID）／Requests（requestID）／Active（session→requestID）；v1 明確遷移；`validTransition`；`journalDirSync` 注入點與 rename 後一致性。 |
+| `runtime.go` / `recovery.go` | prompt 前持久化 expected admission；回傳 id 核對；`findAdmission`；cursor 停止條件只看 admission。 |
+| `server.go` | 多輪 send/taskID/turn；Active 明確查找；admission recovery；terminal 不倒退；journal 錯誤明確回報；`/pocket/debug`；`/pocket/permissions` 與 `/pocket/permission/reply`（approve→once、deny→reject）。 |
+| `web/app.js` | 每輪新 requestID、Task/Turn 關聯、只依 task state 判定終態、權限卡 approve/deny、resume 傳 requestID。 |
+| `a3_closure_test.go`、`a3_permission_test.go` | Reviewer R01–R06 反例 RED→GREEN、v1 遷移、dir-sync 故障注入、permission 端點。 |
+| `tests/browser_a3.py`、`tests/journal_longcycle.py` | 三輪＋刷新＋unknown resume；12 輪 journal/RSS/FD/goroutine 基線。 |
+| `docs/evidence/GATE-A3-CLOSURE.md`、`r3-a3-closure-*` | 交接回執、RED/GREEN、fresh verify、真實 synthetic、permission BLOCKED 證據、長週期基線。 |
+
+Permission/form 真雙向仍 BLOCKED；NOT RUN：Fast-Anything / OpenCodeReview。
