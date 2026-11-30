@@ -4,6 +4,7 @@ OpenPocket/
   AGENTS.md
   PROMPT.md
   README.md
+  SHA256SUMS
   TODO.md
   a2_1_test.go
   a2_contract_test.go
@@ -32,6 +33,7 @@ OpenPocket/
   docs/evidence/GATE-A3.md
   docs/evidence/GATE-A4.md
   docs/evidence/GATE-B1.md
+  docs/evidence/INVENTORY.tsv
   docs/evidence/VERIFY.txt
   docs/evidence/b1-emulator.txt
   docs/evidence/b1-invalid-url.xml
@@ -104,121 +106,7 @@ OpenPocket/
   main.go
   main_test.go
   mobile/README.md
-  mobile/android/.gradle/8.9/checksums/checksums.lock
-  mobile/android/.gradle/8.9/checksums/md5-checksums.bin
-  mobile/android/.gradle/8.9/checksums/sha1-checksums.bin
-  mobile/android/.gradle/8.9/dependencies-accessors/gc.properties
-  mobile/android/.gradle/8.9/executionHistory/executionHistory.bin
-  mobile/android/.gradle/8.9/executionHistory/executionHistory.lock
-  mobile/android/.gradle/8.9/fileChanges/last-build.bin
-  mobile/android/.gradle/8.9/fileHashes/fileHashes.bin
-  mobile/android/.gradle/8.9/fileHashes/fileHashes.lock
-  mobile/android/.gradle/8.9/fileHashes/resourceHashesCache.bin
-  mobile/android/.gradle/8.9/gc.properties
-  mobile/android/.gradle/buildOutputCleanup/buildOutputCleanup.lock
-  mobile/android/.gradle/buildOutputCleanup/cache.properties
-  mobile/android/.gradle/buildOutputCleanup/outputFiles.bin
-  mobile/android/.gradle/file-system.probe
-  mobile/android/.gradle/vcs-1/gc.properties
   mobile/android/app/build.gradle
-  mobile/android/app/build/intermediates/android_test_lint_model/debug/generateDebugAndroidTestLintModel/debug-artifact-dependencies.xml
-  mobile/android/app/build/intermediates/android_test_lint_model/debug/generateDebugAndroidTestLintModel/debug-artifact-libraries.xml
-  mobile/android/app/build/intermediates/android_test_lint_model/debug/generateDebugAndroidTestLintModel/debug.xml
-  mobile/android/app/build/intermediates/android_test_lint_model/debug/generateDebugAndroidTestLintModel/module.xml
-  mobile/android/app/build/intermediates/android_test_lint_partial_results/debug/lintAnalyzeDebugAndroidTest/out/lint-partial.xml
-  mobile/android/app/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
-  mobile/android/app/build/intermediates/apk_ide_redirect_file/debug/createDebugApkListingFileRedirect/redirect.txt
-  mobile/android/app/build/intermediates/app_metadata/debug/writeDebugAppMetadata/app-metadata.properties
-  mobile/android/app/build/intermediates/compatible_screen_manifest/debug/createDebugCompatibleScreenManifests/output-metadata.json
-  mobile/android/app/build/intermediates/compile_and_runtime_not_namespaced_r_class_jar/debug/processDebugResources/R.jar
-  mobile/android/app/build/intermediates/compile_app_classes_jar/debug/bundleDebugClassesToCompileJar/classes.jar
-  mobile/android/app/build/intermediates/default_proguard_files/global/proguard-android-optimize.txt-8.7.3
-  mobile/android/app/build/intermediates/default_proguard_files/global/proguard-android.txt-8.7.3
-  mobile/android/app/build/intermediates/default_proguard_files/global/proguard-defaults.txt-8.7.3
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/dirs_bucket_0/graph.bin
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/dirs_bucket_1/graph.bin
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/dirs_bucket_2/graph.bin
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/dirs_bucket_3/graph.bin
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/jar_d55b872373f436b28c1a4ccbdb1718ee9842e56c702759f80dbff6a82d9c2161_bucket_0/graph.bin
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/jar_d55b872373f436b28c1a4ccbdb1718ee9842e56c702759f80dbff6a82d9c2161_bucket_1/graph.bin
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/jar_d55b872373f436b28c1a4ccbdb1718ee9842e56c702759f80dbff6a82d9c2161_bucket_2/graph.bin
-  mobile/android/app/build/intermediates/desugar_graph/debug/dexBuilderDebug/out/currentProject/jar_d55b872373f436b28c1a4ccbdb1718ee9842e56c702759f80dbff6a82d9c2161_bucket_3/graph.bin
-  mobile/android/app/build/intermediates/dex/debug/mergeProjectDexDebug/0/classes.dex
-  mobile/android/app/build/intermediates/dex/debug/mergeProjectDexDebug/14/classes.dex
-  mobile/android/app/build/intermediates/dex_archive_input_jar_hashes/debug/dexBuilderDebug/out
-  mobile/android/app/build/intermediates/dex_number_of_buckets_file/debug/dexBuilderDebug/out
-  mobile/android/app/build/intermediates/incremental/debug-mergeJavaRes/merge-state
-  mobile/android/app/build/intermediates/incremental/debug/mergeDebugResources/compile-file-map.properties
-  mobile/android/app/build/intermediates/incremental/debug/mergeDebugResources/merger.xml
-  mobile/android/app/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
-  mobile/android/app/build/intermediates/incremental/debug/packageDebugResources/merger.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebug/debug-artifact-dependencies.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebug/debug-artifact-libraries.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebug/debug.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebug/module.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugAndroidTest/debug-artifact-dependencies.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugAndroidTest/debug-artifact-libraries.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugAndroidTest/debug.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugAndroidTest/module.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugUnitTest/debug-artifact-dependencies.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugUnitTest/debug-artifact-libraries.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugUnitTest/debug.xml
-  mobile/android/app/build/intermediates/incremental/lintAnalyzeDebugUnitTest/module.xml
-  mobile/android/app/build/intermediates/incremental/mergeDebugAssets/merger.xml
-  mobile/android/app/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
-  mobile/android/app/build/intermediates/incremental/mergeDebugShaders/merger.xml
-  mobile/android/app/build/intermediates/incremental/packageDebug/tmp/debug/dex-renamer-state.txt
-  mobile/android/app/build/intermediates/incremental/packageDebug/tmp/debug/zip-cache/androidResources
-  mobile/android/app/build/intermediates/incremental/packageDebug/tmp/debug/zip-cache/javaResources0
-  mobile/android/app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/app/openpocket/client/MainActivity$1.class
-  mobile/android/app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/app/openpocket/client/MainActivity$2.class
-  mobile/android/app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/app/openpocket/client/MainActivity.class
-  mobile/android/app/build/intermediates/linked_resources_binary_format/debug/processDebugResources/linked-resources-binary-format-debug.ap_
-  mobile/android/app/build/intermediates/linked_resources_binary_format/debug/processDebugResources/output-metadata.json
-  mobile/android/app/build/intermediates/lint-cache/lintAnalyzeDebug/api-versions-49-35.bin
-  mobile/android/app/build/intermediates/lint-cache/lintAnalyzeDebug/lint-cache-version.txt
-  mobile/android/app/build/intermediates/lint-cache/lintAnalyzeDebugAndroidTest/lint-cache-version.txt
-  mobile/android/app/build/intermediates/lint-cache/lintAnalyzeDebugUnitTest/lint-cache-version.txt
-  mobile/android/app/build/intermediates/lint-cache/lintReportDebug/lint-cache-version.txt
-  mobile/android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
-  mobile/android/app/build/intermediates/lint_partial_results/debug/lintAnalyzeDebug/out/lint-definite.xml
-  mobile/android/app/build/intermediates/lint_partial_results/debug/lintAnalyzeDebug/out/lint-partial.xml
-  mobile/android/app/build/intermediates/lint_partial_results/debug/lintAnalyzeDebug/out/lint-resources.xml
-  mobile/android/app/build/intermediates/lint_report_lint_model/debug/generateDebugLintReportModel/debug-artifact-dependencies.xml
-  mobile/android/app/build/intermediates/lint_report_lint_model/debug/generateDebugLintReportModel/debug-artifact-libraries.xml
-  mobile/android/app/build/intermediates/lint_report_lint_model/debug/generateDebugLintReportModel/debug.xml
-  mobile/android/app/build/intermediates/lint_report_lint_model/debug/generateDebugLintReportModel/module.xml
-  mobile/android/app/build/intermediates/lint_return_value/debug/lintReportDebug/return-value-debug.txt
-  mobile/android/app/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
-  mobile/android/app/build/intermediates/manifest_merge_blame_file/debug/processDebugMainManifest/manifest-merger-blame-debug-report.txt
-  mobile/android/app/build/intermediates/merged_java_res/debug/mergeDebugJavaResource/base.jar
-  mobile/android/app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml
-  mobile/android/app/build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
-  mobile/android/app/build/intermediates/merged_manifests/debug/processDebugManifest/output-metadata.json
-  mobile/android/app/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
-  mobile/android/app/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
-  mobile/android/app/build/intermediates/packaged_manifests/debug/processDebugManifestForPackage/AndroidManifest.xml
-  mobile/android/app/build/intermediates/packaged_manifests/debug/processDebugManifestForPackage/output-metadata.json
-  mobile/android/app/build/intermediates/project_dex_archive/debug/dexBuilderDebug/out/4794bb351f7a126a3507575e8d317edc9c4a29e40743d8eebd690badb1360986_0.jar
-  mobile/android/app/build/intermediates/project_dex_archive/debug/dexBuilderDebug/out/app/openpocket/client/MainActivity$1.dex
-  mobile/android/app/build/intermediates/project_dex_archive/debug/dexBuilderDebug/out/app/openpocket/client/MainActivity$2.dex
-  mobile/android/app/build/intermediates/project_dex_archive/debug/dexBuilderDebug/out/app/openpocket/client/MainActivity.dex
-  mobile/android/app/build/intermediates/runtime_symbol_list/debug/processDebugResources/R.txt
-  mobile/android/app/build/intermediates/signing_config_versions/debug/writeDebugSigningConfigVersions/signing-config-versions.json
-  mobile/android/app/build/intermediates/source_set_path_map/debug/mapDebugSourceSetPaths/file-map.txt
-  mobile/android/app/build/intermediates/stable_resource_ids_file/debug/processDebugResources/stableIds.txt
-  mobile/android/app/build/intermediates/unit_test_lint_model/debug/generateDebugUnitTestLintModel/debug-artifact-dependencies.xml
-  mobile/android/app/build/intermediates/unit_test_lint_model/debug/generateDebugUnitTestLintModel/debug-artifact-libraries.xml
-  mobile/android/app/build/intermediates/unit_test_lint_model/debug/generateDebugUnitTestLintModel/debug.xml
-  mobile/android/app/build/intermediates/unit_test_lint_model/debug/generateDebugUnitTestLintModel/module.xml
-  mobile/android/app/build/intermediates/unit_test_lint_partial_results/debug/lintAnalyzeDebugUnitTest/out/lint-partial.xml
-  mobile/android/app/build/outputs/apk/debug/app-debug.apk
-  mobile/android/app/build/outputs/apk/debug/output-metadata.json
-  mobile/android/app/build/outputs/logs/manifest-merger-debug-report.txt
-  mobile/android/app/build/reports/lint-results-debug.html
-  mobile/android/app/build/reports/lint-results-debug.txt
-  mobile/android/app/build/reports/lint-results-debug.xml
-  mobile/android/app/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
   mobile/android/app/src/main/AndroidManifest.xml
   mobile/android/app/src/main/java/app/openpocket/client/MainActivity.java
   mobile/android/build.gradle
@@ -226,7 +114,6 @@ OpenPocket/
   mobile/android/gradle/wrapper/gradle-wrapper.properties
   mobile/android/gradlew
   mobile/android/gradlew.bat
-  mobile/android/local.properties
   mobile/android/settings.gradle
   mobile/ios/OpenPocketApp.swift
   mobile/ios/build.sh
