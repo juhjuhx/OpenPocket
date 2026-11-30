@@ -1,0 +1,22 @@
+# A3 Final Closure GREEN (2026-11-30 10:49:36 CST)
+# A3 final closure GREEN (2026-11-30 10:47:29 CST)
+=== RUN   TestFinalRestartAfterSucceededAllowsNextTurn
+--- PASS: TestFinalRestartAfterSucceededAllowsNextTurn (0.12s)
+=== RUN   TestFinalResumeAfter502ThenNextTurn
+--- PASS: TestFinalResumeAfter502ThenNextTurn (0.12s)
+=== RUN   TestFinalPendingPermissionEntersAwaitingAndResolves
+--- PASS: TestFinalPendingPermissionEntersAwaitingAndResolves (0.10s)
+PASS
+ok  	openpocket	1.154s
+rc=0
+== full ==
+ok  	openpocket	3.813s
+rc=0
+== race ==
+ok  	openpocket	6.645s
+rc=0
+== cover ==
+ok  	openpocket	3.232s	coverage: 73.4% of statements
+rc=0
+== vet ==
+rc=0

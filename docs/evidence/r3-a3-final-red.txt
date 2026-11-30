@@ -1,0 +1,15 @@
+# A3 Final Closure RED (2026-11-30 10:49:36 CST)
+# A3 final closure RED (2026-11-30 10:43:09 CST)
+=== RUN   TestFinalRestartAfterSucceededAllowsNextTurn
+    a3_final_test.go:68: turn2 after restart 409 {"error":"session pending; no duplicate send"}
+--- FAIL: TestFinalRestartAfterSucceededAllowsNextTurn (0.07s)
+=== RUN   TestFinalResumeAfter502ThenNextTurn
+    a3_final_test.go:128: turn2 after resume 409 {"error":"session pending; no duplicate send"}
+--- FAIL: TestFinalResumeAfter502ThenNextTurn (0.08s)
+=== RUN   TestFinalPendingPermissionEntersAwaitingAndResolves
+    a3_final_test.go:187: messages 200 {"messages":[{"id":"msg_a3_8f83b36ec23760d64c02644a47ed565a","type":"user","text":""},{"id":"msg_reply","type":"assistant","text":"partial"},{"id":"msg_idle","type":"idle","text":"","outcome":"running"}],"outcome":"running","pending":false,"task":{"outcome":"running","requestID":"req-1","state":"failed","taskID":"task-perm","turn":1}}
+--- FAIL: TestFinalPendingPermissionEntersAwaitingAndResolves (0.07s)
+FAIL
+FAIL	openpocket	0.784s
+FAIL
+rc=1

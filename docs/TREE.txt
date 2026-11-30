@@ -10,6 +10,7 @@ OpenPocket/
   a3_closure_test.go
   a3_contract_test.go
   a3_extra_test.go
+  a3_final_test.go
   a3_idempotency_test.go
   a3_matrix_test.go
   a3_permission_test.go
@@ -25,6 +26,7 @@ OpenPocket/
   docs/evidence/GATE-A2.1.md
   docs/evidence/GATE-A2.md
   docs/evidence/GATE-A3-CLOSURE.md
+  docs/evidence/GATE-A3-FINAL.md
   docs/evidence/GATE-A3.md
   docs/evidence/VERIFY.txt
   docs/evidence/r1-bench.txt
@@ -68,6 +70,9 @@ OpenPocket/
   docs/evidence/r3-a3-closure-permission.txt
   docs/evidence/r3-a3-closure-red.txt
   docs/evidence/r3-a3-closure-synthetic.txt
+  docs/evidence/r3-a3-final-fresh-verify.txt
+  docs/evidence/r3-a3-final-green.txt
+  docs/evidence/r3-a3-final-red.txt
   docs/evidence/r3-a3-fresh-verify.txt
   docs/evidence/r3-a3-green.txt
   docs/evidence/r3-a3-permission-probe.txt

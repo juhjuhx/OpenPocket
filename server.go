@@ -83,6 +83,8 @@ func newHandler(rt *Runtime) http.Handler {
 		store = s
 		if e != nil {
 			log.Printf("OpenPocket journal unavailable: %v", e)
+		} else if e = repairDanglingPrepared(s); e != nil {
+			log.Printf("OpenPocket prepared repair failed: %v", e)
 		}
 	}
 	journalErr := func() error {
@@ -120,6 +122,45 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		sessions[id] = st
 		return st
+	}
+
+	// refreshSession makes the journal request the single source of truth for
+	// in-memory pending state (including after resume or a Bridge restart).
+	refreshSession := func(st *session) {
+		if st == nil || store == nil {
+			return
+		}
+		req := store.snapshot().Requests[st.requestID]
+		if req == nil {
+			return
+		}
+		st.taskID = req.TaskID
+		st.admission = req.AdmissionID
+		st.model = req.ProviderID + "/" + req.ModelID
+		st.pending = !req.Terminal && (req.State == TaskPrepared || req.State == TaskSubmitting ||
+			req.State == TaskAdmitted || req.State == TaskRunning || req.State == TaskAwaitingPermission || req.State == TaskStopRequested)
+	}
+
+	pendingPerms := func(ctx context.Context, sid string) ([]map[string]any, error) {
+		p, e := path(sid, "/permission")
+		if e != nil {
+			return nil, e
+		}
+		var out struct {
+			Data []map[string]any `json:"data"`
+		}
+		if e = rt.call(ctx, "GET", p, nil, &out); e != nil {
+			// Fixture runtimes and older servers may not expose this experimental
+			// route. 404 means "no pending permissions", not a task failure.
+			if strings.Contains(e.Error(), "runtime HTTP 404") {
+				return []map[string]any{}, nil
+			}
+			return nil, e
+		}
+		if out.Data == nil {
+			return []map[string]any{}, nil
+		}
+		return out.Data, nil
 	}
 
 	setTaskState := func(reqID, state, outcome, checkpoint, errText string) error {
@@ -264,15 +305,48 @@ func newHandler(rt *Runtime) http.Handler {
 		hash := payloadHash(reqID, in.Text, in.Intent, workspace, taskID, in.Session, turn)
 		expected := "msg_a3_" + hash[:32]
 
-		var existing *Request
-		e := store.update(func(j *Journal) error {
-			if old := j.Requests[reqID]; old != nil {
-				if old.PayloadHash != "" && old.PayloadHash != hash {
-					return errors.New("clientRequestID reused for a different payload")
-				}
-				existing = old
-				return nil
+		// Idempotent replay is handled before any reservation or session lookup.
+		if old := snap.Requests[reqID]; old != nil {
+			if old.PayloadHash != "" && old.PayloadHash != hash {
+				fail(w, 409, "clientRequestID reused for a different payload")
+				return
 			}
+			sendJSON(w, 200, map[string]any{"taskID": old.TaskID, "requestID": old.RequestID, "session": old.SessionID, "turn": old.Turn, "admission": old.AdmissionID, "delivery": old.Delivery, "state": old.State, "reused": true})
+			return
+		}
+
+		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+		defer cancel()
+		// Resolve and lock the existing session BEFORE reserving a new request.
+		// Otherwise the new prepared request becomes the active turn and is then
+		// mistaken for an unresolved pending submission.
+		var st *session
+		if in.Session != "" {
+			st = lookupOrRestore(in.Session)
+			if st == nil || !st.mu.TryLock() {
+				fail(w, 409, "session unavailable or busy; no duplicate send")
+				return
+			}
+			defer st.mu.Unlock()
+			refreshSession(st)
+			if st.pending {
+				fail(w, 409, "session pending; no duplicate send")
+				return
+			}
+		} else {
+			mu.Lock()
+			if len(sessions)+creating >= maxSessions {
+				mu.Unlock()
+				fail(w, 503, "session limit reached; export results before restarting bridge")
+				return
+			}
+			creating++
+			mu.Unlock()
+			defer func() { mu.Lock(); creating--; mu.Unlock() }()
+		}
+		// Reserve the new request only after the session has been resolved and
+		// accepted. Any later failure explicitly terminates this request.
+		e := store.update(func(j *Journal) error {
 			if in.Session != "" {
 				if activeID := activeRequestForSession(*j, in.Session); activeID != "" && activeID != reqID {
 					if active := j.Requests[activeID]; active != nil && !active.Terminal {
@@ -301,48 +375,19 @@ func newHandler(rt *Runtime) http.Handler {
 			return nil
 		})
 		if e != nil {
-			if strings.Contains(e.Error(), "different payload") {
-				fail(w, 409, e.Error())
-			} else if strings.Contains(e.Error(), "unresolved") {
+			if strings.Contains(e.Error(), "unresolved") {
 				fail(w, 409, e.Error())
 			} else {
 				fail(w, 503, "task intent not persisted; nothing submitted: "+e.Error())
 			}
 			return
 		}
-		if existing != nil {
-			sendJSON(w, 200, map[string]any{"taskID": existing.TaskID, "requestID": existing.RequestID, "session": existing.SessionID, "turn": existing.Turn, "admission": existing.AdmissionID, "delivery": existing.Delivery, "state": existing.State, "reused": true})
-			return
-		}
-
-		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
-		defer cancel()
-		var st *session
-		if in.Session != "" {
-			st = lookupOrRestore(in.Session)
-			if st == nil || !st.mu.TryLock() {
-				fail(w, 409, "session unavailable or busy; no duplicate send")
-				return
-			}
-			defer st.mu.Unlock()
-			if st.pending {
-				fail(w, 409, "session pending; no duplicate send")
-				return
-			}
-		} else {
-			mu.Lock()
-			if len(sessions)+creating >= maxSessions {
-				mu.Unlock()
-				fail(w, 503, "session limit reached; export results before restarting bridge")
-				return
-			}
-			creating++
-			mu.Unlock()
-			defer func() { mu.Lock(); creating--; mu.Unlock() }()
-		}
 		ms, e := rt.models(ctx)
 		if e != nil {
-			_ = setTaskState(reqID, TaskFailed, "", "", e.Error())
+			if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
+				fail(w, 502, "state not persisted: "+se.Error())
+				return
+			}
 			fail(w, 502, e.Error())
 			return
 		}
@@ -352,7 +397,10 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		m := chooseTask(ms, sticky, in.Text, in.Intent)
 		if m == nil {
-			_ = setTaskState(reqID, TaskFailed, "", "", "no verified zero-price model")
+			if se := setTaskState(reqID, TaskFailed, "", "", "no verified zero-price model"); se != nil {
+				fail(w, 502, "state not persisted: "+se.Error())
+				return
+			}
 			fail(w, 503, "no verified zero-price OpenCode model in runtime catalog")
 			return
 		}
@@ -360,7 +408,10 @@ func newHandler(rt *Runtime) http.Handler {
 		if st == nil {
 			id, e = rt.create(ctx, *m)
 			if e != nil {
-				_ = setTaskState(reqID, TaskFailed, "", "", e.Error())
+				if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
 				fail(w, 502, e.Error())
 				return
 			}
@@ -370,7 +421,10 @@ func newHandler(rt *Runtime) http.Handler {
 			mu.Lock()
 			if sessions[id] != nil {
 				mu.Unlock()
-				_ = setTaskState(reqID, TaskFailed, "", "", "duplicate runtime session id")
+				if se := setTaskState(reqID, TaskFailed, "", "", "duplicate runtime session id"); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
 				fail(w, 502, "duplicate runtime session id")
 				return
 			}
@@ -378,7 +432,10 @@ func newHandler(rt *Runtime) http.Handler {
 			mu.Unlock()
 		} else if st.model != m.key() {
 			if e = rt.switchModel(ctx, id, *m); e != nil {
-				_ = setTaskState(reqID, TaskFailed, "", "", e.Error())
+				if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
 				fail(w, 502, e.Error())
 				return
 			}
@@ -408,7 +465,10 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		prev, e := rt.messages(ctx, id)
 		if e != nil {
-			_ = setTaskState(reqID, TaskUnknown, "", "", e.Error())
+			if se := setTaskState(reqID, TaskUnknown, "", "", e.Error()); se != nil {
+				fail(w, 502, "state not persisted: "+se.Error())
+				return
+			}
 			sendJSON(w, 502, map[string]string{"error": e.Error(), "session": id, "state": TaskUnknown})
 			return
 		}
@@ -427,7 +487,10 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		if admission.ID != expected {
-			_ = setTaskState(reqID, TaskUnknown, "", "", "runtime admission id mismatch: got "+admission.ID)
+			if se := setTaskState(reqID, TaskUnknown, "", "", "runtime admission id mismatch: got "+admission.ID); se != nil {
+				fail(w, 502, "state not persisted: "+se.Error())
+				return
+			}
 			sendJSON(w, 502, map[string]string{"error": "runtime admission id mismatch", "session": id, "state": TaskUnknown})
 			return
 		}
@@ -467,6 +530,9 @@ func newHandler(rt *Runtime) http.Handler {
 		rec := reconcileTimeline(ms, req)
 		if req.Terminal && !isTerminalState(rec.State) {
 			return ReconcileResult{State: req.State, Outcome: req.Outcome, Checkpoint: req.Checkpoint, Pending: false}, nil
+		}
+		if req.State == TaskAwaitingPermission && !isTerminalState(rec.State) {
+			return ReconcileResult{State: TaskAwaitingPermission, Outcome: req.Outcome, Checkpoint: req.Checkpoint, Pending: false}, nil
 		}
 		if rec.State == "" || rec.State == req.State {
 			return rec, nil
@@ -534,6 +600,19 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 502, "state not persisted: "+e.Error())
 			return
 		}
+		perms, pe := pendingPerms(ctx, id)
+		if pe != nil {
+			fail(w, 502, "permission list failed: "+pe.Error())
+			return
+		}
+		if len(perms) > 0 && !isTerminalState(req.State) && req.State != TaskAwaitingPermission {
+			if se := setTaskState(req.RequestID, TaskAwaitingPermission, "", "", ""); se != nil {
+				fail(w, 502, "state not persisted: "+se.Error())
+				return
+			}
+			rec = ReconcileResult{State: TaskAwaitingPermission, Pending: false}
+			refreshSession(st)
+		}
 		pending := st.pending && rec.Pending
 		if rec.State == TaskSucceeded || rec.State == TaskFailed || rec.State == TaskInterrupted || rec.State == TaskAwaitingPermission {
 			pending = false
@@ -544,7 +623,7 @@ func newHandler(rt *Runtime) http.Handler {
 			outcome = "unknown"
 		}
 		sendJSON(w, 200, map[string]any{"messages": ms, "pending": pending, "outcome": outcome,
-			"task": map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "state": rec.State, "outcome": rec.Outcome, "turn": req.Turn}})
+			"task": map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "state": rec.State, "outcome": rec.Outcome, "turn": req.Turn, "awaitingPermission": rec.State == TaskAwaitingPermission}})
 	})
 
 	mux.HandleFunc("POST /pocket/resume", func(w http.ResponseWriter, r *http.Request) {
@@ -581,6 +660,19 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 502, e.Error())
 			return
 		}
+		perms, pe := pendingPerms(ctx, req.SessionID)
+		if pe != nil {
+			fail(w, 502, "permission list failed: "+pe.Error())
+			return
+		}
+		if len(perms) > 0 && !isTerminalState(req.State) && req.State != TaskAwaitingPermission {
+			if e := setTaskState(reqID, TaskAwaitingPermission, "", "", ""); e != nil {
+				fail(w, 502, "state not persisted: "+e.Error())
+				return
+			}
+			sendJSON(w, 200, map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "turn": req.Turn, "state": TaskAwaitingPermission, "outcome": "", "session": req.SessionID, "awaitingPermission": true})
+			return
+		}
 		if req.AdmissionID == "" && req.ExpectedAdmissionID != "" {
 			_, found, e := rt.findAdmission(ctx, req.SessionID, req.ExpectedAdmissionID, 12)
 			if e != nil {
@@ -615,6 +707,9 @@ func newHandler(rt *Runtime) http.Handler {
 		if e != nil {
 			fail(w, 502, "state not persisted: "+e.Error())
 			return
+		}
+		if st := lookupOrRestore(req.SessionID); st != nil {
+			refreshSession(st)
 		}
 		sendJSON(w, 200, map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "turn": req.Turn, "state": rec.State, "outcome": rec.Outcome, "session": req.SessionID})
 	})
@@ -666,9 +761,9 @@ func newHandler(rt *Runtime) http.Handler {
 			decision = "once"
 		case "deny":
 			decision = "reject"
-		case "once", "always", "reject":
+		case "once", "reject":
 		default:
-			fail(w, 400, "decision must be approve/deny or once/always/reject; no implicit approval")
+			fail(w, 400, "decision must be approve(once) or deny(reject); no implicit or permanent approval")
 			return
 		}
 		if !validClientRequestID.MatchString(in.RequestID) {
@@ -686,11 +781,47 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 		defer cancel()
+		perms, e := pendingPerms(ctx, in.Session)
+		if e != nil {
+			fail(w, 502, "permission list failed: "+e.Error())
+			return
+		}
+		bound := false
+		for _, perm := range perms {
+			if perm["id"] == in.RequestID {
+				bound = true
+				break
+			}
+		}
+		if !bound {
+			fail(w, 404, "permission request does not belong to this session")
+			return
+		}
 		if e = rt.call(ctx, "POST", p, payload, nil); e != nil {
 			fail(w, 502, e.Error())
 			return
 		}
-		sendJSON(w, 200, map[string]any{"state": "reply sent", "decision": decision})
+		snap := store.snapshot()
+		reqID := activeRequestForSession(snap, in.Session)
+		req := snap.Requests[reqID]
+		if req == nil {
+			sendJSON(w, 200, map[string]any{"state": "reply sent", "decision": decision})
+			return
+		}
+		ms, e := rt.messagesThrough(ctx, req.SessionID, req.Checkpoint, req.AdmissionID, 12)
+		if e != nil {
+			fail(w, 502, e.Error())
+			return
+		}
+		rec, e := reconcileAndPersist(reqID, ms)
+		if e != nil {
+			fail(w, 502, "state not persisted: "+e.Error())
+			return
+		}
+		if st := lookupOrRestore(in.Session); st != nil {
+			refreshSession(st)
+		}
+		sendJSON(w, 200, map[string]any{"state": rec.State, "decision": decision, "requestID": reqID})
 	})
 
 	mux.HandleFunc("POST /pocket/stop", func(w http.ResponseWriter, r *http.Request) {
@@ -760,3 +891,28 @@ func newHandler(rt *Runtime) http.Handler {
 }
 
 func reqIDOf(st *session) string { return st.requestID }
+
+// repairDanglingPrepared handles requests left in `prepared` by the earlier
+// reserve-before-lookup bug. They were never submitted; they are explicitly
+// marked failed and never replayed.
+func repairDanglingPrepared(store *JournalStore) error {
+	return store.update(func(j *Journal) error {
+		changed := false
+		now := time.Now().UTC().Format(time.RFC3339Nano)
+		for _, r := range j.Requests {
+			if r.State != TaskPrepared || r.SessionID != "" || r.AdmissionID != "" || r.ExpectedAdmissionID == "" {
+				continue
+			}
+			r.State = TaskFailed
+			r.Terminal = true
+			r.Error = "prepared request was never submitted; marked failed, no automatic resend"
+			r.UpdatedAt = now
+			if t := j.Tasks[r.TaskID]; t != nil {
+				t.State, t.Error, t.UpdatedAt = r.State, r.Error, now
+			}
+			changed = true
+		}
+		_ = changed
+		return nil
+	})
+}

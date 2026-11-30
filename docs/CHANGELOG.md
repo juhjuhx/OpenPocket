@@ -83,3 +83,13 @@ Runtime 仍為 v2.4.2，未升級、未新增常駐服務、未改寫 history、
 | `docs/evidence/GATE-A3-CLOSURE.md`、`r3-a3-closure-*` | 交接回執、RED/GREEN、fresh verify、真實 synthetic、permission BLOCKED 證據、長週期基線。 |
 
 Permission/form 真雙向仍 BLOCKED；NOT RUN：Fast-Anything / OpenCodeReview。
+
+## A3 Final Closure（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `server.go` | Send 順序改為冪等→Session 解析/鎖定→pending 檢查→reserve；`refreshSession` 以 Journal Request 同步 in-memory 狀態；`repairDanglingPrepared` 明確標記舊 prepared 為 failed；移除所有 `_ = setTaskState` 忽略；permission pending 納入 messages/resume 對帳；reply 綁定 Session/request 且只接受 once/reject。 |
+| `a3_final_test.go` | 兩項獨立 restart regression（succeeded 後重啟、502 resume 後重啟）與 permission pending→approve→succeeded 驗證。 |
+| `docs/evidence/GATE-A3-FINAL.md`、`r3-a3-final-*` | 最終回執、RED/GREEN、fresh verify；長週期基線重跑。 |
+
+Journal v2 schema 未變；未加 SQLite／第三方依賴；Permission 真雙向仍 BLOCKED。

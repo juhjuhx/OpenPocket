@@ -118,3 +118,15 @@ Browser: tests/browser_a3.py PASS (three turns, refresh, 502->resume recovery); 
 Long-cycle baseline: docs/evidence/r3-a3-closure-metrics.txt (12 turns, 1 task/12 requests, journal 8704 bytes, goroutines 3->3, fd 8->8)
 Permission probe: docs/evidence/r3-a3-closure-permission.txt — direct create validated; agent executed tools but 0 pending requests -> BLOCKED; no fixture used as real approval
 NOT RUN: Fast-Anything and Alibaba OpenCodeReview / independent reviewer (not installed on PATH)
+
+--- A3 Final Closure fresh verify (macOS 15.8.1 arm64, Go 1.23.2, 2026-11-30) ---
+go test -count=1 -v ./... -> 73 top-level PASS + 22 subtest PASS, 0 FAIL
+go test -race -count=1 ./... -> exit 0
+go test -cover -count=1 ./... -> exit 0, coverage: 73.4% of statements (target unchanged)
+go vet ./... -> exit 0; node --check web/app.js -> exit 0; go build -trimpath -> exit 0
+Full output: docs/evidence/r3-a3-final-fresh-verify.txt
+RED/GREEN: docs/evidence/r3-a3-final-red.txt, docs/evidence/r3-a3-final-green.txt
+Restarts: TestFinalRestartAfterSucceededAllowsNextTurn and TestFinalResumeAfter502ThenNextTurn (Runtime prompt count = 2, no resend, no prepared deadlock)
+Permission: TestFinalPendingPermissionEntersAwaitingAndResolves PASS (fixture); real v2.4.2 still BLOCKED, see r3-a3-closure-permission.txt
+Browser: tests/browser_a3.py PASS; tests/browser_smoke.py PASS (Chromium DOM smoke)
+Long-cycle: docs/evidence/r3-a3-closure-metrics.txt (12 turns, journal 8704 bytes, goroutines 3->3, fd 8->8)

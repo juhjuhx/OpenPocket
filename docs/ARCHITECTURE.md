@@ -315,3 +315,23 @@ gantt
 ```
 
 R01–R06 已收官；permission/form 真雙向仍 BLOCKED（有 bounded 證據），不宣稱 exactly-once 或 OS sandbox。
+
+## A3 Final Closure：Journal 為唯一狀態來源
+
+```mermaid
+flowchart TD
+  SEND[/pocket/send] --> IDEM[既有 requestID 直接回 reused]
+  SEND --> LOOK[lookupOrRestore + refreshSession]
+  LOOK -->|pending| REJ[409 不寫 Journal]
+  LOOK -->|terminal| RES[reserve new request 後才送 prompt]
+  RES --> RT[(Runtime)]
+  RT -->|502| UNK[unknown + expected admission]
+  UNK --> RESUME[/pocket/resume]
+  RESUME --> SYNC[refreshSession: 終態同步]
+  SYNC --> NEXT[下一輪立即可送]
+  PERM[GET /permission] --> AWAIT[awaiting_permission]
+  AWAIT --> REPLY[approve->once / deny->reject]
+  REPLY --> RT
+```
+
+Send 順序調整為「冪等 → 解析／鎖定既有 Session → 檢查 pending → reserve → 副作用」；reservation 後任何失敗皆明確轉 `failed`/`unknown`。`repairDanglingPrepared` 標記舊 prepared 為 failed，不重送。Permission pending 納入 messages/resume 對帳，reply 綁定 Session 與指定 request。Journal v2 schema 未改變。
