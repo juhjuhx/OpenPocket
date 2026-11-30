@@ -23,7 +23,7 @@ func TestRejectTrailingPromptJSON(t *testing.T) {
 		r := httptest.NewRequest("POST", "http://localhost/pocket/send", strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
-		newHandler(&rt).ServeHTTP(w, r)
+		testHandler(t, &rt).ServeHTTP(w, r)
 		if w.Code != 400 {
 			t.Fatalf("accepted %s: %d", body, w.Code)
 		}
@@ -38,7 +38,7 @@ func TestStatusDoesNotWaitForSlowRuntime(t *testing.T) {
 		w.Write([]byte(`{"data":[]}`))
 	}))
 	defer s.Close()
-	h := newHandler(&Runtime{Base: s.URL, Client: s.Client()})
+	h := testHandler(t, &Runtime{Base: s.URL, Client: s.Client()})
 	done := make(chan struct{})
 	go func() {
 		r := httptest.NewRequest("POST", "http://localhost/pocket/send", strings.NewReader(`{"text":"hi"}`))
@@ -132,7 +132,7 @@ func TestNoAutomaticReplayAfterRateLimit(t *testing.T) {
 				}
 			}))
 			defer upstream.Close()
-			h := newHandler(&Runtime{Base: upstream.URL, Client: upstream.Client()})
+			h := testHandler(t, &Runtime{Base: upstream.URL, Client: upstream.Client()})
 			send := func(body string) int {
 				r := httptest.NewRequest("POST", "http://localhost/pocket/send", strings.NewReader(body))
 				r.Header.Set("Content-Type", "application/json")

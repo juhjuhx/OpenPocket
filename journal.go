@@ -52,9 +52,19 @@ type Task struct {
 }
 
 type JournalStore struct {
-	mu   sync.Mutex
-	path string
-	data Journal
+	mu      sync.Mutex
+	path    string
+	data    Journal
+	loadErr error
+}
+
+// Broken returns the load error when a journal could not be read. Such a store
+// must never be used to claim that work was safely submitted.
+func (s *JournalStore) Broken() error {
+	if s == nil {
+		return errors.New("journal not configured")
+	}
+	return s.loadErr
 }
 
 func cloneJournal(j Journal) Journal {
@@ -128,14 +138,17 @@ func openJournal(path string) (*JournalStore, error) {
 		return s, nil
 	}
 	if err != nil {
-		return nil, err
+		s.loadErr = err
+		return s, err
 	}
 	var loaded Journal
 	if err = json.Unmarshal(b, &loaded); err != nil {
-		return nil, errors.New("corrupt journal: " + err.Error())
+		s.loadErr = errors.New("corrupt journal: " + err.Error())
+		return s, s.loadErr
 	}
 	if loaded.SchemaVersion != journalSchemaVersion {
-		return nil, errors.New("unsupported journal schemaVersion")
+		s.loadErr = errors.New("unsupported journal schemaVersion")
+		return s, s.loadErr
 	}
 	if loaded.Tasks == nil {
 		loaded.Tasks = map[string]*Task{}
@@ -149,6 +162,9 @@ func openJournal(path string) (*JournalStore, error) {
 func (s *JournalStore) update(fn func(*Journal) error) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.loadErr != nil {
+		return s.loadErr
+	}
 	backup := cloneJournal(s.data)
 	if err := fn(&s.data); err != nil {
 		s.data = backup

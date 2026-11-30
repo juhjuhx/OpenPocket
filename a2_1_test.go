@@ -74,7 +74,7 @@ func TestBridgeRejectsIncompleteCachePriceOverHTTP(t *testing.T) {
 		}
 	}))
 	defer upstream.Close()
-	h := newHandler(&Runtime{Base: upstream.URL, Client: upstream.Client()})
+	h := testHandler(t, &Runtime{Base: upstream.URL, Client: upstream.Client()})
 	r := httptest.NewRequest("POST", "http://localhost/pocket/send", strings.NewReader(`{"text":"hi"}`))
 	r.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
@@ -172,7 +172,7 @@ func TestInterruptAckMustContainBoolean(t *testing.T) {
 				}
 			}))
 			defer upstream.Close()
-			h := newHandler(&Runtime{Base: upstream.URL, Client: upstream.Client()})
+			h := testHandler(t, &Runtime{Base: upstream.URL, Client: upstream.Client()})
 			send := httptest.NewRequest("POST", "http://localhost/pocket/send", strings.NewReader(`{"text":"hi"}`))
 			send.Header.Set("Content-Type", "application/json")
 			w0 := httptest.NewRecorder()

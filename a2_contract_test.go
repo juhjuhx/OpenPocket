@@ -117,7 +117,7 @@ func TestBridgeReportsInterruptConfirmedNotStopped(t *testing.T) {
 		}
 	}))
 	defer upstream.Close()
-	bridge := httptest.NewServer(newHandler(&Runtime{Base: upstream.URL, Client: upstream.Client()}))
+	bridge := httptest.NewServer(testHandler(t, &Runtime{Base: upstream.URL, Client: upstream.Client()}))
 	defer bridge.Close()
 	send := func(body string) int {
 		r, e := http.Post(bridge.URL+"/pocket/send", "application/json", strings.NewReader(body))
@@ -183,7 +183,7 @@ func TestBridgeDisconnectDoesNotCreateSession(t *testing.T) {
 		w.Write([]byte(`{}`))
 	}))
 	defer upstream.Close()
-	h := newHandler(&Runtime{Base: upstream.URL, Client: upstream.Client()})
+	h := testHandler(t, &Runtime{Base: upstream.URL, Client: upstream.Client()})
 	for i := 0; i < 2; i++ {
 		r := httptest.NewRequest("POST", "http://localhost/pocket/send", strings.NewReader(`{"text":"hello"}`))
 		r.Header.Set("Content-Type", "application/json")

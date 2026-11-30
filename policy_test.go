@@ -102,7 +102,7 @@ func TestR1SendPollStop(t *testing.T) {
 		}
 	}))
 	defer upstream.Close()
-	bridge := httptest.NewServer(newHandler(&Runtime{Base: upstream.URL, Client: upstream.Client()}))
+	bridge := httptest.NewServer(testHandler(t, &Runtime{Base: upstream.URL, Client: upstream.Client()}))
 	defer bridge.Close()
 	send := func(body string) int {
 		r, e := http.Post(bridge.URL+"/pocket/send", "application/json", strings.NewReader(body))
