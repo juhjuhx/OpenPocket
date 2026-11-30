@@ -18,6 +18,7 @@ OpenPocket/
   a3_server_test.go
   a4_test.go
   b0/ADR_ANDROID_RUNTIME.md
+  b0/B0_EVIDENCE_CORRECTION.md
   b0/B0_REPORT.md
   b0/COMMANDS.sh
   b0/RUNTIME_COMPATIBILITY.md

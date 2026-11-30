@@ -37,6 +37,13 @@
 - [ ] F2 Alibaba `ocr scan` 或核可的獨立 review（需授權模型端點，禁止私有碼未授權 egress）；完整檔案清單、精確行號、嚴重度與複核；不以零 findings 代替測試。
 - [ ] F3 release candidate：fresh test/race/vet/build/真實 browser transport、mobile/device gates、release manifests、SBOM/licenses、二進位、ZIP、回滾、獨立審查。人工確認發行許可。Gate F ZIP。
 
+## R03｜Mobile First 收束與真機驗證
+- [ ] R03 Reviewer 交付包 `openpocket-r03-review-and-canonical.zip`（SHA256 `8c447774…f6b6`）本機未找到；外層/內部 SHA256SUMS 與 canonical 三文件原文未能取得，列為待補，未杜撰。
+- [x] R03-P0 permission reply 持久化順序：成功回覆後先查剩餘 pending；仍有 pending 維持 awaiting_permission 且不碰 timeline；全部清空才 reconciliation；pending 查詢失敗回 502「state uncertain」且不寫 terminal；reply 不重送。證據：`docs/evidence/r7-r03-red.txt`/`r7-r03-green.txt`/`r7-r03-fresh-verify.txt`（74.4%）、`r03_test.go`。
+- [x] C1 Direct Provider ADR 草案（研究邊界，非正式批准）：`C1_DIRECT_PROVIDER_ADR.md`。
+- [!] B0 Android ARM64 真機 + Termux：**BLOCKED**（adb 無裝置、無 Termux），未模擬、未換版本、未用 emulator 冒充。
+- [ ] 取得 Reviewer canonical 文件後按 provenance 同步；B2/B3 仍以 B0 真機證據為前置。
+
 ## R02｜核心修正與 Mobile First 續建
 - [ ] Owner continuity 三文件（PRODUCT_AND_DECISIONS.md / STATUS_AND_ROADMAP.md / NEXT_BUILDER.md）原始包待補；本機搜尋未取得，未杜撰。AGENTS.md 已標記現況與 provenance 要求。
 - [x] R02-P0 permission 狀態契約：resume 在仍有 pending permission 時維持 awaiting_permission；多筆 permission 全部清空才依 Runtime 事件轉移；terminal 不被覆蓋。證據：`docs/evidence/r6-r02-red.txt`/`r6-r02-green.txt`/`r6-r02-fresh-verify.txt`（74.1%）、`r02_test.go`。

@@ -880,11 +880,33 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 502, e.Error())
 			return
 		}
+		// The reply has already been delivered; never resend it. Determine the
+		// remaining permission set BEFORE any timeline reconciliation, so a
+		// stale idle/succeeded event cannot persist a terminal state while
+		// another approval is still pending.
+		remaining, e := pendingPerms(ctx, in.Session)
+		if e != nil {
+			fail(w, 502, "permission list failed after reply; state uncertain: "+e.Error())
+			return
+		}
 		snap := store.snapshot()
 		reqID := activeRequestForSession(snap, in.Session)
 		req := snap.Requests[reqID]
 		if req == nil {
 			sendJSON(w, 200, map[string]any{"state": "reply sent", "decision": decision})
+			return
+		}
+		if len(remaining) > 0 && !isTerminalState(req.State) {
+			if req.State != TaskAwaitingPermission {
+				if se := setTaskState(reqID, TaskAwaitingPermission, "", "", ""); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
+			}
+			if st := lookupOrRestore(in.Session); st != nil {
+				refreshSessionLocked(st)
+			}
+			sendJSON(w, 200, map[string]any{"state": TaskAwaitingPermission, "decision": decision, "requestID": reqID, "awaitingPermission": true})
 			return
 		}
 		ms, e := rt.messagesThrough(ctx, req.SessionID, req.Checkpoint, req.AdmissionID, 12)
@@ -896,20 +918,6 @@ func newHandler(rt *Runtime) http.Handler {
 		if e != nil {
 			fail(w, 502, "state not persisted: "+e.Error())
 			return
-		}
-		// Approving or denying one request must not resolve the task while
-		// other permission requests are still pending for this session.
-		remaining, e := pendingPerms(ctx, in.Session)
-		if e != nil {
-			fail(w, 502, "permission list failed: "+e.Error())
-			return
-		}
-		if len(remaining) > 0 && !isTerminalState(rec.State) {
-			if se := setTaskState(reqID, TaskAwaitingPermission, "", "", ""); se != nil {
-				fail(w, 502, "state not persisted: "+se.Error())
-				return
-			}
-			rec = ReconcileResult{State: TaskAwaitingPermission, Pending: false}
 		}
 		if st := lookupOrRestore(in.Session); st != nil {
 			refreshSessionLocked(st)

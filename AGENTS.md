@@ -6,7 +6,9 @@
 ## 1. 產品目標及禁止漂移
 OpenPocket 是任務優先、極簡、跨平台的 OpenCode 外殼。保留 HTML/CSS/原生 JS、Go stdlib、原版 OpenCode Runtime、Material Design 1.0 及既有配色。普通用戶看到工作/任務/工作區/工具/設定、目標/進度/產物；模型隱藏於正常 UI，診斷可查真實 provider/model/成本/限制。借 Jira/Plane、WorkBuddy、Manus、OpenBot、Orca、DSH Go 的成熟模式，不搬整套應用。Android 終點為 connected APK 與有條件的 local-runtime APK；iOS 終點為合法簽署的 connected client，禁止假稱本機 Linux Runtime。桌面為單一 Go bridge 二進位＋內嵌 Web UI。
 
-現況（R02）：Mobile First continuity 仍是產品方向；B1 connected client 已實際建置並在 emulator 驗證，但不等於 standalone 完成。Android standalone Runtime 已有一輪靜態可行性查驗（B0），真機／Termux 仍 BLOCKED，不得改寫為通過。iOS 只保留 connected client 與唯讀 ADR 研究。Owner 原始 continuity 三文件（PRODUCT_AND_DECISIONS.md / STATUS_AND_ROADMAP.md / NEXT_BUILDER.md）本機未取得，列為待補，不據此杜撰產品決策；取得後需標明 provenance 再同步。
+現況（R03）：Mobile First continuity 是產品方向，Android 優先原版 OpenCode 本機 Runtime；iOS 必須具備獨立聊天與日常工作能力；Connected Remote 為選配，不是唯一形態。Context Harness 維持輕量。Provider 必須合法授權，禁止隱性付費 fallback；Direct Provider 為獨立執行模式，需 ADR 與 Owner 裁決（草案見 `C1_DIRECT_PROVIDER_ADR.md`）。B1 connected client 已實際建置並在 emulator 驗證，但不等於 standalone 完成；Android standalone Runtime（B0）真機／Termux 仍 BLOCKED，不得改寫為通過。保留 Go stdlib、Journal v2、vanilla HTML/CSS/JS 與 Material Design 1。
+
+Owner 原始 continuity 三文件（PRODUCT_AND_DECISIONS.md / STATUS_AND_ROADMAP.md / NEXT_BUILDER.md）與 R03 Reviewer 交付包本機未取得，列為待補，不據此杜撰產品決策；取得後需標明 provenance 與原始 SHA256 再同步。歷史 roadmap / NEXT_BUILDER 不得直接覆蓋最新工程進度，另記 R03 delta（`docs/evidence/R03_DELTA.md`）。
 
 ## 2. 架構不變量
 - UI 不持有模型金鑰，不直呼免費推論端點；Go 是薄 adapter，不重造 Agent loop。禁止共享免費額度、偽造客戶端、突破限額、偷偷付費。實際 OpenCode provider/模型 ID/價格/授權以釘選版本和正式 API 為準；Agnes、DeepSeek 為自有帳號 opt-in，BYOK 有成本上限。`opencode-go` 不因名稱即視為免費。未知價格停止；價格篩選不是帳單保證。

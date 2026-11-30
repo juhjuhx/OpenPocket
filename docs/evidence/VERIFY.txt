@@ -169,3 +169,14 @@ RED/GREEN: docs/evidence/r6-r02-red.txt, docs/evidence/r6-r02-green.txt
 Permission regression: TestReviewerResumeKeepsPendingPermission + TestMultiplePermissionsStayAwaitingUntilAllResolved PASS
 B0 errata: b0/B0_EVIDENCE_CORRECTION.md (11 assets, 9/9 SHA256SUMS, 11/11 API digest MATCH, iroh ELF dynamic/dynsym verified); original b0 logs untouched
 BLOCKED: Owner-authorized Android ARM64 device + Termux; no emulator substitution, no fake runtime/APK
+
+--- OPENPOCKET-R03-B0-DEVICE fresh verify (Go 1.23.2, 2026-11-30) ---
+go test -count=1 ./... -> ok, exit 0
+go test -race -count=1 ./... -> ok, exit 0
+go test -cover -count=1 ./... -> ok, coverage: 74.4% of statements
+go vet ./... -> exit 0; node --check web/app.js -> exit 0; go build -trimpath -> exit 0
+Full output: docs/evidence/r7-r03-fresh-verify.txt
+RED/GREEN: docs/evidence/r7-r03-red.txt, docs/evidence/r7-r03-green.txt
+Distinct permission IDs: TestR03DistinctPermissionReplyMustNotPersistTerminalEarly + TestR03PermissionListFailureAfterReplyReportsUncertainty PASS
+Reviewer package: openpocket-r03-review-and-canonical.zip (SHA256 8c447774...f6b6) NOT FOUND locally; canonical docs pending, not fabricated
+Device: adb devices empty, Termux absent -> BLOCKED; no emulator substitution

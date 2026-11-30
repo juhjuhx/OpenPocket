@@ -130,3 +130,15 @@ Journal v2 schema 未變；未加 SQLite／第三方依賴；Permission 真雙�
 | `b0/B0_EVIDENCE_CORRECTION.md` | B0 分母更正（11 assets、9/9 SHA256SUMS）、完整 SHA256SUMS、GPG 指紋、iroh ELF dynamic/dynsym 與 JS require 路徑精確分析；原始 log 未修改。 |
 
 未重做 A1–A4、未另開 Builder、未改 Journal v2／Go stdlib／vanilla JS／Material 1／OpenCode v2.4.2；真機仍 BLOCKED。
+
+## OPENPOCKET-R03-B0-DEVICE（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `server.go` | permission reply 成功後先查剩餘 pending；仍有 pending 維持 awaiting_permission 且不碰 timeline；全部清空才 reconciliation；pending 查詢失敗回 502「state uncertain」且不寫 terminal。 |
+| `r03_test.go` | 兩個不同 Permission ID 的 approve/deny、剩餘 pending + idle/succeeded、全部清空、查詢失敗、重複讀取與終態不倒退。 |
+| `AGENTS.md` / `TODO.md` / `docs/ARCHITECTURE.md` / `docs/CHANGELOG.md` / `docs/REVIEW.md` / `docs/evidence/VERIFY.txt` | R03 產品方向、delta、三張 Mermaid 與證據同步。 |
+| `docs/evidence/R03_DELTA.md` / `docs/evidence/r7-r03-*` | Reviewer 包缺失、canonical 待補、RED/GREEN/fresh verify。 |
+| `C1_DIRECT_PROVIDER_ADR.md` | 研究草案，非正式批准、不實作。 |
+
+Reviewer ZIP 與 Android 真機皆未取得，如實標記；未新增 closure gate、未換 Runtime 版本、未 push。

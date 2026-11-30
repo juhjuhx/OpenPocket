@@ -1,0 +1,12 @@
+# R03 RED (2026-11-30 16:44:39 CST)
+# R03 RED (2026-11-30 16:40:11 CST)
+=== RUN   TestR03DistinctPermissionReplyMustNotPersistTerminalEarly
+    r03_test.go:84: terminal/running persisted while perm-2 pending: {"awaitingPermission":false,"decision":"once","requestID":"req-1","state":"succeeded"}
+--- FAIL: TestR03DistinctPermissionReplyMustNotPersistTerminalEarly (0.11s)
+=== RUN   TestR03PermissionListFailureAfterReplyReportsUncertainty
+    r03_test.go:122: journal claimed terminal despite uncertainty: &{RequestID:req-1 TaskID:task-r03 SessionID:ses_test Turn:1 State:succeeded Outcome:succeeded PayloadHash:73f4cd1ced5000fd189494fff3ec2d87d03b908d7115ab66a975d7dc3883a39f ExpectedAdmissionID:msg_a3_73f4cd1ced5000fd189494fff3ec2d87 AdmissionID:msg_a3_73f4cd1ced5000fd189494fff3ec2d87 Delivery:steer ProviderID:opencode ModelID:free Checkpoint:msg_idle Error: Terminal:true CreatedAt:2026-11-30T08:40:18.020494Z UpdatedAt:2026-11-30T08:40:18.0669Z}
+--- FAIL: TestR03PermissionListFailureAfterReplyReportsUncertainty (0.10s)
+FAIL
+FAIL	openpocket	1.462s
+FAIL
+rc=1

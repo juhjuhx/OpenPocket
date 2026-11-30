@@ -406,3 +406,45 @@ gantt
   B0 real device + Termux :milestone, 2026-12-01, 1d
   B2 standalone decision :2026-12-02, 3d
 ```
+
+## R03：Permission Reply 順序與 Mobile First 邊界
+
+```mermaid
+flowchart LR
+  UI[WebView 單一 polling] --> B[Go Bridge reply/messages/resume]
+  B --> OWN[Journal Session + workspace ownership]
+  B --> L[Runtime permission list]
+  B --> T[Runtime messages + cursor]
+  L --> S{剩餘 pending?}
+  S -->|有| AW[awaiting_permission 不查 timeline]
+  S -->|無| REC[reconcileAndPersist -> terminal]
+  REC --> J[(Journal v2)]
+  AW --> J
+  J --> UI
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> Running
+  Running --> AwaitingPermission: pending request
+  AwaitingPermission --> AwaitingPermission: reply 其一但仍有 pending
+  AwaitingPermission --> Terminal: pending 全清且有 terminal event
+  AwaitingPermission --> Running: pending 全清且仍執行
+  Terminal --> AwaitingPermission: 禁止
+  AwaitingPermission --> Uncertain: pending 查詢失敗 (502)
+  Uncertain --> AwaitingPermission: 人工重查
+```
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  title R03 里程碑依賴
+  section 完成
+  R03 RED distinct permissions :done, 2026-11-30, 1d
+  R03 reply order fix :done, 2026-11-30, 1d
+  C1 ADR draft :done, 2026-11-30, 1d
+  section 待補／阻塞
+  Reviewer canonical package :2026-12-01, 1d
+  B0 authorized device + Termux :milestone, 2026-12-01, 1d
+  B2 standalone decision :2026-12-02, 3d
+```

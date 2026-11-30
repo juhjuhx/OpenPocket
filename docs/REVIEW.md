@@ -48,3 +48,13 @@ Go 1.23.2 linux/amd64、Xeon Platinum 8573C；同 synthetic BenchmarkRoute（100
 | R02-03 P1 | `b0` iroh 分析 | 由 ELF `.dynamic`/`.dynsym` 精確解析得出 DT_NEEDED = libgcc_s.so.1/libm.so.6/libc.so.6/ld-linux-aarch64.so.1；JS chunk offset 62815 直接 require 該 node；真機是否載入仍 BLOCKED。 |
 
 結案判定：共用核心定向修正完成，fresh verify/race/cover/vet/JS/build 全過；B0 真機仍 BLOCKED，不進入 B2/B3，等待 ChatGPT 獨立審核。
+
+## R03-B0-DEVICE 增補（2026-11-30）
+
+| ID / severity | Source anchor | Finding / fix / proof |
+|---|---|---|
+| R03-01 P0 | `server.go` permission reply handler（約 890–917） | R02 的修正仍先 `reconcileAndPersist` 再查剩餘 pending；timeline 若有 idle/succeeded，會在仍有第二筆 pending 時持久化 terminal。Reviewer 以兩個不同 Permission ID 独立重現 FAIL。修復：成功 reply 後先查 pending；有 pending 則提前回 awaiting_permission，不碰 timeline；無 pending 才 reconciliation；查詢失敗回 502「state uncertain」。RED `r7-r03-red.txt` → GREEN `r7-r03-green.txt`。 |
+| R03-02 P1 | Reviewer 交付包 | `openpocket-r03-review-and-canonical.zip` SHA256 `8c447774…f6b6` 本機未找到；外部 ZIP/內部 SHA256SUMS/canonical 三文件未能讀取，未杜撰，列為待補（`docs/evidence/R03_DELTA.md`）。 |
+| R03-03 P0 | 真機 | `adb devices` 無裝置、無 Termux。真機驗證 BLOCKED；未用 emulator 冒充、未重複下載、未換 Astreele/PRoot/其他版本。 |
+
+C1 Direct Provider 僅產出 ADR 草案，未實作、未批准。
