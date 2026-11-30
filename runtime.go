@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"path/filepath"
 	"regexp"
 	"strings"
 )
 
 type Runtime struct {
 	Base, Auth, Agent, Location string
+	Repo, Journal               string // canonical repo root and durable journal path (live only)
 	Client                      *http.Client
 }
 
@@ -80,10 +82,33 @@ func (rt Runtime) models(ctx context.Context) ([]Model, error) {
 	return out.Data, nil
 }
 func ref(m Model) map[string]string { return map[string]string{"id": m.ID, "providerID": m.Provider} }
+
+// canonicalDir compares directories after symlink resolution. Missing paths
+// fall back to absolute+clean so fixture paths remain comparable; this is a
+// path boundary check, not an OS sandbox claim.
+func canonicalDir(p string) string {
+	real, e := filepath.EvalSymlinks(p)
+	if e != nil {
+		abs, ae := filepath.Abs(p)
+		if ae != nil {
+			return filepath.Clean(p)
+		}
+		return filepath.Clean(abs)
+	}
+	return filepath.Clean(real)
+}
+func sameDirectory(a, b string) bool { return canonicalDir(a) == canonicalDir(b) }
+func (rt Runtime) locationMatches(dir string) bool {
+	return rt.Location != "" && dir != "" && sameDirectory(dir, rt.Location)
+}
+
 func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
 	var out struct {
 		Data struct {
-			ID string `json:"id"`
+			ID       string `json:"id"`
+			Location struct {
+				Directory string `json:"directory"`
+			} `json:"location"`
 		} `json:"data"`
 	}
 	in := map[string]any{}
@@ -102,8 +127,52 @@ func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
 	if !validSession.MatchString(out.Data.ID) {
 		return "", errors.New("invalid runtime session response")
 	}
+	if rt.Location != "" {
+		if out.Data.Location.Directory == "" {
+			return "", errors.New("runtime session creation missing location")
+		}
+		if !sameDirectory(out.Data.Location.Directory, rt.Location) {
+			return "", errors.New("runtime session creation location mismatch")
+		}
+	}
 	return out.Data.ID, nil
 }
+
+// verifySessionLocation re-reads session.get and requires the runtime's real
+// location to match the configured workspace. Fail-closed on missing or
+// mismatched location; when no workspace is configured there is nothing to
+// compare (demo/fixture mode only).
+func (rt Runtime) verifySessionLocation(ctx context.Context, id string) error {
+	p, e := path(id, "")
+	if e != nil {
+		return e
+	}
+	var out struct {
+		Data struct {
+			ID       string `json:"id"`
+			Location struct {
+				Directory string `json:"directory"`
+			} `json:"location"`
+		} `json:"data"`
+	}
+	if e = rt.call(ctx, "GET", p, nil, &out); e != nil {
+		return e
+	}
+	if out.Data.ID != "" && out.Data.ID != id {
+		return errors.New("runtime session.get id mismatch")
+	}
+	if rt.Location == "" {
+		return nil
+	}
+	if out.Data.Location.Directory == "" {
+		return errors.New("runtime session.get missing location")
+	}
+	if !sameDirectory(out.Data.Location.Directory, rt.Location) {
+		return errors.New("runtime session.get location mismatch")
+	}
+	return nil
+}
+
 func (rt Runtime) switchModel(ctx context.Context, id string, m Model) error {
 	p, e := path(id, "/model")
 	if e != nil {
@@ -135,8 +204,14 @@ func (rt Runtime) prompt(ctx context.Context, id, text string) (*Admission, erro
 	if out.Data.ID == "" {
 		return nil, errors.New("runtime admission missing id")
 	}
-	if out.Data.SessionID != "" && out.Data.SessionID != id {
+	if out.Data.SessionID == "" {
+		return nil, errors.New("runtime admission missing sessionID")
+	}
+	if out.Data.SessionID != id {
 		return nil, errors.New("runtime admission session mismatch")
+	}
+	if out.Data.Delivery == "" {
+		return nil, errors.New("runtime admission missing delivery")
 	}
 	return &out.Data, nil
 }

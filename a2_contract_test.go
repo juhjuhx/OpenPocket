@@ -35,7 +35,7 @@ func TestCreateSendsRepoLocalLocationAndUsesDataID(t *testing.T) {
 	var sent map[string]any
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		json.NewDecoder(r.Body).Decode(&sent)
-		w.Write([]byte(`{"data":{"id":"ses_real"}}`))
+		w.Write([]byte(`{"data":{"id":"ses_real","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
 	}))
 	defer s.Close()
 	rt := Runtime{Base: s.URL, Client: s.Client(), Location: "/repo/.gate-a1/workspace", Agent: "plan"}

@@ -42,6 +42,24 @@ func resolveWorkspace(repo, workspace string) (string, error) {
 	return real, nil
 }
 
+// resolveRepoRoot requires an explicit canonical repo root. It never falls
+// back to the process cwd, which may be unrelated to the project.
+func resolveRepoRoot() (string, error) {
+	root := os.Getenv("POCKET_REPO_ROOT")
+	if strings.TrimSpace(root) == "" {
+		return "", errors.New("POCKET_REPO_ROOT is required in live mode")
+	}
+	real, e := filepath.EvalSymlinks(root)
+	if e != nil {
+		return "", e
+	}
+	st, e := os.Stat(real)
+	if e != nil || !st.IsDir() {
+		return "", errors.New("repo root must exist and be a directory")
+	}
+	return filepath.Clean(real), nil
+}
+
 func main() {
 	port := os.Getenv("POCKET_PORT")
 	if port == "" {
@@ -56,17 +74,17 @@ func main() {
 		if os.Getenv("POCKET_ENABLE_LIVE") != "yes" || os.Getenv("POCKET_RUNTIME_AGENT") == "" {
 			log.Fatal("live mode requires explicit opt-in and preconfigured restricted agent")
 		}
-		workspace := os.Getenv("POCKET_RUNTIME_WORKSPACE")
-		cwd, e := os.Getwd()
+		repo, e := resolveRepoRoot()
 		if e != nil {
-			log.Fatal("cannot determine repo root")
+			log.Fatal("invalid repo root: ", e)
 		}
-		resolved, e := resolveWorkspace(cwd, workspace)
+		workspace := os.Getenv("POCKET_RUNTIME_WORKSPACE")
+		resolved, e := resolveWorkspace(repo, workspace)
 		if e != nil {
 			log.Fatal("invalid runtime workspace: ", e)
 		}
 		workspace = resolved
-		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Location: workspace, Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Location: workspace, Repo: repo, Journal: filepath.Join(repo, ".gate-a1", "journal.json"), Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	}
 	if origin := os.Getenv("POCKET_PRIVATE_ORIGIN"); origin != "" {
 		password := os.Getenv("POCKET_PRIVATE_PASSWORD")
