@@ -1,6 +1,6 @@
 # OpenPocket R2｜Canonical TODO
 
-狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2、A2.1 已完成；Gate A 仍待 A3、A4 與人工驗收）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`、`docs/evidence/GATE-A2.1.md`。
+狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中；`[!]` 有阻斷且已明確標記。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2、A2.1、A3 已完成；Gate A 仍待 A4 與人工驗收）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`、`docs/evidence/GATE-A2.1.md`、`docs/evidence/GATE-A3.md`。
 
 ## P0｜本輪可交接基線
 - [x] C01 R1 ZIP 來源、manifest 與 Git 匯入；保留 baseline commit。
@@ -15,7 +15,8 @@
 - [x] A1 釘選並取得授權 OpenCode Runtime；記錄版本、hash、API/terms；確認免費模型可用情境、synthetic prompt、帳單/真實 model 診斷。證據：`docs/evidence/GATE-A1.md`（v2.4.2 / bin SHA256 `9b6f58a8…` / 官方來源摘錄 / 明確 `opencode/hy4-flash-free` synthetic prompt 回 `OPENPOCKET_A1_OK` / stats cost=0 且 provider+model 可追溯）+ `r2-a1-models.txt`、`r2-a1-synthetic.txt`、`r2-a1-stats.json`、`r2-a1-official-docs.md`。本機原無 Go，已於工作區 `.toolchain` 安裝官方 go1.23.2（tar SHA256 核對），fresh verify/race/cover 全過。未改全域、未付費切換。
 - [x] A2 實際 catalog、create/switch/prompt/interrupt、HTTP 403/429、連線中斷與權限事件契約測試；依實際 schema 替換猜測相容層；無 credential fixture 充當實測。證據：`docs/evidence/GATE-A2.md` + `r2-a2-contract/`（v2.4.2 真實 API 操作回執）+ `r2-a2-bridge-e2e.txt`（Bridge → 真實 Runtime，`seaglass-alpha-free`、`cost=0`、`outcome=succeeded`、assistant text `OPENPOCKET_A2_BRIDGE_OK`）+ `r2-a2-fresh-verify.txt`（test/race/cover 76.5%/vet/node/build 全過）。已移除猜測 catalog 相容層、補 `location.directory`、outcome/error 與 interrupt 確認；權限事件無待處理請求，未模擬 credential fixture 充當實測。
 - [x] A2.1 針對 R05/R06/R07/R08/R09 最小修補：`router.go` 要求 cache.read/write 皆為 0 且存在（未知價格停止）；`main.go` 用 EvalSymlinks+Rel 擋 symlink 越界；`runtime.go` 解析並驗證 prompt admission identity/sessionID/delivery；`server.go` 要求 interrupt ack 的有效布林。證據：`docs/evidence/GATE-A2.1.md`、`r2-a2.1-red.txt`/`r2-a2.1-green.txt`、`r2-a2.1-fresh-verify.txt`（test/race/cover 77.3%/vet/node/build 全過）、`r2-a2.1-synthetic.txt`（admission `msg_229aacbde…`、location repo-local、cost 0、outcome succeeded）。最新版證據包已最小化，無憑證與無關 session 標題/位置。
-- [ ] A3 durable task ID/journal、session 綁定、event cursor 或可驗證 polling、重啟/跨頁 resume，避免重送；消除 100 筆窗口失去完成事件問題；受限 Runtime workspace、工具 permission card 與實際輸出檔。
+- [x] A3 durable task ID/journal、session 綁定、真實 cursor polling、重啟/跨頁 resume，避免重送。證據：`docs/evidence/GATE-A3.md`、`r3-a3-red.txt`/`r3-a3-green.txt`、`r3-a3-fresh-verify.txt`（62 top-level + 22 subtest、coverage 78.7%、race/vet/node/build 全過）、`r3-a3-synthetic.txt`（真實 `cost=0`、`outcome=succeeded`、Bridge 重啟還原）、`tests/browser_a3.py`（真實瀏覽器 + 真實 Bridge + fixture Runtime 刷新恢復）。以 Go stdlib 原子 JSON 快照持久化，未引入 SQLite。
+- [!] A3 工具 permission card 真雙向驗收 **BLOCKED**：釘 pin v2.4.2 Build agent 對無害寫檔 prompt 輪詢 25 次，pending permission requests = 0；未用 fixture 冒充真實核准。真實 API 路徑已由釘 pin 版本內嵌 OpenAPI 確認，待可觸發環境再驗。完整產物功能留 Gate D。
 - [ ] A4 人工驗收 A：真實單任務完成及停止、故障重啟、無重複 side effect、可見 provider/模型/用量；產出 Gate A ZIP。此 gate 阻斷後續發行。
 - [ ] B1 Android connected：JDK17、Gradle8.9、SDK35，釘選 wrapper/校驗下載，實際 debug APK，ARM64 實機 TLS、AUTH、SAF/分享/下載、生命週期與低記憶體。
 - [ ] B2 Android standalone：比較官方 runtime/既有 Android port/Termux；釘選原始來源及授權，驗證 ABI、啟停/背景、app-private storage、包大小及耗電。選一條可行路徑；不以舊 target SDK 規避商店政策。
@@ -37,15 +38,15 @@
 - [ ] O2 私密小模型：llama.cpp + 小型量化模型候選；僅在本機分類/摘要/去識別等窄任務證明效益後加入；不能保證去識別無漏失。敏感資料不得自動出網。
 - [ ] O3 搜尋索引/長歷史/文件 OCR：實測資料量後才考慮 SQLite FTS/本地 OCR，按需啟用，必要時釘選授權及資源界線。
 
-## A3 接續設計（僅規劃，本輪不實作）
+## A3 設計落實狀態（已於本輪實作；下為原文與結果）
 
 - Durable Task ID：以 bridge task id + runtime session id 建立可查詢的對應，不再只靠記憶體 registry。
 - Admission identity：持久化 `admission.id` / `sessionID` / `delivery`，做為「已受理」與「完成」的分界。
 - Session mapping：session → task → admission 三對映，重啟後可復原。
-- Atomic persistence：事件與狀態在同一筆 SQLite transaction 寫入，避免部分狀態。
+- Atomic persistence：改採版本化 JSON 快照 + `CreateTemp`/`Sync`/`Rename` + mutex；寫入失敗回滾記憶體。SQLite 候選未採用，故無 ADR。
 - Cursor pagination：使用真實 `cursor.next/previous` 與 message id，不用固定 100 筆窗口。
 - Recovery reconciliation：restart 後以 `session.get` + messages 對帳，只補狀態不重送。
-- Permission event / approval：支援真實 permission/form 事件的核准與拒絕，保留 agent 權限邊界。
+- Permission event / approval：**BLOCKED**；真實環境未觸發 pending 事件，未以 fixture 冒充核准。
 - Crash recovery without replay：`admitted ≠ succeeded`；未知結果不自動重送，由使用者確認。
 - A3 驗收：>100 筆訊息分頁、頁面重新整理、Bridge restart、Runtime timeout、中斷後恢復，且無重複 side effect。
 

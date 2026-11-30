@@ -1,0 +1,184 @@
+# Gate A3 GREEN consolidation (2026-11-30 08:45:05 CST)
+
+===== a3-green.txt =====
+# Gate A3 GREEN — P0 contracts (2026-11-30 08:18:27 CST)
+== targeted ==
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/wrong_sessionID
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/missing_delivery
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/empty_delivery
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/missing_sessionID
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/empty_sessionID
+--- PASS: TestPromptAdmissionRequiresCompleteIdentity (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/wrong_sessionID (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/missing_delivery (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/empty_delivery (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/missing_sessionID (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/empty_sessionID (0.00s)
+=== RUN   TestCreateRejectsMismatchedRuntimeLocation
+--- PASS: TestCreateRejectsMismatchedRuntimeLocation (0.00s)
+=== RUN   TestCreateAcceptsMatchingRuntimeLocation
+--- PASS: TestCreateAcceptsMatchingRuntimeLocation (0.00s)
+=== RUN   TestSessionGetRejectsMismatchedRuntimeLocation
+--- PASS: TestSessionGetRejectsMismatchedRuntimeLocation (0.00s)
+=== RUN   TestRepoRootRequiresExplicitCanonicalEnv
+--- PASS: TestRepoRootRequiresExplicitCanonicalEnv (0.00s)
+PASS
+ok  	openpocket	0.475s
+rc=0
+== full ==
+ok  	openpocket	1.012s
+rc=0
+== race ==
+ok  	openpocket	2.602s
+rc=0
+== cover ==
+ok  	openpocket	1.083s	coverage: 76.8% of statements
+rc=0
+== vet ==
+rc=0
+== node --check ==
+rc=0
+
+===== a3-journal-green.txt =====
+# Gate A3 journal GREEN (2026-11-30 08:20:13 CST)
+=== RUN   TestJournalAtomicReplaceAndReload
+--- PASS: TestJournalAtomicReplaceAndReload (0.03s)
+=== RUN   TestJournalCorruptIsExplicitNotReset
+--- PASS: TestJournalCorruptIsExplicitNotReset (0.00s)
+=== RUN   TestJournalMutateRollsBackOnSaveFailure
+--- PASS: TestJournalMutateRollsBackOnSaveFailure (0.02s)
+PASS
+ok  	openpocket	0.761s
+rc=0
+== full ==
+ok  	openpocket	1.374s
+rc=0
+== race ==
+ok  	openpocket	2.224s
+rc=0
+
+===== a3-recovery-green.txt =====
+# Gate A3 recovery GREEN (2026-11-30 08:22:54 CST)
+=== RUN   TestReconcileIgnoresPriorIdleOutcome
+--- PASS: TestReconcileIgnoresPriorIdleOutcome (0.00s)
+=== RUN   TestReconcileWithoutAdmissionStaysUnknown
+--- PASS: TestReconcileWithoutAdmissionStaysUnknown (0.00s)
+=== RUN   TestReconcileAdmissionAbsentStaysUnknown
+--- PASS: TestReconcileAdmissionAbsentStaysUnknown (0.00s)
+=== RUN   TestReconcileWaitsForIdleAfterAdmission
+--- PASS: TestReconcileWaitsForIdleAfterAdmission (0.00s)
+=== RUN   TestMessagesThroughFollowsRealCursorShape
+--- PASS: TestMessagesThroughFollowsRealCursorShape (0.00s)
+PASS
+ok  	openpocket	0.711s
+rc=0
+== full ==
+ok  	openpocket	0.977s
+rc=0
+
+===== a3-server-green.txt =====
+# Gate A3 server GREEN (2026-11-30 08:26:38 CST)
+=== RUN   TestSubmitIsIdempotentByClientRequestID
+--- PASS: TestSubmitIsIdempotentByClientRequestID (0.04s)
+=== RUN   TestClientRequestIDReuseWithDifferentPayloadRejected
+--- PASS: TestClientRequestIDReuseWithDifferentPayloadRejected (0.03s)
+=== RUN   TestTaskIntentPersistedBeforeCreate
+--- PASS: TestTaskIntentPersistedBeforeCreate (0.03s)
+=== RUN   TestRestartReloadsTaskAndMessages
+--- PASS: TestRestartReloadsTaskAndMessages (0.03s)
+=== RUN   TestPersistenceFailureDoesNotClaimAdmitted
+2026/11/30 08:26:40 OpenPocket journal unavailable: open /var/folders/jq/mcbqz2gj0wsgsgstpxjn4zwm0000gn/T/TestPersistenceFailureDoesNotClaimAdmitted3778491046/001/not-a-dir/journal.json: not a directory
+--- PASS: TestPersistenceFailureDoesNotClaimAdmitted (0.00s)
+=== RUN   TestCorruptJournalIsExplicit
+2026/11/30 08:26:40 OpenPocket journal unavailable: corrupt journal: unexpected end of JSON input
+--- PASS: TestCorruptJournalIsExplicit (0.00s)
+=== RUN   TestReconcileUsesAdmissionCorrelatedIdle
+--- PASS: TestReconcileUsesAdmissionCorrelatedIdle (0.04s)
+=== RUN   TestStopPersistsStopRequestedBeforeInterrupt
+--- PASS: TestStopPersistsStopRequestedBeforeInterrupt (0.03s)
+PASS
+ok  	openpocket	0.451s
+rc=0
+== full ==
+ok  	openpocket	1.179s
+rc=0
+== race ==
+ok  	openpocket	2.318s
+rc=0
+== cover ==
+ok  	openpocket	1.225s	coverage: 75.4% of statements
+rc=0
+
+===== a3-matrix-green.txt =====
+# Gate A3 matrix GREEN (2026-11-30 08:28:16 CST)
+=== RUN   TestPromptFailureAfterCreateStaysUnknownWithoutResend
+--- PASS: TestPromptFailureAfterCreateStaysUnknownWithoutResend (0.07s)
+=== RUN   TestPaginationBeyond100KeepsAdmissionIdentity
+--- PASS: TestPaginationBeyond100KeepsAdmissionIdentity (0.04s)
+=== RUN   TestStopTerminalConfirmation
+--- PASS: TestStopTerminalConfirmation (0.06s)
+=== RUN   TestParallelTasksPersistIndependently
+--- PASS: TestParallelTasksPersistIndependently (0.13s)
+PASS
+ok  	openpocket	0.555s
+rc=0
+== full ==
+ok  	openpocket	1.506s
+rc=0
+== race ==
+ok  	openpocket	2.777s
+rc=0
+== cover ==
+ok  	openpocket	1.458s	coverage: 75.6% of statements
+rc=0
+== vet ==
+rc=0
+== node ==
+rc=0
+
+===== a3-idempotency-green.txt =====
+# Gate A3 idempotency GREEN (2026-11-30 08:40:30 CST)
+=== RUN   TestRuntimePromptSendsCallerSuppliedID
+--- PASS: TestRuntimePromptSendsCallerSuppliedID (0.00s)
+=== RUN   TestBridgePassesDeterministicRuntimePromptID
+--- PASS: TestBridgePassesDeterministicRuntimePromptID (0.05s)
+PASS
+ok  	openpocket	0.447s
+rc=0
+== full ==
+ok  	openpocket	1.518s
+rc=0
+== race ==
+ok  	openpocket	2.687s
+rc=0
+== cover ==
+ok  	openpocket	1.591s	coverage: 75.7% of statements
+rc=0
+== vet ==
+rc=0
+== node ==
+rc=0
+
+===== a3-extra.txt =====
+# Gate A3 extra GREEN (2026-11-30 08:42:58 CST)
+=== RUN   TestResumeVerifiesRuntimeLocation
+--- PASS: TestResumeVerifiesRuntimeLocation (0.05s)
+=== RUN   TestTasksEndpointExposesAwaitingPermission
+--- PASS: TestTasksEndpointExposesAwaitingPermission (0.01s)
+=== RUN   TestClientRequestIDGeneratedWhenAbsent
+--- PASS: TestClientRequestIDGeneratedWhenAbsent (0.04s)
+PASS
+ok  	openpocket	0.407s
+rc=0
+== full ==
+ok  	openpocket	1.574s
+rc=0
+== race ==
+ok  	openpocket	3.028s
+rc=0
+== cover ==
+ok  	openpocket	1.578s	coverage: 78.7% of statements
+rc=0
+== vet ==
+rc=0

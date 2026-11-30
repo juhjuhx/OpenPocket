@@ -53,3 +53,19 @@ Go/Web/Mobile 原始碼未變動；沒有 Runtime 封包、沒有付費切換、
 | `docs/evidence/GATE-A2.1.md`, `r2-a2.1-*` | 精簡交接回執、RED/GREEN、fresh verify、真實 synthetic 關聯。 |
 
 Runtime 仍為 v2.4.2，未升級、未新增常駐服務、未改寫 history、未推遠端。
+
+## Gate A3（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `main.go` | 新增 `resolveRepoRoot`：live 強制 `POCKET_REPO_ROOT`、EvalSymlinks 規範化；Runtime 增加 `Repo`/`Journal` 欄位。 |
+| `runtime.go` | `promptWithID` 使用呼叫端提供的訊息 id（v2.4.2 冪等契約）；`create`/`verifySessionLocation` 核對真實 location；抽出 `convertMessages` 供分頁共用。 |
+| `journal.go` | 新增版本化 JSON 快照、原子替換、mutex、寫入失敗回滾、毀損明確 fail-closed；無第三方依賴。 |
+| `recovery.go` | 新增真實 cursor 分頁（只帶 `cursor`）與 `reconcileTimeline`（只接受 admission 之後的 idle）。 |
+| `server.go` | `/pocket/tasks`、`/pocket/resume`；send/stop/messages 全接入 journal；clientRequestID 冪等與 payload 衝突 409；重啟還原 session。 |
+| `web/app.js` | 任務列表讀取持久化資料、刷新對帳、真實 `running/unknown/awaiting_permission/stop_requested`、停止請求與終態分離；無假進度或假回覆。 |
+| `a3_*_test.go`、`journal_test.go`、`recovery_test.go` | RED→GREEN：契約、journal、cursor、crash window、103 筆分頁、並行、resume、caller id。 |
+| `tests/browser_a3.py`、`tests/browser_smoke.py` | 真實瀏覽器 + 真實 Bridge + fixture Runtime 的刷新恢復；既有 DOM ftest 加上非同步等待。 |
+| `docs/evidence/GATE-A3.md`、`r3-a3-*` | 交接回執、RED/GREEN、fresh verify、最小真實 synthetic、permission BLOCKED 探測。 |
+
+未引入 SQLite／第三方依賴、未升級 Runtime、未改寫 history、未推遠端。Permission/form 真雙向測試 BLOCKED。

@@ -7,6 +7,11 @@ OpenPocket/
   TODO.md
   a2_1_test.go
   a2_contract_test.go
+  a3_contract_test.go
+  a3_extra_test.go
+  a3_idempotency_test.go
+  a3_matrix_test.go
+  a3_server_test.go
   closure_test.go
   docs/ARCHITECTURE.md
   docs/CHANGELOG.md
@@ -17,6 +22,7 @@ OpenPocket/
   docs/evidence/GATE-A1.md
   docs/evidence/GATE-A2.1.md
   docs/evidence/GATE-A2.md
+  docs/evidence/GATE-A3.md
   docs/evidence/VERIFY.txt
   docs/evidence/r1-bench.txt
   docs/evidence/r1-cpu.txt
@@ -53,8 +59,15 @@ OpenPocket/
   docs/evidence/r2-local-cover-20261129.txt
   docs/evidence/r2-local-race-20261129.txt
   docs/evidence/r2-local-verify-20261129.txt
+  docs/evidence/r3-a3-fresh-verify.txt
+  docs/evidence/r3-a3-green.txt
+  docs/evidence/r3-a3-permission-probe.txt
+  docs/evidence/r3-a3-red.txt
+  docs/evidence/r3-a3-synthetic.txt
   docs/evidence/red.txt
   go.mod
+  journal.go
+  journal_test.go
   main.go
   main_test.go
   mobile/README.md
@@ -68,6 +81,8 @@ OpenPocket/
   mobile/ios/project.yml
   policy.go
   policy_test.go
+  recovery.go
+  recovery_test.go
   router.go
   runtime.go
   scripts/build.sh
@@ -75,11 +90,12 @@ OpenPocket/
   server.go
   skills/brief/SKILL.md
   skills/document/SKILL.md
+  tests/browser_a3.py
   tests/browser_smoke.py
   web/app.js
   web/index.html
   web/style.css
   .git/  (initialized history and objects; not source manifest)
   .toolchain/  (repo-local toolchain and API evidence; gitignored)
-  .gate-a1/  (isolated runtime workspace; gitignored)
+  .gate-a1/  (isolated runtime workspace and durable journal; gitignored)
   dist/  (build artifacts and external RELEASE; gitignored)

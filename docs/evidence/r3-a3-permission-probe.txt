@@ -1,0 +1,7 @@
+agents= ['Build', 'General', 'Explore', 'Compaction', 'Title', 'Summary', 'Plan', '工具大師V3', 'planner', 'architect', 'code-reviewer', 'security-reviewer']
+session= ses_dd61bd371ffe7Vx2oqT7CJ4OPB agent= Build model= deepseek-v4.1-flash-free
+caller_id first= 200 msg_a3idem_1795999149
+caller_id second= 200 msg_a3idem_1795999149
+write prompt= 200
+permission_requests= 0
+assistant_text_sample= []

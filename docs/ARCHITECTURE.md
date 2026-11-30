@@ -216,4 +216,54 @@ gantt
   A4 human acceptance :milestone, 2026-12-07, 1d
 ```
 
-A3 設計要項（TODO.md 同步）：Durable Task ID、admission identity、session mapping、atomic persistence、cursor pagination、recovery reconciliation、permission event/approval、crash recovery without replay；需驗證 >100 筆訊息、重新整理、Bridge restart、Runtime timeout、中斷後恢復。本輪僅記錄，不提前實作。
+A3 設計要項已於 Gate A3 實作；以下為落實後的全域資料流、依賴前後對比與里程碑／建置管線三圖。
+
+## Gate A3（2026-11-30）：Durable Task & Recovery
+
+```mermaid
+flowchart TD
+  UI[web/app.js] -->|clientRequestID| BRIDGE[Go Bridge /pocket/send]
+  BRIDGE -->|intent prepared| JOURNAL[(atomic JSON journal)]
+  BRIDGE -->|create + promptWithID| RT[(pinned OpenCode v2.4.2)]
+  RT -->|admission id / delivery| BRIDGE
+  BRIDGE -->|admitted| JOURNAL
+  RT -->|messages + cursor| REC[reconcileTimeline]
+  REC -->|admission 之後的 idle| JOURNAL
+  JOURNAL -->|/pocket/tasks| UI
+  REC -->|/pocket/messages| UI
+  UI -->|refresh / resume| BRIDGE
+```
+
+```mermaid
+flowchart LR
+  subgraph Before[A3 前]
+    x1[in-memory sessions map] --> y1[重啟即丟失]
+    x2[limit=100 固定窗口] --> y2[完成事件落在窗口外]
+    x3[prompt 200 即 admitted] --> y3[身分未保存]
+  end
+  subgraph After[A3 後]
+    a1[versioned atomic journal] --> b1[重啟還原 session/task]
+    a2[真實 cursor 向舊頁對帳] --> b2[103 筆仍關聯 admission]
+    a3[promptWithID + 完整身分] --> b3[admitted ≠ succeeded]
+  end
+  x1 --> a1
+  x2 --> a2
+  x3 --> a3
+```
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  title A3 / A4 里程碑與建置管線
+  section 完成
+  A3 P0 contracts :done, 2026-11-30, 1d
+  A3 journal store :done, 2026-11-30, 1d
+  A3 cursor + reconcile :done, 2026-11-30, 1d
+  A3 bridge + UI :done, 2026-11-30, 1d
+  A3 fresh verify + ZIP :done, 2026-11-30, 1d
+  section 待審核
+  A3 REVIEW_PENDING :milestone, 2026-12-01, 1d
+  A4 human acceptance :2026-12-02, 3d
+```
+
+限制：permission/form 真雙向測試 BLOCKED（真實環境 0 pending 事件）；不宣稱 exactly-once 或 OS sandbox；SQLite 未引入，無 ADR。完整產物功能留 Gate D。

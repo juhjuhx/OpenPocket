@@ -1,0 +1,132 @@
+# Gate A3 RED consolidation (2026-11-30 08:45:05 CST)
+
+===== a3-red.txt =====
+# Gate A3 RED — targeted contract tests (2026-11-30 08:15:25 CST)
+== gofmt ==
+rc=0
+== RED run ==
+# openpocket [openpocket.test]
+./a3_contract_test.go:63:15: rt.verifySessionLocation undefined (type Runtime has no field or method verifySessionLocation)
+./a3_contract_test.go:70:15: undefined: resolveRepoRoot
+./a3_contract_test.go:75:14: undefined: resolveRepoRoot
+./a3_contract_test.go:84:13: undefined: resolveRepoRoot
+FAIL	openpocket [build failed]
+FAIL
+rc=1
+== behavior RED (stubs fail-closed) ==
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/empty_delivery
+    a3_contract_test.go:29: accepted incomplete admission: &{ID:msg_1 SessionID:ses_test Type: Delivery:}
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/missing_sessionID
+    a3_contract_test.go:29: accepted incomplete admission: &{ID:msg_1 SessionID: Type: Delivery:steer}
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/empty_sessionID
+    a3_contract_test.go:29: accepted incomplete admission: &{ID:msg_1 SessionID: Type: Delivery:steer}
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/wrong_sessionID
+=== RUN   TestPromptAdmissionRequiresCompleteIdentity/missing_delivery
+    a3_contract_test.go:29: accepted incomplete admission: &{ID:msg_1 SessionID:ses_test Type: Delivery:}
+--- FAIL: TestPromptAdmissionRequiresCompleteIdentity (0.01s)
+    --- FAIL: TestPromptAdmissionRequiresCompleteIdentity/empty_delivery (0.00s)
+    --- FAIL: TestPromptAdmissionRequiresCompleteIdentity/missing_sessionID (0.00s)
+    --- FAIL: TestPromptAdmissionRequiresCompleteIdentity/empty_sessionID (0.00s)
+    --- PASS: TestPromptAdmissionRequiresCompleteIdentity/wrong_sessionID (0.00s)
+    --- FAIL: TestPromptAdmissionRequiresCompleteIdentity/missing_delivery (0.00s)
+=== RUN   TestCreateRejectsMismatchedRuntimeLocation
+    a3_contract_test.go:42: accepted wrong runtime location, id="ses_test"
+--- FAIL: TestCreateRejectsMismatchedRuntimeLocation (0.00s)
+=== RUN   TestCreateAcceptsMatchingRuntimeLocation
+--- PASS: TestCreateAcceptsMatchingRuntimeLocation (0.00s)
+=== RUN   TestSessionGetRejectsMismatchedRuntimeLocation
+--- PASS: TestSessionGetRejectsMismatchedRuntimeLocation (0.00s)
+=== RUN   TestRepoRootRequiresExplicitCanonicalEnv
+    a3_contract_test.go:77: valid repo root rejected: "" explicit repo root not implemented
+--- FAIL: TestRepoRootRequiresExplicitCanonicalEnv (0.01s)
+FAIL
+FAIL	openpocket	0.571s
+FAIL
+rc=1
+
+===== a3-journal-red.txt =====
+# Gate A3 journal RED (2026-11-30 08:19:34 CST)
+# openpocket [openpocket.test]
+./journal_test.go:15:12: undefined: openJournal
+./journal_test.go:19:28: undefined: Journal
+./journal_test.go:20:24: undefined: Task
+./journal_test.go:36:13: undefined: openJournal
+./journal_test.go:52:15: undefined: openJournal
+./journal_test.go:64:12: undefined: openJournal
+./journal_test.go:68:28: undefined: Journal
+./journal_test.go:69:22: undefined: Task
+./journal_test.go:79:25: undefined: Journal
+./journal_test.go:80:21: undefined: Task
+./journal_test.go:80:21: too many errors
+FAIL	openpocket [build failed]
+FAIL
+rc=1
+
+===== a3-recovery-red.txt =====
+# Gate A3 recovery RED (2026-11-30 08:22:10 CST)
+# openpocket [openpocket.test]
+./recovery_test.go:21:7: undefined: reconcileTimeline
+./recovery_test.go:32:7: undefined: reconcileTimeline
+./recovery_test.go:40:7: undefined: reconcileTimeline
+./recovery_test.go:52:7: undefined: reconcileTimeline
+./recovery_test.go:73:18: rt.messagesThrough undefined (type Runtime has no field or method messagesThrough)
+FAIL	openpocket [build failed]
+FAIL
+rc=1
+
+===== a3-server-red.txt =====
+# Gate A3 server integration RED (2026-11-30 08:24:54 CST)
+=== RUN   TestSubmitIsIdempotentByClientRequestID
+    a3_server_test.go:83: first send 400 {"error":"invalid prompt"}
+--- FAIL: TestSubmitIsIdempotentByClientRequestID (0.00s)
+=== RUN   TestClientRequestIDReuseWithDifferentPayloadRejected
+    a3_server_test.go:100: first 400
+--- FAIL: TestClientRequestIDReuseWithDifferentPayloadRejected (0.00s)
+=== RUN   TestTaskIntentPersistedBeforeCreate
+    a3_server_test.go:128: send 400 {"error":"invalid prompt"}
+--- FAIL: TestTaskIntentPersistedBeforeCreate (0.00s)
+=== RUN   TestRestartReloadsTaskAndMessages
+    a3_server_test.go:142: send 400
+--- FAIL: TestRestartReloadsTaskAndMessages (0.00s)
+=== RUN   TestPersistenceFailureDoesNotClaimAdmitted
+    a3_server_test.go:171: claimed submitted despite persistence failure: 400 {"error":"invalid prompt"}
+--- FAIL: TestPersistenceFailureDoesNotClaimAdmitted (0.00s)
+=== RUN   TestCorruptJournalIsExplicit
+    a3_server_test.go:191: status 200 {"live":true,"mode":"runtime"}
+--- FAIL: TestCorruptJournalIsExplicit (0.00s)
+=== RUN   TestReconcileUsesAdmissionCorrelatedIdle
+    a3_server_test.go:206: send 400
+--- FAIL: TestReconcileUsesAdmissionCorrelatedIdle (0.00s)
+=== RUN   TestStopPersistsStopRequestedBeforeInterrupt
+    a3_server_test.go:231: send 400
+--- FAIL: TestStopPersistsStopRequestedBeforeInterrupt (0.00s)
+FAIL
+FAIL	openpocket	0.469s
+FAIL
+rc=1
+
+===== a3-matrix-red.txt =====
+# Gate A3 matrix RED (2026-11-30 08:27:17 CST)
+=== RUN   TestPromptFailureAfterCreateStaysUnknownWithoutResend
+--- PASS: TestPromptFailureAfterCreateStaysUnknownWithoutResend (0.06s)
+=== RUN   TestPaginationBeyond100KeepsAdmissionIdentity
+    a3_matrix_test.go:105: timeline=100 outcome="succeeded"
+--- FAIL: TestPaginationBeyond100KeepsAdmissionIdentity (0.04s)
+=== RUN   TestStopTerminalConfirmation
+--- PASS: TestStopTerminalConfirmation (0.05s)
+=== RUN   TestParallelTasksPersistIndependently
+--- PASS: TestParallelTasksPersistIndependently (0.12s)
+FAIL
+FAIL	openpocket	0.519s
+FAIL
+rc=1
+
+===== a3-idempotency-red.txt =====
+# Gate A3 idempotency RED (2026-11-30 08:39:50 CST)
+# openpocket [openpocket.test]
+./a3_idempotency_test.go:23:18: rt.promptWithID undefined (type Runtime has no field or method promptWithID)
+./a3_idempotency_test.go:34:2: declared and not used: f
+FAIL	openpocket [build failed]
+FAIL
+rc=1
