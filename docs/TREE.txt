@@ -2,6 +2,7 @@ OpenPocket/
   .github/workflows/verify.yml
   .gitignore
   AGENTS.md
+  C1_DIRECT_PROVIDER_ADR.md
   PROMPT.md
   README.md
   SHA256SUMS
@@ -50,6 +51,8 @@ OpenPocket/
   docs/evidence/GATE-A4.md
   docs/evidence/GATE-B1.md
   docs/evidence/INVENTORY.tsv
+  docs/evidence/R03_DELTA.md
+  docs/evidence/R04_INPUT_STATUS.md
   docs/evidence/VERIFY.txt
   docs/evidence/b1-emulator.txt
   docs/evidence/b1-invalid-url.xml
@@ -114,6 +117,10 @@ OpenPocket/
   docs/evidence/r6-r02-fresh-verify.txt
   docs/evidence/r6-r02-green.txt
   docs/evidence/r6-r02-red.txt
+  docs/evidence/r7-r03-fresh-verify.txt
+  docs/evidence/r7-r03-green.txt
+  docs/evidence/r7-r03-red.txt
+  docs/evidence/r8-r04-baseline-verify.txt
   docs/evidence/red.txt
   docs/evidence/screenshots/b1-connect-screen.png
   docs/evidence/screenshots/b1-invalid-url.png
@@ -140,6 +147,7 @@ OpenPocket/
   policy.go
   policy_test.go
   r02_test.go
+  r03_test.go
   recovery.go
   recovery_test.go
   router.go

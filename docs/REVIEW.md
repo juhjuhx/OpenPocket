@@ -58,3 +58,13 @@ Go 1.23.2 linux/amd64、Xeon Platinum 8573C；同 synthetic BenchmarkRoute（100
 | R03-03 P0 | 真機 | `adb devices` 無裝置、無 Termux。真機驗證 BLOCKED；未用 emulator 冒充、未重複下載、未換 Astreele/PRoot/其他版本。 |
 
 C1 Direct Provider 僅產出 ADR 草案，未實作、未批准。
+
+## R04-MOBILE 增補（2026-11-30）
+
+| ID / severity | Source anchor | Finding / proof |
+|---|---|---|
+| R04-01 P0 | `SHA256SUMS`（R03） | R03 manifest 155 筆漏列 6 個 tracked files：`C1_DIRECT_PROVIDER_ADR.md`、`r03_test.go`、`docs/evidence/R03_DELTA.md`、`r7-r03-red/green/fresh-verify.txt`。修復：先 stage 全部合法檔再從 `git ls-files` 重建 manifest，排除 SHA256SUMS 自身、cache、dist、私鑰/token；比對 tracked 集合一致，161 筆。 |
+| R04-02 P1 | `~/Downloads/openpocket-r04-canonical-handoff.zip` | 指定路徑不存在（SHA256 `2ff0cc65…6275`）；未掃描整機，未建立假 `docs/canonical/`，未杜撰 START_HERE/REVIEW/PROVENANCE/canonical 原文。待 Owner 提供。 |
+| R04-03 P0 | 手機端路徑 | `adb devices` 無裝置、Termux 無；Owner 未批准 C1。兩條活動路徑皆未啟動，DEVICE_BLOCKED，未重建 APK/IPA。 |
+
+核心凍結（Go Bridge / Journal v2 / 共用前端）維持不變；本輪只做交付規格與 manifest 收束。

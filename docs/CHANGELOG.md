@@ -142,3 +142,13 @@ Journal v2 schema 未變；未加 SQLite／第三方依賴；Permission 真雙�
 | `C1_DIRECT_PROVIDER_ADR.md` | 研究草案，非正式批准、不實作。 |
 
 Reviewer ZIP 與 Android 真機皆未取得，如實標記；未新增 closure gate、未換 Runtime 版本、未 push。
+
+## OPENPOCKET-R04-MOBILE（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `AGENTS.md` | 統一三種執行模式（Android Standalone / Direct Provider / Connected Remote），移除 iOS Connected-only 限制；明確本機/遠端/不依賴 home server/完全離線邊界。 |
+| `TODO.md` / `docs/ARCHITECTURE.md` / `docs/CHANGELOG.md` / `docs/REVIEW.md` / `docs/evidence/VERIFY.txt` / `docs/TREE.txt` / `SHA256SUMS` | R04 狀態、三張 Mermaid、manifest 修正與驗證同步。 |
+| `docs/evidence/R04_INPUT_STATUS.md` | canonical handoff ZIP 缺失、真機與 C1 授權缺失如實記錄；未建立假 canonical 文件。 |
+
+Manifest：先 stage 全部合法交付檔，再由 tracked set 重新產生 SHA256SUMS；排除 SHA256SUMS 自身、cache、dist、私鑰與 token；路徑集合比對一致。未重建 APK／IPA。

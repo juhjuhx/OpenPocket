@@ -4,7 +4,7 @@
 狀態：HANDOFF_READY / PRODUCT_RELEASE_BLOCKED。此 repo 已初始化；不可重新 init、覆寫歷史、搬回 R1 或重做設計。先讀 README.md、TODO.md、docs/ARCHITECTURE.md、docs/DESIGN.md、docs/REVIEW.md、docs/RESEARCH.md、docs/evidence/VERIFY.txt。核對 SHA256SUMS、git status、git log、git fsck。執行代理填寫角色（單一 Builder / 獨立 Reviewer）、OS/工具鏈、目標產物、目前 Gate、輸入證據、允許動作與已知限制。可輸出判斷摘要、證據和決策理由，不要求揭露私人推理。
 
 ## 1. 產品目標及禁止漂移
-OpenPocket 是任務優先、極簡、跨平台的 OpenCode 外殼。保留 HTML/CSS/原生 JS、Go stdlib、原版 OpenCode Runtime、Material Design 1.0 及既有配色。普通用戶看到工作/任務/工作區/工具/設定、目標/進度/產物；模型隱藏於正常 UI，診斷可查真實 provider/model/成本/限制。借 Jira/Plane、WorkBuddy、Manus、OpenBot、Orca、DSH Go 的成熟模式，不搬整套應用。Android 終點為 connected APK 與有條件的 local-runtime APK；iOS 終點為合法簽署的 connected client，禁止假稱本機 Linux Runtime。桌面為單一 Go bridge 二進位＋內嵌 Web UI。
+OpenPocket 是任務優先、極簡、跨平台的 OpenCode 外殼。保留 HTML/CSS/原生 JS、Go stdlib、原版 OpenCode Runtime、Material Design 1.0（暖白／苔綠）及既有配色，Context Harness 維持輕量。普通用戶看到工作/任務/工作區/工具/設定、目標/進度/產物；模型隱藏於正常 UI，診斷可查真實 provider/model/成本/限制。正式保留三種執行模式：① **Android Standalone** — 原版 OpenCode 本機 Runtime（B0 真機驗證為前置）；② **Direct Provider** — iOS/Android 原生獨立聊天與日常工作，可合法 BYOK，不需 home server，但需 ADR 與 Owner 裁決；③ **Connected Remote** — 選配私人遠端工作台。本機執行、遠端推論、不依賴 home server 與完全離線必須明確區分，不得混淆；不得宣稱完全離線 AI 推論。Provider 必須合法授權，禁止隱性付費 fallback、未知價格路由與自動切換付費模型。桌面為單一 Go bridge 二進位＋內嵌 Web UI；iOS 不再限制為只有 Connected Client。
 
 現況（R03）：Mobile First continuity 是產品方向，Android 優先原版 OpenCode 本機 Runtime；iOS 必須具備獨立聊天與日常工作能力；Connected Remote 為選配，不是唯一形態。Context Harness 維持輕量。Provider 必須合法授權，禁止隱性付費 fallback；Direct Provider 為獨立執行模式，需 ADR 與 Owner 裁決（草案見 `C1_DIRECT_PROVIDER_ADR.md`）。B1 connected client 已實際建置並在 emulator 驗證，但不等於 standalone 完成；Android standalone Runtime（B0）真機／Termux 仍 BLOCKED，不得改寫為通過。保留 Go stdlib、Journal v2、vanilla HTML/CSS/JS 與 Material Design 1。
 

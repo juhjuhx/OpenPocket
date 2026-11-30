@@ -37,6 +37,12 @@
 - [ ] F2 Alibaba `ocr scan` 或核可的獨立 review（需授權模型端點，禁止私有碼未授權 egress）；完整檔案清單、精確行號、嚴重度與複核；不以零 findings 代替測試。
 - [ ] F3 release candidate：fresh test/race/vet/build/真實 browser transport、mobile/device gates、release manifests、SBOM/licenses、二進位、ZIP、回滾、獨立審查。人工確認發行許可。Gate F ZIP。
 
+## R04｜Mobile First 產品建置（核心凍結後）
+- [ ] R04 canonical handoff ZIP（`~/Downloads/openpocket-r04-canonical-handoff.zip`，SHA256 `2ff0cc65…6275`）指定路徑不存在；未掃描整機、未建立假 `docs/canonical/`、未杜撰 START_HERE/REVIEW/PROVENANCE/canonical 原文。詳情：`docs/evidence/R04_INPUT_STATUS.md`。
+- [x] R04 manifest 修正：R03 漏列 6 個 tracked files（C1 ADR、r03_test、R03_DELTA、r7-r03 三份），本輪 stage 全部合法檔案後由 tracked set 重新產生 SHA256SUMS；比對路徑集合一致（排除 SHA256SUMS 自身）。
+- [x] AGENTS.md 統一三種執行模式（Android Standalone / Direct Provider / Connected Remote），移除舊 iOS Connected-only 限制；保留 Material 1、暖白／苔綠、輕量 Context Harness。
+- [!] 手機端活動建置路徑：**BLOCKED** — Android 真機／Termux 不存在，Owner 未正式批准 C1；未重建 APK/IPA，未開啟第二條路徑。
+
 ## R03｜Mobile First 收束與真機驗證
 - [ ] R03 Reviewer 交付包 `openpocket-r03-review-and-canonical.zip`（SHA256 `8c447774…f6b6`）本機未找到；外層/內部 SHA256SUMS 與 canonical 三文件原文未能取得，列為待補，未杜撰。
 - [x] R03-P0 permission reply 持久化順序：成功回覆後先查剩餘 pending；仍有 pending 維持 awaiting_permission 且不碰 timeline；全部清空才 reconciliation；pending 查詢失敗回 502「state uncertain」且不寫 terminal；reply 不重送。證據：`docs/evidence/r7-r03-red.txt`/`r7-r03-green.txt`/`r7-r03-fresh-verify.txt`（74.4%）、`r03_test.go`。

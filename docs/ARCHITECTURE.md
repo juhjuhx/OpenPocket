@@ -448,3 +448,44 @@ gantt
   B0 authorized device + Termux :milestone, 2026-12-01, 1d
   B2 standalone decision :2026-12-02, 3d
 ```
+
+## R04：三種執行模式與交付 manifest
+
+```mermaid
+flowchart TD
+  subgraph Modes[產品模式]
+    AS[Android Standalone: 原版 OpenCode v2.4.2 本機 Runtime]
+    DP[Direct Provider: iOS/Android 原生聊天 + 合法 BYOK]
+    CR[Connected Remote: 選配私人 HTTPS 工作台]
+  end
+  AS -->|B0 真機前置| J[(Journal v2 + Go Bridge)]
+  DP -->|ADR + Owner 裁決| C[概念契約 Task/Request/Turn]
+  CR --> J
+  J --> UI[Material 1 / 暖白苔綠 / 輕量 Context Harness]
+```
+
+```mermaid
+flowchart LR
+  subgraph Before[R03 manifest]
+    A[155 entries] --> B[漏 6 tracked files]
+  end
+  subgraph After[R04 manifest]
+    C[git ls-files full set] --> D[排除 SHA256SUMS / cache / dist / 私鑰]
+    D --> E[161 entries; 路徑集合比對一致]
+  end
+  B --> E
+```
+
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  title R04 Gate 依賴
+  section 完成
+  Manifest correction :done, 2026-11-30, 1d
+  Mode unification :done, 2026-11-30, 1d
+  section 阻塞／待裁決
+  R04 canonical ZIP :2026-12-01, 1d
+  Android authorized device :milestone, 2026-12-01, 1d
+  C1 Direct Provider approval :2026-12-02, 1d
+  B2 / iOS implementation :2026-12-03, 5d
+```

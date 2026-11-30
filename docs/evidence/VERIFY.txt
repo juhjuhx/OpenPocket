@@ -180,3 +180,12 @@ RED/GREEN: docs/evidence/r7-r03-red.txt, docs/evidence/r7-r03-green.txt
 Distinct permission IDs: TestR03DistinctPermissionReplyMustNotPersistTerminalEarly + TestR03PermissionListFailureAfterReplyReportsUncertainty PASS
 Reviewer package: openpocket-r03-review-and-canonical.zip (SHA256 8c447774...f6b6) NOT FOUND locally; canonical docs pending, not fabricated
 Device: adb devices empty, Termux absent -> BLOCKED; no emulator substitution
+
+--- OPENPOCKET-R04-MOBILE verify (2026-11-30) ---
+HEAD at start: f325d12a8ed4a9552b72346146cd185955f77b79 (expected); worktree clean; git fsck exit 0
+Canonical handoff ZIP: ~/Downloads/openpocket-r04-canonical-handoff.zip NOT FOUND (only specified path checked); SHA256 2ff0cc65...6275 not verifiable; no fabricated canonical docs
+Manifest correction: staged all legal files first, then regenerated SHA256SUMS from git ls-files excluding SHA256SUMS/cache/dist/private keys/tokens
+Manifest path-set check: tracked minus SHA256SUMS equals manifest paths; no extras; previously missing 6 files now included
+Device: adb devices empty; Termux prefix absent; C1 not authorized by Owner -> DEVICE_BLOCKED; no APK/IPA rebuilt
+Core frozen: Go Bridge / Journal v2 / shared frontend unchanged in R04
+Baseline fresh verify: docs/evidence/r8-r04-baseline-verify.txt (test/race/vet/node/build all rc=0)
