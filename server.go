@@ -723,10 +723,15 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 502, "permission list failed: "+pe.Error())
 			return
 		}
-		if len(perms) > 0 && !isTerminalState(req.State) && req.State != TaskAwaitingPermission {
-			if e := setTaskState(reqID, TaskAwaitingPermission, "", "", ""); e != nil {
-				fail(w, 502, "state not persisted: "+e.Error())
-				return
+		if len(perms) > 0 && !isTerminalState(req.State) {
+			// Any unresolved runtime permission keeps the task awaiting, even
+			// when it was already awaiting before this resume. Never fall
+			// through to timeline reconciliation while approval is pending.
+			if req.State != TaskAwaitingPermission {
+				if e := setTaskState(reqID, TaskAwaitingPermission, "", "", ""); e != nil {
+					fail(w, 502, "state not persisted: "+e.Error())
+					return
+				}
 			}
 			sendJSON(w, 200, map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "turn": req.Turn, "state": TaskAwaitingPermission, "outcome": "", "session": req.SessionID, "awaitingPermission": true})
 			return
@@ -892,10 +897,24 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 502, "state not persisted: "+e.Error())
 			return
 		}
+		// Approving or denying one request must not resolve the task while
+		// other permission requests are still pending for this session.
+		remaining, e := pendingPerms(ctx, in.Session)
+		if e != nil {
+			fail(w, 502, "permission list failed: "+e.Error())
+			return
+		}
+		if len(remaining) > 0 && !isTerminalState(rec.State) {
+			if se := setTaskState(reqID, TaskAwaitingPermission, "", "", ""); se != nil {
+				fail(w, 502, "state not persisted: "+se.Error())
+				return
+			}
+			rec = ReconcileResult{State: TaskAwaitingPermission, Pending: false}
+		}
 		if st := lookupOrRestore(in.Session); st != nil {
 			refreshSessionLocked(st)
 		}
-		sendJSON(w, 200, map[string]any{"state": rec.State, "decision": decision, "requestID": reqID})
+		sendJSON(w, 200, map[string]any{"state": rec.State, "decision": decision, "requestID": reqID, "awaitingPermission": rec.State == TaskAwaitingPermission})
 	})
 
 	mux.HandleFunc("POST /pocket/stop", func(w http.ResponseWriter, r *http.Request) {

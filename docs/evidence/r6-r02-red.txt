@@ -1,0 +1,12 @@
+# R02 RED (2026-11-30 12:50:20 CST)
+# R02 RED (2026-11-30 12:47:38 CST)
+=== RUN   TestReviewerResumeKeepsPendingPermission
+    r02_test.go:79: resume changed pending permission state: {"outcome":"","requestID":"req-1","session":"ses_test","state":"running","taskID":"task-r02","turn":1}
+--- FAIL: TestReviewerResumeKeepsPendingPermission (0.08s)
+=== RUN   TestMultiplePermissionsStayAwaitingUntilAllResolved
+    r02_test.go:98: premature terminal after first approval: {"decision":"once","requestID":"req-1","state":"running"}
+--- FAIL: TestMultiplePermissionsStayAwaitingUntilAllResolved (0.06s)
+FAIL
+FAIL	openpocket	0.803s
+FAIL
+rc=1

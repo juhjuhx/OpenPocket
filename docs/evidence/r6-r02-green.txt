@@ -1,0 +1,15 @@
+# R02 GREEN (2026-11-30 12:50:20 CST)
+# R02 GREEN (2026-11-30 12:48:35 CST)
+=== RUN   TestReviewerResumeKeepsPendingPermission
+--- PASS: TestReviewerResumeKeepsPendingPermission (0.08s)
+=== RUN   TestMultiplePermissionsStayAwaitingUntilAllResolved
+--- PASS: TestMultiplePermissionsStayAwaitingUntilAllResolved (0.08s)
+PASS
+ok  	openpocket	0.767s
+rc=0
+== full ==
+ok  	openpocket	3.047s
+rc=0
+== race ==
+ok  	openpocket	4.529s
+rc=0
