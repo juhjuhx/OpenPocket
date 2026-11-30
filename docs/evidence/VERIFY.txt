@@ -189,3 +189,13 @@ Manifest path-set check: tracked minus SHA256SUMS equals manifest paths; no extr
 Device: adb devices empty; Termux prefix absent; C1 not authorized by Owner -> DEVICE_BLOCKED; no APK/IPA rebuilt
 Core frozen: Go Bridge / Journal v2 / shared frontend unchanged in R04
 Baseline fresh verify: docs/evidence/r8-r04-baseline-verify.txt (test/race/vet/node/build all rc=0)
+
+--- OPENPOCKET-R05-ANDROC-STANDALONE verify (2026-11-30) ---
+Baseline: HEAD f325d12... at task start (actual 6b72f01... after R04); worktree clean; git fsck exit 0
+Androc source: isolated clone at pinned commit bd01929841ab00068bbcaba769bb496381a28f29 (267 tracked files); not copied into tracked OpenPocket source
+Artifact hashes: OC APK 6c3c1f9d...637c9 and OpenCode musl 0e818d34...cf8 both MATCH GitHub API digests (docs/evidence/r9-r05-artifact-hashes.txt)
+APK static: v2 signature Verifies; package com.a2heng.androc 0.7.5 (705); minSdk 26/targetSdk 34/compileSdk 37; 16 arm64 native libs; 16KB alignment all OK (docs/evidence/r9-r05-16kb-alignment.txt)
+Musl ELF: PT_INTERP /lib/ld-musl-aarch64.so.1; DT_NEEDED libstdc++.so.6, libc.musl-aarch64.so.1; no glibc iroh indicator in main binary
+Emulator spike: OC APK installed; Activity launched; no proot/opencode process in bounded observation; emulator killed by harness timeout -> INCONCLUSIVE (docs/evidence/R05_RUNTIME_SPIKE.md)
+Real device: adb devices empty -> DEVICE_BLOCKED; no emulator claimed as real device
+Core regression: go test / race / vet / node --check / build all rc=0 (docs/evidence/r9-r05-baseline-verify.txt)

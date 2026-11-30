@@ -1,0 +1,41 @@
+{
+  "schema": "openpocket-runtime-lock-v1",
+  "policy": "pinned artifacts only; no floating main; no unpinned rootfs; no curl|sh",
+  "artifacts": [
+    {
+      "id": "opencode-linux-arm64-musl",
+      "version": "2.4.2",
+      "url": "https://github.com/anomalyco/opencode/releases/download/v2.4.2/opencode-linux-arm64-musl.tar.gz",
+      "sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8",
+      "bytes": 127701019,
+      "trust": "official anomalyco/opencode GitHub release digest; locally verified",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "androc-oc-apk",
+      "version": "0.7.5",
+      "commit": "bd01929841ab00068bbcaba769bb496381a28f29",
+      "url": "https://github.com/a2heng/androc/releases/download/v0.7.5/androc-0.7.5-oc.apk",
+      "sha256": "6c3c1f9d1d523869b0df47bb292ce697b8911d8c5e0b124ec6804383ebd637c9",
+      "bytes": 185730584,
+      "trust": "third-party publisher; GitHub API digest + local hash + APK v2 signature; publisher identity NOT independently verified",
+      "status": "VERIFIED_BYTES_UNTRUSTED_PUBLISHER"
+    },
+    {
+      "id": "androc-runtime-rootfs",
+      "version": "runtime-rootfs-1",
+      "url": "https://github.com/a2heng/androc-market/releases/download/runtime-rootfs-1/runtime-rootfs.tar.xz",
+      "sha256": null,
+      "bytes": null,
+      "trust": "third-party market; upstream fetch-runtime.py has no fixed SHA256",
+      "status": "UNVERIFIED"
+    }
+  ],
+  "forbidden": [
+    "automatic OpenCode version upgrade",
+    "curl|sh execution without review",
+    "root / SELinux / W^X bypass",
+    "Astreele or PRoot fallback version switch",
+    "unpinned plugin auto-update"
+  ]
+}

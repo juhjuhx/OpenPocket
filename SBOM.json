@@ -1,0 +1,16 @@
+{
+  "schema": "openpocket-r05-sbom-v1",
+  "generated": "2026-11-30",
+  "scope": "R05 isolated reference study; no OpenPocket product APK built",
+  "components": [
+    {"name": "androc-source", "version": "0.7.5", "commit": "bd01929841ab00068bbcaba769bb496381a28f29", "license": "MIT", "status": "REFERENCE_ONLY"},
+    {"name": "androc-oc-apk", "version": "0.7.5", "sha256": "6c3c1f9d1d523869b0df47bb292ce697b8911d8c5e0b124ec6804383ebd637c9", "bytes": 185730584, "license": "MIXED", "status": "VERIFIED_HASH_SIGNATURE_STATIC"},
+    {"name": "opencode-linux-arm64-musl", "version": "2.4.2", "sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8", "bytes": 127701019, "license": "MIT", "status": "VERIFIED_HASH"},
+    {"name": "proot", "version": "UNVERIFIED", "license": "GPL-2.0", "status": "UNVERIFIED"},
+    {"name": "talloc", "version": "UNVERIFIED", "license": "LGPL-3.0-or-later", "status": "UNVERIFIED"},
+    {"name": "alpine-musl-rootfs", "version": "runtime-rootfs-1", "license": "MIXED", "status": "UNVERIFIED_NO_PINNED_SHA"},
+    {"name": "ripgrep", "version": "UNVERIFIED", "license": "MIT/Unlicense", "status": "UNVERIFIED"},
+    {"name": "libc++", "version": "UNVERIFIED", "license": "Apache-2.0-with-LLVM-exception", "status": "UNVERIFIED"},
+    {"name": "libgcc/libstdc++", "version": "UNVERIFIED", "license": "GPL-3.0-with-GCC-runtime-exception", "status": "UNVERIFIED"}
+  ]
+}

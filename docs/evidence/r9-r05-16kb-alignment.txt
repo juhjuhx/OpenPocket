@@ -1,0 +1,16 @@
+16KB OK        min_align=0x4000  lib/arm64-v8a/libandroid-shmem.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/libandroidx.graphics.path.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/libc++_shared.so
+16KB OK        min_align=0x10000  lib/arm64-v8a/libgcc_s.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/libjni_cb_term.so
+16KB OK        min_align=0x10000  lib/arm64-v8a/libld_musl.so
+16KB OK        min_align=0x10000  lib/arm64-v8a/libopencode2_bin.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/libproot.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/libproot_loader.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/librg.so
+16KB OK        min_align=0x10000  lib/arm64-v8a/libstdcxx.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/libtagfix.so
+16KB OK        min_align=0x4000  lib/arm64-v8a/libtalloc.so
+16KB OK        min_align=0x10000  lib/arm64-v8a/libzstd-jni-1.5.6-8.so
+
+All native files are 16 KB aligned.

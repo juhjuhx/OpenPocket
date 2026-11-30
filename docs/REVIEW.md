@@ -68,3 +68,14 @@ C1 Direct Provider 僅產出 ADR 草案，未實作、未批准。
 | R04-03 P0 | 手機端路徑 | `adb devices` 無裝置、Termux 無；Owner 未批准 C1。兩條活動路徑皆未啟動，DEVICE_BLOCKED，未重建 APK/IPA。 |
 
 核心凍結（Go Bridge / Journal v2 / 共用前端）維持不變；本輪只做交付規格與 manifest 收束。
+
+## R05-ANDROC-STANDALONE 增補（2026-11-30）
+
+| ID / severity | Source anchor | Finding / proof |
+|---|---|---|
+| R05-01 P0 | Androc 隔離來源 | 固定 commit `bd019298…`、MIT 主專案；`opencode.version=2.4.2`；但 fetch-opencode/fetch-runtime 無 SHA256 驗證 → 本輪自建 `RUNTIME_LOCK.json`。 |
+| R05-02 P0 | OC APK v0.7.5 | GitHub API digest 與本機 hash 一致（`6c3c1f9d…637c9`）；v2 簽章可驗證、16 個 arm64 native libs、14 個 64-bit `.so` 全數 16KB aligned；官方 musl binary PT_INTERP 為 musl loader，主 binary 無 Spectra010s glibc iroh 風險。rootfs 仍 UNVERIFIED。 |
+| R05-03 P0 | ARM64 emulator spike | OC APK 安裝與 Activity 啟動成功；bounded 90s 內未見 proot/opencode 程序，logcat 無 runtime 啟動標記；emulator 被 harness 600s timeout 終止 → INCONCLUSIVE，不宣稱通過或失敗。真機 DEVICE_BLOCKED。 |
+| R05-04 P1 | 第三方信任／授權 | 簽章正確不等於 publisher identity 驗證；proot GPL-2.0、talloc LGPL-3.0、GCC runtime exception 需履行分發義務；未建立 Preview APK，故尚未觸發分發。 |
+
+ADR 接受候選 B 為研究方向，但未授權 P1 整合；C1 仍為草案。

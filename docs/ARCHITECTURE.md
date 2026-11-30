@@ -489,3 +489,69 @@ gantt
   C1 Direct Provider approval :2026-12-02, 1d
   B2 / iOS implementation :2026-12-03, 5d
 ```
+
+## R05：Android Standalone Runtime（研究）
+
+全域架構：
+
+```mermaid
+flowchart TD
+  UI[OpenPocket WebView UI] --> BRIDGE[Go Bridge / Journal v2]
+  BRIDGE --> API[OpenCode HTTP API 127.0.0.1]
+  API --> HOST[Android Runtime Host: install/start/stop/health/logs/workspace]
+  HOST --> PROOT[PRoot + musl rootfs]
+  PROOT --> OC[Official OpenCode 2.4.2 musl binary]
+  OC --> PROV[Legal Provider / BYOK]
+```
+
+APK Runtime Host 與 Go Bridge 連線：
+
+```mermaid
+flowchart LR
+  APK[Androc OC APK reference] --> NATIVE[lib/arm64-v8a: libproot, libld_musl, libopencode2_bin]
+  APK --> ASSET[assets/runtime/rootfs.tar.zst]
+  NATIVE --> SVC[Foreground service: LocalServerService]
+  SVC --> PROOTCMD[prootCmd: bind $HOME + minimal mounts]
+  PROOTCMD --> SERVER[opencode serve 127.0.0.1:4096]
+  SERVER --> GO[Go Bridge on-device (future)]
+  GO --> UI[OpenPocket UI]
+```
+
+Runtime 啟停狀態：
+
+```mermaid
+stateDiagram-v2
+  [*] --> Stopped
+  Stopped --> Installing: ensure rootfs
+  Installing --> Starting: proot + opencode serve
+  Starting --> Healthy: health check
+  Healthy --> Stopping: user stop
+  Stopping --> Stopped
+  Starting --> Unknown: timeout / no evidence
+  Unknown --> Stopped: manual stop, no auto-retry
+```
+
+App-private storage 與模式：
+
+```mermaid
+flowchart TD
+  APP[app-private files/] --> HOME[files/home = $HOME]
+  APP --> CORE[files/runtime-core/rootfs]
+  APP --> LOGS[files/logs]
+  HOME --> WS[workspace]
+  HOME --> CFG[.config/opencode]
+  MODES[Standalone / Direct / Connected] --> APP
+```
+
+新舊差異與風險對照：
+
+```mermaid
+flowchart LR
+  A[Spectra010s Bionic + Termux] -->|iroh glibc 風險 / 需 Termux| B[Androc PRoot + Alpine musl]
+  B -->|無 Termux / 官方 musl v2.4.2| C{研究候選}
+  C -->|emulator 無啟動證據| D[DEVICE_BLOCKED / INCONCLUSIVE]
+  C -->|GPL LGPL 義務 + publisher 信任| E[Owner 裁決]
+```
+
+所有圖均反映**研究狀態**；未建立 OpenPocket Standalone Preview APK，也未把 Androc UI 帶入產品。
+

@@ -1,11 +1,16 @@
 OpenPocket/
   .github/workflows/verify.yml
   .gitignore
+  ADR_ANDROID_STANDALONE_RUNTIME.md
   AGENTS.md
+  ANDROC_REFERENCE_MAP.md
   C1_DIRECT_PROVIDER_ADR.md
   PROMPT.md
   README.md
+  RUNTIME_LOCK.json
+  SBOM.json
   SHA256SUMS
+  THIRD_PARTY_NOTICES.md
   TODO.md
   a2_1_test.go
   a2_contract_test.go
@@ -53,6 +58,7 @@ OpenPocket/
   docs/evidence/INVENTORY.tsv
   docs/evidence/R03_DELTA.md
   docs/evidence/R04_INPUT_STATUS.md
+  docs/evidence/R05_RUNTIME_SPIKE.md
   docs/evidence/VERIFY.txt
   docs/evidence/b1-emulator.txt
   docs/evidence/b1-invalid-url.xml
@@ -121,11 +127,16 @@ OpenPocket/
   docs/evidence/r7-r03-green.txt
   docs/evidence/r7-r03-red.txt
   docs/evidence/r8-r04-baseline-verify.txt
+  docs/evidence/r9-r05-16kb-alignment.txt
+  docs/evidence/r9-r05-artifact-hashes.txt
+  docs/evidence/r9-r05-baseline-verify.txt
   docs/evidence/red.txt
   docs/evidence/screenshots/b1-connect-screen.png
   docs/evidence/screenshots/b1-invalid-url.png
   docs/evidence/screenshots/b1-landscape.png
   docs/evidence/screenshots/b1-webview-network-error.png
+  docs/evidence/screenshots/r05-androc-after-perm.png
+  docs/evidence/screenshots/r05-androc-launch.png
   go.mod
   journal.go
   journal_test.go
@@ -164,6 +175,6 @@ OpenPocket/
   web/index.html
   web/style.css
   .git/  (initialized history and objects; not source manifest)
-  .toolchain/  (repo-local toolchain, runtime assets and caches; gitignored)
+  .toolchain/  (repo-local toolchain, isolated Androc reference/artifacts and caches; gitignored)
   .gate-a1/  (isolated runtime workspace and durable journal; gitignored)
   dist/  (build artifacts and external RELEASE; gitignored)

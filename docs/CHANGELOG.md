@@ -152,3 +152,15 @@ Reviewer ZIP 與 Android 真機皆未取得，如實標記；未新增 closure g
 | `docs/evidence/R04_INPUT_STATUS.md` | canonical handoff ZIP 缺失、真機與 C1 授權缺失如實記錄；未建立假 canonical 文件。 |
 
 Manifest：先 stage 全部合法交付檔，再由 tracked set 重新產生 SHA256SUMS；排除 SHA256SUMS 自身、cache、dist、私鑰與 token；路徑集合比對一致。未重建 APK／IPA。
+
+## OPENPOCKET-R05-ANDROC-STANDALONE（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `ANDROC_REFERENCE_MAP.md` | 固定 commit `bd019298…` 的隔離原始碼研究、呼叫關係、KEEP/REUSE/ADAPT/REJECT、授權與驗證現況。 |
+| `ADR_ANDROID_STANDALONE_RUNTIME.md` | 候選 B（PRoot + Alpine musl + 官方 OpenCode 2.4.2）僅供研究；A/D/C 取捨、風險、回退與重評條件。 |
+| `RUNTIME_LOCK.json` / `SBOM.json` / `THIRD_PARTY_NOTICES.md` | 固定版本、URL、SHA256、大小與信任狀態；rootfs UNVERIFIED；GPL/LGPL 義務如實記錄。 |
+| `docs/evidence/R05_RUNTIME_SPIKE.md`、`r9-r05-*`、`screenshots/r05-*` | OC APK hash/signature/ABI/16KB 驗證、emulator 安裝與 Activity 啟動、Runtime 未觀察到的 bounded 證據。 |
+| `AGENTS.md` / `TODO.md` / `docs/ARCHITECTURE.md` / `docs/CHANGELOG.md` / `docs/REVIEW.md` / `docs/evidence/VERIFY.txt` | R05 狀態、五組 Mermaid、驗證與阻斷同步。 |
+
+未建立 Standalone Preview APK、未替換 OpenCode 版本、未使用 root/SELinux/W^X 例外、未 push。

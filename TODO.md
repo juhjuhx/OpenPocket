@@ -37,6 +37,14 @@
 - [ ] F2 Alibaba `ocr scan` 或核可的獨立 review（需授權模型端點，禁止私有碼未授權 egress）；完整檔案清單、精確行號、嚴重度與複核；不以零 findings 代替測試。
 - [ ] F3 release candidate：fresh test/race/vet/build/真實 browser transport、mobile/device gates、release manifests、SBOM/licenses、二進位、ZIP、回滾、獨立審查。人工確認發行許可。Gate F ZIP。
 
+## R05｜Androc Runtime 研究與 Android Standalone
+- [x] P0 基線對帳：HEAD `f325d12…` 存在且等於 R05 起點（實際 HEAD 已含 R04 `6b72f01…`），工作樹乾淨、fsck 0，無第二 Builder。
+- [x] P0 Androc 隔離研究：固定 commit `bd019298…` clone 至 `.toolchain/androc-reference`（gitignored），實際閱讀 README/AGENTS/LICENSE/NOTICE/THIRD_PARTY_LICENSES/opencode.version/build.gradle/docs/fetch scripts 與 8 個 Runtime Java 呼叫點。產出 `ANDROC_REFERENCE_MAP.md`。
+- [x] P0 供應鏈/授權：`RUNTIME_LOCK.json`（官方 musl v2.4.2 SHA256 `0e818d34…cf8`、OC APK SHA256 `6c3c1f9d…637c9`）、`SBOM.json`、`THIRD_PARTY_NOTICES.md`；rootfs 無 pinned SHA → UNVERIFIED；第三方 publisher identity 未獨立驗證。
+- [x] P0 Runtime Spike：OC APK 靜態 hash/signature/ABI/16KB 全數驗證；ARM64 emulator 安裝與 Activity 啟動成功，bounded 觀察內未見 proot/opencode，emulator 被 harness timeout 終止 → **INCONCLUSIVE**。證據 `docs/evidence/R05_RUNTIME_SPIKE.md`。
+- [x] P0 架構裁決：`ADR_ANDROID_STANDALONE_RUNTIME.md` 接受候選 B 僅供研究；A 保留為未來候選、D 需 C1 裁決、C 不採。
+- [!] P1 Standalone Preview：**未進入**（Runtime 啟動證據不足、無授權真機、第三方信任未接受）；未建立新 APK/IPA，舊 B1 APK 仍為 legacy。
+
 ## R04｜Mobile First 產品建置（核心凍結後）
 - [ ] R04 canonical handoff ZIP（`~/Downloads/openpocket-r04-canonical-handoff.zip`，SHA256 `2ff0cc65…6275`）指定路徑不存在；未掃描整機、未建立假 `docs/canonical/`、未杜撰 START_HERE/REVIEW/PROVENANCE/canonical 原文。詳情：`docs/evidence/R04_INPUT_STATUS.md`。
 - [x] R04 manifest 修正：R03 漏列 6 個 tracked files（C1 ADR、r03_test、R03_DELTA、r7-r03 三份），本輪 stage 全部合法檔案後由 tracked set 重新產生 SHA256SUMS；比對路徑集合一致（排除 SHA256SUMS 自身）。
