@@ -225,27 +225,18 @@ type Message struct {
 	ErrorText string `json:"error,omitempty"`
 }
 
-func (rt Runtime) messages(ctx context.Context, id string) ([]Message, error) {
-	p, e := path(id, "/message?order=desc&limit=100")
-	if e != nil {
-		return nil, e
-	}
-	var out struct {
-		Data []struct {
-			Message
-			Content []struct{ Type, Text string } `json:"content"`
-			Error   json.RawMessage               `json:"error"`
-		} `json:"data"`
-	}
-	if e = rt.call(ctx, "GET", p, nil, &out); e != nil {
-		return nil, e
-	}
-	if out.Data == nil {
-		return nil, errors.New("unknown message schema")
-	}
+type rawMessage struct {
+	Message
+	Content []struct{ Type, Text string } `json:"content"`
+	Error   json.RawMessage               `json:"error"`
+}
+
+// convertMessages turns newest-first runtime messages into chronological order
+// and flattens assistant text parts.
+func convertMessages(raw []rawMessage) []Message {
 	res := []Message{}
-	for i := len(out.Data) - 1; i >= 0; i-- {
-		x := out.Data[i]
+	for i := len(raw) - 1; i >= 0; i-- {
+		x := raw[i]
 		m := x.Message
 		if len(x.Error) > 0 {
 			var detail struct {
@@ -271,5 +262,22 @@ func (rt Runtime) messages(ctx context.Context, id string) ([]Message, error) {
 			res = append(res, m)
 		}
 	}
-	return res, nil
+	return res
+}
+
+func (rt Runtime) messages(ctx context.Context, id string) ([]Message, error) {
+	p, e := path(id, "/message?order=desc&limit=100")
+	if e != nil {
+		return nil, e
+	}
+	var out struct {
+		Data []rawMessage `json:"data"`
+	}
+	if e = rt.call(ctx, "GET", p, nil, &out); e != nil {
+		return nil, e
+	}
+	if out.Data == nil {
+		return nil, errors.New("unknown message schema")
+	}
+	return convertMessages(out.Data), nil
 }
