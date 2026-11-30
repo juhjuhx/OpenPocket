@@ -186,6 +186,15 @@ func newHandler(rt *Runtime) http.Handler {
 		return out.Data, nil
 	}
 
+	refreshSessionLocked := func(st *session) {
+		if st == nil {
+			return
+		}
+		st.mu.Lock()
+		defer st.mu.Unlock()
+		refreshSession(st)
+	}
+
 	setTaskState := func(reqID, state, outcome, checkpoint, errText string) error {
 		if store == nil || reqID == "" {
 			return errors.New("journal not configured")
@@ -569,9 +578,6 @@ func newHandler(rt *Runtime) http.Handler {
 		if req.Terminal && !isTerminalState(rec.State) {
 			return ReconcileResult{State: req.State, Outcome: req.Outcome, Checkpoint: req.Checkpoint, Pending: false}, nil
 		}
-		if req.State == TaskAwaitingPermission && !isTerminalState(rec.State) {
-			return ReconcileResult{State: TaskAwaitingPermission, Outcome: req.Outcome, Checkpoint: req.Checkpoint, Pending: false}, nil
-		}
 		if rec.State == "" || rec.State == req.State {
 			return rec, nil
 		}
@@ -633,22 +639,36 @@ func newHandler(rt *Runtime) http.Handler {
 				ms, _ = rt.messagesThrough(ctx, id, req.Checkpoint, req.ExpectedAdmissionID, 12)
 			}
 		}
-		rec, e := reconcileAndPersist(reqIDOf(st), ms)
-		if e != nil {
-			fail(w, 502, "state not persisted: "+e.Error())
-			return
-		}
 		perms, pe := pendingPerms(ctx, id)
 		if pe != nil {
 			fail(w, 502, "permission list failed: "+pe.Error())
 			return
 		}
-		if len(perms) > 0 && !isTerminalState(req.State) && req.State != TaskAwaitingPermission {
-			if se := setTaskState(req.RequestID, TaskAwaitingPermission, "", "", ""); se != nil {
-				fail(w, 502, "state not persisted: "+se.Error())
-				return
+		var rec ReconcileResult
+		if len(perms) > 0 && !isTerminalState(req.State) {
+			if req.State != TaskAwaitingPermission {
+				if se := setTaskState(req.RequestID, TaskAwaitingPermission, "", "", ""); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
 			}
 			rec = ReconcileResult{State: TaskAwaitingPermission, Pending: false}
+			refreshSession(st)
+		} else {
+			rec, e = reconcileAndPersist(reqIDOf(st), ms)
+			if e != nil {
+				fail(w, 502, "state not persisted: "+e.Error())
+				return
+			}
+			// A previously awaiting task must leave that state as soon as the
+			// runtime permission list is empty; a second manual query is not
+			// required to make progress.
+			if req.State == TaskAwaitingPermission && !isTerminalState(rec.State) {
+				if se := setTaskState(req.RequestID, rec.State, rec.Outcome, rec.Checkpoint, rec.Error); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
+			}
 			refreshSession(st)
 		}
 		pending := st.pending && rec.Pending
@@ -747,7 +767,7 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		if st := lookupOrRestore(req.SessionID); st != nil {
-			refreshSession(st)
+			refreshSessionLocked(st)
 		}
 		sendJSON(w, 200, map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "turn": req.Turn, "state": rec.State, "outcome": rec.Outcome, "session": req.SessionID})
 	})
@@ -762,6 +782,12 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 404, "session is not registered in this OpenPocket journal")
 			return
 		}
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		if e := rt.verifySessionLocation(ctx, id); e != nil {
+			fail(w, 502, "runtime session location mismatch: "+e.Error())
+			return
+		}
 		p, e := path(id, "/permission")
 		if e != nil {
 			fail(w, 400, e.Error())
@@ -770,8 +796,6 @@ func newHandler(rt *Runtime) http.Handler {
 		var out struct {
 			Data []map[string]any `json:"data"`
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
-		defer cancel()
 		if e = rt.call(ctx, "GET", p, nil, &out); e != nil {
 			fail(w, 502, e.Error())
 			return
@@ -816,6 +840,12 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 404, "session is not registered in this OpenPocket journal")
 			return
 		}
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		if e := rt.verifySessionLocation(ctx, in.Session); e != nil {
+			fail(w, 502, "runtime session location mismatch: "+e.Error())
+			return
+		}
 		p, e := path(in.Session, "/permission/"+in.RequestID+"/reply")
 		if e != nil {
 			fail(w, 400, e.Error())
@@ -825,8 +855,6 @@ func newHandler(rt *Runtime) http.Handler {
 		if in.Message != "" {
 			payload["message"] = in.Message
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
-		defer cancel()
 		perms, e := pendingPerms(ctx, in.Session)
 		if e != nil {
 			fail(w, 502, "permission list failed: "+e.Error())
@@ -865,7 +893,7 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		if st := lookupOrRestore(in.Session); st != nil {
-			refreshSession(st)
+			refreshSessionLocked(st)
 		}
 		sendJSON(w, 200, map[string]any{"state": rec.State, "decision": decision, "requestID": reqID})
 	})

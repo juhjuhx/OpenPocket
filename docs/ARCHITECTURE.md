@@ -351,3 +351,17 @@ flowchart TD
 ```
 
 Permission ownership 與 Request ID 唯一性都在 Journal 交易／所有權檢查內完成；UI 不再硬寫 running，改走既有 resume/messages。五平台 cross-build 成功，實際執行僅 darwin/arm64；其餘標 NOT RUN。Journal v2 未變、無新增依賴。
+
+## Gate B1：Android Connected Client
+
+```mermaid
+flowchart LR
+  A[MainActivity Java] --> W[WebView same-origin HTTPS]
+  W -->|Basic Auth prompt| B[Go Bridge private TLS]
+  B --> R[(OpenCode v2.4.2)]
+  A --> S[SAF chooser callback]
+  S -->|explicit text quote| W
+  W -->|messages/tasks| B
+```
+
+B1 保留 Java 原生 Activity + WebView，無新 UI 框架、無 unrestricted JS bridge、無廣域儲存權限。Permission 狀態在 Bridge 以 Journal ownership + Runtime location 雙檢查；`/pocket/messages` 以真實 pending list 決定 awaiting/running/terminal，`refreshSessionLocked` 確保單一狀態來源。Emulator 實際執行限於 APK 安裝、Activity 冷啟動、連線頁、TLS 信任路徑（無 bypass）、invalid URL、背景前景與橫屏；私人 HTTPS handshake、SAF 完整操作與實機皆 BLOCKED。

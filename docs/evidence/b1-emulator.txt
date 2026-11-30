@@ -1,0 +1,34 @@
+# Gate B1 — Android emulator / APK verification (2026-11-30)
+
+Toolchain (project-local):
+- JDK: /opt/homebrew/opt/openjdk@17 (OpenJDK 17.0.20.1)
+- Gradle: 8.9 official distribution, SHA256 d725d707bfabd4dfdc958c624003b3c80accc03f7037b5122c4b1d0ef15cecab (verified against services.gradle.org published checksum)
+- Android SDK root: .toolchain/android-sdk (sdkmanager 22.0 from Homebrew cmdline-tools)
+- Packages: platforms;android-35, build-tools;35.0.0, platform-tools 37.0.3, emulator 37.3.10, system-images;android-35;google_apis;arm64-v8a
+- AGP 8.7.3, compileSdk 35, targetSdk 35, minSdk 26, versionCode 1, versionName 0.1
+
+Commands actually executed:
+- ./gradlew :app:assembleDebug  -> BUILD SUCCESSFUL (32 tasks)
+- ./gradlew :app:lintDebug -> BUILD SUCCESSFUL, 0 errors, 4 warnings (SetJavaScriptEnabled, DataExtractionRules, MissingApplicationIcon, SetTextI18n)
+- apksigner verify --verbose --print-certs -> Verifies; v2 scheme true; 1 signer; cert SHA-256 7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92
+- aapt dump badging -> package app.openpocket.client, versionCode 1, versionName 0.1, sdkVersion 26, targetSdkVersion 35, compileSdkVersion 35, only INTERNET permission
+- APK SHA-256 903c883bb72efc97a1205d605d1f39f003c73e1ce8b7021826510cf32d586b3a, 10657 bytes
+
+Emulator (no physical device and no owner authorization):
+- AVD b1_avd, Android 15 (SDK 35), arm64-v8a, userdebug, WebView 124.0.6367.219, cold boot 17s, emulator-5554
+- adb install -r app-debug.apk -> Success
+- am start -W -n app.openpocket.client/.MainActivity -> Status ok, COLD, TotalTime 4545 ms, WaitTime 4615 ms
+- UI dump confirmed connect screen texts: OpenPocket · 連接私人工作台 / https://your-private-host:8787 / 連接
+- Screenshot: docs/evidence/screenshots/b1-connect-screen.png
+- Invalid URL http://example.com rejected with inline error 請輸入 HTTPS 服務位址 (screenshot b1-invalid-url.png)
+- WebView path: https://10.0.2.2:8443 with no bridge listening -> WebView rendered net::ERR_CONNECTION_REFUSED (screenshot b1-webview-network-error.png); WebViews=1 in meminfo. No TLS bypass was used.
+- Background/HOME then foreground resume: top activity remained app.openpocket.client/.MainActivity; no crash
+- Rotation to landscape screenshot: docs/evidence/screenshots/b1-landscape.png
+- dumpsys meminfo: TOTAL PSS 33484 KB, TOTAL RSS 151888 KB, Views 8, WebViews 1 at connect screen
+- logcat scan: no FATAL EXCEPTION, no ANR in app.openpocket.client
+
+Not verified / BLOCKED:
+- Real private HTTPS handshake + Basic Auth login against a trusted private host: no trusted CA could be installed in the emulator (system remount blocked by locked bootloader; android.credentials.INSTALL intent unresolved). No SSL bypass was added, so this remains BLOCKED.
+- Native SAF multi-file choose, markdown save/share, file reference flow: code path present but not exercised on device; no broad storage permission added.
+- Physical device tests: BLOCKED (no owner-authorized device).
+- Real permission approve/deny: BLOCKED (existing v2.4.2 evidence retained).

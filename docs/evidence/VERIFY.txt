@@ -145,3 +145,16 @@ Browser: tests/browser_a3.py PASS; tests/browser_smoke.py PASS (Chromium DOM smo
 Cross-build: linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, windows/amd64 all OK; native execution only darwin/arm64, others NOT RUN
 Permission real bidirectional: BLOCKED (existing evidence retained, no lower security settings)
 NOT RUN: Fast-Anything and OpenCodeReview / independent reviewer (not installed on PATH)
+
+--- Gate B1 fresh verify (macOS 15.8.1 arm64, Go 1.23.2, 2026-11-30) ---
+go test -count=1 -v ./... -> 79 top-level PASS + 22 subtest PASS, 0 FAIL
+go test -race -count=1 ./... -> exit 0
+go test -cover -count=1 ./... -> exit 0, coverage: 73.5% of statements
+go vet ./... -> exit 0; node --check web/app.js -> exit 0; go build -trimpath -> exit 0
+Full output: docs/evidence/r5-b1-fresh-verify.txt
+RED/GREEN: docs/evidence/r5-b1-red.txt, docs/evidence/r5-b1-green.txt
+Android: ./gradlew :app:assembleDebug and :app:lintDebug -> BUILD SUCCESSFUL (0 lint errors, 4 warnings)
+APK: signed debug, v2 scheme, SHA-256 903c883bb72efc97a1205d605d1f39f003c73e1ce8b7021826510cf32d586b3a
+Emulator: docs/evidence/b1-emulator.txt + screenshots (Android 15 arm64, install/start/UI/no crash, no TLS bypass)
+BLOCKED: real private HTTPS handshake/Basic Auth, SAF full flow, physical device, real permission approve/deny
+Browser: tests/browser_a3.py PASS; tests/browser_smoke.py PASS (Chromium DOM smoke, NOT Android native acceptance)

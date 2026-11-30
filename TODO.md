@@ -1,6 +1,6 @@
 # OpenPocket R2｜Canonical TODO
 
-狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中；`[!]` 有阻斷且已明確標記。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2、A2.1、A3、A3 closure、A3 final closure、A4 已完成；Gate A 仍待人工驗收）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`、`docs/evidence/GATE-A2.1.md`、`docs/evidence/GATE-A3.md`、`docs/evidence/GATE-A3-CLOSURE.md`、`docs/evidence/GATE-A3-FINAL.md`、`docs/evidence/GATE-A4.md`。
+狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中；`[!]` 有阻斷且已明確標記。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2、A2.1、A3、A3 closure、A3 final closure、A4、B1 已完成；Gate A 正式發行仍 BLOCKED，Gate B1 待人工驗收）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`、`docs/evidence/GATE-A2.1.md`、`docs/evidence/GATE-A3.md`、`docs/evidence/GATE-A3-CLOSURE.md`、`docs/evidence/GATE-A3-FINAL.md`、`docs/evidence/GATE-A4.md`、`docs/evidence/GATE-B1.md`。
 
 ## P0｜本輪可交接基線
 - [x] C01 R1 ZIP 來源、manifest 與 Git 匯入；保留 baseline commit。
@@ -21,7 +21,8 @@
 - [x] A3 Final Closure：統一 Journal/Session 狀態（Send 順序、refreshSession、prepared 修復）、permission 對帳最小閉環、移除所有 `_ = setTaskState` 忽略。證據：`docs/evidence/GATE-A3-FINAL.md`、`r3-a3-final-red.txt`/`r3-a3-final-green.txt`、`r3-a3-final-fresh-verify.txt`（73 top-level + 22 subtest、coverage 73.4%）、`tests/browser_a3.py` PASS。
 - [x] A4 Runtime Release Gate：permission ownership、Request ID 交易內唯一性、UI 權限生命週期、真實多輪/Restart/interrupt/工作區產物、五平台 cross-build。證據：`docs/evidence/GATE-A4.md`、`r4-a4-red.txt`/`r4-a4-green.txt`、`r4-a4-fresh-verify.txt`（76 top + 22 sub、73.8%）、`r4-a4-live.txt`、`tests/browser_a3.py` PASS。
 - [ ] A4 人工驗收 A（Owner）：Permission 真雙向仍 BLOCKED，需裁決受限預覽模式或維持發行阻斷；真機 cross-build 平台未實際執行。Gate A ZIP 已產出，但此 gate 仍阻斷後續發行。
-- [ ] B1 Android connected：JDK17、Gradle8.9、SDK35，釘選 wrapper/校驗下載，實際 debug APK，ARM64 實機 TLS、AUTH、SAF/分享/下載、生命週期與低記憶體。
+- [x] B1 Android connected：JDK17 / Gradle 8.9（wrapper + SHA256）/ SDK35，實際 signed debug APK，emulator Android 15 ARM64 安裝、冷啟動、連線頁、TLS 信任路徑（無 bypass）、invalid URL、背景前景、橫屏與 meminfo。證據：`docs/evidence/GATE-B1.md`、`r5-b1-fresh-verify.txt`（79 top + 22 sub、73.5%）、`b1-emulator.txt`、截圖。
+- [!] B1 真實私人 HTTPS handshake + Basic Auth、SAF 多檔／保存分享、實體設備：**BLOCKED**（無受信任 CA 可安裝、無 Owner 授權設備）；未降低安全限制。Permission 真雙向仍 BLOCKED。
 - [ ] B2 Android standalone：比較官方 runtime/既有 Android port/Termux；釘選原始來源及授權，驗證 ABI、啟停/背景、app-private storage、包大小及耗電。選一條可行路徑；不以舊 target SDK 規避商店政策。
 - [ ] B3 Android Gate：APK signature/hash、debug vs release、connected vs standalone 狀態分開；如 standalone 不可分發，交人工選擇 sideload 或僅 connected；Gate B ZIP。
 - [ ] C1 macOS/Xcode：`mobile/ios/build.sh`，XcodeGen 版本與 simulator 測試；修實際編譯錯誤。驗證正確憑證、私有 HTTPS、外部導航、local network 權限、背景與檔案分享。

@@ -189,6 +189,9 @@ async function replyPermission(cv, p, decision) { const sid = cv.session; try {
     const r = await api('permission/reply', { session: sid, requestID: p.id, decision });
     cv.state = r.state === 'succeeded' ? 'done' : (r.state || cv.state);
     await resumeTask(cv);
+    if (cv === current() && ['running', 'admitted', 'queued', 'prepared', 'submitting'].includes(cv.state)) {
+        session = sid; busy = true; setBusy(true); poll();
+    }
 } catch (e) { cv.state = 'unknown'; cv.messages.push({ type: 'notice', text: '權限回覆結果待確認：' + e.message + '。未重送任務。' }); }
 if (page === 'chat' || page === 'tasks') render(); }
 async function poll() { if (!session || !busy)

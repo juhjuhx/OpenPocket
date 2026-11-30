@@ -1,0 +1,17 @@
+# Gate B1 GREEN (2026-11-30 11:55:28 CST)
+# Gate B1 GREEN (2026-11-30 11:35:31 CST)
+=== RUN   TestB1ApprovedPermissionResolvesToRunning
+--- PASS: TestB1ApprovedPermissionResolvesToRunning (0.08s)
+=== RUN   TestB1PermissionEndpointsVerifyRuntimeLocation
+--- PASS: TestB1PermissionEndpointsVerifyRuntimeLocation (0.02s)
+=== RUN   TestB1ConcurrentMessagesAndReplyNoRace
+--- PASS: TestB1ConcurrentMessagesAndReplyNoRace (0.06s)
+PASS
+ok  	openpocket	0.850s
+rc=0
+== full ==
+ok  	openpocket	8.290s
+rc=0
+== race ==
+ok  	openpocket	6.017s
+rc=0

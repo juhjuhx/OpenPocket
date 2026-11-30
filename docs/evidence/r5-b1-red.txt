@@ -1,0 +1,14 @@
+# Gate B1 RED (2026-11-30 11:54:40 CST)
+# Gate B1 RED (2026-11-30 11:30:56 CST)
+=== RUN   TestB1ApprovedPermissionResolvesToRunning
+    b1_test.go:107: stale awaiting after approval: {"messages":[{"id":"msg_adm","type":"user","text":""},{"id":"msg_reply","type":"assistant","text":"partial"},{"id":"msg_idle","type":"idle","text":""}],"outcome":"unknown","pending":false,"task":{"awaitingPermission":true,"outcome":"","requestID":"req-1","state":"awaiting_permission","taskID":"task-b1","turn":1}}
+--- FAIL: TestB1ApprovedPermissionResolvesToRunning (0.12s)
+=== RUN   TestB1PermissionEndpointsVerifyRuntimeLocation
+    b1_test.go:120: foreign runtime location list = 200
+--- FAIL: TestB1PermissionEndpointsVerifyRuntimeLocation (0.02s)
+=== RUN   TestB1ConcurrentMessagesAndReplyNoRace
+--- PASS: TestB1ConcurrentMessagesAndReplyNoRace (0.07s)
+FAIL
+FAIL	openpocket	1.029s
+FAIL
+rc=1

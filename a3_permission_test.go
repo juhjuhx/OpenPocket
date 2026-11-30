@@ -19,6 +19,8 @@ func TestPermissionListAndReplyAreForwarded(t *testing.T) {
 		switch {
 		case r.URL.Path == "/api/session/ses_test/permission" && r.Method == "GET":
 			w.Write([]byte(`{"data":[{"id":"perm-1","action":"write","resources":["a3.txt"]}]}`))
+		case r.URL.Path == "/api/session/ses_test":
+			w.Write([]byte(`{"data":{"id":"ses_test","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
 		case r.URL.Path == "/api/session/ses_test/message":
 			w.Write([]byte(`{"data":[]}`))
 		case strings.HasPrefix(r.URL.Path, "/api/session/ses_test/permission/") && strings.HasSuffix(r.URL.Path, "/reply"):

@@ -105,3 +105,16 @@ Journal v2 schema 未變；未加 SQLite／第三方依賴；Permission 真雙�
 | `docs/evidence/GATE-A4.md`、`r4-a4-*` | A4 回執、RED/GREEN、fresh verify、真實 runtime 驗收與 cross-build 狀態。 |
 
 五平台 cross-build 成功（darwin/arm64 實際執行，其餘 NOT RUN）；Permission 真雙向仍 BLOCKED，交 Owner 裁決。
+
+## Gate B1（2026-11-30）
+
+| Changed paths | Scope |
+|---|---|
+| `server.go` | `/pocket/messages` 依真實 pending permission 決定 awaiting/running/terminal；permission list/reply 加入 Runtime session location 核對；`refreshSessionLocked` 消除未持鎖寫入。 |
+| `web/app.js` | `replyPermission` 使用真實回傳狀態並恢復既有單一 polling loop，移除硬寫 running。 |
+| `b1_test.go` | RED→GREEN：approve 後狀態不倒退、Runtime location 不符拒絕、並行 messages/reply 無 race。 |
+| `a3_permission_test.go`、`a4_test.go` | 補 owned session 與 session.get fixture，配合新增所有權檢查。 |
+| `mobile/android/gradle/`、`gradlew`、`gradlew.bat`、`app/build.gradle` | 正式 Gradle 8.9 wrapper（distributionSha256Sum）、project-local debug signing config，無新 UI 框架。 |
+| `docs/evidence/GATE-B1.md`、`r5-b1-*`、`b1-emulator.txt`、`screenshots/` | B1 回執、RED/GREEN、fresh verify、emulator/APK/signature 證據。 |
+
+真實 Permission、私人 HTTPS handshake、SAF 完整流程與實機仍 BLOCKED；未加第三方依賴、未改全域 Java/Gradle 設定。

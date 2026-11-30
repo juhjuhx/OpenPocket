@@ -34,6 +34,10 @@ func TestPermissionEndpointsRequireRegisteredSession(t *testing.T) {
 	seedOwnedSession(t, journal, "ses_owned", "/repo/.gate-a1/workspace")
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
+		case r.URL.Path == "/api/session/ses_owned":
+			w.Write([]byte(`{"data":{"id":"ses_owned","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
+		case r.URL.Path == "/api/session/ses_test":
+			w.Write([]byte(`{"data":{"id":"ses_test","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
 		case strings.HasSuffix(r.URL.Path, "/permission") && r.Method == "GET":
 			w.Write([]byte(`{"data":[{"id":"perm-1","action":"write","resources":["a3.txt"]}]}`))
 		case strings.HasSuffix(r.URL.Path, "/reply"):
