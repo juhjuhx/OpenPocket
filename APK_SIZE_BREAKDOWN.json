@@ -1,0 +1,215 @@
+{
+  "apk": "dist/r07/openpocket-r07-runtime-probe-arm64-debug.apk",
+  "bytes": 344990014,
+  "sha256": "7adca26f0a27266f49ef2b46ff65a75631dc8d17a468e40fa177d682a076b90e",
+  "by_category_compressed": {
+    "other": 2003,
+    "dex": 1049703,
+    "native": 293556415,
+    "runtime_asset": 45918410
+  },
+  "entries": 25,
+  "rows": [
+    {
+      "entry": "META-INF/com/android/build/gradle/app-metadata.properties",
+      "compressed": 52,
+      "uncompressed": 56,
+      "method": 8,
+      "category": "other",
+      "sha256": "7dcf130d4874270e450dec50649304c0f56f8c866e2bd002530aa66413d88c2d"
+    },
+    {
+      "entry": "classes.dex",
+      "compressed": 1038794,
+      "uncompressed": 2442956,
+      "method": 8,
+      "category": "dex",
+      "sha256": "f81d1320e84b9f84ca632570710cd5db133f33ffd917b39f49f976906d942c27"
+    },
+    {
+      "entry": "classes2.dex",
+      "compressed": 739,
+      "uncompressed": 1368,
+      "method": 8,
+      "category": "dex",
+      "sha256": "37294ec9ff8cc6a71a238fb657962bb149df4ebf82e7b2d1b9f47a161e8a779b"
+    },
+    {
+      "entry": "lib/arm64-v8a/libandroid-shmem.so",
+      "compressed": 14432,
+      "uncompressed": 14432,
+      "method": 0,
+      "category": "native",
+      "sha256": "84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731"
+    },
+    {
+      "entry": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "compressed": 10096,
+      "uncompressed": 10096,
+      "method": 0,
+      "category": "native",
+      "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6"
+    },
+    {
+      "entry": "lib/arm64-v8a/libc++_shared.so",
+      "compressed": 9236352,
+      "uncompressed": 9236352,
+      "method": 0,
+      "category": "native",
+      "sha256": "ab4e6c71b96b851de45a8a9bd86369e7dbc2130a44b3b4520564be94847910f2"
+    },
+    {
+      "entry": "lib/arm64-v8a/libgcc_s.so",
+      "compressed": 133008,
+      "uncompressed": 133008,
+      "method": 0,
+      "category": "native",
+      "sha256": "b83bc14b3e1660d66b0387077aea7e104fce3ed93bb56d05e30e4e2cdb37b473"
+    },
+    {
+      "entry": "lib/arm64-v8a/libgit.so",
+      "compressed": 432,
+      "uncompressed": 432,
+      "method": 0,
+      "category": "native",
+      "sha256": "45f69f5b15e6ae4933f456031afa0dfa59cb67a5a5b27c50253dfa95bcfbf9b3"
+    },
+    {
+      "entry": "lib/arm64-v8a/libjni_cb_term.so",
+      "compressed": 3575496,
+      "uncompressed": 3575496,
+      "method": 0,
+      "category": "native",
+      "sha256": "ec6537c83318ffbaed7b2ced0c3a3f0d36291e25deaa092781fdf4ada7306d9f"
+    },
+    {
+      "entry": "lib/arm64-v8a/libld_musl.so",
+      "compressed": 723480,
+      "uncompressed": 723480,
+      "method": 0,
+      "category": "native",
+      "sha256": "32377e6d71725bb019e9ff6d5e9f16b4d5156d6f2c36504191c2d6a7c4d4a44d"
+    },
+    {
+      "entry": "lib/arm64-v8a/libocshell.so",
+      "compressed": 367,
+      "uncompressed": 367,
+      "method": 0,
+      "category": "native",
+      "sha256": "3fc105ada69ebf967e1a7c2729395c4e8a31040eb7579b15fe184a9d1ca292f8"
+    },
+    {
+      "entry": "lib/arm64-v8a/libopencode2_bin.so",
+      "compressed": 264903784,
+      "uncompressed": 264903784,
+      "method": 0,
+      "category": "native",
+      "sha256": null
+    },
+    {
+      "entry": "AndroidManifest.xml",
+      "compressed": 879,
+      "uncompressed": 2440,
+      "method": 8,
+      "category": "other",
+      "sha256": "8afc75c35ff6088cfe29be5bf54f5fa24bf77ed609a081d5b5633c2342505642"
+    },
+    {
+      "entry": "res/xml/network_security_config.xml",
+      "compressed": 216,
+      "uncompressed": 428,
+      "method": 8,
+      "category": "other",
+      "sha256": "6e04cd268e97b108bb4ef911615acc1b2a7b8a1e521ea3f50eb2cf35238fdc65"
+    },
+    {
+      "entry": "resources.arsc",
+      "compressed": 856,
+      "uncompressed": 856,
+      "method": 0,
+      "category": "other",
+      "sha256": "f5071316b9c3e4875128473f853fcb83d23e1dcf1235ee47cfa0b83df162f55c"
+    },
+    {
+      "entry": "classes3.dex",
+      "compressed": 10170,
+      "uncompressed": 20996,
+      "method": 8,
+      "category": "dex",
+      "sha256": "b51d6d258ef37df2a124c2a1739b138a34fe88dd37ef0f52b6789ac0254621b4"
+    },
+    {
+      "entry": "lib/arm64-v8a/libopenpocket_bridge.so",
+      "compressed": 6357144,
+      "uncompressed": 6357144,
+      "method": 0,
+      "category": "native",
+      "sha256": "60267f85b830e227b5a9ca80b64555abf98f9cce2378c985dd1cbd2260395afb"
+    },
+    {
+      "entry": "lib/arm64-v8a/libproot.so",
+      "compressed": 255240,
+      "uncompressed": 255240,
+      "method": 0,
+      "category": "native",
+      "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e"
+    },
+    {
+      "entry": "lib/arm64-v8a/libproot_loader.so",
+      "compressed": 18136,
+      "uncompressed": 18136,
+      "method": 0,
+      "category": "native",
+      "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5"
+    },
+    {
+      "entry": "lib/arm64-v8a/librg.so",
+      "compressed": 4868920,
+      "uncompressed": 4868920,
+      "method": 0,
+      "category": "native",
+      "sha256": "5adfd20e4c350aecd718bbef048a57a3fbabe0402c9c39a25eb40a28f1b19543"
+    },
+    {
+      "entry": "lib/arm64-v8a/libstdcxx.so",
+      "compressed": 2820600,
+      "uncompressed": 2820600,
+      "method": 0,
+      "category": "native",
+      "sha256": "bc958507db0cacf75cbf7298c395fbc7596667b17e1283d98bd6cfe3e59df951"
+    },
+    {
+      "entry": "lib/arm64-v8a/libtagfix.so",
+      "compressed": 5272,
+      "uncompressed": 5272,
+      "method": 0,
+      "category": "native",
+      "sha256": "7899ec6bfce01f0393611e5c9a9a00a83aff218eea55362881ebf0bee3aaacc1"
+    },
+    {
+      "entry": "lib/arm64-v8a/libtalloc.so",
+      "compressed": 33592,
+      "uncompressed": 33592,
+      "method": 0,
+      "category": "native",
+      "sha256": "742b438c4d09e276985a61d44164c9de207b6d8cc268f3018cb3001961bcb309"
+    },
+    {
+      "entry": "lib/arm64-v8a/libzstd-jni-1.5.6-8.so",
+      "compressed": 600064,
+      "uncompressed": 600064,
+      "method": 0,
+      "category": "native",
+      "sha256": "60bd321b8e0f119389b2819556c796bfef153b63b54ec1ca34aa4f95a64dddec"
+    },
+    {
+      "entry": "assets/runtime/rootfs.tar.zst",
+      "compressed": 45918410,
+      "uncompressed": 45973945,
+      "method": 8,
+      "category": "runtime_asset",
+      "sha256": null
+    }
+  ],
+  "note": "R07 APK = R06 probe + ARM64 Go Bridge lib; rootfs.tar.zst correctly repacked from tar.xz"
+}

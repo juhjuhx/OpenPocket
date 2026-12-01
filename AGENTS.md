@@ -10,7 +10,7 @@ OpenPocket 是任務優先、極簡、跨平台的 OpenCode 外殼。保留 HTML
 
 Owner 原始 continuity 三文件（PRODUCT_AND_DECISIONS.md / STATUS_AND_ROADMAP.md / NEXT_BUILDER.md）與 R03 Reviewer 交付包本機未取得，列為待補，不據此杜撰產品決策；取得後需標明 provenance 與原始 SHA256 再同步。R04 canonical handoff ZIP（`~/Downloads/openpocket-r04-canonical-handoff.zip`）指定路徑亦不存在，未全機掃描。歷史 roadmap / NEXT_BUILDER 不得直接覆蓋最新工程進度，另記 R03 delta（`docs/evidence/R03_DELTA.md`）與 R04 輸入狀態（`docs/evidence/R04_INPUT_STATUS.md`）。
 
-R05/R06：Androc v0.7.5（固定 commit `bd019298…`）為 Android Standalone Runtime 的**隔離研究候選**，PRoot + Alpine musl + 官方 OpenCode 2.4.2；詳見 `ANDROC_REFERENCE_MAP.md`、`ADR_ANDROID_STANDALONE_RUNTIME.md`、`RUNTIME_LOCK.json`、`THIRD_PARTY_NOTICES.md`、`docs/evidence/R06_RUNTIME_DIAGNOSIS.md` 與 `HOST_PROBE_REPORT.md`。R06 已建立最小 Runtime Host Probe 實驗（PROBE_BUILD_VERIFIED），但仍未升級為正式 Standalone Preview：未承諾第三方 publisher 信任、未取得真機、未完整驗證 authenticated health/Stop/restart，未降低 Android 安全政策、未換 OpenCode 版本。
+R05/R06/R07：Androc v0.7.5（固定 commit `bd019298…`）為 Android Standalone Runtime 的**隔離研究候選**，PRoot + Alpine musl + 官方 OpenCode 2.4.2；詳見 `ANDROC_REFERENCE_MAP.md`、`ADR_ANDROID_STANDALONE_RUNTIME.md`、`RUNTIME_LOCK.json`、`THIRD_PARTY_NOTICES.md`、`docs/evidence/R06_RUNTIME_DIAGNOSIS.md`、`docs/evidence/HOST_PROBE_REPORT.md`、`BRIDGE_ANDROID_REPORT.md` 與 `R07_CHECKPOINTS.json`。R07 已修正 R06 rootfs 重打包錯誤並建立含同機 ARM64 Go Bridge 的 R07 Probe（PROBE_BUILD_VERIFIED / BRIDGE_PACKAGED_NOT_EXECUTED），但仍未升級為正式 Standalone Preview：未承諾第三方 publisher 信任、未取得真機、未完整驗證 authenticated health/Stop/restart，未降低 Android 安全政策、未換 OpenCode 版本。
 
 ## 2. 架構不變量
 - UI 不持有模型金鑰，不直呼免費推論端點；Go 是薄 adapter，不重造 Agent loop。禁止共享免費額度、偽造客戶端、突破限額、偷偷付費。實際 OpenCode provider/模型 ID/價格/授權以釘選版本和正式 API 為準；Agnes、DeepSeek 為自有帳號 opt-in，BYOK 有成本上限。`opencode-go` 不因名稱即視為免費。未知價格停止；價格篩選不是帳單保證。

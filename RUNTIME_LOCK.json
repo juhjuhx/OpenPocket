@@ -41,7 +41,9 @@
         "rootfs/usr/bin/node",
         "rootfs/lib/ld-musl-aarch64.so.1"
       ],
-      "repack_note": "If converted to tar.zst: record output sha256 and zstd version separately"
+      "repack_note": "Correct repack: xz -dc runtime-rootfs.tar.xz | zstd -19 -T0 -f -o rootfs.tar.zst; previous R06 zst was zstd(tar.xz) and caused Corrupted TAR archive.",
+      "repack_sha256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
+      "repack_bytes": 45973945
     }
   ],
   "forbidden": [
@@ -55,5 +57,16 @@
     "name": "zstd",
     "version": "1.5.7",
     "path": "/opt/homebrew/bin/zstd"
+  },
+  "r07_probe_apk": {
+    "sha256": "7adca26f0a27266f49ef2b46ff65a75631dc8d17a468e40fa177d682a076b90e",
+    "bytes": 344990014,
+    "status": "signed debug experiment, not product"
+  },
+  "r07_go_bridge": {
+    "sha256": "60267f85b830e227b5a9ca80b64555abf98f9cce2378c985dd1cbd2260395afb",
+    "bytes": 6357144,
+    "build": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64",
+    "status": "PACKAGED_NOT_EXECUTED"
   }
 }

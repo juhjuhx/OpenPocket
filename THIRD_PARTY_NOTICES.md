@@ -33,3 +33,8 @@ Androc OC APK 由第三方開發者簽署（cert DN `CN=Adia, OU=Mobile, O=Adia,
 - Alpine musl rootfs `runtime-rootfs-1`：SHA256 `b8fd57b6bc06967a2a41e51b35fc8d02120c2e5c46c0ae4af8800080506ad2b2`，48,836,824 bytes，7,409 tar entries；重打包為 `rootfs.tar.zst`（zstd 1.5.7），SHA256 `30756a530abc4ce580a1b229d873346d36967314fae73960e2a669da46cfd66a`。Publisher identity 仍未獨立驗證。
 - Probe 实验依赖：`org.apache.commons:commons-compress:1.26.0`（Apache-2.0）、`com.github.luben:zstd-jni:1.5.6-8`（BSD-2-Clause 系列）。两者仅用于 `experiments/android-runtime-host/`，不是正式产品依赖。
 - R06 Probe APK 为 signed debug experiment，不是产品发布物；若未来分发含 GPL/LGPL 元件，仍须履行对应源码义务。
+
+## R07 補充
+
+- R07 修正 rootfs zstd 重打包為 `xz -dc | zstd -19 -T0 -f`；新 rootfs.tar.zst SHA256 `64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8`（45,973,945 bytes）。R06 的舊 zst 摘要已失效，不可再用於建置。
+- R07 Probe APK（signed debug experiment）SHA256 `7adca26f0a27266f49ef2b46ff65a75631dc8d17a468e40fa177d682a076b90e`，含 ARM64 Go Bridge ELF SHA256 `60267f85b830e227b5a9ca80b64555abf98f9cce2378c985dd1cbd2260395afb`。兩者皆非產品發行物；第三方 GPL/LGPL 義務未解除。

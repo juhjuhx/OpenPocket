@@ -208,3 +208,11 @@ Probe build: ./gradlew tasks / :app:assembleDebug / :app:lintDebug -> BUILD SUCC
 Probe APK: app.openpocket.probe 1 (r06-probe), minSdk 26/targetSdk 35/compileSdk 35, 16 arm64 native libs, v2 signature, 16KB all OK, zipalign OK
 Probe status: PROBE_BUILD_VERIFIED only; not installed or runtime-tested on emulator/real device
 Real device: adb devices empty -> DEVICE_BLOCKED
+
+--- OPENPOCKET-R07-STANDALONE verify (2026-12-01) ---
+APK hash re-read with shasum -a 256: R06 probe ca6d8099e6fa93315e41f5018fb6831a2f68e2571d61e041a8160f199dcbe305 (64 chars); docs with 71-char string corrected
+rootfs repack corrected: xz -dc | zstd -19 -T0 -f -> sha256 64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8, 45973945 bytes, 7409 entries
+Go bridge cross-build: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -> ELF sha256 60267f85b830e227b5a9ca80b64555abf98f9cce2378c985dd1cbd2260395afb, 6357144 bytes; packaged in R07 probe, not executed
+R07 probe build: assembleDebug SUCCESS; APK sha256 7adca26f0a27266f49ef2b46ff65a75631dc8d17a468e40fa177d682a076b90e, 344990014 bytes; signature/16KB/zipalign OK
+Dynamic: 30 checkpoints (R07_CHECKPOINTS.json); install/activity/UI/prepare/start taps PASS; rootfs/start state timeout; authenticated HTTP health, stop/restart, bridge execution NOT VERIFIED
+Emulator killed by harness timeout; real device BLOCKED; no EMULATOR_*_VERIFIED claim

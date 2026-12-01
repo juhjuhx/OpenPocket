@@ -36,6 +36,9 @@ public class ProbeActivity extends Activity {
         addButton(root, "Prepare runtime", () -> ProbeRuntime.prepare(this));
         addButton(root, "Start", () -> ProbeRuntime.start(this));
         addButton(root, "Health", () -> ProbeRuntime.health(this));
+        addButton(root, "Start Bridge", () -> ProbeRuntime.startBridge(this));
+        addButton(root, "Bridge Health", () -> ProbeRuntime.bridgeHealth(this));
+        addButton(root, "Stop Bridge", ProbeRuntime::stopBridge);
         addButton(root, "Stop", ProbeRuntime::stop);
         setContentView(root);
     }
@@ -59,6 +62,7 @@ public class ProbeActivity extends Activity {
     private void set(String s) { status.setText("status: " + s); }
 
     @Override protected void onDestroy() {
+        ProbeRuntime.stopBridge();
         ProbeRuntime.stop();
         executor.shutdownNow();
         super.onDestroy();

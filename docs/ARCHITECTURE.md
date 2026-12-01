@@ -598,4 +598,47 @@ flowchart LR
 
 R06 只新增隔離實驗與文件；Go Bridge、Journal v2、共用前端、targetSdk 35 與 OpenCode 2.4.2 均未改變。
 
+## R07：Runtime / Bridge / UI 全域資料流
+
+```mermaid
+flowchart TD
+  UI[Probe UI] --> OC[OpenCode 2.4.2 loopback 4096]
+  UI --> BR[Go Bridge ARM64 loopback 8787]
+  BR --> OC
+  BR --> J[(Journal v2 in app-private repo)]
+  OC --> HOST[PRoot + Alpine musl rootfs]
+  HOST --> NAT[ARM64 native libs in nativeLibraryDir]
+  J --> UI
+```
+
+新舊宿主模組與依賴差異：
+
+```mermaid
+flowchart LR
+  R06[R06 probe: OpenCode host] --> R07[R07 probe: + Go Bridge ELF]
+  R06 --> FIX[Correct zstd repack: xz -dc then zstd]
+  R07 --> AUTH[Two auth boundaries: UI/BR and BR/OC]
+  R07 --> NOT[Not promoted to product: no EMULATOR_*_VERIFIED]
+```
+
+Runtime Start/Health/Stop/Restart 與建置里程碑：
+
+```mermaid
+stateDiagram-v2
+  [*] --> BuildVerified
+  BuildVerified --> ApkInstalled
+  ApkInstalled --> ActivityReady
+  ActivityReady --> PrepareTapped
+  PrepareTapped --> RootfsFailed: R06CorruptedTAR corrected in R07
+  PrepareTapped --> RootfsReady: NOT VERIFIED on device
+  RootfsReady --> StartTapped
+  StartTapped --> AuthHealth: NOT VERIFIED
+  AuthHealth --> BridgeStarted: PACKAGED_NOT_EXECUTED
+  BridgeStarted --> Restarted: NOT VERIFIED
+  Restarted --> Stopped: NOT VERIFIED
+```
+
+R07 動態結果停在 `PrepareTapped` 之後的 timeout；所有圖反映實際狀態，不把 build 當成 runtime 通過。
+
+
 

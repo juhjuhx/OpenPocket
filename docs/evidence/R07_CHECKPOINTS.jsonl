@@ -1,0 +1,30 @@
+{"checkpoint": "boot_completed", "ok": true, "at": "09:24:46", "detail": "1", "source": "getprop"}
+{"checkpoint": "device_ro.build.version.release", "ok": true, "at": "09:24:46", "detail": "15", "source": "getprop"}
+{"checkpoint": "device_ro.build.version.sdk", "ok": true, "at": "09:24:46", "detail": "35", "source": "getprop"}
+{"checkpoint": "device_ro.product.cpu.abi", "ok": true, "at": "09:24:46", "detail": "arm64-v8a", "source": "getprop"}
+{"checkpoint": "disk", "ok": true, "at": "09:24:46", "detail": "Filesystem       1K-blocks    Used Available Use% Mounted on\n/dev/block/dm-44   6082144 2099140   3840792  36% /data/user/0", "source": "df"}
+{"checkpoint": "apk_install", "ok": true, "at": "09:24:54", "detail": "True", "source": "adb install"}
+{"checkpoint": "activity_launch", "ok": true, "at": "09:24:55", "detail": "Starting: Intent { cmp=app.openpocket.probe/.ProbeActivity }\nStatus: ok\nLaunchState: COLD\nActivity: app.openpocket.probe/.ProbeActivity\nTotalTime: 1532\nWaitTime: 1556\nComplete", "source": "am start -W"}
+{"checkpoint": "probe_ui_ready", "ok": true, "at": "09:25:02", "detail": "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"0\"><node index=\"0\" text=\"\" resource-id=\"\" class=\"android.widget.FrameLayout\" package=\"app.openpocket.probe\" content-desc=\"\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" scrollable=\"false\" long-clickable=\"false\" password=\"false\" selected=\"false\" bounds=\"[0,0][1080,2400]\"><node index=\"0\" text=\"\" resource-id=\"\" class=\"android.widget.LinearLayout\" package=\"app.openpocket.probe\" content-desc=\"\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" scrollable=\"false\" long-clickable=\"false\" password=\"false\" selected=\"false\" bounds=\"[0,0][1080,2400]\"><node index=\"0\" text=\"\" resource-id=\"android:id/content\" class=\"android.widget.FrameLayout\" package=\"app.openpocket.probe\" content-desc=\"\" checkable=\"false\" checked=\"false\" clickable=\"false\" enabled=\"true\" focusable=\"false\" focused=\"false\" scrollable=\"false\" long-clickable=\"false\" password=\"false\" selected=\"false\" bounds=\"[0,0][1080,2400]\"><node index=\"0\" text=\"\" resource-id=\"\" class=\"android.widget.LinearLayout\" package=\"app.openpocket.probe\" content-desc=\"\" checkab", "source": "uiautomator"}
+{"checkpoint": "probe_initial_status", "ok": true, "at": "09:25:02", "detail": "status: idle", "source": "uiautomator"}
+{"checkpoint": "prepare_button_tap", "ok": true, "at": "09:25:02", "detail": "tap 540,354", "source": "adb input"}
+{"checkpoint": "stop_status", "ok": false, "at": "09:26:56", "detail": "timeout after 180s", "source": "uiautomator status"}
+{"checkpoint": "processes_after_stop", "ok": false, "at": "09:26:59", "detail": "u0_a209       7672   345   16612628 133824 0                   0 S app.openpocket.probe", "source": "ps -A"}
+{"checkpoint": "listen_after_stop", "ok": true, "at": "09:26:59", "detail": "none", "source": "/proc/net/tcp"}
+{"checkpoint": "restart_button_tap", "ok": true, "at": "09:26:59", "detail": "tap 540,480", "source": "adb input"}
+{"checkpoint": "restart_status", "ok": false, "at": "09:32:01", "detail": "timeout after 300s", "source": "uiautomator status"}
+{"checkpoint": "journal_persist", "ok": true, "at": "09:32:01", "detail": "", "source": "run-as"}
+{"checkpoint": "final_stop_tap", "ok": true, "at": "09:32:01", "detail": "tap 540,1110", "source": "adb input"}
+{"checkpoint": "final_stop_status", "ok": false, "at": "09:35:02", "detail": "timeout after 180s", "source": "uiautomator status"}
+{"checkpoint": "rootfs_prepared", "ok": false, "at": "09:35:05", "detail": "timeout after 600s", "source": "uiautomator status"}
+{"checkpoint": "rootfs_file", "ok": true, "at": "09:35:05", "detail": "", "source": "run-as"}
+{"checkpoint": "opencode_binary", "ok": true, "at": "09:35:05", "detail": "", "source": "run-as"}
+{"checkpoint": "start_button_tap", "ok": true, "at": "09:35:05", "detail": "tap 540,480", "source": "adb input"}
+{"checkpoint": "final_logcat", "ok": true, "at": "09:35:32", "detail": "ERR Command '['/Users/huang/Desktop/OpenPocket/.toolchain/android-sdk/platform-tools/adb', 'logcat', '-d']' timed out after 30 seconds", "source": "logcat"}
+{"checkpoint": "final_processes", "ok": true, "at": "09:35:32", "detail": "none", "source": "ps -A"}
+{"checkpoint": "start_status", "ok": false, "at": "09:40:07", "detail": "timeout after 300s", "source": "uiautomator status"}
+{"checkpoint": "processes_after_start", "ok": false, "at": "09:40:08", "detail": "", "source": "ps -A"}
+{"checkpoint": "listen_after_start", "ok": false, "at": "09:40:08", "detail": "", "source": "/proc/net/tcp"}
+{"checkpoint": "unauth_http", "ok": true, "at": "09:40:08", "detail": "000", "source": "host curl via adb forward"}
+{"checkpoint": "wrong_auth_http", "ok": true, "at": "09:40:08", "detail": "000", "source": "host curl via adb forward"}
+{"checkpoint": "health_button_tap", "ok": true, "at": "09:40:08", "detail": "tap 540,606", "source": "adb input"}

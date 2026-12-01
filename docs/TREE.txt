@@ -4,8 +4,11 @@ OpenPocket/
   ADR_ANDROID_STANDALONE_RUNTIME.md
   AGENTS.md
   ANDROC_REFERENCE_MAP.md
+  APK_SIZE_BREAKDOWN.json
+  BRIDGE_ANDROID_REPORT.md
   C1_DIRECT_PROVIDER_ADR.md
   PROMPT.md
+  R07_CHECKPOINTS.json
   README.md
   RUNTIME_LOCK.json
   SBOM.json
@@ -62,6 +65,7 @@ OpenPocket/
   docs/evidence/R05_RUNTIME_SPIKE.md
   docs/evidence/R06_CHECKPOINTS.json
   docs/evidence/R06_RUNTIME_DIAGNOSIS.md
+  docs/evidence/R07_CHECKPOINTS.jsonl
   docs/evidence/VERIFY.txt
   docs/evidence/b1-emulator.txt
   docs/evidence/b1-invalid-url.xml
@@ -132,6 +136,7 @@ OpenPocket/
   docs/evidence/r6-runtime-checkpoints.log
   docs/evidence/r6-runtime-stdout.txt
   docs/evidence/r6-ui-hierarchy.xml
+  docs/evidence/r7-core-verify.txt
   docs/evidence/r7-r03-fresh-verify.txt
   docs/evidence/r7-r03-green.txt
   docs/evidence/r7-r03-red.txt
@@ -147,6 +152,7 @@ OpenPocket/
   docs/evidence/screenshots/r05-androc-after-perm.png
   docs/evidence/screenshots/r05-androc-launch.png
   docs/evidence/screenshots/r06-connect-ui.png
+  docs/evidence/screenshots/r07-probe-ui.png
   experiments/android-runtime-host/app/build.gradle
   experiments/android-runtime-host/app/src/main/AndroidManifest.xml
   experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeActivity.java

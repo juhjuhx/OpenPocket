@@ -176,3 +176,14 @@ Manifest：先 stage 全部合法交付檔，再由 tracked set 重新產生 SHA
 | `dist/r06/openpocket-r06-runtime-probe-arm64-debug.apk` | 實際 signed debug probe APK，明確不是產品 APK。 |
 
 Probe 狀態 PROBE_BUILD_VERIFIED；未在 emulator/真機完成 Start/Health/Stop，真機 DEVICE_BLOCKED。
+
+## OPENPOCKET-R07-STANDALONE（2026-12-01）
+
+| Changed paths | Scope |
+|---|---|
+| `experiments/android-runtime-host/**` | 修正 rootfs 重打包；新增 Go Bridge ELF 封裝與 Start Bridge / Bridge Health / Stop Bridge；重新 assembled R07 Probe APK。 |
+| `RUNTIME_LOCK.json` / `SBOM.json` / `APK_SIZE_BREAKDOWN.json` / `THIRD_PARTY_NOTICES.md` | 修正 R06 錯誤的 zst 摘要與 Probe APK 摘要字串；記錄 R07 APK、Go Bridge、rootfs 鎖與 APK 成份分解。 |
+| `BRIDGE_ANDROID_REPORT.md` / `R07_CHECKPOINTS.json` / `docs/evidence/HOST_PROBE_REPORT.md` | 同機 Bridge 合約與建置、30 筆 checkpoint、動態阻斷與最後成功點。 |
+| `AGENTS.md` / `TODO.md` / `docs/ARCHITECTURE.md` / `docs/CHANGELOG.md` / `docs/REVIEW.md` / `docs/evidence/VERIFY.txt` | R07 狀態、三張 Mermaid、RED/阻斷同步。 |
+
+動態驗收未完成；狀態 PROBE_BUILD_VERIFIED / BRIDGE_PACKAGED_NOT_EXECUTED / DEVICE_BLOCKED。未 push、未 merge、未改產品核心。

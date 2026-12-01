@@ -37,6 +37,13 @@
 - [ ] F2 Alibaba `ocr scan` 或核可的獨立 review（需授權模型端點，禁止私有碼未授權 egress）；完整檔案清單、精確行號、嚴重度與複核；不以零 findings 代替測試。
 - [ ] F3 release candidate：fresh test/race/vet/build/真實 browser transport、mobile/device gates、release manifests、SBOM/licenses、二進位、ZIP、回滾、獨立審查。人工確認發行許可。Gate F ZIP。
 
+## R07｜Runtime 動態驗收與同機 Bridge
+- [x] P0 APK SHA 對帳：`shasum -a 256` 重新取得 R06 Probe APK，`ca6d8099…305`（64 字元），並修正 `SBOM.json` / `HOST_PROBE_REPORT.md` 中錯誤的 71 字元字串；`RELEASE.txt` 本來即正確。
+- [x] P0 Runtime lock 修正：R06 `rootfs.tar.zst` 實為 `zstd(tar.xz)` 造成 `Corrupted TAR archive.`；R07 以 `xz -dc | zstd -19 -T0 -f` 重打包，SHA256 `64941a3f…24a8`、45,973,945 bytes、7,409 entries。
+- [x] P0 R07 Probe：加入 ARM64 Go Bridge ELF（SHA256 `60267f85…afb`、6,357,144 bytes）與 Start Bridge/Bridge Health/Stop Bridge；`assembleDebug` 成功，APK SHA256 `7adca26f…b90e`、344,990,014 bytes；signature/16KB/zipalign 通過。
+- [ ] P0 動態驗收未完成：checkpoint 30 筆；APK 安裝、Activity、UI、Prepare/Start 按鈕已執行；rootfs/Start 狀態 timeout，authenticated health、Stop/Restart、Bridge 執行均未驗證。Emulator 被 harness timeout 終止 → **PROBE_BUILD_VERIFIED / DEVICE_BLOCKED**，不標 EMULATOR_*_VERIFIED。
+- [ ] 正式 Standalone Preview 整合待 Reviewer / Owner 裁決；真實 Permission Gate 仍 BLOCKED。
+
 ## R06｜Runtime 啟動定位與 Host Probe
 - [x] P0 Runtime lock 補齊：rootfs `runtime-rootfs-1` SHA256 `b8fd57b6…ad2b2`、48,836,824 bytes、7,409 entries；tar.gz 與解包 ELF SHA256 分欄；zstd 1.5.7 重打包摘要 `30756a53…6d66a`。證據：`RUNTIME_LOCK.json`、`SBOM.json`、`docs/evidence/r6-runtime-*`。
 - [x] P0 啟動定位：讀取 `MobileFrontendActivity`/`ConnectScreen`/`LocalServerService` 實際流程；20+ checkpoint 記錄。觀察到 `libproot.so` + `libopencode2_bin.so` 在 App UID 啟動，修正 R05 解讀；明確點擊、authenticated health、有序 stop/restart 未捕獲 → 部分定位，非完整通過。證據：`docs/evidence/R06_RUNTIME_DIAGNOSIS.md`、`R06_CHECKPOINTS.json`。

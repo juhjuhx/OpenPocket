@@ -1,0 +1,6 @@
+# R07 core verify
+ok  	openpocket	3.374s
+rc=0
+vet_rc=0
+node_rc=0
+build_rc=0

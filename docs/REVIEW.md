@@ -89,3 +89,14 @@ ADR 接受候選 B 為研究方向，但未授權 P1 整合；C1 仍為草案。
 | R06-03 P0 | `experiments/android-runtime-host` | 最小 host probe 實際 build/lint/signature/ABI/16KB/zipalign 通過，狀態 PROBE_BUILD_VERIFIED；未安裝執行 Start/Health/Stop，未冒充 EMULATOR_VERIFIED 或產品。 |
 
 真機仍 DEVICE_BLOCKED；R01–R06 既有核心問題不重開。
+
+## R07-STANDALONE 增補（2026-12-01）
+
+| ID / severity | Source anchor | Finding / proof |
+|---|---|---|
+| R07-01 P0 | `SBOM.json` / `HOST_PROBE_REPORT.md` / APK hash | R06 文件含 71 字符錯誤 SHA256；以 `shasum -a 256` 重新取得 R06 APK 真實摘要 `ca6d8099…305`（64 字符），修正文件；`RELEASE.txt` 本來正確。 |
+| R07-02 P0 | R06 rootfs zst | R06 重打包實際是 `zstd(tar.xz)` 而非先解 XZ，Probe 回報 `Corrupted TAR archive.`；R07 改為 `xz -dc | zstd -19 -T0 -f`，摘要 `64941a3f…24a8`，tar entries 7,409。 |
+| R07-03 P0 | R07 Probe dynamic | 30 筆 checkpoint：APK 安裝、Activity、UI、Prepare/Start 按鈕 tapping 成功；rootfs/Start 狀態 timeout，HTTP auth/health、Stop/Restart、Bridge 執行未捕獲。Emulator 被 harness timeout 終止。狀態 PROBE_BUILD_VERIFIED，不冒充 EMULATOR_*_VERIFIED。 |
+| R07-04 P0 | Go Bridge | `CGO_ENABLED=0 GOOS=linux GOARCH=arm64` 實際產出 ELF `60267f85…afb`，封裝進 R07 Probe；未執行，BRIDGE_PACKAGED_NOT_EXECUTED。 |
+
+成品不是 Standalone Preview；等待修復/rootfs 與動態驗收後再提交 Reviewer Gate。

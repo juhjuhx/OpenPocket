@@ -28,7 +28,7 @@ Build logs：`docs/evidence/r6-probe-tasks.log`、`r6-probe-build.log`。
 ## 3. APK 與封裝
 
 - APK：`dist/r06/openpocket-r06-runtime-probe-arm64-debug.apk`
-- SHA256：`ca6d8099e6fa93315e41f5018fb6831a2f68e2571d61e041a8693cb7d0332abf38d4e8c`
+- SHA256：`ca6d8099e6fa93315e41f5018fb6831a2f68e2571d61e041a8160f199dcbe305`
 - bytes：337,273,315
 - 16 個 `lib/arm64-v8a/*.so`（官方 `libopencode2_bin.so`、`libproot*.so`、`libld_musl.so`、`libtalloc.so`、`librg.so` 等）
 - `assets/runtime/rootfs.tar.zst` 48,833,991 bytes，SHA256 `30756a530abc4ce580a1b229d873346d36967314fae73960e2a669da46cfd66a`，由 pinned `runtime-rootfs.tar.xz` SHA256 `b8fd57b6…ad2b2` 以 zstd 1.5.7 重打包
@@ -51,3 +51,10 @@ Build logs：`docs/evidence/r6-probe-tasks.log`、`r6-probe-build.log`。
 ## 6. 依賴與授權
 
 Probe 实验依赖 `org.apache.commons:commons-compress:1.26.0`（Apache-2.0）與 `com.github.luben:zstd-jni:1.5.6-8`（BSD-2-Clause 系列）；已記入 `THIRD_PARTY_NOTICES.md` / `SBOM.json`。 APK 內第三方原生庫的 GPL/LGPL 義務仍依 R05 通知，未分發為正式產品。
+
+## R07 Delta（2026-12-01）
+
+- 正確 rootfs 重打包：先前 R06 的 `rootfs.tar.zst` 實為 `zstd(tar.xz)`，在 Probe 中產生 `Corrupted TAR archive.`；R07 改用 `xz -dc ... | zstd -19 -T0 -f`，新 SHA256 `64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8`，45,973,945 bytes，7,409 tar entries。
+- R07 Probe APK 加入 ARM64 Go Bridge（`libopenpocket_bridge.so`），SHA256 `7adca26f0a27266f49ef2b46ff65a75631dc8d17a468e40fa177d682a076b90e`，344,990,014 bytes；仍為 signed debug experiment。
+- 動態測試：APK 安裝、Activity 載入、UI 可操作、Prepare/Start 按鈕 tapping 均有 checkpoint；rootfs/Start 狀態未在 bounded timeout 內完成，authenticated HTTP health、Stop/Restart、Bridge 執行均未驗證。Emulator 被 harness timeout 終止，真機 BLOCKED。
+- 狀態維持 PROBE_BUILD_VERIFIED；不得標 EMULATOR_RUNTIME_VERIFIED 或 EMULATOR_BRIDGE_VERIFIED。

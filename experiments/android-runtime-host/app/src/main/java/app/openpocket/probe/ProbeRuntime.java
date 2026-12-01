@@ -157,6 +157,81 @@ public final class ProbeRuntime {
         return "stopped";
     }
 
+    private static Process bridgeProcess;
+
+    /** Same-device Go Bridge, executed as a static ARM64 ELF inside the same PRoot user space. */
+    public static synchronized String startBridge(Context c) {
+        if (bridgeProcess != null && bridgeProcess.isAlive()) return "bridge already running";
+        File nd = new File(c.getApplicationInfo().nativeLibraryDir);
+        File home = home(c);
+        File root = rootfs(c);
+        File repo = new File(home, "repo");
+        File ws = new File(repo, "workspace");
+        repo.mkdirs(); ws.mkdirs();
+        File lib = new File(nd, "libopenpocket_bridge.so");
+        File proot = new File(nd, "libproot.so");
+        if (!lib.isFile() || !proot.isFile()) return "bridge binary missing";
+        String auth = "Basic " + Base64.getEncoder().encodeToString(
+            ("opencode:" + password(c)).getBytes(StandardCharsets.UTF_8));
+        Map<String, String> env = new HashMap<>();
+        env.put("HOME", home.getAbsolutePath());
+        env.put("PATH", "/bin:/usr/bin:/sbin:/opt/androc/lib");
+        env.put("LD_LIBRARY_PATH", nd.getAbsolutePath());
+        env.put("OPENCODE_DISABLE_AUTOUPDATE", "1");
+        env.put("POCKET_RUNTIME_URL", "http://127.0.0.1:4096");
+        env.put("POCKET_RUNTIME_AUTH", auth);
+        env.put("POCKET_RUNTIME_AGENT", "plan");
+        env.put("POCKET_REPO_ROOT", repo.getAbsolutePath());
+        env.put("POCKET_RUNTIME_WORKSPACE", ws.getAbsolutePath());
+        env.put("POCKET_ENABLE_LIVE", "yes");
+        env.put("POCKET_PORT", "8787");
+        StringBuilder script = new StringBuilder();
+        for (Map.Entry<String, String> e : env.entrySet()) {
+            script.append("export ").append(e.getKey()).append("='")
+                  .append(e.getValue().replace("'", "'\\''")).append("'; ");
+        }
+        script.append("exec \"$@\"");
+        List<String> cmd = new ArrayList<>();
+        cmd.add("/system/bin/sh"); cmd.add("-c"); cmd.add(script.toString());
+        cmd.add("opencode"); cmd.add(proot.getAbsolutePath());
+        cmd.add("--kill-on-exit"); cmd.add("-r"); cmd.add(root.getAbsolutePath());
+        cmd.add("-b"); cmd.add(home.getAbsolutePath() + ":" + home.getAbsolutePath());
+        cmd.add("-b"); cmd.add(nd.getAbsolutePath() + ":/opt/androc/lib");
+        cmd.add("-b"); cmd.add("/dev:/dev"); cmd.add("-b"); cmd.add("/proc:/proc");
+        cmd.add("-b"); cmd.add("/sys:/sys"); cmd.add("-b"); cmd.add("/system:/system");
+        cmd.add("-w"); cmd.add(home.getAbsolutePath());
+        cmd.add("/opt/androc/lib/" + lib.getName());
+        try {
+            ProcessBuilder pb = new ProcessBuilder(cmd);
+            pb.directory(home); pb.redirectErrorStream(true);
+            pb.environment().clear(); pb.environment().putAll(env);
+            bridgeProcess = pb.start();
+            Log.i(TAG, "bridge started " + bridgeProcess);
+            // Auth value is never logged.
+            return "bridge started";
+        } catch (Exception e) { return "bridge start failed: " + brief(e); }
+    }
+
+    public static String bridgeHealth(Context c) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL("http://127.0.0.1:8787/pocket/status").openConnection();
+            conn.setConnectTimeout(2000); conn.setReadTimeout(4000);
+            int code = conn.getResponseCode();
+            return "HTTP " + code;
+        } catch (Exception e) { return "bridge health failed: " + brief(e); }
+        finally { if (conn != null) conn.disconnect(); }
+    }
+
+    public static synchronized String stopBridge() {
+        if (bridgeProcess == null) return "bridge not running";
+        Process p = bridgeProcess;
+        p.destroy();
+        try { if (!p.waitFor(5, TimeUnit.SECONDS)) p.destroyForcibly(); } catch (Exception ignored) {}
+        bridgeProcess = null;
+        return "bridge stopped";
+    }
+
     private static String password(Context c) {
         String pw = c.getSharedPreferences("probe", Context.MODE_PRIVATE).getString("pw", null);
         if (pw == null) {
