@@ -1,6 +1,8 @@
 package app.openpocket.probe;
 
 import android.content.Context;
+import android.system.Os;
+import android.system.OsConstants;
 import android.util.Log;
 
 import com.github.luben.zstd.ZstdInputStream;
@@ -28,54 +30,180 @@ import java.util.concurrent.TimeUnit;
 /** Experimental Runtime Host. No mock runtime; no product UI; no root. */
 public final class ProbeRuntime {
     public static final String TAG = "OpenPocketProbe";
+    public static final String STATE_UNPREPARED = "UNPREPARED";
+    public static final String STATE_PREPARING = "PREPARING";
+    public static final String STATE_READY = "READY";
+    public static final String STATE_FAILED = "FAILED";
+    private static volatile String state = STATE_UNPREPARED;
     private static Process process;
+    private static int runtimePid = -1;
+    private static int bridgePid = -1;
 
     private ProbeRuntime() {}
 
     public static String version() { return "2.4.2"; }
+    public static String state() { return state; }
+
+    /** Androc-compatible PRoot temp/loader paths; avoids the baked-in Termux tmp path. */
+    private static void addProotEnv(Context c, File nd, Map<String, String> env) {
+        File tmp = new File(c.getCacheDir(), "tmp/musl");
+        if (!tmp.isDirectory()) tmp.mkdirs();
+        env.put("PROOT_TMP_DIR", tmp.getAbsolutePath());
+        env.put("PROOT_LOADER", new File(nd, "libproot_loader.so").getAbsolutePath());
+    }
 
     static File home(Context c) { return new File(c.getFilesDir(), "home"); }
     static File rootfs(Context c) { return new File(c.getFilesDir(), "runtime-core/rootfs"); }
 
     public static synchronized String prepare(Context c) {
-        File marker = new File(c.getFilesDir(), "runtime-core/.installed-r06");
+        // TAR entries carry a "rootfs/" prefix; extract into runtime-core/ so the
+        // result is runtime-core/rootfs/... (same layout as the Androc reference).
+        File staging = new File(c.getFilesDir(), "runtime-core");
+        File marker = new File(staging, ".installed-r06");
         File root = rootfs(c);
-        if (marker.exists() && new File(root, "bin/sh").isFile()) return "ready";
-        File archive = new File(c.getFilesDir(), "runtime-core/rootfs.tar.zst");
-        archive.getParentFile().mkdirs();
+        if (STATE_READY.equals(state) || (marker.exists() && requiredFilesPresent(root))) {
+            state = STATE_READY;
+            return "ready";
+        }
+        if (STATE_PREPARING.equals(state)) return "preparing";
+        state = STATE_PREPARING;
+        final long attempt = System.nanoTime();
+        diag("PREPARE_ENTER", attempt, 0, 0, staging.getAbsolutePath(), attempt);
+        File archive = new File(staging, "rootfs.tar.zst");
+        staging.mkdirs();
         try (InputStream in = c.getAssets().open("runtime/rootfs.tar.zst");
              OutputStream out = new BufferedOutputStream(new FileOutputStream(archive))) {
             byte[] buf = new byte[1 << 16];
             int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            diag("ASSET_OPENED", attempt, 0, archive.length(), archive.getName(), System.nanoTime());
         } catch (Exception e) {
+            state = STATE_FAILED;
+            diag("PREPARE_ERROR", attempt, 0, 0, "asset copy: " + brief(e), System.nanoTime());
             return "asset copy failed: " + brief(e);
         }
-        root.mkdirs();
+        final String stagingCanonical;
+        try { stagingCanonical = staging.getCanonicalPath(); }
+        catch (Exception e) {
+            state = STATE_FAILED;
+            diag("PREPARE_ERROR", attempt, 0, 0, brief(e), System.nanoTime());
+            return "staging path failed: " + brief(e);
+        }
+        long entries = 0, written = 0, lastLog = System.nanoTime();
         try (InputStream zin = new ZstdInputStream(new FileInputStream(archive));
              TarArchiveInputStream tar = new TarArchiveInputStream(zin)) {
+            diag("DECODER_READY", attempt, 0, 0, "", System.nanoTime());
             byte[] buf = new byte[1 << 16];
             TarArchiveEntry entry;
             while ((entry = tar.getNextTarEntry()) != null) {
-                File dest = new File(root, entry.getName());
-                String canonical = dest.getCanonicalPath();
-                if (!canonical.startsWith(root.getCanonicalPath() + File.separator)) {
+                entries++;
+                File dest = new File(staging, entry.getName());
+                if (!within(dest, stagingCanonical)) {
                     throw new IllegalStateException("unsafe tar entry " + entry.getName());
                 }
+                if (entries == 1) diag("TAR_FIRST_ENTRY", attempt, entries, written, entry.getName(), System.nanoTime());
                 if (entry.isDirectory()) { dest.mkdirs(); continue; }
-                dest.getParentFile().mkdirs();
-                try (OutputStream os = new BufferedOutputStream(new FileOutputStream(dest))) {
-                    int n;
-                    while ((n = tar.read(buf)) > 0) os.write(buf, 0, n);
+                File parent = dest.getParentFile();
+                if (parent != null) parent.mkdirs();
+                if (entry.isSymbolicLink()) {
+                    // Guest semantics: absolute link target is relative to the rootfs
+                    // itself, relative target is relative to the link's directory.
+                    // Validation resolves both against staging; the link itself keeps
+                    // the raw target so PRoot can translate guest absolute paths.
+                    String link = entry.getLinkName();
+                    File resolved = link.startsWith(File.separator)
+                        ? new File(staging, link.substring(1))
+                        : new File(parent, link);
+                    if (!within(resolved, stagingCanonical)) {
+                        throw new IllegalStateException("unsafe symlink target " + link);
+                    }
+                    dest.delete();
+                    java.nio.file.Files.deleteIfExists(dest.toPath());
+                    Os.symlink(link, dest.getAbsolutePath());
+                } else if (entry.isLink()) {
+                    // GNU tar hardlink targets are relative to the archive root.
+                    File target = new File(staging, entry.getLinkName());
+                    if (!within(target, stagingCanonical)) {
+                        throw new IllegalStateException("unsafe hardlink target " + entry.getLinkName());
+                    }
+                    java.nio.file.Files.deleteIfExists(dest.toPath());
+                    try {
+                        Os.link(target.getAbsolutePath(), dest.getAbsolutePath());
+                    } catch (Exception linkErr) {
+                        // Android app-private storage can deny linkat() with EACCES.
+                        // Materialize the same bytes instead of skipping the entry;
+                        // inode sharing is an optimization, not tar data semantics.
+                        diag("TAR_LINK_FALLBACK", attempt, entries, written,
+                            entry.getLinkName() + " : " + brief(linkErr), System.nanoTime());
+                        try (InputStream is = new FileInputStream(target);
+                             OutputStream os = new BufferedOutputStream(new FileOutputStream(dest))) {
+                            int n;
+                            while ((n = is.read(buf)) > 0) { os.write(buf, 0, n); written += n; }
+                        }
+                    }
+                } else {
+                    java.nio.file.Files.deleteIfExists(dest.toPath());
+                    try (OutputStream os = new BufferedOutputStream(new FileOutputStream(dest))) {
+                        int n;
+                        while ((n = tar.read(buf)) > 0) { os.write(buf, 0, n); written += n; }
+                    }
+                    if ((entry.getMode() & 0111) != 0) dest.setExecutable(true, false);
                 }
-                if ((entry.getMode() & 0111) != 0) dest.setExecutable(true, false);
+                long now = System.nanoTime();
+                if (entries % 250 == 0 || now - lastLog > 5_000_000_000L) {
+                    diag("TAR_PROGRESS", attempt, entries, written, entry.getName(), now);
+                    lastLog = now;
+                }
             }
+            diag("TAR_COMPLETE", attempt, entries, written, "", System.nanoTime());
         } catch (Exception e) {
+            state = STATE_FAILED;
+            diag("PREPARE_ERROR", attempt, entries, written, brief(e), System.nanoTime());
+            deleteTree(staging);
             return "rootfs extraction failed: " + brief(e);
         }
+        if (!requiredFilesPresent(root)) {
+            state = STATE_FAILED;
+            diag("PREPARE_ERROR", attempt, entries, written, "required files missing", System.nanoTime());
+            deleteTree(staging);
+            return "rootfs verification failed: required files missing";
+        }
         try { marker.createNewFile(); } catch (Exception ignored) {}
-        Log.i(TAG, "rootfs prepared at " + root);
+        state = STATE_READY;
+        diag("REQUIRED_FILES_VERIFIED", attempt, entries, written, "", System.nanoTime());
+        diag("ROOTFS_READY", attempt, entries, written, "", System.nanoTime());
         return "prepared";
+    }
+
+    private static boolean within(File f, String stagingCanonical) throws Exception {
+        String p = f.getCanonicalPath();
+        return p.equals(stagingCanonical) || p.startsWith(stagingCanonical + File.separator);
+    }
+
+    /** Only clears this Runtime staging scope; never touches home/repo/journal/credentials. */
+    private static void deleteTree(File f) {
+        if (java.nio.file.Files.isSymbolicLink(f.toPath()) || f.isFile()) { f.delete(); return; }
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        f.delete();
+    }
+
+    private static boolean requiredFilesPresent(File root) {
+        // sh is a symlink to /bin/busybox: host-side isFile() follows it and fails.
+        return existsNoFollow(new File(root, "bin/sh"))
+            && existsNoFollow(new File(root, "bin/busybox"))
+            && existsNoFollow(new File(root, "lib/ld-musl-aarch64.so.1"))
+            && existsNoFollow(new File(root, "usr/bin/node"))
+            && existsNoFollow(new File(root, "usr/bin/python3"));
+    }
+
+    private static boolean existsNoFollow(File f) {
+        return java.nio.file.Files.exists(f.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    }
+
+    private static void diag(String tag, long attempt, long entries, long bytes, String detail, long now) {
+        Log.i(TAG, tag + " attempt=" + attempt + " entries=" + entries + " bytes=" + bytes
+            + " elapsed_ms=" + ((now - attempt) / 1_000_000) + " last=" + detail);
     }
 
     public static synchronized String start(Context c) {
@@ -88,7 +216,7 @@ public final class ProbeRuntime {
         File proot = new File(nd, "libproot.so");
         File bin = new File(nd, "libopencode2_bin.so");
         if (!proot.isFile() || !bin.isFile()) return "native libs missing";
-        if (!new File(root, "bin/sh").isFile()) return "rootfs not prepared";
+        if (!STATE_READY.equals(state) || !existsNoFollow(new File(root, "bin/sh"))) return "rootfs not prepared";
         String pw = password(c);
         Map<String, String> env = new HashMap<>();
         env.put("HOME", home.getAbsolutePath());
@@ -102,11 +230,15 @@ public final class ProbeRuntime {
         env.put("OPENCODE_SERVER_USERNAME", "opencode");
         env.put("OPENCODE_SERVER_PASSWORD", pw);
         env.put("OPENCODE_DISABLE_AUTOUPDATE", "1");
+        addProotEnv(c, nd, env);
         StringBuilder script = new StringBuilder();
         for (Map.Entry<String, String> e : env.entrySet()) {
             script.append("export ").append(e.getKey()).append("='")
                   .append(e.getValue().replace("'", "'\\''")).append("'; ");
         }
+        File pidFile = new File(c.getCacheDir(), "runtime.pid");
+        pidFile.delete();
+        script.insert(0, "echo $$ > '" + pidFile.getAbsolutePath() + "'; ");
         script.append("exec \"$@\"");
         List<String> cmd = new ArrayList<>();
         cmd.add("/system/bin/sh"); cmd.add("-c"); cmd.add(script.toString());
@@ -125,12 +257,121 @@ public final class ProbeRuntime {
             pb.directory(home); pb.redirectErrorStream(true);
             pb.environment().clear(); pb.environment().putAll(env);
             process = pb.start();
-            Log.i(TAG, "started " + process);
+            runtimePid = readPid(pidFile);
+            Log.i(TAG, "started " + process + " pid=" + runtimePid);
             return "started " + process;
         } catch (Exception e) {
             return "start failed: " + brief(e);
         }
     }
+
+    /** Runs the real ARM64 OpenCode ELF under PRoot; returns actual stdout+exit code. */
+    public static String versionCheck(Context c) {
+        File nd = new File(c.getApplicationInfo().nativeLibraryDir);
+        File home = home(c);
+        File tmp = new File(c.getCacheDir(), "probe-tmp");
+        File root = rootfs(c);
+        home.mkdirs(); tmp.mkdirs();
+        File proot = new File(nd, "libproot.so");
+        File bin = new File(nd, "libopencode2_bin.so");
+        if (!proot.isFile() || !bin.isFile()) return "native libs missing";
+        if (!STATE_READY.equals(state) || !existsNoFollow(new File(root, "bin/sh"))) return "rootfs not prepared";
+        Map<String, String> env = new HashMap<>();
+        env.put("HOME", home.getAbsolutePath());
+        env.put("PATH", "/bin:/usr/bin:/sbin:/opt/androc/lib");
+        env.put("TMPDIR", tmp.getAbsolutePath());
+        env.put("XDG_CONFIG_HOME", new File(home, ".config").getAbsolutePath());
+        env.put("XDG_DATA_HOME", new File(home, ".local/share").getAbsolutePath());
+        env.put("XDG_CACHE_HOME", new File(home, ".cache").getAbsolutePath());
+        env.put("XDG_STATE_HOME", new File(home, ".local/state").getAbsolutePath());
+        env.put("LD_LIBRARY_PATH", nd.getAbsolutePath());
+        env.put("OPENCODE_DISABLE_AUTOUPDATE", "1");
+        addProotEnv(c, nd, env);
+        StringBuilder script = new StringBuilder();
+        for (Map.Entry<String, String> e : env.entrySet()) {
+            script.append("export ").append(e.getKey()).append("='")
+                  .append(e.getValue().replace("'", "'\\''")).append("'; ");
+        }
+        script.append("exec \"$@\"");
+        List<String> cmd = new ArrayList<>();
+        cmd.add("/system/bin/sh"); cmd.add("-c"); cmd.add(script.toString());
+        cmd.add("opencode"); cmd.add(proot.getAbsolutePath());
+        cmd.add("--kill-on-exit"); cmd.add("-r"); cmd.add(root.getAbsolutePath());
+        cmd.add("-b"); cmd.add(home.getAbsolutePath() + ":" + home.getAbsolutePath());
+        cmd.add("-b"); cmd.add(nd.getAbsolutePath() + ":/opt/androc/lib");
+        cmd.add("-b"); cmd.add("/dev:/dev"); cmd.add("-b"); cmd.add("/proc:/proc");
+        cmd.add("-b"); cmd.add("/sys:/sys"); cmd.add("-b"); cmd.add("/system:/system");
+        cmd.add("-w"); cmd.add(home.getAbsolutePath());
+        cmd.add("/opt/androc/lib/" + bin.getName());
+        cmd.add("--version");
+        try {
+            ProcessBuilder pb = new ProcessBuilder(cmd);
+            pb.directory(home); pb.redirectErrorStream(true);
+            pb.environment().clear(); pb.environment().putAll(env);
+            Process p = pb.start();
+            java.io.InputStream is = p.getInputStream();
+            StringBuilder out = new StringBuilder();
+            byte[] buf = new byte[4096];
+            long deadline = System.nanoTime() + 90_000_000_000L;
+            while (System.nanoTime() < deadline) {
+                while (is.available() > 0) {
+                    int n = is.read(buf);
+                    if (n < 0) break;
+                    out.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+                }
+                if (!p.isAlive()) break;
+                Thread.sleep(50);
+            }
+            while (is.available() > 0) {
+                int n = is.read(buf);
+                if (n < 0) break;
+                out.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+            }
+            if (p.isAlive()) p.destroyForcibly();
+            int rc = p.waitFor();
+            String s = out.toString().trim();
+            if (s.length() > 400) s = s.substring(0, 400);
+            return "exit=" + rc + " output=" + s;
+        } catch (Exception e) { return "version failed: " + brief(e); }
+    }
+
+    /** Internal HTTP probe for instrumentation; no new exported endpoint is added. */
+    public static String http(String method, String url, String auth, String body) {
+        return http(method, url, auth, body, 12000);
+    }
+
+    /**
+     * Same probe with an explicit read timeout. The first 401 after a cold server start can take
+     * several seconds under PRoot on an emulator (measured 3.7 s warm, >12 s on a freshly booted
+     * emulator); a timeout here must surface as a failure, not as "not 200".
+     */
+    public static String http(String method, String url, String auth, String body, int readTimeoutMs) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setRequestMethod(method);
+            conn.setConnectTimeout(3000); conn.setReadTimeout(readTimeoutMs);
+            if (auth != null) conn.setRequestProperty("Authorization", auth);
+            if (body != null) {
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                conn.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
+            }
+            int code = conn.getResponseCode();
+            java.io.InputStream is = code < 400 ? conn.getInputStream() : conn.getErrorStream();
+            StringBuilder sb = new StringBuilder();
+            if (is != null) {
+                byte[] buf = new byte[4096]; int n;
+                while ((n = is.read(buf)) > 0 && sb.length() < 2000) sb.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+                if (sb.length() > 1200) sb.setLength(1200);
+            }
+            return "HTTP " + code + " body=" + sb.toString().trim();
+        } catch (Exception e) { return "http failed: " + brief(e); }
+        finally { if (conn != null) conn.disconnect(); }
+    }
+
+    public static boolean running() { return process != null && process.isAlive(); }
+    public static boolean bridgeRunning() { return bridgeProcess != null && bridgeProcess.isAlive(); }
 
     public static String health(Context c) {
         HttpURLConnection conn = null;
@@ -151,10 +392,98 @@ public final class ProbeRuntime {
     public static synchronized String stop() {
         if (process == null) return "not running";
         Process p = process;
-        p.destroy();
-        try { if (!p.waitFor(5, TimeUnit.SECONDS)) p.destroyForcibly(); } catch (Exception ignored) {}
+        terminateOwned(p, runtimePid);
+        killOwnedByCmdline("libopencode2_bin.so");
         process = null;
+        runtimePid = -1;
         return "stopped";
+    }
+
+    /** Kills only processes owned by our UID whose cmdline matches our own ELF token. */
+    private static void killOwnedByCmdline(String token) {
+        int uid = Os.getuid();
+        int me = Os.getpid();
+        File[] procs = new File("/proc").listFiles();
+        if (procs == null) return;
+        List<Integer> victims = new ArrayList<>();
+        for (File d : procs) {
+            String n = d.getName();
+            if (!d.isDirectory() || !n.matches("\\d+")) continue;
+            int pid;
+            try { pid = Integer.parseInt(n); } catch (Exception ignored) { continue; }
+            if (pid == me) continue;
+            try {
+                String status = readAll(new File(d, "status"));
+                boolean mine = false;
+                for (String line : status.split("\\n")) {
+                    if (line.startsWith("Uid:")) {
+                        String[] p = line.trim().split("\\s+");
+                        if (p.length > 1 && Integer.parseInt(p[1]) == uid) mine = true;
+                        break;
+                    }
+                }
+                if (!mine) continue;
+                if (readAll(new File(d, "cmdline")).replace('\0', ' ').contains(token)) victims.add(pid);
+            } catch (Exception ignored) {}
+        }
+        for (int pid : victims) { try { Os.kill(pid, OsConstants.SIGTERM); } catch (Exception ignored) {} }
+        try { Thread.sleep(500); } catch (InterruptedException ignored) {}
+        for (int pid : victims) { try { Os.kill(pid, OsConstants.SIGKILL); } catch (Exception ignored) {} }
+        if (!victims.isEmpty()) Log.i(TAG, "terminated owned tracees=" + victims);
+    }
+
+    private static String readAll(File f) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+            String line;
+            while ((line = r.readLine()) != null && sb.length() < 8192) sb.append(line).append('\n');
+        }
+        return sb.toString();
+    }
+
+    /** Terminates only descendants of our own Process; never scans or kills other apps. */
+    private static void terminateOwned(Process p, int pid) {
+        signalDescendants(pid, OsConstants.SIGTERM, 3);
+        p.destroy();
+        try {
+            if (!p.waitFor(3, TimeUnit.SECONDS)) {
+                signalDescendants(pid, OsConstants.SIGKILL, 3);
+                p.destroyForcibly();
+                p.waitFor(3, TimeUnit.SECONDS);
+            }
+        } catch (Exception ignored) {}
+        signalDescendants(pid, OsConstants.SIGKILL, 3);
+    }
+
+    private static int readPid(File f) {
+        long end = System.nanoTime() + 2_000_000_000L;
+        while (System.nanoTime() < end) {
+            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+                String s = r.readLine();
+                if (s != null && s.trim().length() > 0) return Integer.parseInt(s.trim());
+            } catch (Exception ignored) {}
+            try { Thread.sleep(50); } catch (InterruptedException ignored) { break; }
+        }
+        return -1;
+    }
+
+    private static void signalDescendants(int pid, int sig, int depth) {
+        if (depth <= 0 || pid <= 0) return;
+        File f = new File("/proc/" + pid + "/task/" + pid + "/children");
+        if (!f.isFile()) return;
+        String line = "";
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(f))) {
+            String s = r.readLine();
+            if (s != null) line = s.trim();
+        } catch (Exception ignored) { return; }
+        for (String part : line.split("\\s+")) {
+            if (part.isEmpty()) continue;
+            try {
+                int child = Integer.parseInt(part);
+                signalDescendants(child, sig, depth - 1);
+                Os.kill(child, sig);
+            } catch (Exception ignored) {}
+        }
     }
 
     private static Process bridgeProcess;
@@ -164,13 +493,13 @@ public final class ProbeRuntime {
         if (bridgeProcess != null && bridgeProcess.isAlive()) return "bridge already running";
         File nd = new File(c.getApplicationInfo().nativeLibraryDir);
         File home = home(c);
-        File root = rootfs(c);
         File repo = new File(home, "repo");
         File ws = new File(repo, "workspace");
         repo.mkdirs(); ws.mkdirs();
+        // Static CGO_ENABLED=0 ELF needs no PRoot; running it directly keeps the
+        // bridge process identical to the one we own and can terminate.
         File lib = new File(nd, "libopenpocket_bridge.so");
-        File proot = new File(nd, "libproot.so");
-        if (!lib.isFile() || !proot.isFile()) return "bridge binary missing";
+        if (!lib.isFile()) return "bridge binary missing";
         String auth = "Basic " + Base64.getEncoder().encodeToString(
             ("opencode:" + password(c)).getBytes(StandardCharsets.UTF_8));
         Map<String, String> env = new HashMap<>();
@@ -185,27 +514,15 @@ public final class ProbeRuntime {
         env.put("POCKET_RUNTIME_WORKSPACE", ws.getAbsolutePath());
         env.put("POCKET_ENABLE_LIVE", "yes");
         env.put("POCKET_PORT", "8787");
-        StringBuilder script = new StringBuilder();
-        for (Map.Entry<String, String> e : env.entrySet()) {
-            script.append("export ").append(e.getKey()).append("='")
-                  .append(e.getValue().replace("'", "'\\''")).append("'; ");
-        }
-        script.append("exec \"$@\"");
+        addProotEnv(c, nd, env);
         List<String> cmd = new ArrayList<>();
-        cmd.add("/system/bin/sh"); cmd.add("-c"); cmd.add(script.toString());
-        cmd.add("opencode"); cmd.add(proot.getAbsolutePath());
-        cmd.add("--kill-on-exit"); cmd.add("-r"); cmd.add(root.getAbsolutePath());
-        cmd.add("-b"); cmd.add(home.getAbsolutePath() + ":" + home.getAbsolutePath());
-        cmd.add("-b"); cmd.add(nd.getAbsolutePath() + ":/opt/androc/lib");
-        cmd.add("-b"); cmd.add("/dev:/dev"); cmd.add("-b"); cmd.add("/proc:/proc");
-        cmd.add("-b"); cmd.add("/sys:/sys"); cmd.add("-b"); cmd.add("/system:/system");
-        cmd.add("-w"); cmd.add(home.getAbsolutePath());
-        cmd.add("/opt/androc/lib/" + lib.getName());
+        cmd.add(lib.getAbsolutePath());
         try {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.directory(home); pb.redirectErrorStream(true);
             pb.environment().clear(); pb.environment().putAll(env);
             bridgeProcess = pb.start();
+            bridgePid = -1; // direct ELF: the Process itself is the listener
             Log.i(TAG, "bridge started " + bridgeProcess);
             // Auth value is never logged.
             return "bridge started";
@@ -226,9 +543,9 @@ public final class ProbeRuntime {
     public static synchronized String stopBridge() {
         if (bridgeProcess == null) return "bridge not running";
         Process p = bridgeProcess;
-        p.destroy();
-        try { if (!p.waitFor(5, TimeUnit.SECONDS)) p.destroyForcibly(); } catch (Exception ignored) {}
+        terminateOwned(p, bridgePid);
         bridgeProcess = null;
+        bridgePid = -1;
         return "bridge stopped";
     }
 

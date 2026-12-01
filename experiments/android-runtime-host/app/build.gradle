@@ -9,6 +9,7 @@ android {
         targetSdk 35
         versionCode 1
         versionName 'r06-probe'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'arm64-v8a' }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -37,4 +38,6 @@ dependencies {
     // Experiment-only deps; both are Apache/BSD licensed and recorded in THIRD_PARTY_NOTICES.md.
     implementation 'org.apache.commons:commons-compress:1.26.0'
     implementation 'com.github.luben:zstd-jni:1.5.6-8'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
 }

@@ -1,0 +1,57 @@
+{
+  "task_id": "OPENPOCKET-R08-RUNTIME-CLOSURE",
+  "status": "RUNTIME_CLOSURE_VERIFIED_ON_EMULATOR / REVIEW_PENDING / DEVICE_BLOCKED",
+  "builder": "DSH (DeepSeek Harness) — took over from OpenCode Builder after quota exhaustion",
+  "handoff_id": "R08-DSH-01",
+  "head_at_run": "3a1b2c92b8bd95d61f5726e4cf2ae7550faccccb + uncommitted R08 working tree (see R08_DIAGNOSIS.md §7.1)",
+  "branch": "builder/deepseek-r08",
+  "worktree": "/Users/huang/Desktop/OpenPocket-DeepSeek",
+  "apk": {
+    "path": "experiments/android-runtime-host/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "82dcd5471496c4d130febe75de920248870a119e264cd0b422ed9b4c14ecb5bf",
+    "bytes": 193193449,
+    "built_at": "2026-12-01T10:58:19+08:00",
+    "signer_cert_sha256": "7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92",
+    "zipalign_16k": "PASS",
+    "unzip_t": "PASS"
+  },
+  "device": {
+    "type": "emulator b1_avd (sdk_gphone64_arm64), Android 15 / SDK 35 / arm64-v8a / page 4096 / 2048 MB",
+    "accel": "Hypervisor.Framework, accel=0",
+    "boot": "cold boot 106 s (DSH restart), no wipe-data",
+    "physical_device": "DEVICE_BLOCKED (no authorised real device)"
+  },
+  "evidence": {
+    "e2e_logcat": ".toolchain/r08-dsh/dsh-e2e-final-checkpoints.txt",
+    "gradle_log": ".toolchain/r08-dsh/dsh-connected-e2e-final.log",
+    "junit_xml": "experiments/android-runtime-host/app/build/outputs/androidTest-results/connected/debug/TEST-b1_avd(AVD) - 15-_app-.xml",
+    "auth_repro": ".toolchain/r08-dsh/dsh-auth-repro-checkpoints.txt",
+    "original_builder_e2e": ".toolchain/r08-e2e-checkpoints.txt (original workspace)"
+  },
+  "junit": {"tests": 4, "failures": 0, "errors": 0, "skipped": 0},
+  "checkpoints": [
+    {"checkpoint": "apk_build",             "stage": "build",      "status": "PASS", "at": "10:58:19", "exit": 0, "detail": "assembleDebug BUILD SUCCESSFUL; APK 82dcd547…cb5bf 193,193,449 B", "evidence": ".toolchain/r08-dsh/dsh-assembleDebug-final.log"},
+    {"checkpoint": "apk_static_verify",     "stage": "build",      "status": "PASS", "at": "11:03:30", "exit": 0, "detail": "unzip -tqq 0; apksigner Verifies, CN=OpenPocket Debug; zipalign -c -P 16 0; 17 ELF in lib/arm64-v8a", "evidence": "R08_DIAGNOSIS.md §7.5"},
+    {"checkpoint": "go_test_vet_build",     "stage": "build",      "status": "PASS", "at": "11:04:00", "exit": 0, "detail": "go test -count=1 ./... ok 3.866s; go vet 0; go build -trimpath 0", "evidence": "R08_DIAGNOSIS.md §7.5"},
+    {"checkpoint": "device_boot",           "stage": "infra",      "status": "PASS", "at": "10:44:00", "exit": 0, "detail": "sys.boot_completed=1; load settled <4 before test", "evidence": ".toolchain/r08-dsh/dsh-emulator.log"},
+    {"checkpoint": "apk_install",           "stage": "infra",      "status": "PASS", "at": "10:52:00", "exit": 0, "detail": "adb install -r -g Success (manual, 3m14s at load 30); Gradle UTP install on subsequent runs", "evidence": "R08_DIAGNOSIS.md §7.4"},
+    {"checkpoint": "ROOTFS_READY",          "stage": "runtime",    "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "ready state=READY (warm); cold diag ROOTFS_READY attempt=1200617219613 entries=7409 bytes=176414620 elapsed_ms=3821", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "OPENCODE_VERSION",      "stage": "runtime",    "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "exit=0 output=opencode v2.4.2", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "RUNTIME_START",         "stage": "runtime",    "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "started Process[pid=7095, hasExited=false]", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "AUTH_MATRIX",           "stage": "runtime",    "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "correct=HTTP 200 | none=HTTP 401 UnauthorizedError | wrong=HTTP 401 UnauthorizedError (assertion tightened to require 401)", "evidence": "dsh-e2e-final-checkpoints.txt; dsh-auth-repro-checkpoints.txt"},
+    {"checkpoint": "SESSION_LIST_BEFORE",   "stage": "runtime",    "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "HTTP 200 {\"data\":[],\"cursor\":...}", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "SESSION_CREATE",        "stage": "runtime",    "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "HTTP 200 id=ses_dd0725851ffeE3kmfP6v47xWmg cost=0 title=R08-CLOSURE", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "SAME_DEVICE_BRIDGE",    "stage": "bridge",     "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "bridge started pidAlive=true; /pocket/status 200 {journal:ok,live:true,mode:runtime}; /pocket/tasks 200", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "STOP_BRIDGE_RUNTIME",   "stage": "lifecycle",  "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "bridge stopped; stopped; both Process not alive", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "PORTS_CLOSED",          "stage": "lifecycle",  "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "8787 Failed to connect; 4096 Failed to connect; post-run /proc/net/tcp LISTEN only 5555", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "RUNTIME_RESTART",       "stage": "lifecycle",  "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "started Process[pid=7116]; /api/model 200", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "SESSION_PERSISTENCE",   "stage": "lifecycle",  "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "SESSION_AFTER_RESTART 200 contains same ses_dd0725851ffeE3kmfP6v47xWmg", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "BRIDGE_RESTART",        "stage": "lifecycle",  "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "bridge started; /pocket/status 200; /pocket/tasks 200", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "FINAL_STOP",            "stage": "lifecycle",  "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "FINAL_STOP_BRIDGE stopped; FINAL_STOP_RUNTIME stopped; no leftover opencode/proot/bridge in ps -A", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "JOURNAL_V2_FILE",       "stage": "lifecycle",  "status": "PASS", "at": "11:02:xx", "exit": 0, "detail": "journal.json bytes=122 schemaVersion=2 tasks=0 requests=0 updatedAt=2026-12-01T03:02:31.695029875Z (valid JSON, v2, survives stop/restart)", "evidence": "dsh-e2e-final-checkpoints.txt"},
+    {"checkpoint": "JOURNAL_TURN_LEVEL",    "stage": "lifecycle",  "status": "NOT_RUN", "at": "",        "exit": null, "detail": "requires model inference; forbidden this round", "evidence": "R08_DIAGNOSIS.md §6"},
+    {"checkpoint": "UI_BRIDGE_AUTH",        "stage": "bridge",     "status": "NOT_VERIFIED", "at": "", "exit": null, "detail": "UI→Bridge has loopback+Origin only, no local auth; needs Reviewer approval of middleware proposal", "evidence": "R08_DIAGNOSIS.md §6"},
+    {"checkpoint": "PHYSICAL_DEVICE",       "stage": "device",     "status": "BLOCKED",  "at": "",        "exit": null, "detail": "DEVICE_BLOCKED — no authorised real device", "evidence": "TODO.md"},
+    {"checkpoint": "BRIDGE_CROSSBUILD_SHA", "stage": "build",      "status": "NOTE",     "at": "11:04:30", "exit": 0, "detail": "rebuild in new worktree 1a54e83d… (same 6,357,144 B) differs from lock 60267f85… because locked ELF carries vcs.revision/vcs.modified stamp from original workspace; Go sources unchanged; APK embeds locked ELF", "evidence": "R08_DIAGNOSIS.md §7.4"}
+  ]
+}
