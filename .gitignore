@@ -12,6 +12,9 @@
 mobile/android/.gradle/
 mobile/android/app/build/
 mobile/android/local.properties
+experiments/android-runtime-host/.gradle/
+experiments/android-runtime-host/app/build/
+experiments/android-runtime-host/local.properties
 mobile/ios/*.xcodeproj/
 
 __pycache__/

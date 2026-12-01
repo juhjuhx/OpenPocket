@@ -41,3 +41,12 @@ OpenPocket 手機本機 Runtime 需符合：原版 OpenCode v2.4.2、不依賴 T
 ## Re-evaluation trigger
 
 需要：Owner 接受第三方 publisher 風險 + 授權 ARM64 真機 + 在該設備上完成 `opencode --version`、loopback server、API contract 與停止殘留檢查；或在 emulator 上完成同等 bounded 啟動證據。之後才進入 P1 Standalone Preview。
+
+## R06 Delta（2026-12-01）
+
+- rootfs `runtime-rootfs-1` 已取得固定資產並核验：SHA256 `b8fd57b6bc06967a2a41e51b35fc8d02120c2e5c46c0ae4af8800080506ad2b2`、48,836,824 bytes、7,409 tar entries；`RUNTIME_LOCK.json` 已補 bytes integrity，publisher identity 仍視為未獨立驗證。
+- 官方 OpenCode tar.gz SHA256 與解包後 ELF SHA256 已分欄記錄，不再混用：archive `0e818d34…cf8`，binary `f223e81d…16e48`。
+- 分層診斷修正 R05 解讀：觀察到 `libproot.so` 與 `libopencode2_bin.so` 在 Android App UID 下啟動，證明 PRoot/musl 執行鏈可用；但明確點擊、authenticated health、有序 stop/restart 仍未捕獲，不升級為 EMULATOR_VERIFIED。
+- 新增 `experiments/android-runtime-host/` Probe（PROBE_BUILD_VERIFIED）：最小 Java host、真實 native libs/rootfs、loopback-only、無 root/exported provider/自動更新。未安裝進 emulator，未驗證 Runtime 啟動。
+- 決策不變：候選 B 仍僅供研究；不進入正式 Standalone Preview、不換 OpenCode 版本、不降低 targetSdk/平台安全。
+

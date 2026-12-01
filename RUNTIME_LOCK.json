@@ -9,7 +9,11 @@
       "sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8",
       "bytes": 127701019,
       "trust": "official anomalyco/opencode GitHub release digest; locally verified",
-      "status": "VERIFIED"
+      "status": "VERIFIED",
+      "download_artifact_sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8",
+      "unpacked_binary_sha256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48",
+      "unpacked_binary_bytes": 264903784,
+      "note": "archive SHA256 is the downloaded tar.gz; binary SHA256 is the extracted opencode ELF"
     },
     {
       "id": "androc-oc-apk",
@@ -25,10 +29,19 @@
       "id": "androc-runtime-rootfs",
       "version": "runtime-rootfs-1",
       "url": "https://github.com/a2heng/androc-market/releases/download/runtime-rootfs-1/runtime-rootfs.tar.xz",
-      "sha256": null,
-      "bytes": null,
-      "trust": "third-party market; upstream fetch-runtime.py has no fixed SHA256",
-      "status": "UNVERIFIED"
+      "sha256": "b8fd57b6bc06967a2a41e51b35fc8d02120c2e5c46c0ae4af8800080506ad2b2",
+      "bytes": 48836824,
+      "trust": "third-party androc-market release; GitHub API digest + local hash/binary integrity; publisher identity NOT independently verified",
+      "status": "BYTES_VERIFIED_PUBLISHER_UNTRUSTED",
+      "tar_entries": 7409,
+      "probe_files": [
+        "rootfs/bin/sh",
+        "rootfs/bin/busybox",
+        "rootfs/usr/bin/python3",
+        "rootfs/usr/bin/node",
+        "rootfs/lib/ld-musl-aarch64.so.1"
+      ],
+      "repack_note": "If converted to tar.zst: record output sha256 and zstd version separately"
     }
   ],
   "forbidden": [
@@ -37,5 +50,10 @@
     "root / SELinux / W^X bypass",
     "Astreele or PRoot fallback version switch",
     "unpinned plugin auto-update"
-  ]
+  ],
+  "repack_tool": {
+    "name": "zstd",
+    "version": "1.5.7",
+    "path": "/opt/homebrew/bin/zstd"
+  }
 }

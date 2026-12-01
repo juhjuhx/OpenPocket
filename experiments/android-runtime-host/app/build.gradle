@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.openpocket.probe'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.openpocket.probe'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName 'r06-probe'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        debug {
+            storeFile file('../../../.toolchain/b1-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes { debug { signingConfig signingConfigs.debug } }
+    sourceSets {
+        main {
+            jniLibs.srcDirs += ['../../../.toolchain/r06-probe-assets/jniLibs']
+            assets.srcDirs += ['../../../.toolchain/r06-probe-assets/assets']
+        }
+    }
+    packagingOptions {
+        // zstd-jni ships desktop natives; the probe is ARM64 Android only.
+        excludes += ['win/**', 'osx/**', 'darwin/**', 'linux/**', 'META-INF/**']
+    }
+}
+
+dependencies {
+    // Experiment-only deps; both are Apache/BSD licensed and recorded in THIRD_PARTY_NOTICES.md.
+    implementation 'org.apache.commons:commons-compress:1.26.0'
+    implementation 'com.github.luben:zstd-jni:1.5.6-8'
+}

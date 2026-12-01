@@ -555,3 +555,47 @@ flowchart LR
 
 所有圖均反映**研究狀態**；未建立 OpenPocket Standalone Preview APK，也未把 Androc UI 帶入產品。
 
+## R06：Runtime 啟動定位與 Host Probe
+
+全域與執行鏈：
+
+```mermaid
+flowchart TD
+  UI[OpenPocket UI / Probe UI] --> BRIDGE[Go Bridge / Journal v2]
+  BRIDGE --> API[OpenCode HTTP API 127.0.0.1:4096]
+  API --> HOST[Android Runtime Host Probe]
+  HOST --> PREP[Rootfs preparation + native libs]
+  PREP --> PROOT[PRoot process, App UID]
+  PROOT --> OC[Official OpenCode 2.4.2 musl]
+  OC --> PROV[Legal Provider / BYOK]
+```
+
+Runtime 啟動狀態（R06 checkpoint 實際路徑）：
+
+```mermaid
+stateDiagram-v2
+  [*] --> BootCompleted
+  BootCompleted --> ApkInstalled
+  ApkInstalled --> ActivityLaunched
+  ActivityLaunched --> ConnectUiReady
+  ConnectUiReady --> LocalServerService: 本機按鈕 (not captured in R06)
+  LocalServerService --> ProotStarted: observed u0_a208 libproot.so
+  ProotStarted --> OpenCodeStarted: observed libopencode2_bin.so
+  OpenCodeStarted --> HttpHealth: NOT VERIFIED
+  HttpHealth --> Stopped: NOT VERIFIED
+  ProotStarted --> Unknown: harness timeout / no checkpoint
+```
+
+Host Probe 與正式產品邊界：
+
+```mermaid
+flowchart LR
+  EXP[experiments/android-runtime-host] -->|PROBE_BUILD_VERIFIED| APK[Probe APK]
+  APK --> NATIVE[real native libs + rootfs]
+  APK --> SAFE[loopback only / no root / no exported provider]
+  EXP -->|NOT PROMOTED| PROD[OpenPocket product source unchanged]
+```
+
+R06 只新增隔離實驗與文件；Go Bridge、Journal v2、共用前端、targetSdk 35 與 OpenCode 2.4.2 均未改變。
+
+

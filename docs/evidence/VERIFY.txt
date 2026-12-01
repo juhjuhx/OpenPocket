@@ -199,3 +199,12 @@ Musl ELF: PT_INTERP /lib/ld-musl-aarch64.so.1; DT_NEEDED libstdc++.so.6, libc.mu
 Emulator spike: OC APK installed; Activity launched; no proot/opencode process in bounded observation; emulator killed by harness timeout -> INCONCLUSIVE (docs/evidence/R05_RUNTIME_SPIKE.md)
 Real device: adb devices empty -> DEVICE_BLOCKED; no emulator claimed as real device
 Core regression: go test / race / vet / node --check / build all rc=0 (docs/evidence/r9-r05-baseline-verify.txt)
+
+--- OPENPOCKET-R06-RUNTIME-HOST verify (2026-12-01) ---
+HEAD f7a685f4650abe7b4d52390bd027c5dc8cf1a4b4 at task start; parent 6b72f01...; worktree clean; git fsck exit 0
+rootfs runtime-rootfs-1: SHA256 b8fd57b6...ad2b2, 48836824 bytes, 7409 tar entries (MATCH expected); zstd 1.5.7 repack sha256 30756a53...6d66a
+Checkpoints: 21 entries in docs/evidence/R06_CHECKPOINTS.json; proot + opencode processes observed under u0_a208; explicit click and authenticated HTTP health NOT captured
+Probe build: ./gradlew tasks / :app:assembleDebug / :app:lintDebug -> BUILD SUCCESSFUL (0 lint errors, 12 warnings)
+Probe APK: app.openpocket.probe 1 (r06-probe), minSdk 26/targetSdk 35/compileSdk 35, 16 arm64 native libs, v2 signature, 16KB all OK, zipalign OK
+Probe status: PROBE_BUILD_VERIFIED only; not installed or runtime-tested on emulator/real device
+Real device: adb devices empty -> DEVICE_BLOCKED

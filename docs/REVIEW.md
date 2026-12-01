@@ -79,3 +79,13 @@ C1 Direct Provider 僅產出 ADR 草案，未實作、未批准。
 | R05-04 P1 | 第三方信任／授權 | 簽章正確不等於 publisher identity 驗證；proot GPL-2.0、talloc LGPL-3.0、GCC runtime exception 需履行分發義務；未建立 Preview APK，故尚未觸發分發。 |
 
 ADR 接受候選 B 為研究方向，但未授權 P1 整合；C1 仍為草案。
+
+## R06-RUNTIME-HOST 增補（2026-12-01）
+
+| ID / severity | Source anchor | Finding / proof |
+|---|---|---|
+| R06-01 P0 | R05 Runtime Spike | R05 未點擊「本機」，不能推論 Runtime 失敗。R06 讀取 `MobileFrontendActivity:78-80`、`ConnectScreen.kt:103`、`LocalServerService:52-60` 確認兩階段流程；checkpoint 觀察到 `libproot.so`(PID 4042) 與 `libopencode2_bin.so`(PID 4045) 以 `u0_a208` 啟動，修正 R05 解讀。明確點擊與 authenticated health 未捕獲 → 部分定位。 |
+| R06-02 P0 | `RUNTIME_LOCK.json` | rootfs 固定資產 SHA256 `b8fd57b6…ad2b2`、48,836,824 bytes、7,409 entries 已核對；官方 tar.gz 與解包 ELF hash 分欄，修正舊文件混用。Publisher identity 仍不視為可信。 |
+| R06-03 P0 | `experiments/android-runtime-host` | 最小 host probe 實際 build/lint/signature/ABI/16KB/zipalign 通過，狀態 PROBE_BUILD_VERIFIED；未安裝執行 Start/Health/Stop，未冒充 EMULATOR_VERIFIED 或產品。 |
+
+真機仍 DEVICE_BLOCKED；R01–R06 既有核心問題不重開。

@@ -37,6 +37,12 @@
 - [ ] F2 Alibaba `ocr scan` 或核可的獨立 review（需授權模型端點，禁止私有碼未授權 egress）；完整檔案清單、精確行號、嚴重度與複核；不以零 findings 代替測試。
 - [ ] F3 release candidate：fresh test/race/vet/build/真實 browser transport、mobile/device gates、release manifests、SBOM/licenses、二進位、ZIP、回滾、獨立審查。人工確認發行許可。Gate F ZIP。
 
+## R06｜Runtime 啟動定位與 Host Probe
+- [x] P0 Runtime lock 補齊：rootfs `runtime-rootfs-1` SHA256 `b8fd57b6…ad2b2`、48,836,824 bytes、7,409 entries；tar.gz 與解包 ELF SHA256 分欄；zstd 1.5.7 重打包摘要 `30756a53…6d66a`。證據：`RUNTIME_LOCK.json`、`SBOM.json`、`docs/evidence/r6-runtime-*`。
+- [x] P0 啟動定位：讀取 `MobileFrontendActivity`/`ConnectScreen`/`LocalServerService` 實際流程；20+ checkpoint 記錄。觀察到 `libproot.so` + `libopencode2_bin.so` 在 App UID 啟動，修正 R05 解讀；明確點擊、authenticated health、有序 stop/restart 未捕獲 → 部分定位，非完整通過。證據：`docs/evidence/R06_RUNTIME_DIAGNOSIS.md`、`R06_CHECKPOINTS.json`。
+- [x] P0 Host Probe：`experiments/android-runtime-host/` 最小 Java host，真實 native libs/rootfs，loopback-only、無 root/exported provider；`assembleDebug`/`lintDebug`/signature/16KB/zipalign 通過 → **PROBE_BUILD_VERIFIED**。APK `dist/r06/openpocket-r06-runtime-probe-arm64-debug.apk` SHA256 `ca6d8099…305`。
+- [!] Probe 未在 emulator/真機執行 Start/Health/Stop；真機仍 **DEVICE_BLOCKED**；不宣稱 EMULATOR_VERIFIED 或產品 Standalone Preview。
+
 ## R05｜Androc Runtime 研究與 Android Standalone
 - [x] P0 基線對帳：HEAD `f325d12…` 存在且等於 R05 起點（實際 HEAD 已含 R04 `6b72f01…`），工作樹乾淨、fsck 0，無第二 Builder。
 - [x] P0 Androc 隔離研究：固定 commit `bd019298…` clone 至 `.toolchain/androc-reference`（gitignored），實際閱讀 README/AGENTS/LICENSE/NOTICE/THIRD_PARTY_LICENSES/opencode.version/build.gradle/docs/fetch scripts 與 8 個 Runtime Java 呼叫點。產出 `ANDROC_REFERENCE_MAP.md`。

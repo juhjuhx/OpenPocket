@@ -55,10 +55,13 @@ OpenPocket/
   docs/evidence/GATE-A3.md
   docs/evidence/GATE-A4.md
   docs/evidence/GATE-B1.md
+  docs/evidence/HOST_PROBE_REPORT.md
   docs/evidence/INVENTORY.tsv
   docs/evidence/R03_DELTA.md
   docs/evidence/R04_INPUT_STATUS.md
   docs/evidence/R05_RUNTIME_SPIKE.md
+  docs/evidence/R06_CHECKPOINTS.json
+  docs/evidence/R06_RUNTIME_DIAGNOSIS.md
   docs/evidence/VERIFY.txt
   docs/evidence/b1-emulator.txt
   docs/evidence/b1-invalid-url.xml
@@ -120,9 +123,15 @@ OpenPocket/
   docs/evidence/r5-b1-fresh-verify.txt
   docs/evidence/r5-b1-green.txt
   docs/evidence/r5-b1-red.txt
+  docs/evidence/r6-core-verify.txt
+  docs/evidence/r6-probe-build.log
+  docs/evidence/r6-probe-tasks.log
   docs/evidence/r6-r02-fresh-verify.txt
   docs/evidence/r6-r02-green.txt
   docs/evidence/r6-r02-red.txt
+  docs/evidence/r6-runtime-checkpoints.log
+  docs/evidence/r6-runtime-stdout.txt
+  docs/evidence/r6-ui-hierarchy.xml
   docs/evidence/r7-r03-fresh-verify.txt
   docs/evidence/r7-r03-green.txt
   docs/evidence/r7-r03-red.txt
@@ -137,6 +146,19 @@ OpenPocket/
   docs/evidence/screenshots/b1-webview-network-error.png
   docs/evidence/screenshots/r05-androc-after-perm.png
   docs/evidence/screenshots/r05-androc-launch.png
+  docs/evidence/screenshots/r06-connect-ui.png
+  experiments/android-runtime-host/app/build.gradle
+  experiments/android-runtime-host/app/src/main/AndroidManifest.xml
+  experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeActivity.java
+  experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeRuntime.java
+  experiments/android-runtime-host/app/src/main/res/values/strings.xml
+  experiments/android-runtime-host/app/src/main/res/xml/network_security_config.xml
+  experiments/android-runtime-host/build.gradle
+  experiments/android-runtime-host/gradle/wrapper/gradle-wrapper.jar
+  experiments/android-runtime-host/gradle/wrapper/gradle-wrapper.properties
+  experiments/android-runtime-host/gradlew
+  experiments/android-runtime-host/gradlew.bat
+  experiments/android-runtime-host/settings.gradle
   go.mod
   journal.go
   journal_test.go

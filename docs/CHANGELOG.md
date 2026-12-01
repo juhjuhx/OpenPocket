@@ -164,3 +164,15 @@ Manifest：先 stage 全部合法交付檔，再由 tracked set 重新產生 SHA
 | `AGENTS.md` / `TODO.md` / `docs/ARCHITECTURE.md` / `docs/CHANGELOG.md` / `docs/REVIEW.md` / `docs/evidence/VERIFY.txt` | R05 狀態、五組 Mermaid、驗證與阻斷同步。 |
 
 未建立 Standalone Preview APK、未替換 OpenCode 版本、未使用 root/SELinux/W^X 例外、未 push。
+
+## OPENPOCKET-R06-RUNTIME-HOST（2026-12-01）
+
+| Changed paths | Scope |
+|---|---|
+| `RUNTIME_LOCK.json` / `SBOM.json` / `THIRD_PARTY_NOTICES.md` | 補 rootfs 固定 SHA256/bytes/tar entries、tar.gz 與解包 ELF 分欄、zstd 重打包摘要、Probe 实验依赖。 |
+| `experiments/android-runtime-host/**` | 新增最小 Android ARM64 Runtime Host Probe（版本/Prepare/Start/Health/Stop），真實 native libs/rootfs，loopback-only，無 root/exported provider/自動更新。 |
+| `docs/evidence/R06_RUNTIME_DIAGNOSIS.md`、`R06_CHECKPOINTS.json`、`HOST_PROBE_REPORT.md`、`r6-*` | 20+ checkpoint、proot/opencode 程序觀察、Probe build/lint/signature/ABI/16KB/zipalign 證據。 |
+| `ADR_ANDROID_STANDALONE_RUNTIME.md`、`AGENTS.md`、`TODO.md`、`docs/ARCHITECTURE.md`、`docs/CHANGELOG.md`、`docs/REVIEW.md`、`docs/evidence/VERIFY.txt` | R06 delta、狀態圖與限制同步。 |
+| `dist/r06/openpocket-r06-runtime-probe-arm64-debug.apk` | 實際 signed debug probe APK，明確不是產品 APK。 |
+
+Probe 狀態 PROBE_BUILD_VERIFIED；未在 emulator/真機完成 Start/Health/Stop，真機 DEVICE_BLOCKED。

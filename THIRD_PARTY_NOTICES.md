@@ -27,3 +27,9 @@
 ## 第三方 APK 信任
 
 Androc OC APK 由第三方開發者簽署（cert DN `CN=Adia, OU=Mobile, O=Adia, L=Local, ST=Local, C=CN`，SHA-256 `7d1262af…f512`）。簽章驗證成功只證明 APK 未被竄改，**不構成 Publisher identity 獨立驗證**；需 Owner 明確接受第三方信任風險後才能作為正式依賴。
+
+## R06 補充
+
+- Alpine musl rootfs `runtime-rootfs-1`：SHA256 `b8fd57b6bc06967a2a41e51b35fc8d02120c2e5c46c0ae4af8800080506ad2b2`，48,836,824 bytes，7,409 tar entries；重打包為 `rootfs.tar.zst`（zstd 1.5.7），SHA256 `30756a530abc4ce580a1b229d873346d36967314fae73960e2a669da46cfd66a`。Publisher identity 仍未獨立驗證。
+- Probe 实验依赖：`org.apache.commons:commons-compress:1.26.0`（Apache-2.0）、`com.github.luben:zstd-jni:1.5.6-8`（BSD-2-Clause 系列）。两者仅用于 `experiments/android-runtime-host/`，不是正式产品依赖。
+- R06 Probe APK 为 signed debug experiment，不是产品发布物；若未来分发含 GPL/LGPL 元件，仍须履行对应源码义务。
