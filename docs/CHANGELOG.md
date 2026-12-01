@@ -187,3 +187,18 @@ Probe 狀態 PROBE_BUILD_VERIFIED；未在 emulator/真機完成 Start/Health/St
 | `AGENTS.md` / `TODO.md` / `docs/ARCHITECTURE.md` / `docs/CHANGELOG.md` / `docs/REVIEW.md` / `docs/evidence/VERIFY.txt` | R07 狀態、三張 Mermaid、RED/阻斷同步。 |
 
 動態驗收未完成；狀態 PROBE_BUILD_VERIFIED / BRIDGE_PACKAGED_NOT_EXECUTED / DEVICE_BLOCKED。未 push、未 merge、未改產品核心。
+
+## OPENPOCKET-R09-ANDROID-STANDALONE-PREVIEW（2026-12-01）
+
+| Changed paths | Scope |
+|---|---|
+| `policy_local.go` / `policy_local_test.go` / `main.go` | 新增本機認證模式：`POCKET_LOCAL_AUTH=required` + `POCKET_LOCAL_PASSWORD`（≥24）→ `/pocket*` 全部 HTTP Basic，realm `OpenPocket local`；靜態外殼公開；與 private-HTTPS 模式互斥；未設定時桌面行為位元不變。13 個測試 RED→GREEN。 |
+| `mobile/android/**` | 正式產品整合：`app.openpocket.client.runtime.OpenPocketRuntime`（由 Probe 轉換）、`MainActivity` 改為模式選擇 + 啟動序列 + 工作台 WebView + 原生 HTTP 認證；`extractNativeLibs=true`、arm64 abiFilter、`network_security_config`、`configChanges`；`StandalonePreviewE2ETest`。 |
+| `.toolchain/r09-bridge/libopenpocket_bridge.so` | 重建 ARM64 Bridge（含本機認證）：`78e4c4d1…400a`、6,422,663 B、static aarch64。舊 `60267f85…` 禁止再封裝。 |
+| `RUNTIME_LOCK.json` / `SBOM.json` / `APK_SIZE_BREAKDOWN.json` | 記錄 R09 bridge、產品 APK、成份分解與不變的 locked assets。 |
+| `R09_CHECKPOINTS.json` / `docs/evidence/R09_STANDALONE_REPORT.md` / `RESUME.md` / `TODO.md` | 28 筆 checkpoint、完整技術報告、恢復點與 R09 進度區段。 |
+| `dist/r09/**` | `openpocket-r09-standalone-preview-arm64-debug.apk`、source.zip、bundle、review-delivery.zip、RELEASE.txt。 |
+
+19 個 E2E checkpoint 全 PASS；本機認證（401 + 專屬 realm）、工作台 POST 認證、Session 重啟持久化、旋轉不拆 Runtime 均經實機驗證。
+未做：Journal turn-level（需推論）、真機、16 KB page 實跑、Connected 遠端密碼動態回歸。
+狀態 `ANDROID_STANDALONE_PREVIEW_REVIEW_PENDING` / `DEVICE_BLOCKED`。未 push、未 merge、未改 Journal schema、未改 Permission FSM。

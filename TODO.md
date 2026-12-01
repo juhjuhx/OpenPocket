@@ -54,6 +54,20 @@
 - [ ] Journal **turn-level** 持久化 `NOT_RUN`（需模型推論，本輪禁止）；UI→Bridge **本機認證** `NOT_VERIFIED`（僅 loopback+Origin；最小 middleware 方案待 Reviewer 裁決，不標 `UI_BRIDGE_AUTH_VERIFIED`）。
 - [ ] 正式 Standalone Preview 產品整合（Probe → Java Host / WebView / Go Bridge / Journal v2）待 Reviewer / Owner 批准；真機 `DEVICE_BLOCKED`；iOS C1 ADR 未批准不啟動。
 
+## R09｜Android Standalone Preview：本機認證 → 正式產品整合
+- [x] P0-B/P0-C Go Bridge 本機認證（`policy_local.go`、`policy_local_test.go`、`main.go`）：`POCKET_LOCAL_AUTH=required` 要求 `POCKET_LOCAL_PASSWORD` ≥24 字元；`/pocket*` 全部走 HTTP Basic，realm `OpenPocket local`；靜態工作台外殼保持公開，WebView 才能先載入再被挑戰；未設定時桌面與 private-HTTPS 行為不變；兩種模式同時設定為啟動錯誤。13 個測試 RED→GREEN，`go test`/`-race`/`vet`/`build`/`node --check` 全 exit=0。證據：`policy_local_test.go`、`.toolchain/r09/r09-go-verify.log`、commit `6df3177`。
+- [x] P0-D ARM64 Bridge 重建：`78e4c4d12d57c6e06afdb92909213e824196e60563ba102699e916739fd0400a`、6,422,663 bytes、static aarch64、source HEAD `6df3177`；舊 `60267f85…` 不含認證，禁止再封裝。證據：`RUNTIME_LOCK.json` `r09_go_bridge`。
+- [x] P0-E 正式產品整合（`mobile/android`）：Probe 能力收斂為 `app.openpocket.client.runtime.OpenPocketRuntime`；`MainActivity` 為模式選擇 + 啟動序列（prepare→start→auth health→bridge→bridge auth→工作台）+ 原生 `onReceivedHttpAuthRequest`（僅 host `127.0.0.1` + realm `OpenPocket local` 才交付憑證，其餘 cancel）；`extractNativeLibs=true`、arm64 abiFilter、`network_security_config` 只允許 `127.0.0.1` cleartext。證據：commit `9b839b8`。
+- [x] P0-D WebView 認證動態驗證：`BRIDGE_AUTH_MISSING` 401 + 專屬 realm、`BRIDGE_AUTH_WRONG` 401、`BRIDGE_AUTH_VERIFIED` 200；`WORKBENCH_POST_UNAUTH` 401 / `WORKBENCH_POST_AUTH` 404 抵達 handler；`WORKBENCH_SHELL` 200、`WORKBENCH_ASSET` 200。證據：`.toolchain/r09/r09-e2e-checkpoints.txt`。
+- [x] P1-A 工作台實際載入：正式 APK 安裝後 `ROOTFS_READY`（entries=7409, 176,414,620 B）→ `opencode v2.4.2` → `RUNTIME_START` → 工作台 UI 出現（`今天要完成什麼？`、`快速開始`、`自動路由`）。證據：`.toolchain/r09/r09-workbench-live.png`。
+- [x] P1-B `StandalonePreviewE2ETest` 19 個 checkpoint 全 PASS、`tests=1 failures=0 errors=0 skipped=0`；`assembleDebug` + `lintDebug` + `connectedDebugAndroidTest` `BUILD SUCCESSFUL`。證據：`mobile/android/app/build/outputs/androidTest-results/connected/debug/`、`.toolchain/r09/r09-gradle-final.log`。
+- [x] P1-C Session 持久化（無推論）：`SESSION_CREATE 200 ses_dd02f6d1…`（cost 0）→ `PORTS_CLOSED`（8787/4096 皆 refused）→ `RUNTIME_RESTART` → `SESSION_AFTER_RESTART` 含同一 session id → `BRIDGE_RESTART` 200。
+- [x] P1-D 生命週期：修正「旋轉即拆 Runtime」缺陷（`configChanges` + `onDestroy` 的 `isFinishing()` 守衛）；旋轉後工作台與 `libopencode2_bin` 均存活；STOP 後三個 owned process 計數 0、兩個 port refused。證據：`.toolchain/r09/r09-after-rotation.png`、`.toolchain/r09/r09-perf-running.txt`。
+- [x] P2 量測：APK 193,200,071 B（native 146,193,529 / rootfs asset 45,918,410 / dex 1,064,054）；App PSS 98,611 KB、RSS 234,060 KB、54 threads；OpenCode RSS 239,828 KB；Bridge RSS 6,656 KB；cold prepare 89,613 ms、warm 2,786 ms。證據：`APK_SIZE_BREAKDOWN.json`。
+- [ ] Journal **turn-level** 持久化 `NOT_RUN`（需模型推論，未授權）；LIVE provider `NOT_RUN`。
+- [ ] 真機 `DEVICE_BLOCKED`；16 KB page 實跑 `NOT_RUN`（靜態 LOAD alignment 已達標）；Connected 模式遠端密碼對話框未做動態回歸。
+- [ ] 第三方二進位發布者信任與再散布授權（Androc / PRoot / OpenCode）待 Owner 裁決 → 正式分發阻斷項。
+
 ## R06｜Runtime 啟動定位與 Host Probe
 - [x] P0 Runtime lock 補齊：rootfs `runtime-rootfs-1` SHA256 `b8fd57b6…ad2b2`、48,836,824 bytes、7,409 entries；tar.gz 與解包 ELF SHA256 分欄；zstd 1.5.7 重打包摘要 `30756a53…6d66a`。證據：`RUNTIME_LOCK.json`、`SBOM.json`、`docs/evidence/r6-runtime-*`。
 - [x] P0 啟動定位：讀取 `MobileFrontendActivity`/`ConnectScreen`/`LocalServerService` 實際流程；20+ checkpoint 記錄。觀察到 `libproot.so` + `libopencode2_bin.so` 在 App UID 啟動，修正 R05 解讀；明確點擊、authenticated health、有序 stop/restart 未捕獲 → 部分定位，非完整通過。證據：`docs/evidence/R06_RUNTIME_DIAGNOSIS.md`、`R06_CHECKPOINTS.json`。

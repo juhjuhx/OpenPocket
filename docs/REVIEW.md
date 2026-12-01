@@ -100,3 +100,15 @@ ADR 接受候選 B 為研究方向，但未授權 P1 整合；C1 仍為草案。
 | R07-04 P0 | Go Bridge | `CGO_ENABLED=0 GOOS=linux GOARCH=arm64` 實際產出 ELF `60267f85…afb`，封裝進 R07 Probe；未執行，BRIDGE_PACKAGED_NOT_EXECUTED。 |
 
 成品不是 Standalone Preview；等待修復/rootfs 與動態驗收後再提交 Reviewer Gate。
+
+## R09-STANDALONE-PREVIEW 增補（2026-12-01）
+
+| ID / severity | Source anchor | Finding / proof |
+|---|---|---|
+| R09-01 P0 | `server.go` handler 尾端、`policy.go` | 舊 Bridge 僅綁 loopback + 檢查 `Origin`/`Host`，在 Android 上同機任一程序都能連 127.0.0.1 並自造 Origin → 不是存取控制。新增 `policy_local.go` 的 `protectLocal`，`/pocket*` 全走 HTTP Basic（realm `OpenPocket local`），憑證由 App 端 `SecureRandom` 產生、存 app-private prefs、只經環境變數傳給 Bridge。驗證：`BRIDGE_AUTH_MISSING` 401、`BRIDGE_AUTH_WRONG` 401、`BRIDGE_AUTH_VERIFIED` 200、`WORKBENCH_POST_UNAUTH` 401 / `_AUTH` 404。 |
+| R09-02 P1 | `MainActivity.onDestroy()`（R08 前身） | 旋轉螢幕導致 Activity 重建 → `stopStandalone()` 無條件拆掉 Runtime。修正：`configChanges` + `isFinishing()` 守衛。驗證：旋轉後 `libopencode2_bin` 仍為 1、工作台仍在；BACK 後三 process 歸零、兩 port refused。 |
+| R09-03 P1 | `mobile/android/app/build.gradle` | 舊產品 module 無 `useAndroidX` 與 androidTest 依賴，`connectedDebugAndroidTest` 無法建置。修正後 `assembleDebug`+`lintDebug`+`connectedDebugAndroidTest` 全綠（`tests=1 failures=0`）。 |
+| R09-04 P2 | `.toolchain/r09-*` | 冷啟動 rootfs 解包 89.6 s，主因 `TAR_LINK_FALLBACK`（app-private fs 不允許 hardlink，退化複製 bytes）。記錄為觀察，未優化（不裁必要資產）。 |
+| R09-05 NOTE | emulator | 舊 emulator 的 system_server 反覆 `FATAL EXCEPTION` 並失去 `activity`/`input`/`meminfo` service，需 cold boot 重啟；記錄為 infra 事件，未歸因於產品程式。 |
+
+未做：Journal turn-level（需推論授權）、真機 `DEVICE_BLOCKED`、16 KB page 實跑 `NOT_RUN`。不標 `LIVE_PROVIDER_VERIFIED` 或 `RELEASE_READY`。

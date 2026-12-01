@@ -642,3 +642,72 @@ R07 動態結果停在 `PrepareTapped` 之後的 timeout；所有圖反映實際
 
 
 
+
+## R09｜Android Standalone Preview
+
+R09 把 R08 已驗證的 Runtime 能力收斂成正式產品路徑，並補上 R08 遺留的本機存取控制缺口。
+
+```mermaid
+flowchart TD
+  subgraph Device["Android 裝置（arm64）"]
+    MA["MainActivity<br/>模式選擇 / 啟動序列"] --> RT["OpenPocketRuntime<br/>prepare / start / bridge"]
+    RT --> PR["libproot.so<br/>PRoot + Alpine musl"]
+    PR --> OC["libopencode2_bin.so<br/>OpenCode 2.4.2<br/>127.0.0.1:4096"]
+    RT --> BR["libopenpocket_bridge.so<br/>Go stdlib<br/>127.0.0.1:8787"]
+    BR -->|"Basic: pocket:<secret><br/>realm OpenPocket local"| OC
+    MA --> WV["WebView<br/>onReceivedHttpAuthRequest"]
+    WV -->|"GET / (公開外殼)"| BR
+    WV -->|"GET/POST /pocket* (Basic)"| BR
+    BR --> JN["Journal v2<br/>.gate-a1/journal.json"]
+  end
+  OWNER["Owner / Reviewer"] -.->|"REVIEW_PENDING"| MA
+```
+
+資料流要點：
+- 憑證只在 App process 與 Bridge process 之間流動；WebView 透過平台 HTTP auth callback 取得，不經 JS、URL 或 log。
+- OpenCode 與 Bridge 都只聽 `127.0.0.1`；`network_security_config` 僅對該位址開放 cleartext。
+- Journal v2 由 Bridge 寫入 app-private 目錄，schema 未變更。
+
+```mermaid
+flowchart LR
+  subgraph R08["R08 Probe（experiments/）"]
+    PRT["ProbeRuntime.java"]
+    PRA["ProbeActivity.java"]
+    PRT --> PRA
+  end
+  subgraph R09["R09 產品（mobile/android）"]
+    RT9["runtime/OpenPocketRuntime.java"]
+    MA9["MainActivity.java"]
+    RT9 --> MA9
+  end
+  PRT -->|"能力轉移（package 改名、新增 bridgeSecret/bridgeReady）"| RT9
+  PRA -->|"改寫為工作台 host"| MA9
+  PRT -.->|"保留作為底層診斷與回歸"| PRT
+```
+
+R08 的 Probe 保留，作為底層診斷與回歸入口；正式產品不再顯示 Prepare / Start / Health / Stop 四個按鈕。
+
+```mermaid
+stateDiagram-v2
+  [*] --> ModeSelect
+  ModeSelect --> Preparing: 開始本機工作台
+  Preparing --> PrepareFailed: rootfs 失敗
+  Preparing --> Starting: ROOTFS_READY
+  Starting --> StartFailed: 無 pid
+  Starting --> WaitingAuth: OpenCode 已啟動
+  WaitingAuth --> AuthFailed: /api/model 非 200
+  WaitingAuth --> StartingBridge: 200
+  StartingBridge --> BridgeAuthFailed: /pocket/status 非 200
+  StartingBridge --> Workbench: 200
+  Workbench --> Workbench: 旋轉 / 背景（不重建）
+  Workbench --> Stopped: BACK / 結束 App
+  Stopped --> ModeSelect
+  PrepareFailed --> ModeSelect: 重試
+  StartFailed --> ModeSelect: 重試
+  AuthFailed --> ModeSelect: 重試
+  BridgeAuthFailed --> ModeSelect: 重試
+```
+
+狀態機反映實測行為：旋轉與背景切換不離開 `Workbench`（R09 修正前會退回 `ModeSelect` 並拆掉 Runtime）。
+
+驗收狀態：`BUILT` / `INSTALLED` / `RUNTIME_VERIFIED` / `BRIDGE_AUTH_VERIFIED` / `WORKBENCH_VERIFIED` / `SESSION_PERSISTENCE_VERIFIED` 皆成立；`DEVICE_VERIFIED` 與 `LIVE_PROVIDER_VERIFIED` 不成立；`RELEASE_READY` 不成立（第三方 publisher 信任待裁決）。

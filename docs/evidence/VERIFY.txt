@@ -216,3 +216,16 @@ Go bridge cross-build: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -> ELF sha256 60267
 R07 probe build: assembleDebug SUCCESS; APK sha256 7adca26f0a27266f49ef2b46ff65a75631dc8d17a468e40fa177d682a076b90e, 344990014 bytes; signature/16KB/zipalign OK
 Dynamic: 30 checkpoints (R07_CHECKPOINTS.json); install/activity/UI/prepare/start taps PASS; rootfs/start state timeout; authenticated HTTP health, stop/restart, bridge execution NOT VERIFIED
 Emulator killed by harness timeout; real device BLOCKED; no EMULATOR_*_VERIFIED claim
+
+--- OPENPOCKET-R09-ANDROID-STANDALONE-PREVIEW verify (2026-12-01) ---
+Go: go test -count=1 ./... ok (4.111s); go test -race ok (4.982s); go vet exit=0; go build -trimpath exit=0; node --check web/app.js exit=0
+Local auth: POCKET_LOCAL_AUTH=required -> /pocket* HTTP Basic realm "OpenPocket local"; shell public; modes mutually exclusive; 13 tests RED->GREEN
+Bridge cross-build: CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -> sha256 78e4c4d12d57c6e06afdb92909213e824196e60563ba102699e916739fd0400a, 6422663 bytes, static aarch64, LOAD align 0x10000, source HEAD 6df3177
+Gradle: :app:assembleDebug :app:lintDebug :app:connectedDebugAndroidTest -> BUILD SUCCESSFUL; JUnit tests=1 failures=0 errors=0 skipped=0 time=42.672
+Product APK: sha256 1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5, 193200071 bytes, 17 arm64 libs, embedded bridge+rootfs match source
+Signature: apksigner Verifies, v2 scheme true, cert sha256 7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92; zipalign -c -P 16 exit=0; unzip -tqq exit=0
+Dynamic (19 checkpoints, all PASS): ROOTFS_READY entries=7409 -> opencode v2.4.2 -> RUNTIME_START -> AUTH_MATRIX 200/401/401 -> BRIDGE_AUTH_MISSING 401 realm local -> BRIDGE_AUTH_VERIFIED 200 -> WORKBENCH_POST_UNAUTH 401 / _AUTH 404 -> SESSION_CREATE 200 ses_dd02f6d1... -> PORTS_CLOSED -> RUNTIME_RESTART -> SESSION_AFTER_RESTART same id -> BRIDGE_RESTART -> FINAL_STOP
+Lifecycle: rotation keeps workbench and libopencode2_bin=1; BACK -> 0 owned processes, ports 8787/4096 refused
+Perf: APK 193200071 B (native 146193529 / rootfs 45918410 / dex 1064054); App PSS 98611 KB RSS 234060 KB threads 54; OpenCode RSS 239828 KB; cold prepare 89613 ms, warm 2786 ms
+NOT RUN: Journal turn-level (needs inference), live provider, 16 KB page execution, connected-mode remote password regression
+BLOCKED: real device DEVICE_BLOCKED; third-party publisher trust pending Owner

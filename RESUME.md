@@ -1,52 +1,45 @@
-# RESUME.md — R08 Runtime Closure（DSH Builder）
+# RESUME.md — R09 Android Standalone Preview（DSH Builder）
 
-> 唯一進度來源為 `TODO.md`；本檔為下一個 Builder 的精確恢復點。每次原子任務完成後更新。
+> 唯一進度來源為 `TODO.md`；本檔為下一個 Builder / Reviewer 的精確恢復點。
 
 ## Current objective
-完成 R08 Runtime Closure 全閉環（Rootfs → OpenCode --version → Server Start → Authenticated Health → Same-device Go Bridge → Session → Journal → Stop → Restart → Stop）並產出交付包，停於 **REVIEW_PENDING**。
+把已驗證的 Android Runtime 能力整合成正式 Android Standalone Preview：本機 OpenCode 2.4.2 → 同機 Go Bridge（**本輪新增本機認證**）→ 原生 WebView 認證 → 既有 OpenPocket 工作台 → Session / Stop / Restart。停於 **ANDROID_STANDALONE_PREVIEW_REVIEW_PENDING**。
 
-## State (2026-12-01 11:08 Asia/Taipei)
-- **HEAD (worktree)**：`3a1b2c92b8bd95d61f5726e4cf2ae7550faccccb`（R07）+ 未提交 R08 工作樹 → 本輪結束前 commit 到 `builder/deepseek-r08`。
-- **Worktree**：`/Users/huang/Desktop/OpenPocket-DeepSeek`（branch `builder/deepseek-r08`，從原 `main` @ `3a1b2c9` 分出）。
-- **Original workspace**：`/Users/huang/Desktop/OpenPocket`（`main` @ `3a1b2c9`，未修改，仍有原 Builder 的 unstaged R08 變更；**唯讀**，不再寫入）。
-- **Handoff snapshot**：`~/Desktop/OpenPocket-Handoff/R08-DSH-01/`（BASELINE.txt、unstaged.patch、untracked/、bundle、fsck）。
-- **Last verified checkpoint**：全部 emulator 可驗 checkpoint PASS（見 `R08_CHECKPOINTS.json` 23 筆：19 PASS / 1 NOTE / 1 NOT_RUN / 1 NOT_VERIFIED / 1 BLOCKED）。
-- **APK**：`experiments/android-runtime-host/app/build/outputs/apk/debug/app-debug.apk` SHA256 `82dcd5471496c4d130febe75de920248870a119e264cd0b422ed9b4c14ecb5bf`，193,193,449 B。
+## State (2026-12-01 13:10 Asia/Taipei)
+- **HEAD**：`9b839b8`（R09 Android standalone preview host）← `6df3177`（R09 local auth）← `b5c65eb`（R08）
+- **Branch**：`builder/deepseek-r08`（沿用 R08 分支，未開新分支）
+- **Worktree**：`/Users/huang/Desktop/OpenPocket/OpenPocket-DeepSeek`
+- **主 worktree**：`/Users/huang/Desktop/OpenPocket`（`main` @ `3a1b2c9`，未修改）
+- **Last verified checkpoint**：28 筆，見 `R09_CHECKPOINTS.json`（22 PASS / 3 NOT_RUN / 1 BLOCKED / 1 NOT_MEASURED / 1 NOTE 級）
+- **APK**：`mobile/android/app/build/outputs/apk/debug/app-debug.apk` SHA256 `1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5`，193,200,071 B
+- **Bridge ELF**：`.toolchain/r09-bridge/libopenpocket_bridge.so` SHA256 `78e4c4d12d57c6e06afdb92909213e824196e60563ba102699e916739fd0400a`，6,422,663 B
 
-## Active task
-交付包（§23）：commit → source.zip / bundle / review-delivery.zip / RELEASE.txt / TREE.txt / SHA256SUMS → 最終回報。
+## 本輪完成的四件事
+1. **Go Bridge 本機認證**（`policy_local.go`、`policy_local_test.go`、`main.go`）：`POCKET_LOCAL_AUTH=required` + `POCKET_LOCAL_PASSWORD`（≥24）→ `/pocket*` 全部要求 HTTP Basic，realm `OpenPocket local`；靜態外殼保持公開。未設定時桌面與 private-HTTPS 行為位元不變。
+2. **ARM64 Bridge 重建**：舊 `60267f85…` 不含認證，**不可**再包進 APK。新 `78e4c4d1…`。
+3. **正式產品整合**（`mobile/android`）：Probe 能力收斂為 `app.openpocket.client.runtime.OpenPocketRuntime`；`MainActivity` 改為模式選擇 + 啟動序列 + 工作台 WebView + 原生 HTTP 認證。
+4. **生命週期修正**：旋轉不再拆掉 Runtime（`configChanges` + `onDestroy` 的 `isFinishing()` 守衛）。
+
+## 驗證方式（可重跑）
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export ADB=/Users/huang/Desktop/OpenPocket/.toolchain/android-sdk/platform-tools/adb
+export PATH=/Users/huang/Desktop/OpenPocket/.toolchain/go/bin:$PATH
+export GOCACHE=/Users/huang/Desktop/OpenPocket/.toolchain/go/gocache
+cd ~/Desktop/OpenPocket-DeepSeek
+go test -count=1 ./... && go test -race -count=1 ./... && go vet ./... && node --check web/app.js
+cd mobile/android && ./gradlew :app:assembleDebug :app:lintDebug :app:connectedDebugAndroidTest
+```
 
 ## Blockers / pending approval（需人工，不自動處理）
-- Journal **turn-level** 持久化：需模型推論，本輪禁止 → `NOT_RUN`。
-- UI→Bridge **本機認證**：僅 loopback+Origin。最小 middleware 方案待 Reviewer 裁決 → `NOT_VERIFIED`。
-- 正式 Standalone Preview 產品整合：待 Reviewer / Owner。
-- 真機：`DEVICE_BLOCKED`。
-- iOS C1 Direct Provider ADR：未批准，不啟動。
-
-## Changed files (this DSH round, relative to original Builder's R08 working tree)
-- `experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeRuntime.java`：`http(...)` 新增 `readTimeoutMs` overload（原 4 參簽名委派 12000）。
-- `experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeRuntimeE2ETest.java`：AUTH_MATRIX 斷言收緊（必須 401 + UnauthorizedError，45 s read）；JOURNAL_FILE 改為解析 JSON 並斷言 schemaVersion=2。
-- `experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeAuthReproTest.java`：**新增**診斷用定向測試（keep-alive vs close、逐請求計時）。保留作為 cold-start 邊界證據；非產品測試。
-- `docs/evidence/R08_DIAGNOSIS.md`：狀態行更新；§6 拆為原 Builder / DSH 兩表；新增 §7 接手對帳、AUTH timeout 根因、Journal 強化、infra 事件。
-- `R08_CHECKPOINTS.json`：**新增**。
-- `TODO.md`：新增 R08 區段（7 [x] / 2 [ ]）。
-- `RESUME.md`：**新增**（本檔）。
-- 未改：任何 `*.go`、`web/`、`RUNTIME_LOCK.json`、`SBOM.json`、共用 API、Journal schema、Permission state machine。
+- **Journal turn-level 持久化**：需真實模型推論，本輪未授權 → `NOT_RUN`。
+- **真機**：`DEVICE_BLOCKED`（無授權實體裝置）。
+- **16 KB page 執行**：靜態 LOAD alignment 已達標，但無 16 KB page 裝置可實跑 → `NOT_RUN`。
+- **第三方二進位發布者信任**（Androc / PRoot / OpenCode 再散布授權）→ 正式分發阻斷項，需 Owner 裁決。
+- **iOS C1 Direct Provider**：ADR 未批准，未啟動。
+- **Connected 模式的遠端密碼對話框**：`showRemoteAuthPrompt` 已實作但本輪未做動態回歸（emulator 無可用私人 HTTPS 端點）→ 僅 Go 單元測試覆蓋。
 
 ## Next exact action
-1. `cd ~/Desktop/OpenPocket-DeepSeek && git add -A experiments docs R08_CHECKPOINTS.json TODO.md RESUME.md && git commit -m "R08: runtime closure verified on emulator (auth 401 explicit, journal v2 asserted, DSH handoff reconciliation)"`
-2. 產出 `dist/r08/`：`openpocket-r08-dsh-source.zip`（`git archive`）、`openpocket-r08-dsh.bundle`（`git bundle --all`）、`openpocket-r08-dsh-review-delivery.zip`、`RELEASE.txt`、`TREE.txt`、`SHA256SUMS`；APK 獨立複製為 `openpocket-r08-dsh-runtime-probe-arm64-debug.apk`。
-3. 驗 ZIP CRC / `git bundle verify` / `git fsck` / 無憑證。
-4. 回報：三張 Mermaid + TREE + 八關卡完成率 + 待拍板項。
-
-## Required evidence for the next checkpoint
-- `R08_CHECKPOINTS.json`、`docs/evidence/R08_DIAGNOSIS.md` §6–§7、`.toolchain/r08-dsh/dsh-e2e-final-checkpoints.txt`、`dsh-connected-e2e-final.log`、JUnit XML。
-
-## Environment notes
-- `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`（`/usr/libexec/java_home` 找不到 Java）。
-- `ANDROID_AVD_HOME=$HOME/Desktop/OpenPocket/.toolchain/android-sdk/avd`；emulator：`-avd b1_avd -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect`（managed background job）。
-- adb 不在 PATH：`$HOME/Desktop/OpenPocket/.toolchain/android-sdk/platform-tools/adb`。
-- `adb logcat -d` 無 `-t` 會卡住；用 `-d -t N` 或 `-d -s TAG`。
-- cold boot 後 load avg 可達 40+；等 `<4` 再跑 gradle，否則 `Failed to install-write all apks`。
-- Go：`$HOME/Desktop/OpenPocket/.toolchain/go/bin/go`（1.23.2）；`GOCACHE=.toolchain/go/gocache`。
-- Bridge cross-build SHA 與 lock 不同僅因 vcs 戳記（§7.4）；不改 lock。
+1. Reviewer 以 `R09_CHECKPOINTS.json` 對帳 22 個 PASS 的證據檔。
+2. 若要推進 Gate A：取得 Owner 對「一次簡短推論」的授權，跑單一 turn 使 Journal 有非空內容。
+3. 真機到位後補 `DEVICE_VERIFIED`。

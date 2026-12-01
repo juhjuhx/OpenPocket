@@ -68,5 +68,27 @@
     "bytes": 6357144,
     "build": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64",
     "status": "PACKAGED_NOT_EXECUTED"
+  },
+  "r09_go_bridge": {
+    "path": "dist/r09/openpocket-r09-standalone-preview-arm64-debug.apk!/lib/arm64-v8a/libopenpocket_bridge.so",
+    "source": ".toolchain/r09-bridge/libopenpocket_bridge.so",
+    "sha256": "78e4c4d12d57c6e06afdb92909213e824196e60563ba102699e916739fd0400a",
+    "bytes": 6422663,
+    "build": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags='-s -w -buildid='",
+    "go_version": "go1.23.2 darwin/arm64",
+    "source_head": "6df3177",
+    "elf": "ELF 64-bit LSB executable, ARM aarch64, statically linked, stripped",
+    "load_align": "0x10000",
+    "status": "PACKAGED_EXECUTED_AND_AUTHENTICATED",
+    "supersedes": "r07_go_bridge (no local auth)",
+    "note": "The R07/R08 bridge ELF must not be shipped in an APK that claims local auth."
+  },
+  "r09_standalone_preview_apk": {
+    "path": "dist/r09/openpocket-r09-standalone-preview-arm64-debug.apk",
+    "sha256": "1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5",
+    "bytes": 193200071,
+    "signer_cert_sha256": "7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92",
+    "status": "BUILT_INSTALLED_AND_RUNTIME_VERIFIED_ON_EMULATOR",
+    "device_verified": "DEVICE_BLOCKED"
   }
 }

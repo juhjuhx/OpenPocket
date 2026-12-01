@@ -1,9 +1,33 @@
 # OpenPocket R2 — task-first lightweight AI shell
 
-Prototype / connected runtime development candidate. Go 1.22+ standard library, native HTML/CSS/JS, no Node runtime. Built desktop executables are console-hosted browser UI, not installers. Android/iOS client source is included but not compiled. OpenCode itself is NOT bundled. No real model requests verified.
+Prototype / connected runtime development candidate. Go 1.22+ standard library, native HTML/CSS/JS, no Node runtime. Built desktop executables are console-hosted browser UI, not installers. OpenCode itself is NOT bundled on desktop; the Android standalone preview pins and ships the official OpenCode 2.4.2 linux-arm64-musl build (see `RUNTIME_LOCK.json`). Android standalone preview: built, installed and runtime-verified on an arm64 emulator; real device `DEVICE_BLOCKED`. iOS client source is included but not compiled. No real model requests verified.
 
 ## Quick start
 Linux/macOS: extract, `chmod +x openpocket-*` if necessary, run appropriate executable. Windows: run `openpocket-windows-amd64.exe` from PowerShell. Open `http://127.0.0.1:8787`. Default is honest preview mode, no fake AI response. Source: `go run .`; build: `go build -trimpath -ldflags='-s -w' -o openpocket .`; all desktop targets: `./scripts/build.sh`. Use `POCKET_PORT` for local port. No global install needed.
+
+## Android standalone preview (R09)
+
+`mobile/android` hosts the runtime on the device: it prepares a pinned Alpine musl
+rootfs, launches the official OpenCode 2.4.2 binary under PRoot on
+`127.0.0.1:4096`, starts the on-device Go bridge on `127.0.0.1:8787`, and loads the
+existing workbench in a WebView.
+
+The bridge requires a local credential in this mode: the app generates it on
+device, keeps it app-private, and hands it to the WebView only through the
+platform HTTP auth callback for the `OpenPocket local` realm. The static shell
+stays public so the page can load before being challenged. Desktop and private
+HTTPS behaviour is unchanged when `POCKET_LOCAL_AUTH` is unset.
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+cd mobile/android && ./gradlew :app:assembleDebug :app:connectedDebugAndroidTest
+```
+
+Status: `ANDROID_STANDALONE_PREVIEW_REVIEW_PENDING`. Verified: build, install,
+runtime start, authenticated health, bridge local auth, workbench render, session
+create and restart persistence, stop releasing processes and ports. Not verified:
+turn-level journal (needs inference authorisation), real device, 16 KB page
+execution. Third-party publisher trust for the bundled binaries is still open.
 
 ## Actual OpenCode (experimental)
 Install an authorized original OpenCode 2 runtime yourself. Read its exact docs/version. Start its server on loopback in a dedicated test workspace, with a restricted agent and cost-safe configuration. Set `POCKET_RUNTIME_URL=http://127.0.0.1:4096`, `POCKET_RUNTIME_AGENT=<your actual restricted agent id>`, `POCKET_ENABLE_LIVE=yes`; optionally provide `POCKET_RUNTIME_AUTH` securely in host environment (full header value). Start bridge. Use synthetic text only initially. The price filter is not a billing guarantee; do not use if model policy disallows the task. Session registry is in memory; no durable live resume, no automatic replay. No arbitrary file uploads, no tool-approval UI yet. Agent must enforce permissions independently. See architecture.
