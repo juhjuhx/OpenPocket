@@ -173,6 +173,41 @@ public class StandalonePreviewE2ETest {
             assertTrue(create, create.startsWith("HTTP 200") && create.contains("ses_"));
             String sid = extract(create, "ses_");
 
+            // ---- R10: a real, registered, non-inference POST --------------
+            // Register a task in the durable journal WITHOUT submitting a
+            // prompt: an unsupported intent is refused before admission.
+            // This exercises the same authenticated bridge channel (same
+            // endpoint, same credential) used by the WebView's fetch().
+            String noInfID = "r10noinf" + System.currentTimeMillis();
+            String noInfBody = "{\"text\":\"R10 本機資料操作驗收\",\"clientRequestID\":\"" + noInfID + "\","
+                + "\"intent\":\"__r10_no_inference__\",\"turn\":1}";
+            String noInf = OpenPocketRuntime.http("POST", BASE + "/pocket/send", localAuth, noInfBody);
+            log("WORKBENCH_POST_NOINFER", head(noInf));
+            assertFalse("must not be challenged: " + noInf, noInf.contains("HTTP 401"));
+            assertFalse("no inference may be triggered: " + noInf, noInf.contains("\"state\":\"admitted\""));
+
+            // The journal state change must be observable through the
+            // authenticated read API with the real schema.
+            String tasksAfter = OpenPocketRuntime.http("GET", BASE + "/pocket/tasks", localAuth, null);
+            log("TASKS_AFTER_POST", head(tasksAfter));
+            assertTrue(tasksAfter, tasksAfter.startsWith("HTTP 200"));
+            assertTrue("journal must contain the new request", tasksAfter.contains(noInfID));
+            assertTrue("journal must report the refused state", tasksAfter.contains("failed"));
+
+            // A valid 2xx POST on the same registered endpoint: replay the
+            // exact payload with the same clientRequestID. The server answers
+            // from the durable journal (idempotency contract) with 200 and
+            // the real request schema. No prompt is submitted twice, no model
+            // is called.
+            String replay = OpenPocketRuntime.http("POST", BASE + "/pocket/send", localAuth, noInfBody);
+            log("WORKBENCH_POST_REAL", head(replay));
+            assertTrue("registered POST must return 200: " + replay, replay.startsWith("HTTP 200"));
+            assertTrue("replay must be served from the journal", replay.contains("\"reused\":true"));
+            assertTrue("response must carry the task schema", replay.contains("requestID"));
+            assertTrue("response must carry the journal state", replay.contains("state"));
+            assertTrue("persisted state must be failed", replay.contains("\"state\":\"failed\""));
+            assertFalse("no inference may be triggered", replay.contains("admitted"));
+
             // ---- restart keeps the session ------------------------------
             OpenPocketRuntime.stopBridge();
             OpenPocketRuntime.stop();
