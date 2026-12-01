@@ -31,3 +31,6 @@ R05/R06/R07：Androc v0.7.5（固定 commit `bd019298…`）為 Android Standalo
 
 ## R10 状態（2026-12-01）
 Android Internal Alpha：產品路徑在 emulator 上完成實際驗收（22 E2E checkpoint + 安全 smoke + UI/生命週期/效能）；狀態 `ANDROID_STANDALONE_PREVIEW_VERIFIED_ON_EMULATOR / INTERNAL_ALPHA_REVIEW_PENDING`。本輪唯一原始碼改動是 androidTest（真實 journal-backed POST，無推論，commit `dbf15e4`），產品 APK 沿用 R09 `1ceec623…59e5`。`PROVIDER_BLOCKED`（無推論授權）、`DEVICE_BLOCKED`（無授權真機）、`CONNECTED_INFRA_BLOCKED`、`16KB_RUNTIME_NOT_RUN`；第三方 publisher 信任與再散布授權需 Owner 裁決 → `RELEASE_READY: NO`。詳見 `docs/evidence/R10_INTERNAL_ALPHA_REPORT.md`、`R10_CHECKPOINTS.json`、`RESUME.md`。
+
+## R11 状態（2026-12-01）
+Product Activation：凍結 R09/R10 基線（`605dd77d` / 產品 APK `1ceec623…59e5` 未重編），修正 R10 驗收語義（`503→failed→200 reused` 是失敗路徑 + 冪等，非成功模型 Turn；E2E 用 Java `HttpURLConnection` 非 WebView JS），建立 `R11_ACTIVATION_STATE.json`（真機/推論/付費/發布/iOS 全 BLOCKED）、`PROVIDER_ACTIVATION.md`（以釘選 2.4.2 catalog 為準）、`PRODUCT_CAPABILITY_MATRIX.md`（五分頁實際能力，placeholder 如實標）、`RELEASE_BLOCKERS.md`（`RELEASE_READY: NO`）與 C1 三文件（ADR / MVP acceptance / next builder，`OWNER_APPROVAL_PENDING`）。無產品碼修改、無推論、無真機、無 iOS build。停止於 `PRODUCT_ACTIVATION_READY / EXTERNAL_GATES_BLOCKED`。詳見 `R11_CHECKPOINTS.json`、`RESUME.md`。

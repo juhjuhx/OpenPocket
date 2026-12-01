@@ -80,6 +80,18 @@
 - [ ] P1-C Connected 動態回歸：`CONNECTED_INFRA_BLOCKED` — 無授權 HTTPS test bridge；僅 validate URL 格式（http:// 與 userinfo 被拒，無外部端點連線）。
 - [ ] 真機 `DEVICE_BLOCKED`（adb 只有 emulator-5554）；16 KB page runtime `NOT_RUN`；第三方 publisher 信任與再散布授權仍待 Owner 裁決 → `RELEASE_READY: NO`。
 
+## R11｜Product Activation：授權矩陣、Provider 契約、能力盤點、C1 ADR、發布阻斷
+- [x] P0-A 基線對帳：HEAD `605dd77d4b5d7cd194a5f72950a2403e75c01416`（parent `dbf15e4`、產品基線 `8812c46` 為祖先）；worktree 實際路徑 `/Users/huang/Desktop/OpenPocket/OpenPocket-DeepSeek`（git worktree list 為準，未移動/重建）；status 乾淨、fsck exit 0；APK `1ceec623…59e5` 及 R10 source/bundle/review ZIP 三個 SHA 逐字對帳一致（`shasum -c` OK，Builder 重新計算，不冒充 Reviewer）。證據：`R11_CHECKPOINTS.json`。
+- [x] P0-B 驗收語義：R10 `503 → failed → 200 reused` 如實標為失敗路徑 + 冪等證據，**不是**成功模型 Turn；E2E 使用 `OpenPocketRuntime.http()`（Java `HttpURLConnection`）而非 WebView JS/`evaluateJavascript`，據實標註；不為報告修改產品碼。
+- [x] P0-C 授權與設備矩陣：`R11_ACTIVATION_STATE.json` 建立，提供 physical_device / live_provider / permitted_provider/model / max_model_requests / authorized_cost_limit / connected_endpoint / third_party_trust / redistribution / ios_c1_approval 全欄；預設 BLOCKED（真機、推論、付費 fallback、正式發布、iOS C1）。`adb devices -l` 只有 emulator-5554 → DEVICE_BLOCKED。
+- [x] P0-D Provider Readiness：`PROVIDER_ACTIVATION.md` 以釘選 2.4.2 本機 catalog（`router.go`/`runtime.go`/`r2-a2-model-list-sanitized.json`）為準，線上文件僅作線索； Bridge 只接受 `opencode`/`opencode-go` + cost fully-known-zero；盤點手機 credential（目前只有 runtime/bridge secret，無 provider BYOK）、deny policy 缺口、合法單次純文字測試前置與停止條件。本輪無推論。
+- [x] P1-A 能力盤點：`PRODUCT_CAPABILITY_MATRIX.md` 覆蓋五分頁（工作/任務紀錄/檔案/工具/設定）、聊天/Session/翻譯/摘要/撰寫/多行/TXT-MD/檔案選擇/分享/PDF-Office/Provider/BYOK/Agnes/Connected；空白頁提示不算完成，如實標 PLACEHOLDER / NOT_IMPLEMENTED / BLOCKED。
+- [x] P1-B C1 收束：`C1_DIRECT_PROVIDER_ADR.md`（正式 ADR 格式，OWNER_APPROVAL_PENDING）、`C1_MVP_ACCEPTANCE.md`、`C1_NEXT_BUILDER.md` 完成；無 iOS 開發、無 build/signing。
+- [x] P1-C 發布阻斷：`RELEASE_BLOCKERS.md` 六類（artifact integrity / publisher identity / license / corresponding source / runtime compatibility / signing & distribution），`RELEASE_READY: NO`；不發布、不上架、不分發。
+- [ ] P0-E 首個真實 Turn `NOT_RUN`：`live_provider_authorization BLOCKED`，無 permitted provider/model/cost cap，未使用 DSH 工程 API Key，未發任何模型請求。
+- [ ] P0-F 實機 `DEVICE_BLOCKED`（無授權實體設備）；Connected 動態 `CONNECTED_INFRA_BLOCKED`；16 KB runtime `NOT_RUN`；Journal turn-level / 真實 Permission Gate 仍 BLOCKED。
+- [ ] iOS C1 實作 `OWNER_APPROVAL_PENDING`；待 Owner 明確授權與 cost cap 才另立 Gate C。
+
 ## R06｜Runtime 啟動定位與 Host Probe
 - [x] P0 Runtime lock 補齊：rootfs `runtime-rootfs-1` SHA256 `b8fd57b6…ad2b2`、48,836,824 bytes、7,409 entries；tar.gz 與解包 ELF SHA256 分欄；zstd 1.5.7 重打包摘要 `30756a53…6d66a`。證據：`RUNTIME_LOCK.json`、`SBOM.json`、`docs/evidence/r6-runtime-*`。
 - [x] P0 啟動定位：讀取 `MobileFrontendActivity`/`ConnectScreen`/`LocalServerService` 實際流程；20+ checkpoint 記錄。觀察到 `libproot.so` + `libopencode2_bin.so` 在 App UID 啟動，修正 R05 解讀；明確點擊、authenticated health、有序 stop/restart 未捕獲 → 部分定位，非完整通過。證據：`docs/evidence/R06_RUNTIME_DIAGNOSIS.md`、`R06_CHECKPOINTS.json`。

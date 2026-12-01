@@ -1,0 +1,109 @@
+{
+  "schema": "openpocket-r11-activation-state-v1",
+  "task_id": "OPENPOCKET-R11-PRODUCT-ACTIVATION",
+  "builder": "DeepSeek Harness (single active builder)",
+  "pmo_reviewer": "ChatGPT (independent reviewer; NOT re-run by builder)",
+  "generated_at": "2026-12-01",
+  "timezone": "Asia/Taipei",
+  "head": "605dd77d4b5d7cd194a5f72950a2403e75c01416",
+  "parent": "dbf15e4",
+  "product_code_baseline": "8812c46",
+  "evidence_policy": "only Owner explicit messages or existing approval documents count as authorization; a general development prompt is NOT device/install/paid/release authorization",
+
+  "physical_device_authorization": {
+    "status": "BLOCKED",
+    "value": false,
+    "basis": "No Owner message in this session names an approved physical test device or grants install permission.",
+    "evidence": "adb devices -l returns only emulator-5554 (sdk_gphone64_arm64 / emu64a) at 2026-12-01; R10_CHECKPOINTS.json DEVICE_VERIFIED=BLOCKED"
+  },
+  "physical_device_available": {
+    "status": "BLOCKED",
+    "value": false,
+    "basis": "No authorized physical device attached; emulator only.",
+    "evidence": "adb devices -l: emulator-5554 device product:sdk_gphone64_arm64 model:sdk_gphone64_arm64 device:emu64a"
+  },
+  "live_provider_authorization": {
+    "status": "BLOCKED",
+    "value": false,
+    "basis": "No Owner message grants a live model inference or a one-time test turn. R10 TODO marks LIVE provider NOT_RUN / PROVIDER_BLOCKED.",
+    "evidence": "TODO.md R10 P1-A; R10_CHECKPOINTS.json LIVE_PROVIDER_TURN=NOT_RUN"
+  },
+  "permitted_provider": {
+    "status": "UNSET",
+    "value": null,
+    "basis": "No provider has been authorized for a live turn. Historical cost=0 evidence (opencode/hy4-flash-free, opencode/seaglass-alpha-free) was synthetic/CLI-bound testing under GATE-A1/A2, not an OpenPocket product live-turn authorization.",
+    "evidence": "docs/evidence/GATE-A1.md, docs/evidence/GATE-A2.md (historical, version-pinned; not a current grant)"
+  },
+  "permitted_model": {
+    "status": "UNSET",
+    "value": null,
+    "basis": "No model authorized for a live product turn.",
+    "evidence": "no Owner grant"
+  },
+  "max_model_requests": {
+    "status": "UNSET",
+    "value": null,
+    "basis": "No request budget granted; default to zero live product calls until explicitly authorized.",
+    "evidence": "no Owner grant"
+  },
+  "authorized_cost_limit": {
+    "status": "UNSET",
+    "value": null,
+    "basis": "No cost ceiling granted. Paid fallback is forbidden. Cost=0 metadata is not a billing guarantee.",
+    "evidence": "AGENTS.md §2 (no hidden paid fallback, unknown price stops)"
+  },
+  "connected_endpoint_authorization": {
+    "status": "BLOCKED",
+    "value": false,
+    "basis": "No authorized HTTPS test bridge / private endpoint supplied for Connected Remote dynamic regression.",
+    "evidence": "R10_CHECKPOINTS.json CONNECTED_E2E=NOT_RUN (CONNECTED_INFRA_BLOCKED)"
+  },
+  "third_party_trust_status": {
+    "status": "OWNER_DECISION_PENDING",
+    "value": "UNTRUSTED_PUBLISHER",
+    "basis": "Androc v0.7.5 / rootfs / PRoot binaries are byte-verified but publisher identity is not independently trusted; Owner has not issued a trust ruling.",
+    "evidence": "RUNTIME_LOCK.json (VERIFIED_BYTES_UNTRUSTED_PUBLISHER / BYTES_VERIFIED_PUBLISHER_UNTRUSTED), THIRD_PARTY_NOTICES.md"
+  },
+  "redistribution_status": {
+    "status": "OWNER_DECISION_PENDING",
+    "value": "NOT_AUTHORIZED",
+    "basis": "No formal distribution/redistribution authorization; GPL/LGPL corresponding-source obligations not discharged; no publish, sideload distribution, or store submission performed.",
+    "evidence": "RELEASE_READY=BLOCKED in R10_CHECKPOINTS.json; THIRD_PARTY_NOTICES.md obligations"
+  },
+  "ios_c1_approval": {
+    "status": "OWNER_APPROVAL_PENDING",
+    "value": false,
+    "basis": "C1_DIRECT_PROVIDER_ADR.md remains DRAFT / not ruled by Owner; no iOS product development authorized this round.",
+    "evidence": "C1_DIRECT_PROVIDER_ADR.md status DRAFT; TODO.md C1/C2 unchecked"
+  },
+
+  "conditional_gates": {
+    "P0_E_first_live_turn": {
+      "status": "NOT_RUN",
+      "reason": "live_provider_authorization is BLOCKED; no permitted provider/model, cost limit, or deny-policy verification grant"
+    },
+    "P0_F_physical_device": {
+      "status": "NOT_RUN",
+      "reason": "physical_device_authorization and physical_device_available are BLOCKED"
+    },
+    "P1_connected_dynamic": {
+      "status": "NOT_RUN",
+      "reason": "connected_endpoint_authorization is BLOCKED"
+    },
+    "16kb_runtime": {
+      "status": "NOT_RUN",
+      "reason": "no 16KB page-size device; emulator reports 4096; static ELF alignment is not runtime proof"
+    }
+  },
+
+  "prohibited_workarounds": [
+    "no repeated retries to defeat authorization gates",
+    "no account switching to obtain quota",
+    "no extra tool downloads to unblock a gate",
+    "no DSH engineering API key used as product credential",
+    "no hidden paid fallback",
+    "no emulator result relabeled as physical-device verification"
+  ],
+
+  "stop_state": "PRODUCT_ACTIVATION_READY / EXTERNAL_GATES_BLOCKED"
+}

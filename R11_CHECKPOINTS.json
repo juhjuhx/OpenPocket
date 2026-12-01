@@ -1,0 +1,64 @@
+{
+  "schema": "openpocket-checkpoints-v1",
+  "task_id": "OPENPOCKET-R11-PRODUCT-ACTIVATION",
+  "head": "605dd77d4b5d7cd194a5f72950a2403e75c01416",
+  "parent": "dbf15e4",
+  "product_code_baseline": "8812c46",
+  "builder": "DSH (single active builder; not independent reviewer)",
+  "date": "2026-12-01",
+  "status_summary": {
+    "PASS": 14,
+    "NOT_RUN": 2,
+    "BLOCKED": 8,
+    "note": "Counts are derived from the checkpoints array below. No OWNER_APPROVAL_PENDING entry is used as a checkpoint status; iOS C1 implementation is recorded as BLOCKED with the approval state in R11_ACTIVATION_STATE.json."
+  },
+  "frozen_artifacts": {
+    "apk": {
+      "sha256": "1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5",
+      "bytes": 193200071,
+      "recomputed": true
+    },
+    "r10_source_zip": {
+      "sha256": "3c3e3b9e166694b5b2d929e433cbf7421389b356ba79e0a1485d3d2fc36a0925",
+      "recomputed": true
+    },
+    "r10_bundle": {
+      "sha256": "c0e01681647f2cb6fe6fcc7a7e83c6e8d976e0f9b2b6c91e92feac41b4d5dd95",
+      "recomputed": true
+    },
+    "r10_review_zip": {
+      "sha256": "58201368922f4dbc23156160e7467276d0df4bd171d9206d890e68d2feb9ed81",
+      "recomputed": true
+    },
+    "note": "These SHA256 values match the work order verbatim; they are Builder recomputations, NOT a new ChatGPT independent verification."
+  },
+  "checkpoints": [
+    {"id": "P0A_HEAD", "status": "PASS", "detail": "HEAD 605dd77 matches expected; parent dbf15e4; product baseline 8812c46 is ancestor (yes); single active builder"},
+    {"id": "P0A_WORKTREE", "status": "PASS", "detail": "actual worktree /Users/huang/Desktop/OpenPocket/OpenPocket-DeepSeek per git worktree list; not moved/deleted/recreated"},
+    {"id": "P0A_GIT_CLEAN_FSCK", "status": "PASS", "detail": "git status --short clean before R11; git fsck --full exit 0"},
+    {"id": "P0A_ARTIFACTS", "status": "PASS", "detail": "APK and all three R10 artifacts SHA256 recomputed and match work order byte-for-byte; SHA256SUMS -c OK"},
+    {"id": "P0B_SEMANTICS", "status": "PASS", "detail": "R10 503->failed->200 reused correctly labeled failed path + idempotency, NOT a successful model turn"},
+    {"id": "P0B_TEST_BOUNDARY", "status": "PASS", "detail": "StandalonePreviewE2ETest uses OpenPocketRuntime.http() (Java HttpURLConnection), NOT WebView JS/evaluateJavascript; recorded honestly"},
+    {"id": "P0C_ACTIVATION_MATRIX", "status": "PASS", "detail": "R11_ACTIVATION_STATE.json created with all required fields; defaults BLOCKED for device/provider/release/ios"},
+    {"id": "P0D_PROVIDER_READINESS", "status": "PASS", "detail": "PROVIDER_ACTIVATION.md created from pinned 2.4.2 local evidence (router.go/runtime.go/catalog) + online docs as clues only"},
+    {"id": "P0D_CONFIG_SOURCE", "status": "PASS", "detail": "no opencode.json in repo; provider config is OpenCode server-side; bridge reads GET /api/model and enforces zero-known-price eligibility"},
+    {"id": "P1A_CAPABILITY_MATRIX", "status": "PASS", "detail": "PRODUCT_CAPABILITY_MATRIX.md classifies five tabs; placeholders honest (Agnes/BYOK/PDF/Office/tools not implemented)"},
+    {"id": "P1B_C1_ADR", "status": "PASS", "detail": "C1_DIRECT_PROVIDER_ADR / C1_MVP_ACCEPTANCE / C1_NEXT_BUILDER written; status OWNER_APPROVAL_PENDING; no iOS build"},
+    {"id": "P1C_RELEASE_BLOCKERS", "status": "PASS", "detail": "RELEASE_BLOCKERS.md: 6 categories; RELEASE_READY remains NO"},
+
+    {"id": "P0E_LIVE_TURN", "status": "NOT_RUN", "detail": "live_provider_authorization BLOCKED; no permitted provider/model/cost cap; no model call made"},
+    {"id": "P0F_PHYSICAL_DEVICE", "status": "BLOCKED", "detail": "adb devices -l shows only emulator-5554; no Owner-authorized physical device"},
+    {"id": "CONNECTED_DYNAMIC", "status": "BLOCKED", "detail": "no authorized HTTPS test bridge"},
+    {"id": "16KB_RUNTIME", "status": "NOT_RUN", "detail": "no 16KB page-size device; static LOAD alignment is not runtime proof"},
+
+    {"id": "JOURNAL_TURN_LEVEL", "status": "BLOCKED", "detail": "requires authorized live turn; R10 failed-path journal is not a successful turn"},
+    {"id": "REAL_PERMISSION_GATE", "status": "BLOCKED", "detail": "A3 still BLOCKED; no pending permission event observed"},
+    {"id": "RELEASE_READY", "status": "BLOCKED", "detail": "publisher trust / GPL-LGPL source obligations / signing & distribution authorization unresolved"},
+    {"id": "DEVICE_INSTALL", "status": "BLOCKED", "detail": "no authorized device; no install performed"},
+    {"id": "PROVIDER_PAID_FALLBACK", "status": "BLOCKED", "detail": "explicitly forbidden; no fallback configured"},
+    {"id": "IOS_C1_IMPLEMENTATION", "status": "BLOCKED", "detail": "OWNER_APPROVAL_PENDING; no iOS code written"},
+
+    {"id": "SKILLS_RECEIPT", "status": "PASS", "detail": "using-superpowers, verification-before-completion, api-and-interface-design, security-and-hardening, documentation-and-adrs, code-review-and-quality loaded; no TDD/systematic-debugging (no code defect this round)"},
+    {"id": "STOP_STATE", "status": "PASS", "detail": "PRODUCT_ACTIVATION_READY / EXTERNAL_GATES_BLOCKED"}
+  ]
+}
