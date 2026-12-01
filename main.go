@@ -86,6 +86,13 @@ func main() {
 		workspace = resolved
 		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Location: workspace, Repo: repo, Journal: filepath.Join(repo, ".gate-a1", "journal.json"), Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	}
+	localSecret, e := localAuthSecret()
+	if e != nil {
+		log.Fatal("local auth misconfigured: ", e)
+	}
+	if e := checkAuthModes(localSecret, os.Getenv("POCKET_PRIVATE_ORIGIN")); e != nil {
+		log.Fatal(e)
+	}
 	if origin := os.Getenv("POCKET_PRIVATE_ORIGIN"); origin != "" {
 		password := os.Getenv("POCKET_PRIVATE_PASSWORD")
 		cert, key := os.Getenv("POCKET_TLS_CERT"), os.Getenv("POCKET_TLS_KEY")
@@ -102,6 +109,6 @@ func main() {
 		log.Fatal((&http.Server{Addr: bind, Handler: protectRemote(newHandler(rt), origin, password), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServeTLS(cert, key))
 	}
 	addr := net.JoinHostPort("127.0.0.1", port)
-	log.Printf("OpenPocket: http://%s (live=%v)", addr, rt != nil)
-	log.Fatal((&http.Server{Addr: addr, Handler: newHandler(rt), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServe())
+	log.Printf("OpenPocket: http://%s (live=%v local-auth=%v)", addr, rt != nil, localSecret != "")
+	log.Fatal((&http.Server{Addr: addr, Handler: protectLocal(newHandler(rt), localSecret), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServe())
 }
