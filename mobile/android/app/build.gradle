@@ -2,7 +2,15 @@ plugins { id 'com.android.application' }
 android {
     namespace 'app.openpocket.client'
     compileSdk 35
-    defaultConfig { applicationId 'app.openpocket.client'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1' }
+    defaultConfig {
+        applicationId 'app.openpocket.client'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName 'r09-standalone-preview'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        ndk { abiFilters 'arm64-v8a' }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     signingConfigs {
         debug {
@@ -13,4 +21,24 @@ android {
         }
     }
     buildTypes { debug { signingConfig signingConfigs.debug } }
+    sourceSets {
+        main {
+            // Pinned Runtime assets (RUNTIME_LOCK.json). The Go bridge ELF here is
+            // rebuilt for R09 and carries the local-auth middleware.
+            jniLibs.srcDirs += ['../../../.toolchain/r09-assets/jniLibs']
+            assets.srcDirs += ['../../../.toolchain/r09-assets/assets']
+        }
+    }
+    packagingOptions {
+        // zstd-jni ships desktop natives; this APK is ARM64 Android only.
+        excludes += ['win/**', 'osx/**', 'darwin/**', 'linux/**', 'META-INF/**']
+    }
+}
+
+dependencies {
+    // Apache-2.0 / BSD-3-Clause; recorded in THIRD_PARTY_NOTICES.md.
+    implementation 'org.apache.commons:commons-compress:1.26.0'
+    implementation 'com.github.luben:zstd-jni:1.5.6-8'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
 }
