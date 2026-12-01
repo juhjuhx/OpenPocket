@@ -1,5 +1,5 @@
-OpenPocket R10 — tracked + R10 delivery files
-total files: 221
+OpenPocket R11 — tracked source + delivery documentation
+total files: 228
 
 (root files)
   .gitignore
@@ -9,12 +9,19 @@ total files: 221
   APK_SIZE_BREAKDOWN.json
   BRIDGE_ANDROID_REPORT.md
   C1_DIRECT_PROVIDER_ADR.md
+  C1_MVP_ACCEPTANCE.md
+  C1_NEXT_BUILDER.md
+  PRODUCT_CAPABILITY_MATRIX.md
   PROMPT.md
+  PROVIDER_ACTIVATION.md
   R07_CHECKPOINTS.json
   R08_CHECKPOINTS.json
   R09_CHECKPOINTS.json
   R10_CHECKPOINTS.json
+  R11_ACTIVATION_STATE.json
+  R11_CHECKPOINTS.json
   README.md
+  RELEASE_BLOCKERS.md
   RESUME.md
   RUNTIME_LOCK.json
   SBOM.json
