@@ -1,0 +1,90 @@
+import SwiftUI
+
+// Direct Provider MVP workbench UI — source candidate only; not compiled.
+struct C1WorkbenchView: View {
+    @ObservedObject var client: C1Client
+    @State private var showSetup = false
+    @State private var password = ""
+    @State private var newTitle = ""
+    @State private var newDir = ""
+    @State private var promptText = ""
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                switch client.state {
+                case .idle:
+                    setupView
+                case .connecting:
+                    VStack { ProgressView("連接本機 Runtime…") }
+                case .ready:
+                    workbenchView
+                case .error(let msg):
+                    VStack(spacing: 12) {
+                        Text(msg).foregroundStyle(.red)
+                        Button("重試") { showSetup = true }
+                    }
+                }
+            }
+            .navigationTitle("OpenPocket C1")
+            .sheet(isPresented: $showSetup) {
+                VStack(spacing: 20) {
+                    Text("本機 Runtime 憑證").font(.headline)
+                    SecureField("OpenCode Runtime 密碼", text: $password)
+                        .textFieldStyle(.roundedBorder)
+                    Button("連接") { client.connect(password: password) }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(password.isEmpty)
+                    Text("僅用於本機 OpenCode 2.4.2 Runtime，不傳至任何遠端服務。")
+                        .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Spacer()
+                }.padding(24)
+            }
+        }
+    }
+
+    private var setupView: some View {
+        VStack(spacing: 16) {
+            Text("OpenPocket C1 Direct Provider").font(.title2).bold()
+            Text("連接到本機執行的 OpenCode 2.4.2 Runtime")
+                .foregroundStyle(.secondary)
+            Button("輸入 Runtime 密碼並連接") { showSetup = true }
+                .buttonStyle(.borderedProminent)
+            Spacer()
+        }.padding(24)
+    }
+
+    private var workbenchView: some View {
+        List {
+            Section("工作階段") {
+                ForEach(client.sessions, id: \.id) { s in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(s.title).font(.headline)
+                            Text(s.id).font(.caption2).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                    }
+                }
+            }
+            Section("建立新工作階段") {
+                TextField("標題", text: $newTitle)
+                TextField("工作區目錄", text: $newDir)
+                Button("建立") {
+                    Task { try? await client.createSession(title: newTitle, directory: newDir) }
+                }.disabled(newTitle.isEmpty || newDir.isEmpty)
+            }
+            Section("傳送訊息") {
+                TextField("輸入訊息…", text: $promptText, axis: .vertical)
+                Button("傳送") {
+                    // requires a selected session; placeholder for MVP
+                }.disabled(promptText.isEmpty || client.sessions.isEmpty)
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("停止") { client.stop() }
+            }
+        }
+    }
+}

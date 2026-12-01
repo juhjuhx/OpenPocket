@@ -37,3 +37,16 @@ Product Activation：凍結 R09/R10 基線（`605dd77d` / 產品 APK `1ceec623�
 
 ## R12 状態（2026-12-01）
 Upstream Mobile Interop：官方 OpenCode Android @ pinned SHA `cc38316`（public / license metadata null / 根授權 404）與 iOS repo 404 已核對；source-level V2 契約比對見 `MOBILE_V2_CONTRACT_MATRIX.md`（僅底層 Session/Model API 部分重疊，不可同名即相容）；安全 ADR 見 `ADR-MOBILE-INTEROP.md`（A 直連否決、B 隔離測試可選、C 受限介面建議，皆需 Owner 審核）。官方 `dev-latest` APK commit `0455643d` ≠ pinned SHA、安裝超授權 → `APK_INSTALL_APPROVAL_PENDING`，未 live 互通、未送 prompt、未開 LAN。官方 iOS App 屬 Connected Remote、非 C1（`C1_UPSTREAM_IMPACT.md`）。無產品碼修改、無新 APK、無推論。停止於 `UPSTREAM_CONTRACT_REVIEW_READY / INTEROP_BLOCKED_WITH_EVIDENCE / R12_REVIEW_PENDING`；`DEVICE_BLOCKED`/`PROVIDER_BLOCKED`/`REAL_PERMISSION_GATE_BLOCKED`/`IOS_C1_OWNER_APPROVAL_PENDING`/`RELEASE_READY_NO` 不變。詳見 `R12_CHECKPOINTS.json`、`R12_UPSTREAM_INTEROP_REPORT.md`。
+
+## R13 狀態（2026-12-01）
+Owner Approval（m01469）：(1) 批准下載並核驗官方 OpenCode Android dev-latest APK，僅安裝於既有隔離測試 Emulator；(2) 批准使用 OpenCode 2.4.2 隔離 Runtime 進行唯讀同機互通測試，不使用正式工作區或正式憑證；(3) 批准啟動 OpenPocket iOS C1 Direct Provider MVP 原生客戶端開發，以 SwiftUI、URLSession、Keychain 為基線；(4) 不批准任何真實模型推論、付費請求、實體手機安裝、正式服務對外暴露或第三方原始碼重新散布；(5) 不批准 GitHub push、merge、Actions、正式發布或新增自動排程。
+- 已下載 `opencode-android-dev-latest.apk`（144,268,902 B，SHA `073b36b8…98a9` 與 release digest 一致，APK v2 簽章驗證通過）。
+- 已安裝於隔離 emulator-5554（Android 15 / SDK 35 / arm64-v8a），package `app.openpocket.client`。
+- 啟動「在本機執行」：OpenCode 2.4.2 runtime 程序 `libopencode2_bin.so` 上線，監聽 127.0.0.1:4096；port-forward 至 host:44096。
+- 唯讀互通驗證：`GET /api/model` 無憑證 → HTTP 401 `UnauthorizedError`；`GET /api/session` 無憑證 → HTTP 401；錯誤密碼 → HTTP 401。與 OpenPocket 的 Basic Auth 契約一致。未使用正式憑證，未送 prompt，未推論。
+- 已停止 runtime、移除 port-forward、清理 emulator /data/local/tmp 暫存檔。
+- iOS C1 Direct Provider MVP 原始碼（不編譯，無 Xcode）：`mobile/ios/C1DirectProviderApp.swift`、`mobile/ios/C1Client.swift`、`mobile/ios/C1WorkbenchView.swift`；SwiftUI + URLSession + Keychain，僅 127.0.0.1 回送，無推論、無付費、無實體裝置。
+- `RUNTIME_LOCK.json` 新增 `r13_official_android_apk` 記錄與 `r13` 互通證據。
+- 產品碼無變更（R09 `1ceec623…59e5` 未重編），無新 APK。`DEVICE_BLOCKED` / `PROVIDER_BLOCKED` / `RELEASE_READY_NO` 不變。
+- 停止於 `R13_INTEROP_VERIFIED_ON_ISOLATED_EMULATOR / OWNER_APPROVAL_PENDING_FOR_C1_BUILD`。詳見 `RUNTIME_LOCK.json`（`r13_official_android_apk` 段）、`mobile/README.md`（iOS C1 段）。
+

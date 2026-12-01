@@ -90,5 +90,46 @@
     "signer_cert_sha256": "7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92",
     "status": "BUILT_INSTALLED_AND_RUNTIME_VERIFIED_ON_EMULATOR",
     "device_verified": "DEVICE_BLOCKED"
+  },
+  "r13_official_android_apk": {
+    "id": "opencode-android-dev-latest",
+    "version": "dev-latest",
+    "commit": "0455643d9c2b5201a6827c7ca353cdce1cb6265d",
+    "url": "https://github.com/anomalyco/opencode-android/releases/download/dev-latest/opencode-android.apk",
+    "sha256": "073b36b80a652126389d866430f4e83382f0aacecaf00df2fb5f6e2ac46398a9",
+    "bytes": 144268902,
+    "download_path": ".toolchain/r13/opencode-android-dev-latest.apk",
+    "signer_scheme": "v2",
+    "signer_cert_dn": "C=US, O=Android, CN=Android Debug",
+    "signer_cert_sha256": "0b39d48b0473ccc8b1981fa9dc2ebe0822eb4ba74aa67c725e9dd801da6391f9",
+    "trust": "official anomalyco/opencode-android GitHub release digest + local hash + APK v2 signature; publisher identity NOT independently verified",
+    "status": "BYTES_VERIFIED_INSTALLED_ON_ISOLATED_EMULATOR_ONLY",
+    "package": "app.openpocket.client",
+    "emulator": "emulator-5554 (Android 15 / SDK 35 / arm64-v8a)",
+    "note": "Owner-approved isolated interop test only. Installed on emulator-5554, runtime started on 127.0.0.1:4096, auth matrix 401/401 verified. Not redistributed, not signed by OpenPocket, not used as product base.",
+    "interop_verified": {
+      "runtime_port": "127.0.0.1:4096",
+      "host_forward": "127.0.0.1:44096",
+      "no_auth": "HTTP 401 UnauthorizedError",
+      "wrong_password": "HTTP 401 UnauthorizedError",
+      "runtime_process": "libopencode2_bin.so (PID observed)",
+      "screenshot_evidence": [
+        ".toolchain/r13/official-app-launch.png",
+        ".toolchain/r13/official-app-settled.png",
+        ".toolchain/r13/official-app-runtime.png",
+        ".toolchain/r13/official-app-ready2.png"
+      ]
+    },
+    "runtime_under_test": {
+      "id": "opencode-linux-arm64-musl",
+      "version": "2.4.2",
+      "archive_sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8",
+      "unpacked_binary_sha256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48",
+      "rootfs": {
+        "archive": ".toolchain/r08-audit/rootfs.tar.zst",
+        "repack_sha256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
+        "note": "rootfs hardlink entries cannot extract on Android app-private fs (EACCES) — same as R08 known limitation; non-hardlink files extracted"
+      }
+    }
   }
 }
