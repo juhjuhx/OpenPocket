@@ -68,6 +68,18 @@
 - [ ] 真機 `DEVICE_BLOCKED`；16 KB page 實跑 `NOT_RUN`（靜態 LOAD alignment 已達標）；Connected 模式遠端密碼對話框未做動態回歸。
 - [ ] 第三方二進位發布者信任與再散布授權（Androc / PRoot / OpenCode）待 Owner 裁決 → 正式分發阻斷項。
 
+## R10｜Android Internal Alpha：產品路徑動態驗收與交付
+- [x] P0-A 基線對帳：HEAD `8812c46`（`builder/deepseek-r08`，R08 `b5c65eb` 為祖先）、worktree 2 個、`git fsck --full` exit 0；R09 四個 artifacts SHA 與工作單逐字一致。證據：`.toolchain/r10/` 命令回執。
+- [x] P0-C 安全 smoke：13 個 local-auth 測試全 PASS；公開外殼無 password/secret/token/credential/journal 內容；所有 `/pocket*` 註冊路由（status/debug/tasks/send/messages/resume/permissions/permission/reply/stop）受 Basic `OpenPocket local` 保護；未憑證 401、錯憑證 401、正確 200、外殼 200。證據：`go test -count=1 -run 'TestLocalAuth|TestBridgeSecret|TestAuthModes|TestDesktopMode|TestRemoteMode' -v .`、`.toolchain/r10-green-test.log`。
+- [x] P0-C 有效 WebView POST（無推論）：新增 `WORKBENCH_POST_NOINFER` → `HTTP 503`（intent `__r10_no_inference__` 在 admission 前被拒）、`TASKS_AFTER_POST` → journal 真實寫入 `requestID=r10noinf…`、`state=failed`、`WORKBENCH_POST_REAL` → 同 requestID idempotent replay `HTTP 200 {"reused":true,"state":"failed"}`。RED 根因：單純帶入 `session` 會撞 `session unavailable or busy`（session 鎖），不是程式缺陷；移除 session 欄位後 GREEN。無模型呼叫、無 404 冒充成功。證據：commit `dbf15e4`、`.toolchain/r10-red-test.log`、`r10-green-test.log`。
+- [x] P0-E E2E（真實 Runtime + 同機 Bridge，非 Mac 遠端）：22 checkpoint 全 PASS、`tests=1 failures=0 errors=0`，`BUILD SUCCESSFUL in 1m 45s`；含 `OPENCODE_VERSION 2.4.2`、`AUTH_MATRIX 200/401/401`、`BRIDGE_AUTH 401/401/200`、`SESSION_CREATE 200`、`PORTS_CLOSED`、`RUNTIME_RESTART`、`SESSION_AFTER_RESTART` 同 id、`FINAL_STOP`。證據：`.toolchain/r10-green-test.log`、JUnit XML。
+- [x] P1-B UI/UX：正式 APK（R09 SHA）Launcher 啟動 → 模式頁 → 工作台實際載入（暖白/苔綠、Material 1、`今天要完成什麼？`、快速開始卡片）；五個導覽 tab（工作/任務紀錄/檔案/工具/設定）逐一驗證；主題切換、設定頁明確標「Agnes 帳號 待驗證／本版未接入」；檔案頁明確標「PDF/Office 解析與 Runtime 附件傳輸留待後續整合」（無假按鈕）；TextView/EditText/WebView hierarchy 與輸入框 142px 高度捕獲。證據：`.toolchain/r10/r10-ui-live.png`。
+- [x] P1-D 生命週期：launch → start → runtime 就緒（30s）→ 橫屏旋轉（工作台仍在，procs=2）→ HOME 背景（procs=2）→ 前景恢復（工作台還原，procs=2）→ BACK 停止（5s 後僅 1 個，12s 後 0）；unguarded wait 無無限重啟。證據：`.toolchain/r10/r10-lifecycle.txt`。
+- [x] P2 資源量測：live app RSS 143,204 KB / PSS 45,313 KB / 24 threads；libopencode2_bin RSS 159,140 KB；libproot.so RSS 3,584 KB；idle CPU 0.0%；page size 4096（16 KB runtime NOT_RUN）；stop 後 owned process 0。證據：`.toolchain/r10/r10-perf.txt`。
+- [ ] P1-A LIVE provider Turn：`NOT_RUN` — 無 Owner 明確推論授權、未使用 DSH 工程 API Key、未換 Provider；`PROVIDER_BLOCKED`。
+- [ ] P1-C Connected 動態回歸：`CONNECTED_INFRA_BLOCKED` — 無授權 HTTPS test bridge；僅 validate URL 格式（http:// 與 userinfo 被拒，無外部端點連線）。
+- [ ] 真機 `DEVICE_BLOCKED`（adb 只有 emulator-5554）；16 KB page runtime `NOT_RUN`；第三方 publisher 信任與再散布授權仍待 Owner 裁決 → `RELEASE_READY: NO`。
+
 ## R06｜Runtime 啟動定位與 Host Probe
 - [x] P0 Runtime lock 補齊：rootfs `runtime-rootfs-1` SHA256 `b8fd57b6…ad2b2`、48,836,824 bytes、7,409 entries；tar.gz 與解包 ELF SHA256 分欄；zstd 1.5.7 重打包摘要 `30756a53…6d66a`。證據：`RUNTIME_LOCK.json`、`SBOM.json`、`docs/evidence/r6-runtime-*`。
 - [x] P0 啟動定位：讀取 `MobileFrontendActivity`/`ConnectScreen`/`LocalServerService` 實際流程；20+ checkpoint 記錄。觀察到 `libproot.so` + `libopencode2_bin.so` 在 App UID 啟動，修正 R05 解讀；明確點擊、authenticated health、有序 stop/restart 未捕獲 → 部分定位，非完整通過。證據：`docs/evidence/R06_RUNTIME_DIAGNOSIS.md`、`R06_CHECKPOINTS.json`。

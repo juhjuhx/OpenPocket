@@ -1,5 +1,5 @@
-OpenPocket R09 — tracked files at HEAD aa1d0c7
-total tracked files: 218
+OpenPocket R10 — tracked + R10 delivery files
+total files: 221
 
 (root files)
   .gitignore
@@ -13,6 +13,7 @@ total tracked files: 218
   R07_CHECKPOINTS.json
   R08_CHECKPOINTS.json
   R09_CHECKPOINTS.json
+  R10_CHECKPOINTS.json
   README.md
   RESUME.md
   RUNTIME_LOCK.json
@@ -20,6 +21,7 @@ total tracked files: 218
   SHA256SUMS
   THIRD_PARTY_NOTICES.md
   TODO.md
+  TREE.txt
   a2_1_test.go
   a2_contract_test.go
   a3_closure_test.go
@@ -49,9 +51,11 @@ total tracked files: 218
   router.go
   runtime.go
   server.go
-.github/
+
+(.github/)
   .github/workflows/verify.yml
-b0/
+
+(b0/)
   b0/ADR_ANDROID_RUNTIME.md
   b0/B0_EVIDENCE_CORRECTION.md
   b0/B0_REPORT.md
@@ -68,7 +72,8 @@ b0/
   b0/logs/gpg.txt
   b0/logs/release-assets.txt
   b0/logs/sha256sums.txt
-docs/
+
+(docs/)
   docs/ARCHITECTURE.md
   docs/CHANGELOG.md
   docs/DESIGN.md
@@ -93,6 +98,7 @@ docs/
   docs/evidence/R07_CHECKPOINTS.jsonl
   docs/evidence/R08_DIAGNOSIS.md
   docs/evidence/R09_STANDALONE_REPORT.md
+  docs/evidence/R10_INTERNAL_ALPHA_REPORT.md
   docs/evidence/VERIFY.txt
   docs/evidence/b1-emulator.txt
   docs/evidence/b1-invalid-url.xml
@@ -180,7 +186,8 @@ docs/
   docs/evidence/screenshots/r05-androc-launch.png
   docs/evidence/screenshots/r06-connect-ui.png
   docs/evidence/screenshots/r07-probe-ui.png
-experiments/
+
+(experiments/)
   experiments/android-runtime-host/app/build.gradle
   experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeAuthReproTest.java
   experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeRuntimeE2ETest.java
@@ -197,7 +204,8 @@ experiments/
   experiments/android-runtime-host/gradlew
   experiments/android-runtime-host/gradlew.bat
   experiments/android-runtime-host/settings.gradle
-mobile/
+
+(mobile/)
   mobile/README.md
   mobile/android/app/build.gradle
   mobile/android/app/src/androidTest/java/app/openpocket/client/StandalonePreviewE2ETest.java
@@ -215,17 +223,21 @@ mobile/
   mobile/ios/OpenPocketApp.swift
   mobile/ios/build.sh
   mobile/ios/project.yml
-scripts/
+
+(scripts/)
   scripts/build.sh
   scripts/verify.sh
-skills/
+
+(skills/)
   skills/brief/SKILL.md
   skills/document/SKILL.md
-tests/
+
+(tests/)
   tests/browser_a3.py
   tests/browser_smoke.py
   tests/journal_longcycle.py
-web/
+
+(web/)
   web/app.js
   web/index.html
   web/style.css

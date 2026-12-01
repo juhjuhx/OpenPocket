@@ -229,3 +229,15 @@ Lifecycle: rotation keeps workbench and libopencode2_bin=1; BACK -> 0 owned proc
 Perf: APK 193200071 B (native 146193529 / rootfs 45918410 / dex 1064054); App PSS 98611 KB RSS 234060 KB threads 54; OpenCode RSS 239828 KB; cold prepare 89613 ms, warm 2786 ms
 NOT RUN: Journal turn-level (needs inference), live provider, 16 KB page execution, connected-mode remote password regression
 BLOCKED: real device DEVICE_BLOCKED; third-party publisher trust pending Owner
+
+--- OPENPOCKET-R10-ANDROID-INTERNAL-ALPHA verify (2026-12-01) ---
+Baseline: HEAD 8812c46 at start, dbf15e4 after single androidTest commit; branch builder/deepseek-r08; worktree 2; git fsck --full exit=0; R08 b5c65eb is ancestor
+R09 artifacts SHA256 re-read and matched work order: APK 1ceec623...59e5 (193200071 B); source.zip a6365605...f00093; bundle a2576a32...11310f2; review.zip 8799073f...8ed01
+Go local-auth smoke: 13 tests PASS (fail-closed, realm, host/origin, all /pocket* routes, polling, desktop/remote unchanged, bridge secret no leak); public shell has no password/secret/token/credential
+E2E: ./gradlew :app:connectedDebugAndroidTest -> BUILD SUCCESSFUL in 1m 45s; JUnit tests=1 failures=0 errors=0 skipped=0; 22 checkpoints all PASS (real OpenCode 2.4.2 + same-device Go bridge)
+Effective POST (no inference): WORKBENCH_POST_NOINFER HTTP 503 (intent refused before admission) -> TASKS_AFTER_POST journal state=failed -> WORKBENCH_POST_REAL HTTP 200 {"reused":true,"state":"failed"}; 404 not used as business success
+UI: Launcher -> mode select -> real workbench; 5 tabs, theme toggle, honest unimplemented labels; WebView/EditText hierarchy captured; no product source change
+Lifecycle: rotate/background/foreground keep owned processes=2; BACK -> 1 at 5s, 0 at 12s
+Perf: App PSS 45313 KB RSS 143204 KB threads 24; libopencode2_bin RSS 159140 KB; libproot.so RSS 3584 KB; idle CPU 0.0%; page size 4096
+NOT RUN: live provider turn / Journal turn-level (no Owner inference authorization); Connected remote E2E (no authorized HTTPS bridge); 16KB runtime (no 16KB device)
+BLOCKED: physical device DEVICE_BLOCKED; third-party publisher trust / redistribution license -> RELEASE_READY: NO

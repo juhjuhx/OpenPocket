@@ -202,3 +202,11 @@ Probe 狀態 PROBE_BUILD_VERIFIED；未在 emulator/真機完成 Start/Health/St
 19 個 E2E checkpoint 全 PASS；本機認證（401 + 專屬 realm）、工作台 POST 認證、Session 重啟持久化、旋轉不拆 Runtime 均經實機驗證。
 未做：Journal turn-level（需推論）、真機、16 KB page 實跑、Connected 遠端密碼動態回歸。
 狀態 `ANDROID_STANDALONE_PREVIEW_REVIEW_PENDING` / `DEVICE_BLOCKED`。未 push、未 merge、未改 Journal schema、未改 Permission FSM。
+
+## R10 Android Internal Alpha（2026-12-01）
+
+| Changed paths | Scope |
+|---|---|
+| `mobile/android/app/src/androidTest/java/app/openpocket/client/StandalonePreviewE2ETest.java` | 新增三个 checkpoint：真實 journal-backed POST（503 → journal failed → 200 reused），無推論；RED 根因 session 鎖為測試情境，GREEN commit `dbf15e4`。 |
+| `R10_CHECKPOINTS.json`、`docs/evidence/R10_INTERNAL_ALPHA_REPORT.md`、`TODO.md`、`RESUME.md` | 42 checkpoint（35 PASS / 3 NOT_RUN / 3 BLOCKED / 1 INFRA_NOTE）；如實記錄 PROVIDER_BLOCKED / DEVICE_BLOCKED / CONNECTED_INFRA_BLOCKED / 16KB_RUNTIME_NOT_RUN。 |
+| 其餘產品碼 / Go / Runtime assets / Gradle | 本輪**未修改**；沿用 R09 APK `1ceec623…59e5`，不複製改名。 |

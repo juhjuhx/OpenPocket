@@ -711,3 +711,9 @@ stateDiagram-v2
 狀態機反映實測行為：旋轉與背景切換不離開 `Workbench`（R09 修正前會退回 `ModeSelect` 並拆掉 Runtime）。
 
 驗收狀態：`BUILT` / `INSTALLED` / `RUNTIME_VERIFIED` / `BRIDGE_AUTH_VERIFIED` / `WORKBENCH_VERIFIED` / `SESSION_PERSISTENCE_VERIFIED` 皆成立；`DEVICE_VERIFIED` 與 `LIVE_PROVIDER_VERIFIED` 不成立；`RELEASE_READY` 不成立（第三方 publisher 信任待裁決）。
+
+## R10 產品路徑資料流（實測）
+Launcher → `MainActivity`（模式選擇）→ `OpenPocketRuntime.prepare/start` → PRoot + Alpine musl + OpenCode 2.4.2（loopback 4096）→ 同機 Go Bridge（`POCKET_LOCAL_AUTH=required`，loopback 8787）→ WebView（原生 `onReceivedHttpAuthRequest`，realm `OpenPocket local`）→ `web/app.js` 的 `/pocket/*` fetch → Journal v2（durable）→ `POST /pocket/send` 的 idempotency replay 通過真實 WebView channel 驗證 state change（無推論）。
+
+R10 模組依賴：僅 androidTest 增補（`StandalonePreviewE2ETest`，commit `dbf15e4`）；Go Bridge、Java Runtime Host、Web UI、Runtime assets 無變化 → 沿用 R09 APK，不出現 R10 新 APK。
+R10 驗收里程碑：ANDROID_EMULATOR_PREVIEW_VERIFIED ✓ · ANDROID_DEVICE_VERIFIED ✗(BLOCKED) · LIVE_PROVIDER_VERIFIED ✗(NOT_RUN) · TURN_PERSISTENCE_VERIFIED ✗(NOT_RUN) · CONNECTED_VERIFIED ✗(INFRA_BLOCKED) · 16KB_RUNTIME_VERIFIED ✗(NOT_RUN) · INTERNAL_ALPHA_REVIEW_PENDING ✓ · RELEASE_READY ✗。

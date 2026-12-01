@@ -112,3 +112,11 @@ ADR 接受候選 B 為研究方向，但未授權 P1 整合；C1 仍為草案。
 | R09-05 NOTE | emulator | 舊 emulator 的 system_server 反覆 `FATAL EXCEPTION` 並失去 `activity`/`input`/`meminfo` service，需 cold boot 重啟；記錄為 infra 事件，未歸因於產品程式。 |
 
 未做：Journal turn-level（需推論授權）、真機 `DEVICE_BLOCKED`、16 KB page 實跑 `NOT_RUN`。不標 `LIVE_PROVIDER_VERIFIED` 或 `RELEASE_READY`。
+
+## R10-INTERNAL-ALPHA 增補（2026-12-01）
+
+| ID / severity | Source anchor | Finding / proof |
+|---|---|---|
+| R10-01 P2 | `StandalonePreviewE2ETest.java` | 原 `WORKBENCH_POST_AUTH` 對不存在 session 回 404，不能證明有效資料操作。補三 checkpoints：`WORKBENCH_POST_NOINFER HTTP 503`（admission 前拒絕、無推論）、`TASKS_AFTER_POST` journal 真實寫入 `state=failed`、`WORKBENCH_POST_REAL HTTP 200 {"reused":true,"state":"failed"}`（registered POST 完成 200/schema/persisted state）。RED 根因是 session 鎖（測試情境），非產品缺陷。commit `dbf15e4`。 |
+| R10-02 NOTE | emulator | 依既有 long-lived emulator 動態操作，Launcher→工作台五 tab、旋轉/背景/前景/BACK、效能量測皆完成；未修改產品碼因此沿用 R09 APK，不複製改名。 |
+| R10-03 BLOCKED | Provider/Device/16KB | LIVE turn、真機、16 KB page runtime、Connected 遠端、第三方授權皆未授權或無環境，保留 BLOCKED/NOT_RUN，不冒充 PASS。 |

@@ -28,3 +28,6 @@ R05/R06/R07：Androc v0.7.5（固定 commit `bd019298…`）為 Android Standalo
 
 ## 5. 交付 Gate
 每個 Gate 結束前跑 fresh test/vet/build/適用 UI 或真機測試；記錄 SHA、環境、完整命令、exit、測試分母、產物 SHA256、風險與明確 next。輸出更新後的 TODO/ARCHITECTURE/CHANGELOG/VERIFY，提供全目錄樹、Mermaid 全域資料流/依賴前後/里程碑三圖與 ZIP（無 secrets、cache、dist 重複檔；二進位單獨發行）。須待人工驗收 Gate 包才進下一個里程碑。缺環境可完成其他互不依賴工作，不能標記阻斷 Gate 通過。停止條件：所有必需 Gate 有可重現驗收，產品 RC 凍結；剩餘選配不阻斷發行，不任意擴張。
+
+## R10 状態（2026-12-01）
+Android Internal Alpha：產品路徑在 emulator 上完成實際驗收（22 E2E checkpoint + 安全 smoke + UI/生命週期/效能）；狀態 `ANDROID_STANDALONE_PREVIEW_VERIFIED_ON_EMULATOR / INTERNAL_ALPHA_REVIEW_PENDING`。本輪唯一原始碼改動是 androidTest（真實 journal-backed POST，無推論，commit `dbf15e4`），產品 APK 沿用 R09 `1ceec623…59e5`。`PROVIDER_BLOCKED`（無推論授權）、`DEVICE_BLOCKED`（無授權真機）、`CONNECTED_INFRA_BLOCKED`、`16KB_RUNTIME_NOT_RUN`；第三方 publisher 信任與再散布授權需 Owner 裁決 → `RELEASE_READY: NO`。詳見 `docs/evidence/R10_INTERNAL_ALPHA_REPORT.md`、`R10_CHECKPOINTS.json`、`RESUME.md`。
