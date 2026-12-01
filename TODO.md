@@ -145,3 +145,13 @@
 
 ## P2｜暫不建置
 多租戶、雲端排程服務、公開免費推論 gateway、帳號集中、第二 Agent engine、大量前端框架、未量測的 Rust 重寫。需重大取捨先回人工審核。
+
+## R12｜上游 Mobile 互通研究（2026-12-01，本輪）
+- [x] P0-A 基線對帳：HEAD `1622c4d`、產品基線 `8812c46` 祖先、fsck exit 0、R09 APK/R11 source+bundle SHA 逐字一致。證據：`R12_CHECKPOINTS.json`。
+- [x] P0-B 上游釘選：Android repo public @ `cc38316`；license metadata null、根授權全 404、iOS repo 404；19 檔 raw 抓取。證據：`UPSTREAM_MOBILE_LOCK.json`、`UPSTREAM_LICENSE_STATUS.md`。
+- [x] P0-C V2 契約矩陣：12 項 + 延伸 endpoint source-level 比對，不宣稱 live 相容。證據：`MOBILE_V2_CONTRACT_MATRIX.md`。
+- [x] P0-D 安全 ADR：A 否決 / B 隔離測試可選 / C 受限介面建議；正式 Runtime 密碼不給官方 App。證據：`ADR-MOBILE-INTEROP.md`（PROPOSED）。
+- [x] P1-A/P1-B：Android 三模式評估、C1 上游影響（官方 iOS = Connected Remote，非 C1）。證據：`R12_UPSTREAM_INTEROP_REPORT.md`、`C1_UPSTREAM_IMPACT.md`。
+- [!] P0-E 官方 APK 安裝：**APK_INSTALL_APPROVAL_PENDING**（dev-latest APK commit `0455643d` ≠ pinned `cc38316`；安裝超出授權）。未下載、未安裝、未 live 互通。
+- [!] 既有 Gate 不變：DEVICE_BLOCKED / PROVIDER_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / IOS_C1_OWNER_APPROVAL_PENDING / RELEASE_READY_NO。
+- [ ] 待 Owner 批准：官方 APK 安裝與隔離 manual-loopback read-only 驗證；若成功僅標 INTEROP_READ_ONLY_VERIFIED；完整整合需新 ADR。

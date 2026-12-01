@@ -1,250 +1,235 @@
-OpenPocket R11 — tracked source + delivery documentation
-total files: 228
-
-(root files)
-  .gitignore
-  ADR_ANDROID_STANDALONE_RUNTIME.md
-  AGENTS.md
-  ANDROC_REFERENCE_MAP.md
-  APK_SIZE_BREAKDOWN.json
-  BRIDGE_ANDROID_REPORT.md
-  C1_DIRECT_PROVIDER_ADR.md
-  C1_MVP_ACCEPTANCE.md
-  C1_NEXT_BUILDER.md
-  PRODUCT_CAPABILITY_MATRIX.md
-  PROMPT.md
-  PROVIDER_ACTIVATION.md
-  R07_CHECKPOINTS.json
-  R08_CHECKPOINTS.json
-  R09_CHECKPOINTS.json
-  R10_CHECKPOINTS.json
-  R11_ACTIVATION_STATE.json
-  R11_CHECKPOINTS.json
-  README.md
-  RELEASE_BLOCKERS.md
-  RESUME.md
-  RUNTIME_LOCK.json
-  SBOM.json
-  SHA256SUMS
-  THIRD_PARTY_NOTICES.md
-  TODO.md
-  TREE.txt
-  a2_1_test.go
-  a2_contract_test.go
-  a3_closure_test.go
-  a3_contract_test.go
-  a3_extra_test.go
-  a3_final_test.go
-  a3_idempotency_test.go
-  a3_matrix_test.go
-  a3_permission_test.go
-  a3_server_test.go
-  a4_test.go
-  b1_test.go
-  closure_test.go
-  go.mod
-  journal.go
-  journal_test.go
-  main.go
-  main_test.go
-  policy.go
-  policy_local.go
-  policy_local_test.go
-  policy_test.go
-  r02_test.go
-  r03_test.go
-  recovery.go
-  recovery_test.go
-  router.go
-  runtime.go
-  server.go
-
-(.github/)
-  .github/workflows/verify.yml
-
-(b0/)
-  b0/ADR_ANDROID_RUNTIME.md
-  b0/B0_EVIDENCE_CORRECTION.md
-  b0/B0_REPORT.md
-  b0/COMMANDS.sh
-  b0/RUNTIME_COMPATIBILITY.md
-  b0/SHA256SUMS
-  b0/TOOLCHAIN_AND_DEPENDENCIES.md
-  b0/TREE.txt
-  b0/VERIFY.txt
-  b0/logs/device-inventory.txt
-  b0/logs/elf.txt
-  b0/logs/git-accounting.txt
-  b0/logs/go-verify.txt
-  b0/logs/gpg.txt
-  b0/logs/release-assets.txt
-  b0/logs/sha256sums.txt
-
-(docs/)
-  docs/ARCHITECTURE.md
-  docs/CHANGELOG.md
-  docs/DESIGN.md
-  docs/RESEARCH.md
-  docs/REVIEW.md
-  docs/TREE.txt
-  docs/evidence/GATE-A1.md
-  docs/evidence/GATE-A2.1.md
-  docs/evidence/GATE-A2.md
-  docs/evidence/GATE-A3-CLOSURE.md
-  docs/evidence/GATE-A3-FINAL.md
-  docs/evidence/GATE-A3.md
-  docs/evidence/GATE-A4.md
-  docs/evidence/GATE-B1.md
-  docs/evidence/HOST_PROBE_REPORT.md
-  docs/evidence/INVENTORY.tsv
-  docs/evidence/R03_DELTA.md
-  docs/evidence/R04_INPUT_STATUS.md
-  docs/evidence/R05_RUNTIME_SPIKE.md
-  docs/evidence/R06_CHECKPOINTS.json
-  docs/evidence/R06_RUNTIME_DIAGNOSIS.md
-  docs/evidence/R07_CHECKPOINTS.jsonl
-  docs/evidence/R08_DIAGNOSIS.md
-  docs/evidence/R09_STANDALONE_REPORT.md
-  docs/evidence/R10_INTERNAL_ALPHA_REPORT.md
-  docs/evidence/VERIFY.txt
-  docs/evidence/b1-emulator.txt
-  docs/evidence/b1-invalid-url.xml
-  docs/evidence/b1-ui.xml
-  docs/evidence/b1-webview.xml
-  docs/evidence/r1-bench.txt
-  docs/evidence/r1-cpu.txt
-  docs/evidence/r2-a1-models.txt
-  docs/evidence/r2-a1-official-docs.md
-  docs/evidence/r2-a1-stats.json
-  docs/evidence/r2-a1-synthetic.txt
-  docs/evidence/r2-a2-bridge-e2e.txt
-  docs/evidence/r2-a2-contract/interrupt-busy.json
-  docs/evidence/r2-a2-contract/interrupt-idle.json
-  docs/evidence/r2-a2-contract/messages-completed.json
-  docs/evidence/r2-a2-contract/messages-interrupted.json
-  docs/evidence/r2-a2-contract/messages-second-model.json
-  docs/evidence/r2-a2-contract/model-switch-error.json
-  docs/evidence/r2-a2-contract/model-switch.json
-  docs/evidence/r2-a2-contract/prompt-admission.json
-  docs/evidence/r2-a2-contract/session-completed.json
-  docs/evidence/r2-a2-contract/session-create.json
-  docs/evidence/r2-a2-contract/session-get.json
-  docs/evidence/r2-a2-fresh-verify.txt
-  docs/evidence/r2-a2-green.txt
-  docs/evidence/r2-a2-model-list-sanitized.json
-  docs/evidence/r2-a2-perf.txt
-  docs/evidence/r2-a2-project-list-sanitized.json
-  docs/evidence/r2-a2-provider-list-sanitized.json
-  docs/evidence/r2-a2-red.txt
-  docs/evidence/r2-a2-session-list-sanitized.json
-  docs/evidence/r2-a2.1-fresh-verify.txt
-  docs/evidence/r2-a2.1-green.txt
-  docs/evidence/r2-a2.1-red.txt
-  docs/evidence/r2-a2.1-synthetic.txt
-  docs/evidence/r2-bench.txt
-  docs/evidence/r2-cpu.txt
-  docs/evidence/r2-local-cover-20261129.txt
-  docs/evidence/r2-local-race-20261129.txt
-  docs/evidence/r2-local-verify-20261129.txt
-  docs/evidence/r3-a3-closure-fresh-verify.txt
-  docs/evidence/r3-a3-closure-green.txt
-  docs/evidence/r3-a3-closure-metrics.txt
-  docs/evidence/r3-a3-closure-permission.txt
-  docs/evidence/r3-a3-closure-red.txt
-  docs/evidence/r3-a3-closure-synthetic.txt
-  docs/evidence/r3-a3-final-fresh-verify.txt
-  docs/evidence/r3-a3-final-green.txt
-  docs/evidence/r3-a3-final-red.txt
-  docs/evidence/r3-a3-fresh-verify.txt
-  docs/evidence/r3-a3-green.txt
-  docs/evidence/r3-a3-permission-probe.txt
-  docs/evidence/r3-a3-red.txt
-  docs/evidence/r3-a3-synthetic.txt
-  docs/evidence/r4-a4-fresh-verify.txt
-  docs/evidence/r4-a4-green.txt
-  docs/evidence/r4-a4-live.txt
-  docs/evidence/r4-a4-red.txt
-  docs/evidence/r5-b1-fresh-verify.txt
-  docs/evidence/r5-b1-green.txt
-  docs/evidence/r5-b1-red.txt
-  docs/evidence/r6-core-verify.txt
-  docs/evidence/r6-probe-build.log
-  docs/evidence/r6-probe-tasks.log
-  docs/evidence/r6-r02-fresh-verify.txt
-  docs/evidence/r6-r02-green.txt
-  docs/evidence/r6-r02-red.txt
-  docs/evidence/r6-runtime-checkpoints.log
-  docs/evidence/r6-runtime-stdout.txt
-  docs/evidence/r6-ui-hierarchy.xml
-  docs/evidence/r7-core-verify.txt
-  docs/evidence/r7-r03-fresh-verify.txt
-  docs/evidence/r7-r03-green.txt
-  docs/evidence/r7-r03-red.txt
-  docs/evidence/r8-r04-baseline-verify.txt
-  docs/evidence/r9-r05-16kb-alignment.txt
-  docs/evidence/r9-r05-artifact-hashes.txt
-  docs/evidence/r9-r05-baseline-verify.txt
-  docs/evidence/red.txt
-  docs/evidence/screenshots/b1-connect-screen.png
-  docs/evidence/screenshots/b1-invalid-url.png
-  docs/evidence/screenshots/b1-landscape.png
-  docs/evidence/screenshots/b1-webview-network-error.png
-  docs/evidence/screenshots/r05-androc-after-perm.png
-  docs/evidence/screenshots/r05-androc-launch.png
-  docs/evidence/screenshots/r06-connect-ui.png
-  docs/evidence/screenshots/r07-probe-ui.png
-
-(experiments/)
-  experiments/android-runtime-host/app/build.gradle
-  experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeAuthReproTest.java
-  experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeRuntimeE2ETest.java
-  experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeRuntimeTest.java
-  experiments/android-runtime-host/app/src/main/AndroidManifest.xml
-  experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeActivity.java
-  experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeRuntime.java
-  experiments/android-runtime-host/app/src/main/res/values/strings.xml
-  experiments/android-runtime-host/app/src/main/res/xml/network_security_config.xml
-  experiments/android-runtime-host/build.gradle
-  experiments/android-runtime-host/gradle.properties
-  experiments/android-runtime-host/gradle/wrapper/gradle-wrapper.jar
-  experiments/android-runtime-host/gradle/wrapper/gradle-wrapper.properties
-  experiments/android-runtime-host/gradlew
-  experiments/android-runtime-host/gradlew.bat
-  experiments/android-runtime-host/settings.gradle
-
-(mobile/)
-  mobile/README.md
-  mobile/android/app/build.gradle
-  mobile/android/app/src/androidTest/java/app/openpocket/client/StandalonePreviewE2ETest.java
-  mobile/android/app/src/main/AndroidManifest.xml
-  mobile/android/app/src/main/java/app/openpocket/client/MainActivity.java
-  mobile/android/app/src/main/java/app/openpocket/client/runtime/OpenPocketRuntime.java
-  mobile/android/app/src/main/res/xml/network_security_config.xml
-  mobile/android/build.gradle
-  mobile/android/gradle.properties
-  mobile/android/gradle/wrapper/gradle-wrapper.jar
-  mobile/android/gradle/wrapper/gradle-wrapper.properties
-  mobile/android/gradlew
-  mobile/android/gradlew.bat
-  mobile/android/settings.gradle
-  mobile/ios/OpenPocketApp.swift
-  mobile/ios/build.sh
-  mobile/ios/project.yml
-
-(scripts/)
-  scripts/build.sh
-  scripts/verify.sh
-
-(skills/)
-  skills/brief/SKILL.md
-  skills/document/SKILL.md
-
-(tests/)
-  tests/browser_a3.py
-  tests/browser_smoke.py
-  tests/journal_longcycle.py
-
-(web/)
-  web/app.js
-  web/index.html
-  web/style.css
+.github/workflows/verify.yml
+.gitignore
+a2_1_test.go
+a2_contract_test.go
+a3_closure_test.go
+a3_contract_test.go
+a3_extra_test.go
+a3_final_test.go
+a3_idempotency_test.go
+a3_matrix_test.go
+a3_permission_test.go
+a3_server_test.go
+a4_test.go
+ADR_ANDROID_STANDALONE_RUNTIME.md
+ADR-MOBILE-INTEROP.md
+AGENTS.md
+ANDROC_REFERENCE_MAP.md
+APK_SIZE_BREAKDOWN.json
+b0/ADR_ANDROID_RUNTIME.md
+b0/B0_EVIDENCE_CORRECTION.md
+b0/B0_REPORT.md
+b0/COMMANDS.sh
+b0/logs/device-inventory.txt
+b0/logs/elf.txt
+b0/logs/git-accounting.txt
+b0/logs/go-verify.txt
+b0/logs/gpg.txt
+b0/logs/release-assets.txt
+b0/logs/sha256sums.txt
+b0/RUNTIME_COMPATIBILITY.md
+b0/SHA256SUMS
+b0/TOOLCHAIN_AND_DEPENDENCIES.md
+b0/TREE.txt
+b0/VERIFY.txt
+b1_test.go
+BRIDGE_ANDROID_REPORT.md
+C1_DIRECT_PROVIDER_ADR.md
+C1_MVP_ACCEPTANCE.md
+C1_NEXT_BUILDER.md
+C1_UPSTREAM_IMPACT.md
+closure_test.go
+docs/ARCHITECTURE.md
+docs/CHANGELOG.md
+docs/DESIGN.md
+docs/evidence/b1-emulator.txt
+docs/evidence/b1-invalid-url.xml
+docs/evidence/b1-ui.xml
+docs/evidence/b1-webview.xml
+docs/evidence/GATE-A1.md
+docs/evidence/GATE-A2.1.md
+docs/evidence/GATE-A2.md
+docs/evidence/GATE-A3-CLOSURE.md
+docs/evidence/GATE-A3-FINAL.md
+docs/evidence/GATE-A3.md
+docs/evidence/GATE-A4.md
+docs/evidence/GATE-B1.md
+docs/evidence/HOST_PROBE_REPORT.md
+docs/evidence/INVENTORY.tsv
+docs/evidence/R03_DELTA.md
+docs/evidence/R04_INPUT_STATUS.md
+docs/evidence/R05_RUNTIME_SPIKE.md
+docs/evidence/R06_CHECKPOINTS.json
+docs/evidence/R06_RUNTIME_DIAGNOSIS.md
+docs/evidence/R07_CHECKPOINTS.jsonl
+docs/evidence/R08_DIAGNOSIS.md
+docs/evidence/R09_STANDALONE_REPORT.md
+docs/evidence/r1-bench.txt
+docs/evidence/r1-cpu.txt
+docs/evidence/R10_INTERNAL_ALPHA_REPORT.md
+docs/evidence/r2-a1-models.txt
+docs/evidence/r2-a1-official-docs.md
+docs/evidence/r2-a1-stats.json
+docs/evidence/r2-a1-synthetic.txt
+docs/evidence/r2-a2-bridge-e2e.txt
+docs/evidence/r2-a2-contract/interrupt-busy.json
+docs/evidence/r2-a2-contract/interrupt-idle.json
+docs/evidence/r2-a2-contract/messages-completed.json
+docs/evidence/r2-a2-contract/messages-interrupted.json
+docs/evidence/r2-a2-contract/messages-second-model.json
+docs/evidence/r2-a2-contract/model-switch-error.json
+docs/evidence/r2-a2-contract/model-switch.json
+docs/evidence/r2-a2-contract/prompt-admission.json
+docs/evidence/r2-a2-contract/session-completed.json
+docs/evidence/r2-a2-contract/session-create.json
+docs/evidence/r2-a2-contract/session-get.json
+docs/evidence/r2-a2-fresh-verify.txt
+docs/evidence/r2-a2-green.txt
+docs/evidence/r2-a2-model-list-sanitized.json
+docs/evidence/r2-a2-perf.txt
+docs/evidence/r2-a2-project-list-sanitized.json
+docs/evidence/r2-a2-provider-list-sanitized.json
+docs/evidence/r2-a2-red.txt
+docs/evidence/r2-a2-session-list-sanitized.json
+docs/evidence/r2-a2.1-fresh-verify.txt
+docs/evidence/r2-a2.1-green.txt
+docs/evidence/r2-a2.1-red.txt
+docs/evidence/r2-a2.1-synthetic.txt
+docs/evidence/r2-bench.txt
+docs/evidence/r2-cpu.txt
+docs/evidence/r2-local-cover-20261129.txt
+docs/evidence/r2-local-race-20261129.txt
+docs/evidence/r2-local-verify-20261129.txt
+docs/evidence/r3-a3-closure-fresh-verify.txt
+docs/evidence/r3-a3-closure-green.txt
+docs/evidence/r3-a3-closure-metrics.txt
+docs/evidence/r3-a3-closure-permission.txt
+docs/evidence/r3-a3-closure-red.txt
+docs/evidence/r3-a3-closure-synthetic.txt
+docs/evidence/r3-a3-final-fresh-verify.txt
+docs/evidence/r3-a3-final-green.txt
+docs/evidence/r3-a3-final-red.txt
+docs/evidence/r3-a3-fresh-verify.txt
+docs/evidence/r3-a3-green.txt
+docs/evidence/r3-a3-permission-probe.txt
+docs/evidence/r3-a3-red.txt
+docs/evidence/r3-a3-synthetic.txt
+docs/evidence/r4-a4-fresh-verify.txt
+docs/evidence/r4-a4-green.txt
+docs/evidence/r4-a4-live.txt
+docs/evidence/r4-a4-red.txt
+docs/evidence/r5-b1-fresh-verify.txt
+docs/evidence/r5-b1-green.txt
+docs/evidence/r5-b1-red.txt
+docs/evidence/r6-core-verify.txt
+docs/evidence/r6-probe-build.log
+docs/evidence/r6-probe-tasks.log
+docs/evidence/r6-r02-fresh-verify.txt
+docs/evidence/r6-r02-green.txt
+docs/evidence/r6-r02-red.txt
+docs/evidence/r6-runtime-checkpoints.log
+docs/evidence/r6-runtime-stdout.txt
+docs/evidence/r6-ui-hierarchy.xml
+docs/evidence/r7-core-verify.txt
+docs/evidence/r7-r03-fresh-verify.txt
+docs/evidence/r7-r03-green.txt
+docs/evidence/r7-r03-red.txt
+docs/evidence/r8-r04-baseline-verify.txt
+docs/evidence/r9-r05-16kb-alignment.txt
+docs/evidence/r9-r05-artifact-hashes.txt
+docs/evidence/r9-r05-baseline-verify.txt
+docs/evidence/red.txt
+docs/evidence/screenshots/b1-connect-screen.png
+docs/evidence/screenshots/b1-invalid-url.png
+docs/evidence/screenshots/b1-landscape.png
+docs/evidence/screenshots/b1-webview-network-error.png
+docs/evidence/screenshots/r05-androc-after-perm.png
+docs/evidence/screenshots/r05-androc-launch.png
+docs/evidence/screenshots/r06-connect-ui.png
+docs/evidence/screenshots/r07-probe-ui.png
+docs/evidence/VERIFY.txt
+docs/RESEARCH.md
+docs/REVIEW.md
+docs/TREE.txt
+experiments/android-runtime-host/app/build.gradle
+experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeAuthReproTest.java
+experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeRuntimeE2ETest.java
+experiments/android-runtime-host/app/src/androidTest/java/app/openpocket/probe/ProbeRuntimeTest.java
+experiments/android-runtime-host/app/src/main/AndroidManifest.xml
+experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeActivity.java
+experiments/android-runtime-host/app/src/main/java/app/openpocket/probe/ProbeRuntime.java
+experiments/android-runtime-host/app/src/main/res/values/strings.xml
+experiments/android-runtime-host/app/src/main/res/xml/network_security_config.xml
+experiments/android-runtime-host/build.gradle
+experiments/android-runtime-host/gradle.properties
+experiments/android-runtime-host/gradle/wrapper/gradle-wrapper.jar
+experiments/android-runtime-host/gradle/wrapper/gradle-wrapper.properties
+experiments/android-runtime-host/gradlew
+experiments/android-runtime-host/gradlew.bat
+experiments/android-runtime-host/settings.gradle
+go.mod
+journal_test.go
+journal.go
+main_test.go
+main.go
+MOBILE_V2_CONTRACT_MATRIX.md
+mobile/android/app/build.gradle
+mobile/android/app/src/androidTest/java/app/openpocket/client/StandalonePreviewE2ETest.java
+mobile/android/app/src/main/AndroidManifest.xml
+mobile/android/app/src/main/java/app/openpocket/client/MainActivity.java
+mobile/android/app/src/main/java/app/openpocket/client/runtime/OpenPocketRuntime.java
+mobile/android/app/src/main/res/xml/network_security_config.xml
+mobile/android/build.gradle
+mobile/android/gradle.properties
+mobile/android/gradle/wrapper/gradle-wrapper.jar
+mobile/android/gradle/wrapper/gradle-wrapper.properties
+mobile/android/gradlew
+mobile/android/gradlew.bat
+mobile/android/settings.gradle
+mobile/ios/build.sh
+mobile/ios/OpenPocketApp.swift
+mobile/ios/project.yml
+mobile/README.md
+policy_local_test.go
+policy_local.go
+policy_test.go
+policy.go
+PRODUCT_CAPABILITY_MATRIX.md
+PROMPT.md
+PROVIDER_ACTIVATION.md
+r02_test.go
+r03_test.go
+R07_CHECKPOINTS.json
+R08_CHECKPOINTS.json
+R09_CHECKPOINTS.json
+R10_CHECKPOINTS.json
+R11_ACTIVATION_STATE.json
+R11_CHECKPOINTS.json
+R12_CHECKPOINTS.json
+R12_UPSTREAM_INTEROP_REPORT.md
+README.md
+recovery_test.go
+recovery.go
+RELEASE_BLOCKERS.md
+RESUME.md
+router.go
+RUNTIME_LOCK.json
+runtime.go
+SBOM.json
+scripts/build.sh
+scripts/verify.sh
+server.go
+SHA256SUMS
+skills/brief/SKILL.md
+skills/document/SKILL.md
+tests/browser_a3.py
+tests/browser_smoke.py
+tests/journal_longcycle.py
+THIRD_PARTY_NOTICES.md
+TODO.md
+TREE.txt
+UPSTREAM_LICENSE_STATUS.md
+UPSTREAM_MOBILE_LOCK.json
+web/app.js
+web/index.html
+web/style.css

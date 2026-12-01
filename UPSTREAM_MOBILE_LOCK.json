@@ -1,0 +1,95 @@
+{
+  "schema": "openpocket-upstream-mobile-lock-v1",
+  "task_id": "OPENPOCKET-R12-UPSTREAM-MOBILE-INTEROP",
+  "verified_at": "2026-12-01",
+  "verified_by": "DSH builder (git ls-remote / GitHub API / raw files at pinned SHA; read-only)",
+  "note": "Facts below are Builder observations from public endpoints, NOT an independent Reviewer verification.",
+  "android": {
+    "repository": "https://github.com/anomalyco/opencode-android",
+    "visibility": "public",
+    "github_license_metadata": null,
+    "default_branch": "dev",
+    "pinned_research_sha": "cc383162df82ad558690e842fe95a12a137c0e58",
+    "pinned_sha_is_remote_head": true,
+    "pinned_commit_date": "2026-11-30T16:47:21Z",
+    "pinned_commit_subject": "fix(session): cap the background work panel's intrinsic width (#364)",
+    "pushed_at": "2026-11-30T20:44:56Z",
+    "root_license_files_probed": ["LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING", "COPYING.md", "NOTICE"],
+    "root_license_files_http_status": 404,
+    "stack": {
+      "language": "Kotlin",
+      "ui": "Jetpack Compose / Material 3 Expressive",
+      "agp": "9.4.1",
+      "kotlin": "2.4.21",
+      "compile_sdk_note": "README states Android SDK platform 37; sideload debug APK requires Android 13+",
+      "min_sdk_claim": "Android 13+ (API 33) per README; minSdk not present in the files fetched at pinned SHA",
+      "material": "Material 3 Expressive (OpenPocket is Material Design 1)"
+    },
+    "files_read_at_pinned_sha": [
+      "README.md",
+      "AGENTS.md",
+      "settings.gradle.kts",
+      "gradle/libs.versions.toml",
+      "docs/parity/README.md",
+      "docs/parity/server.md",
+      "app/src/main/AndroidManifest.xml",
+      "app/src/main/res/xml/network_security_config.xml",
+      "server/src/main/kotlin/ai/opencode/server/OpenCodeServer.kt",
+      "server/src/main/kotlin/ai/opencode/server/OpenCodePairingLink.kt",
+      "server/src/main/kotlin/ai/opencode/server/ServerLink.kt",
+      "server/src/main/kotlin/ai/opencode/server/live/LiveConnection.kt",
+      "server/src/main/kotlin/ai/opencode/server/live/LiveSessions.kt",
+      "server/src/main/kotlin/ai/opencode/server/live/LivePrompts.kt",
+      "server/src/main/kotlin/ai/opencode/server/live/LiveEvents.kt",
+      "server/src/main/kotlin/ai/opencode/server/live/LiveCatalog.kt",
+      "server/src/main/kotlin/ai/opencode/server/live/Payloads.kt",
+      "app/src/main/kotlin/ai/opencode/app/AppFeaturePairing.kt"
+    ],
+    "local_evidence_dir": ".toolchain/r12-upstream/",
+    "manifest_facts": {
+      "cleartext_traffic": "base-config cleartextTrafficPermitted=true; TransportSecurity enforces policy in code (per file comment)",
+      "pairing_link_rejects_pure_loopback": true,
+      "pairing_link_reject_location": "app/src/main/kotlin/ai/opencode/app/AppFeaturePairing.kt validatePairing() line ~79 (link.isLoopback -> failure)",
+      "manual_server_entry_supported": true,
+      "http_basic_supported": true,
+      "http_basic_construction": "Basic base64(username:password), username/password from OpenCodeServer; pairing token form <expiry>.<signature>",
+      "deep_links": ["opencode://", "opencode-ios://pair|connect", "https://opencode.ai/pair"],
+      "known_api_prefixes": [
+        "/api/info", "/api/model", "/api/model/default", "/api/session", "/api/event",
+        "/api/session/{id}", "/api/session/{id}/prompt", "/api/session/{id}/interrupt",
+        "/api/session/{id}/message", "/api/session/{id}/agent", "/api/session/{id}/model",
+        "/api/session/{id}/compact", "/api/session/{id}/fork", "/api/session/{id}/revert",
+        "/api/session/{id}/inbox", "/api/session/{id}/export", "/api/session/{id}/wait",
+        "/api/agent", "/api/command", "/api/skill", "/api/mcp", "/api/integration",
+        "/api/fs/read", "/api/fs/find", "/api/experimental/push"
+      ]
+    }
+  },
+  "official_release_apk": {
+    "source": "https://github.com/anomalyco/opencode-android/releases/tag/dev-latest",
+    "asset": "opencode-android.apk",
+    "sha256": "073b36b80a652126389d866430f4e83382f0aacecaf00df2fb5f6e2ac46398a9",
+    "size_bytes": 144268902,
+    "digest_source": "GitHub release asset digest field (sha256:...)",
+    "built_from_commit": "0455643d9c2b5201a6827c7ca353cdce1cb6265d",
+    "same_as_pinned_research_sha": false,
+    "downloaded": false,
+    "installed": false,
+    "install_authorization": "APK_INSTALL_APPROVAL_PENDING"
+  },
+  "other_releases_seen": {"v0.8.17": "2026-11-30T18:13:29Z", "v0.8.16": "2026-11-30T00:15:39Z", "v0.8.15": "2026-11-29T00:14:55Z", "v0.8.14": "2026-11-28T00:15:11Z"},
+  "ios": {
+    "app_store_url": "https://apps.apple.com/tw/app/opencode/id6788226734",
+    "ios_repo_query": "https://api.github.com/repos/anomalyco/opencode-ios",
+    "ios_repo_http_status": 404,
+    "classification": "Connected Remote client (official), NOT a local iOS OpenCode engine, NOT OpenPocket C1",
+    "private_ios_source_access": false
+  },
+  "product_baseline": {
+    "head_at_round_start": "1622c4d0b892398a3a82514ea89a87302032492d",
+    "product_baseline": "8812c46",
+    "r09_apk_sha256": "1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5",
+    "opencode_core_version": "2.4.2",
+    "no_product_code_changed": true
+  }
+}
