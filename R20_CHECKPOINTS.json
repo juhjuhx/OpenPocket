@@ -1,0 +1,33 @@
+{
+  "taskId": "OPENPOCKET-R20-PRODUCT-CONTINUATION",
+  "head": "44637234419ba0c3958de1839eab2256754482c5",
+  "branch": "main",
+  "builder": "DSH",
+  "maxTestCostUsd": 0.00,
+  "maxOutputTokens": 128,
+  "maxLiveRequestsPerProductPath": 1,
+  "installXcode": false,
+  "installIosSimulator": false,
+  "releaseReady": false,
+  "checkpoints": [
+    {"id":"R20-01","title":"Headless Product CLI contract & executable","status":"DONE","evidence":"CONTRACT.md section; mobile/ios/cli/C1ProductCLI.swift; swiftc compile exit 0; --help/status/new/list/show/export verified offline"},
+    {"id":"R20-02","title":"Product executable verification","status":"DONE","evidence":"missing credential -> PRODUCT_CREDENTIAL_MISSING exit 70; http endpoint rejected; no unapproved POST; conversation create/list/export round-trip"},
+    {"id":"R20-03","title":"Provider Admission security acceptance","status":"DONE","evidence":"HTTPS-only makeConfiguration; C1OriginGuard.makeGuardedSession; costVerified/priceProofComplete gate; requestLimit=1 single in-flight; maxOutputTokens=128"},
+    {"id":"R20-04","title":"C1 live Turn","status":"BLOCKED","reason":"PRODUCT_CREDENTIAL_MISSING — no legal zero-cost provider credential supplied by Owner"},
+    {"id":"R20-05","title":"Android live Turn","status":"BLOCKED","reason":"PRODUCT_CREDENTIAL_MISSING"},
+    {"id":"R20-06","title":"Four-state experience","status":"DONE","evidence":"C1WorkbenchView: Loading(.idle/.loading), Empty(conversations.isEmpty), Success(.ready list), Error(.error+retry), Cancelled(.cancelled+stop), UnknownOutcome(.unknownOutcome+no-resend)"},
+    {"id":"R20-07","title":"Resource observation","status":"FIXTURE_ONLY","reason":"no live request measurable without credential"},
+    {"id":"R20-08","title":"Product acceptance & delivery","status":"DONE","evidence":"this checkpoint; dist/r20/ source.zip/bundle/review.zip/RELEASE.txt/SHA256SUMS; RELEASE_READY=NO"}
+  ],
+  "regression": {
+    "go_test": "ok openpocket 3.520s",
+    "go_vet": "exit 0",
+    "go_build_trimpath": "exit 0",
+    "node_check_appjs": "exit 0",
+    "swift_headless": "passed=65 failed=0",
+    "git_fsck": "clean",
+    "git_bundle_verify": "complete history",
+    "shasum_c": "fail=0"
+  },
+  "blockers": ["PRODUCT_CREDENTIAL_MISSING","IOS_BUILD_DEFERRED_BY_OWNER","DEVICE_BLOCKED","REAL_PERMISSION_GATE_BLOCKED","PROVIDER_BLOCKED"]
+}
