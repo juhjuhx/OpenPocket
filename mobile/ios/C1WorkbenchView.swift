@@ -1,13 +1,13 @@
 import SwiftUI
 
-// Direct Provider MVP workbench UI — source candidate only; not compiled.
+// Direct Provider MVP workbench UI. Source candidate; not compiled on this
+// host (IOS_TOOLCHAIN_BLOCKED). Local workbench only, no inference.
 struct C1WorkbenchView: View {
     @ObservedObject var client: C1Client
     @State private var showSetup = false
     @State private var password = ""
     @State private var newTitle = ""
     @State private var newDir = ""
-    @State private var promptText = ""
 
     var body: some View {
         NavigationStack {
@@ -32,9 +32,13 @@ struct C1WorkbenchView: View {
                     Text("本機 Runtime 憑證").font(.headline)
                     SecureField("OpenCode Runtime 密碼", text: $password)
                         .textFieldStyle(.roundedBorder)
-                    Button("連接") { client.connect(password: password) }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(password.isEmpty)
+                    Button("連接") {
+                        let pw = password
+                        Task { await client.connect(password: pw) }
+                        showSetup = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(password.isEmpty)
                     Text("僅用於本機 OpenCode 2.4.2 Runtime，不傳至任何遠端服務。")
                         .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     Spacer()
@@ -50,6 +54,8 @@ struct C1WorkbenchView: View {
                 .foregroundStyle(.secondary)
             Button("輸入 Runtime 密碼並連接") { showSetup = true }
                 .buttonStyle(.borderedProminent)
+            Text("本輪不發送模型推論。此客戶端只讀取與建立工作階段。")
+                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Spacer()
         }.padding(24)
     }
@@ -60,7 +66,7 @@ struct C1WorkbenchView: View {
                 ForEach(client.sessions, id: \.id) { s in
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(s.title).font(.headline)
+                            Text(s.title ?? s.id).font(.headline)
                             Text(s.id).font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -71,14 +77,9 @@ struct C1WorkbenchView: View {
                 TextField("標題", text: $newTitle)
                 TextField("工作區目錄", text: $newDir)
                 Button("建立") {
-                    Task { try? await client.createSession(title: newTitle, directory: newDir) }
+                    let t = newTitle, d = newDir
+                    Task { try? await client.createSession(title: t, directory: d) }
                 }.disabled(newTitle.isEmpty || newDir.isEmpty)
-            }
-            Section("傳送訊息") {
-                TextField("輸入訊息…", text: $promptText, axis: .vertical)
-                Button("傳送") {
-                    // requires a selected session; placeholder for MVP
-                }.disabled(promptText.isEmpty || client.sessions.isEmpty)
             }
         }
         .toolbar {

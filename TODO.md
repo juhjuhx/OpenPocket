@@ -155,3 +155,17 @@
 - [!] P0-E 官方 APK 安裝：**APK_INSTALL_APPROVAL_PENDING**（dev-latest APK commit `0455643d` ≠ pinned `cc38316`；安裝超出授權）。未下載、未安裝、未 live 互通。
 - [!] 既有 Gate 不變：DEVICE_BLOCKED / PROVIDER_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / IOS_C1_OWNER_APPROVAL_PENDING / RELEASE_READY_NO。
 - [ ] 待 Owner 批准：官方 APK 安裝與隔離 manual-loopback read-only 驗證；若成功僅標 INTEROP_READ_ONLY_VERIFIED；完整整合需新 ADR。
+
+## R14｜Official Android Interop Closure & iOS C1 Convergence（2026-12-02，本輪）
+- [x] P0-A 基線對帳：HEAD `d87ae234568cf7cf640f488ebd4e0f97618eaec5` 乾淨、worktree 2、fsck 0、R13 dist 四檔 SHA 一致；產品 APK `1ceec623…59e5` 未重編。證據：`R14_CHECKPOINTS.json`。
+- [x] P0-B R13 驗收語義修正：官方 App package 實為 `ai.opencode.mobilecode.debug`（R13 誤記 `app.openpocket.client`）；R13 401/401 不可判定官方客戶端連線成功。證據：`R14_CHECKPOINTS.json`、`docs/evidence/R14_INTEROP_AND_IOS_REPORT.md`。
+- [x] P0-C 官方 APK 身分核對：`073b36b8…98a9` / 144,268,902 B / `aapt` package `ai.opencode.mobilecode.debug` versionCode 363 versionName `0.1.0-cc38316` / apksigner v2 true / cert `0b39d48b…1f9`。
+- [x] P0-D 官方 App 真正唯讀互通（隔離 emulator-5554）：手動 loopback + 正確暫態憑證 → 工作台載入、HTTP 401/401/200、隔離 session `ses_dcf4045c…`（cost=0、無 prompt）於官方 Recents 可見。證據：`.toolchain/r14/official-correct-auth.png`、`official-sessions.png`、`official-session-hierarchy.xml`、`official-interop-logcat.txt`。
+- [!] P0-D4 官方完整 Runtime contract：`API_VERSION_MISMATCH`（`/api/event`、`/api/agent`、`/api/experimental/job` 於 OpenCode 2.4.2 回 Empty reply / stream timedOut）；非 OpenPocket 產品缺陷，官方完整互通 BLOCKED。
+- [x] P0-D5/D6 無推論/無付費/無 LAN、force-stop 官方與 probe、移除 forward、4096 無 listener。
+- [!] P1-A iOS 工具鏈：`IOS_TOOLCHAIN_BLOCKED`（無 Xcode/xcodebuild/iPhoneOS SDK/simctl，僅 Swift 6.1.2 CLI）；無 simulator build，`build.sh` 明確阻斷。
+- [x] P1-B 單一 `@main` 收斂：`OpenPocketApp.swift`（RootView 模式選擇）+ `C1DirectProviderEntry`（非 @main）；合併重複 `C1Error`/`C1Session` 至 `C1Models.swift`；`project.yml` 列全部來源一次。
+- [x] P1-C~E 契約/Context/Persistence：`C1ProviderAPI.swift`（真實 `{data:...}` envelope、typed errors、憑證注入不落地）、`C1ContextHarness.swift`（有界 12k、oldest-first、當前 prompt 只注入一次）、`C1Persistence.swift`（atomic、uncertain turn 重啟標 unknownOutcome 不重送、export 無憑證）、`C1Client.swift` 薄 adapter + Keychain `WhenUnlockedThisDeviceOnly`。
+- [x] P1-F Headless 核心驗證：XCTest CLI 不可用 → `swiftc` 編 5 個 Foundation-only 檔成 assertion runner，`RESULT passed=16 failed=0`；此為核心邏輯非 simulator build。
+- [x] P2 回歸：`go test -count=1 ./...` ok、`go vet ./...` 乾淨、`go build -trimpath` ok、`node --check web/app.js` exit 0；Go bridge 無修改。
+- [!] 既有 Gate 不變：PROVIDER_BLOCKED / DEVICE_BLOCKED / IOS_TOOLCHAIN_BLOCKED / RELEASE_READY_NO / 第三方信任與再散布授權待 Owner；停止於 `R14_REVIEW_PENDING`。

@@ -1,0 +1,42 @@
+{
+  "task_id": "OPENPOCKET-R14-INTEROP-CLOSURE-AND-IOS-BUILD",
+  "builder": "DSH / hy4flash-free",
+  "timezone": "Asia/Taipei",
+  "generated_at": "2026-12-02T09:58:00+08:00",
+  "baseline": {
+    "head": "d87ae234568cf7cf640f488ebd4e0f97618eaec5",
+    "branch": "builder/deepseek-r08",
+    "worktree": "/Users/huang/Desktop/OpenPocket/OpenPocket-DeepSeek",
+    "fsck": "clean",
+    "product_baseline_apk_sha256": "1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5",
+    "product_apk_rebuilt": false
+  },
+  "checkpoints": [
+    {"id": "P0-A", "name": "baseline integrity", "status": "PASS", "evidence": "git rev-parse HEAD / status / worktree list / fsck --full"},
+    {"id": "P0-B", "name": "R13 interop verdict correction", "status": "PASS", "evidence": "R13 mislabeled app.openpocket.client as official; corrected to ai.opencode.mobilecode.debug"},
+    {"id": "P0-C", "name": "official APK identity", "status": "PASS", "evidence": "APK 073b36b8...98a9 / 144268902 B / package ai.opencode.mobilecode.debug versionCode 363 versionName 0.1.0-cc38316 / apksigner v2 true / cert 0b39d48b...1f9"},
+    {"id": "P0-D1", "name": "official app connected to isolated runtime with correct credentials", "status": "PASS", "evidence": "UI workbench loaded, HTTP /api/model 200 via official client, screenshot official-correct-auth.png, hierarchy official-session-hierarchy.xml"},
+    {"id": "P0-D2", "name": "official app sees real test session", "status": "PASS", "evidence": "R14-OFFICIAL-INTEROP-TEST visible in Recents list; official-sessions.png; session created via curl no inference cost=0"},
+    {"id": "P0-D3", "name": "auth negative checks at HTTP layer", "status": "PASS", "evidence": "no-auth 401 / wrong-password 401 / correct 200 (curl layer, not official-app UI)"},
+    {"id": "P0-D4", "name": "official app SSE/event stream", "status": "FAIL_API_VERSION_MISMATCH", "evidence": "official logcat OpenCode/stream 'Event stream didn't open', /api/event /api/agent /api/experimental/job return 'Empty reply from server' against OpenCode 2.4.2"},
+    {"id": "P0-D5", "name": "no prompt / no inference / no payment", "status": "PASS", "evidence": "only session create/list, cost=0, no /prompt call, no provider request"},
+    {"id": "P0-D6", "name": "cleanup process and port release", "status": "PASS", "evidence": "force-stop official+probe, adb forward removed, no listener on 4096"},
+    {"id": "P1-A", "name": "iOS toolchain", "status": "BLOCKED_IOS_TOOLCHAIN", "evidence": "no Xcode.app / no xcodebuild / no iPhoneOS.platform / xcrun simctl unavailable; Swift 6.1.2 CLI only"},
+    {"id": "P1-B", "name": "single app entry convergence", "status": "PASS", "evidence": "exactly one @main in OpenPocketApp.swift; C1DirectProviderEntry is not @main; project.yml lists all sources once"},
+    {"id": "P1-C", "name": "wire contract envelope", "status": "PASS", "evidence": "C1SessionEnvelope/C1SessionListEnvelope decode real OpenCode 2.4.2 {data:...} shape; 2 headless tests pass"},
+    {"id": "P1-D", "name": "bounded context harness", "status": "PASS", "evidence": "C1ContextHarness maxCharacters cap + oldest-first truncation; 3 headless tests pass"},
+    {"id": "P1-E", "name": "persistence + uncertain-turn semantics", "status": "PASS", "evidence": "atomic write, round-trip, reconcile marks submitting/streaming as unknownOutcome, export omits credentials; 7 headless tests pass"},
+    {"id": "P1-F", "name": "headless core tests", "status": "PASS", "evidence": "swiftc compile of 5 Foundation-only files; /tmp/c1tests RESULT passed=16 failed=0"},
+    {"id": "P1-G", "name": "iOS simulator build", "status": "NOT_RUN_IOS_TOOLCHAIN_BLOCKED", "evidence": "build.sh exits XCODEGEN_UNAVAILABLE / IOS_TOOLCHAIN_BLOCKED"},
+    {"id": "P2-A", "name": "Go bridge regression", "status": "PASS", "evidence": "go test -count=1 ./... ok; go vet ./... clean; go build -trimpath ok"},
+    {"id": "P2-B", "name": "web JS syntax", "status": "PASS", "evidence": "node --check web/app.js exit 0"}
+  ],
+  "verdict": {
+    "official_android_read_only_interop": "PARTIAL_VERIFIED_ON_ISOLATED_EMULATOR",
+    "official_app_auth_and_session_list": "VERIFIED",
+    "official_app_full_runtime_contract": "BLOCKED_BY_API_VERSION_MISMATCH",
+    "ios_c1_source": "CONVERGED_HEADLESS_TESTED_NOT_SIMULATOR_BUILT",
+    "overall": "R14_REVIEW_PENDING"
+  },
+  "blockers": ["IOS_TOOLCHAIN_BLOCKED", "PROVIDER_BLOCKED", "DEVICE_BLOCKED", "API_VERSION_MISMATCH", "RELEASE_READY_NO"]
+}

@@ -6,7 +6,15 @@ targets:
   OpenPocket:
     type: application
     platform: iOS
-    sources: [OpenPocketApp.swift]
+    sources:
+      - OpenPocketApp.swift
+      - C1DirectProviderApp.swift
+      - C1Client.swift
+      - C1WorkbenchView.swift
+      - C1Models.swift
+      - C1ContextHarness.swift
+      - C1Persistence.swift
+      - C1ProviderAPI.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.openpocket.client
