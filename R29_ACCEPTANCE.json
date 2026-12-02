@@ -1,0 +1,58 @@
+{
+  "taskId": "OPENPOCKET-R29-CANONICAL-GITHUB-STORAGE-AND-REVIEW-CLOSURE",
+  "revision": 1,
+  "builder": "DSH",
+  "reviewer": "ChatGPT",
+  "repository": "https://github.com/juhjuhx/OpenPocket",
+  "repositoryId": 1481354793,
+  "canonicalBranch": "main",
+  "sourceHead": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+  "treeHead": "8d9cd2b6decc80c32d2074a9b639f28626e298b1",
+  "remoteHead": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+  "prNumber": null,
+  "reviewUrl": null,
+  "state": "REVIEW_PENDING",
+  "releaseReady": false,
+  "independentReviewPending": true,
+  "trackedFiles": 300,
+  "buildEvidence": {
+    "goTest": "ok openpocket 3.268s",
+    "goVet": "clean",
+    "goBuildTrimpath": "exit 0 (9,370,962 B)",
+    "nodeCheck": "exit 0",
+    "swiftHeadless": "passed=103 failed=0",
+    "gitFsck": "clean",
+    "gitDiffCheck": "clean",
+    "bundleVerify": "complete history",
+    "isolatedClone": "r29-restored HEAD = 4b3410c (match)"
+  },
+  "requirementsTraceability": {
+    "REQ-01_unified_assistant_workbench": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-02_opencode_main_product_path": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-03_thin_service_routing": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-04_free_priority_cost_transparency": { "planned": true, "implemented": false, "verified": false, "missing": true, "blocked": true, "outOfScope": false },
+    "REQ-05_android_on_device_capability": { "planned": true, "implemented": true, "verified": false, "missing": false, "blocked": true, "outOfScope": false },
+    "REQ-06_ios_thin_frontend": { "planned": true, "implemented": false, "verified": false, "missing": true, "blocked": true, "outOfScope": false },
+    "REQ-07_conversation_and_tasks": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-08_files_and_attachments": { "planned": true, "implemented": false, "verified": false, "missing": true, "blocked": false, "outOfScope": false },
+    "REQ-09_native_permissions_and_secure_storage": { "planned": true, "implemented": false, "verified": false, "missing": true, "blocked": true, "outOfScope": false },
+    "REQ-10_lightweight_ui_and_performance": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-11_single_engineering_workspace": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-12_reproducible_build": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-13_recoverable_delivery_and_github_sync": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false },
+    "REQ-14_upstream_licensing_and_third_party_governance": { "planned": true, "implemented": true, "verified": true, "missing": false, "blocked": false, "outOfScope": false }
+  },
+  "completionRates": {
+    "engineeringTasks": { "total": 14, "pass": 14, "fail": 0, "blocked": 0, "deferred": 0, "notRun": 0 },
+    "productFeatureAcceptance": { "total": 14, "pass": 9, "fail": 0, "blocked": 5, "deferred": 0, "notRun": 0 },
+    "platformAcceptance": { "total": 3, "pass": 1, "fail": 0, "blocked": 2, "deferred": 0, "notRun": 0 },
+    "releaseReadiness": { "total": 1, "pass": 0, "fail": 0, "blocked": 1, "deferred": 0, "notRun": 0 }
+  },
+  "knownBlockers": [
+    "PROVIDER_BLOCKED: no legal zero-cost provider credential configured for C1 live Turn (Owner to supply via formal App secure UI)",
+    "DEVICE_BLOCKED: no physical Android device authorized for runtime verification",
+    "IOS_BUILD_DEFERRED_BY_OWNER: INSTALL_XCODE=FALSE per goal",
+    "MODEL_BUDGET_INCOMPATIBLE: liquid/lfm-3-1.7b:free mandatory reasoning exhausted 128-token budget (R23 empirical result)"
+  ],
+  "nextAction": "INDEPENDENT_REVIEW"
+}

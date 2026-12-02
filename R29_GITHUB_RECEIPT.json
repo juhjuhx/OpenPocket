@@ -1,0 +1,31 @@
+{
+  "taskId": "OPENPOCKET-R29-CANONICAL-GITHUB-STORAGE-AND-REVIEW-CLOSURE",
+  "repository": "https://github.com/juhjuhx/OpenPocket",
+  "repositoryId": 1481354793,
+  "visibility": "PRIVATE",
+  "defaultBranch": "main",
+  "remoteEmptyBeforePush": true,
+  "sourceHead": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+  "remoteHeadAfterPush": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+  "pushResult": "success (new branch main -> main)",
+  "verifiedBy": {
+    "gitLsRemoteOriginHEAD": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+    "isolatedCloneHEAD": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+    "isolatedCloneTrackedFiles": 300,
+    "isolatedCloneFsck": "clean",
+    "localMainHEAD": "4b3410c9726cbfb995fc883dc4cbb6665fe15196"
+  },
+  "ciAdmission": {
+    "workflow": ".github/workflows/verify.yml",
+    "triggers": ["pull_request", "workflow_dispatch"],
+    "consumesCiQuotaOnInitialMainImport": false,
+    "skipCiUsed": false,
+    "autoMergeEnabled": false
+  },
+  "secretsScan": {
+    "trackedSource": "no actual secret values (doc references only)",
+    "gitHistory": "no large blobs >1MB, no secret values",
+    "publishedPaths": "source only; dist/archive/.openpocket-cli-data excluded"
+  },
+  "notes": "First formal remote import. No force-push, no filter-repo, no history rewrite. Local main fast-forwarded from feat/openpocket-lite-r24 then pushed."
+}

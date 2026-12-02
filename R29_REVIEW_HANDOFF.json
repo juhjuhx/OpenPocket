@@ -1,0 +1,42 @@
+{
+  "project": "OpenPocket",
+  "repository": "https://github.com/juhjuhx/OpenPocket",
+  "repositoryId": 1481354793,
+  "builder": "DSH",
+  "reviewer": "ChatGPT",
+  "taskId": "OPENPOCKET-R29-CANONICAL-GITHUB-STORAGE-AND-REVIEW-CLOSURE",
+  "revision": 1,
+  "canonicalBranch": "main",
+  "remoteHead": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+  "baseSha": "b9d8a6ea05a984cf8e0f3bca4a60315e94c6f920",
+  "prNumber": null,
+  "reviewUrl": null,
+  "sourceTreeSha": "8d9cd2b6decc80c32d2074a9b639f28626e298b1",
+  "buildHead": "4b3410c9726cbfb995fc883dc4cbb6665fe15196",
+  "acceptanceReport": "R29_ACCEPTANCE.json",
+  "architectureReport": "R29_ARCHITECTURE_DRIFT_REPORT.md",
+  "storageReport": "R29_STORAGE_REPORT.md",
+  "knownBlockers": [
+    "PROVIDER_BLOCKED",
+    "DEVICE_BLOCKED",
+    "IOS_BUILD_DEFERRED_BY_OWNER",
+    "MODEL_BUDGET_INCOMPATIBLE"
+  ],
+  "nextAction": "INDEPENDENT_REVIEW",
+  "state": "REVIEW_PENDING",
+  "reviewerInstructions": [
+    "Re-obtain actual remote SHA from GitHub; do not trust Builder self-report alone.",
+    "Provide full GitHub URL, branch/full commit SHA, PR URL or first main commit URL.",
+    "Review product original plan, latest spec/architecture contract, main code entry index, build/test evidence.",
+    "Report known deviations and external blockers; do not reclassify all defects as external blockers.",
+    "Suggest next round minimal tasks."
+  ],
+  "deliverables": [
+    "OpenPocket Lite thin-router architecture (OpenCode main product path)",
+    "Canonical GitHub source import (remote main = local main = 4b3410c)",
+    "Storage governance (inventory, migration plan, before/after report)",
+    "Architecture drift report (no blocking drift)",
+    "Requirements traceability matrix (REQ-01..14)",
+    "Risk register"
+  ]
+}
