@@ -177,7 +177,7 @@ final class C1Client: ObservableObject {
         // Fail closed: a corrupt or unreadable receipt is never treated as
         // "no receipt" (which would allow overwriting it), and an existing
         // receipt that already consumed the request limit blocks re-admission.
-        switch persistence.loadAdmissionReceiptState() {
+        switch persistence.loadAdmissionReceiptState(for: profile.profileID) {
         case .valid(let existing) where existing.requestCount >= profile.requestLimit:
             throw C1Error.serverError(429) // request limit exhausted
         case .valid:
@@ -203,7 +203,7 @@ final class C1Client: ObservableObject {
             authorizedAt: Date(),
             localRequestID: localRequestID
         )
-        guard persistence.saveAdmissionReceipt(receipt) else {
+        guard persistence.saveAdmissionReceipt(receipt, for: profile.profileID) else {
             throw C1Error.ioFailed("admission receipt persist failed")
         }
 

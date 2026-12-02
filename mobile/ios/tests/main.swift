@@ -531,7 +531,7 @@ struct C1CoreTests {
                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
                                          costCeilingUSD: 0.00, requestCount: 1,
                                          authorizedAt: Date(), localRequestID: "req1")
-        check("admission receipt persists", store.saveAdmissionReceipt(receipt))
+        check("admission receipt persists", store.saveAdmissionReceipt(receipt, for: "p"))
         let loaded = store.loadAdmissionReceipt()
         check("admission receipt loadable", loaded != nil && loaded?.requestCount == 1)
         check("second request blocked by request limit", loaded.map { $0.requestCount >= 1 } == true)
@@ -572,7 +572,7 @@ struct C1CoreTests {
                                          priceVerified: true, priceEvidenceTimestamp: Date(),
                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
                                          costCeilingUSD: 0.00, requestCount: 1, authorizedAt: Date(), localRequestID: "req1")
-        check("admission receipt save", store.saveAdmissionReceipt(receipt))
+        check("admission receipt save", store.saveAdmissionReceipt(receipt, for: "p"))
         check("admission receipt load", store.loadAdmissionReceipt()?.profileID == "p")
         store.cleanupForTesting()
     }
@@ -682,7 +682,7 @@ struct C1CoreTests {
     static func testAdmissionReceiptMissing() {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
         let store = C1Persistence(directory: dir)
-        switch store.loadAdmissionReceiptState() {
+        switch store.loadAdmissionReceiptState(for: "p") {
         case .missing: check("R21-09: no receipt => missing", true)
         default: check("R21-09: no receipt => missing", false)
         }
@@ -698,8 +698,8 @@ struct C1CoreTests {
                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
                                          costCeilingUSD: 0.00, requestCount: 1,
                                          authorizedAt: Date(), localRequestID: "req1")
-        check("R21-09: receipt persists", store.saveAdmissionReceipt(receipt))
-        switch store.loadAdmissionReceiptState() {
+        check("R21-09: receipt persists", store.saveAdmissionReceipt(receipt, for: "p"))
+        switch store.loadAdmissionReceiptState(for: "p") {
         case .valid(let loaded): check("R21-09: valid receipt loads", loaded.profileID == "p")
         default: check("R21-09: valid receipt loads", false)
         }
@@ -710,9 +710,9 @@ struct C1CoreTests {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
         let store = C1Persistence(directory: dir)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let receiptURL = dir.appendingPathComponent("admission-receipt.json")
+        let receiptURL = dir.appendingPathComponent("admission-receipts.json")
         try? "{ not json ".data(using: .utf8)?.write(to: receiptURL)
-        switch store.loadAdmissionReceiptState() {
+        switch store.loadAdmissionReceiptState(for: "p") {
         case .corrupt: check("R21-09: corrupt receipt is not missing", true)
         default: check("R21-09: corrupt receipt is not missing", false)
         }
@@ -733,9 +733,9 @@ struct C1CoreTests {
                                           costCeilingUSD: 0.00)
         var client = C1Client(configuration: cfg, persistence: store)
         _ = client.newConversation(title: "FailClosed")
-        let receiptURL = dir.appendingPathComponent("admission-receipt.json")
+        let receiptURL = dir.appendingPathComponent("admission-receipts.json")
         try? "{ not json ".data(using: .utf8)?.write(to: receiptURL)
-        switch store.loadAdmissionReceiptState() {
+        switch store.loadAdmissionReceiptState(for: "p") {
         case .corrupt: check("R21-09: corrupt receipt detected", true)
         default: check("R21-09: corrupt receipt detected", false)
         }

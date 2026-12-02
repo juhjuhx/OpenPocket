@@ -36,7 +36,7 @@ final class C1Persistence {
 
     private var indexURL: URL { directory.appendingPathComponent("conversations.json") }
     private func conversationURL(for id: String) -> URL { directory.appendingPathComponent("conversation-\(id).json") }
-    private var admissionReceiptURL: URL { directory.appendingPathComponent("admission-receipt.json") }
+    private var admissionReceiptsURL: URL { directory.appendingPathComponent("admission-receipts.json") }
     private var activeConversationURL: URL { directory.appendingPathComponent("active-conversation.json") }
 
     // Internal helpers assume the caller holds `queue`.
@@ -98,22 +98,32 @@ final class C1Persistence {
     func saveResult(_ conversation: C1Conversation) -> Bool { do { try save(conversation); return true } catch { return false } }
 
     /// Persist a one-time admission receipt before any live network request.
-    /// Overwrites any prior receipt for the same profile; this is the single
-    /// source of truth for admission state.
-    func saveAdmissionReceipt(_ receipt: C1AdmissionReceipt) -> Bool {
+    /// Receipts are keyed by profileID so each product path (C1 / Android) has
+    /// an independent admission; R22's consumed receipt is never overwritten.
+    @discardableResult
+    func saveAdmissionReceipt(_ receipt: C1AdmissionReceipt, for profileID: String) -> Bool {
         do {
             try queue.sync {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                let data = try JSONEncoder().encode(receipt)
-                try data.write(to: admissionReceiptURL, options: .atomic)
+                var all: [String: C1AdmissionReceipt] = [:]
+                if FileManager.default.fileExists(atPath: admissionReceiptsURL.path) {
+                    if let existing = try? Data(contentsOf: admissionReceiptsURL),
+                       let decoded = try? JSONDecoder().decode([String: C1AdmissionReceipt].self, from: existing) {
+                        all = decoded
+                    }
+                }
+                all[profileID] = receipt
+                let data = try JSONEncoder().encode(all)
+                try data.write(to: admissionReceiptsURL, options: .atomic)
             }
             return true
         } catch { return false }
     }
 
-    /// Typed admission-receipt load: missing / valid / corrupt / ioFailed are
-    /// never conflated. A corrupt receipt must not be mistaken for "no receipt"
-    /// and therefore must not be silently overwritten by a new request.
+    /// Typed admission-receipt load for a specific profile: missing / valid /
+    /// corrupt / ioFailed are never conflated. A corrupt receipt must not be
+    /// mistaken for "no receipt" and therefore must not be silently
+    /// overwritten by a new request.
     enum C1AdmissionReceiptState {
         case missing
         case valid(C1AdmissionReceipt)
@@ -121,18 +131,23 @@ final class C1Persistence {
         case ioFailed(String)
     }
 
-    func loadAdmissionReceiptState() -> C1AdmissionReceiptState {
+    func loadAdmissionReceiptState(for profileID: String) -> C1AdmissionReceiptState {
         var result: C1AdmissionReceiptState = .missing
         queue.sync {
-            guard FileManager.default.fileExists(atPath: admissionReceiptURL.path) else {
+            guard FileManager.default.fileExists(atPath: admissionReceiptsURL.path) else {
                 result = .missing
                 return
             }
             let data: Data
-            do { data = try Data(contentsOf: admissionReceiptURL) }
+            do { data = try Data(contentsOf: admissionReceiptsURL) }
             catch { result = .ioFailed(error.localizedDescription); return }
             do {
-                result = .valid(try JSONDecoder().decode(C1AdmissionReceipt.self, from: data))
+                let all = try JSONDecoder().decode([String: C1AdmissionReceipt].self, from: data)
+                guard let receipt = all[profileID] else {
+                    result = .missing
+                    return
+                }
+                result = .valid(receipt)
             } catch {
                 result = .corrupt
             }
@@ -140,11 +155,18 @@ final class C1Persistence {
         return result
     }
 
-    /// Backward-compatible wrapper: nil cannot distinguish missing from corrupt
-    /// or I/O failure; prefer loadAdmissionReceiptState().
+    /// Backward-compatible wrapper for single-profile callers. Uses the first
+    /// receipt found if any; nil cannot distinguish missing from corrupt.
+    @available(*, deprecated, message: "Use loadAdmissionReceiptState(for:) with a specific profileID")
     func loadAdmissionReceipt() -> C1AdmissionReceipt? {
-        if case .valid(let receipt) = loadAdmissionReceiptState() { return receipt }
-        return nil
+        var firstValid: C1AdmissionReceipt?
+        queue.sync {
+            guard FileManager.default.fileExists(atPath: admissionReceiptsURL.path) else { return }
+            guard let data = try? Data(contentsOf: admissionReceiptsURL),
+                  let all = try? JSONDecoder().decode([String: C1AdmissionReceipt].self, from: data) else { return }
+            firstValid = all.values.first
+        }
+        return firstValid
     }
 
     /// Persist the currently selected conversation id so a process restart does
