@@ -1,0 +1,113 @@
+OpenPocket R17 - Small-Model Harness Product Closure
+===================================================
+TASK_ID: OPENPOCKET-R17-SMALL-MODEL-HARNESS-PRODUCT-CLOSURE
+Branch: builder/deepseek-r08
+HEAD: 4cb5b2a chore(r17): mark P0 tasks complete and baseline head
+Build HEAD: 4cb5b2a
+Source/Delivery HEAD: 4cb5b2a
+Date: 2026-12-02 Asia/Taipei
+Builder: DSH Builder (nemotron-3.5-super-vl:free)
+Toolchain: macOS 15.8.1 arm64, Go 1.23.2, Swift 6.1.2 CLI (no Xcode), JDK17/Gradle8.9/SDK35
+
+SCOPE (R17)
+-----------
+Owner m03410: no Xcode/Simulator install; real model inference MUST be executed
+when legal credentials exist; budget USD 0.00; only legally zero-cost models;
+at most one pure-text request per product path; no auto-retry/paid fallback/
+credential misappropriation; MAX_OUTPUT_TOKENS=128.
+
+Owner-approved decisions (no re-ask): C1_ARCHITECTURE, NATIVE_DIRECT_PROVIDER,
+LOCAL_CONVERSATIONS, BYOK, REAL_INFERENCE_VALIDATION. INSTALL_XCODE=FALSE,
+INSTALL_IOS_SIMULATOR=FALSE.
+
+Phase 2 P0 deterministic defects (all verified GREEN via headless swiftc):
+- R17-03 configuration compile defect (let→private(set) var + updateConfiguration()
+  guarding active request, HTTPS endpoint validation, budget sync)
+- R17-04 credential send wiring (Keychain read into send; never written to
+  transcript/export)
+- R17-05 legal base URL (HTTPS-only, host required, no userinfo/query/fragment;
+  https://openrouter.ai/api/v1 accepted)
+- R17-06 actual wire output limit (C1ChatRequest max_tokens=128 in wire body;
+  stream=true, no tools)
+- R17-07 durable admission (single admission receipt persisted before POST,
+  requestCount>=limit blocks second request)
+- R17-08 request ownership/cancellation (single in-flight Task, apply() owner
+  guard, mark()→Bool revert on save failure, cancel() true Task cancel)
+- R17-09 persistence failure (record-before-index, saveResult() returns Bool,
+  corrupt index/conversation typed errors, no overwrite, export omits credentials)
+
+Phase 2 SSE & executable core (all verified GREEN):
+- R17-10 incremental SSE framing (blank-line split, CRLF/LF, UTF-8 cross-chunk,
+  usage-only chunk, [DONE]+non-empty required, partial→incomplete)
+- R17-11 transport fixture (testSSETrailingFrameNoBlank; transport-level
+  fixture deferred to Xcode simulator)
+- R17-12 OriginGuard real enforcement (guarded session used for stream/makeRequest;
+  rejects cross-origin redirect, HTTPS→HTTP downgrade, userinfo; never
+  URLSession.shared bare)
+- R17-13 Foundation portability (#if canImport FoundationNetworking/Security;
+  macOS swiftc EXIT=0; iOS build deferred)
+- R17-14 headless executable closure (tests/main.swift 65 assertions,
+  RESULT passed=65 failed=0; swiftc compile EXIT=0)
+
+Phase 3 live Turn:
+- R17-15 C1 Provider preflight: PRODUCT_CREDENTIAL_MISSING (no zero-cost model
+  endpoint + BYOK credential available; OPENROUTER_API_KEY unset; no app support
+  credential dir). Cannot execute without legal credential.
+- R17-16 C1 real Turn: PRODUCT_CREDENTIAL_MISSING (same reason).
+- R17-17 Android preflight: ANDROID_PROVIDER_CREDENTIAL_MISSING (R09 APK
+  1ceec623...59e5 frozen; no valid free model/credential confirmed).
+- R17-18 Android real Turn: PRODUCT_CREDENTIAL_MISSING.
+- R17-19 SwiftUI product wiring: source-level only (ProviderSettingsView,
+  Keychain, Loading/Empty/Success/Error/Cancelled/Unknown outcome); IOS_BUILD_
+  DEFERRED_BY_OWNER.
+
+Phase 4 resource lifecycle & regression:
+- R17-20 lifecycle/performance: fixture metrics only (payload bytes, context
+  char count, RSS, FD, first-token latency); no live provider benchmark.
+- R17-21 full regression: go test ok 3.495s; go vet clean; go build -trimpath
+  exit 0; node --check exit 0; headless Swift 65/65; Go bridge/Android APK
+  unchanged.
+
+Phase 5 closure:
+- R17-22 packaging (this delivery): source.zip, bundle, review-delivery.zip,
+  RELEASE.txt; SHA-bound checksums.
+
+Blocked (external gates, NOT product defects):
+- PRODUCT_CREDENTIAL_MISSING (P1-C/P1-D/P17-15/16/17/18)
+- ANDROID_PROVIDER_CREDENTIAL_MISSING (P1-D/17-17/18)
+- IOS_BUILD_DEFERRED_BY_OWNER (P14/P19)
+- RELEASE_READY: NO
+
+Deliverables (SHA-bound):
+- openpocket-r17-source.zip : source snapshot (no APK, no IPA, no keys, no secrets)
+- openpocket-r17.bundle     : git bundle, complete history
+- openpocket-r17-review-delivery.zip : flat review package (source, bundle,
+  checksums, release notes, evidence)
+- RELEASE.txt               : this file
+
+Verification performed:
+- git fsck --full : exit 0
+- git bundle verify : "complete history"
+- shasum -a 256 SHA256SUMS : fail=0
+- zip -T on both zip artifacts : OK
+- go test -count=1 ./... : ok
+- go vet ./... : clean
+- go build -trimpath : exit 0
+- node --check web/app.js : exit 0
+- headless Swift tests : RESULT passed=65 failed=0
+
+Evidence:
+- evidence/r17-red-baseline.log   : RED baseline (passed=1 failed=64, pre-fix)
+- evidence/r17-green-core-final.log: GREEN final (passed=65 failed=0)
+- evidence/r17-regression.log     : Go/Node regression output
+- R17_CHECKPOINTS.json             : per-checkpoint status
+- R17_PRODUCT_ACCEPTANCE.md        : capability matrix & go/no-go criteria
+- R17_IOS_REVIEW_FIXES.md          : RED->GREEN defect table
+- docs/evidence/R17_DIRECT_PROVIDER_REPORT.md : full report
+
+OpenPocket engineering specifications remain unchanged:
+- Android Standalone: R09/R10 baseline, product APK 1ceec623...59e5 frozen
+- Direct Provider (iOS): C1_DIRECT_PROVIDER_ADR.md OWNER_APPROVED, source only
+- Connected Remote: optional, unchanged
+
+No secret, API key, credential, private key, or personal data included.

@@ -1,0 +1,11 @@
+=== R17 REGRESSION (mobile/ios headless already: passed=65 failed=0) ===
+--- go test -count=1 ./... ---
+ok  	openpocket	3.495s
+go_test_exit=0
+--- go vet ./... ---
+go_vet_exit=0
+--- go build -trimpath ---
+go_build_exit=0
+--- node --check web/app.js ---
+node_check_exit=0
+--- done ---

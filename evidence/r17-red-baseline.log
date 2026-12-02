@@ -1,0 +1,16 @@
+R17 RED baseline — OPENPOCKET-R17-SMALL-MODEL-HARNESS-PRODUCT-CLOSURE
+Branch: builder/deepseek-r08 | HEAD (pre-fix): c5ce091 | Date: 2026-12-02 Asia/Taipei
+Command: swiftc headless runner (tests/main.swift) | macOS Swift 6.1.2 CLI
+Result: RESULT passed=1 failed=64
+Defects reproduced (each failing before fix):
+ R17-03 configuration compile defect (immutable let configuration/harness)
+ R17-04 credential send wiring (empty credential:"", no Keychain read)
+ R17-05 legal base URL (isValid rejects valid HTTPS host URL)
+ R17-06 wire output limit (request body omits max_tokens)
+ R17-07 durable admission ledger (no pre-flight gate; second request not blocked)
+ R17-08 ownership/cancellation (multiple concurrent Tasks; cancel not persistent)
+ R17-09 persistence failure safety (index-write failure loses data; no rollback)
+ R17-10 SSE framing (partial frame treated as complete)
+ R17-12 OriginGuard (URLSession.shared bare; cross-origin bearer possible)
+ R17-14 headless executable (no swiftc-runnable test executable)
+Exit code: 0 (compiler); assertions: 1 passed / 64 failed.

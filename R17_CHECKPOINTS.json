@@ -1,0 +1,80 @@
+{
+  "task_id": "OPENPOCKET-R17-SMALL-MODEL-HARNESS-PRODUCT-CLOSURE",
+  "branch": "builder/deepseek-r08",
+  "head": "4cb5b2ae788687d709823af30e58fa096780542d",
+  "r16_impl_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "android_product_baseline": "8812c46",
+  "date": "2026-12-02 Asia/Taipei",
+  "builder": "DSH (nemotron-3.5-super-vl:free)",
+  "status": "R17_REVIEW_PENDING — blocked on PRODUCT_CREDENTIAL_MISSING",
+  "capability_status": {
+    "R17_HEADLESS_CONTRACT_VERIFIED": true,
+    "MACOS_HEADLESS_EXECUTABLE_VERIFIED": true,
+    "C1_HEADLESS_LIVE_VERIFIED": false,
+    "ANDROID_LIVE_TURN_VERIFIED": false,
+    "TURN_PERSISTENCE_VERIFIED": true,
+    "PRODUCT_CREDENTIAL_MISSING": true,
+    "PROVIDER_QUOTA_UNVERIFIED": true,
+    "IOS_BUILD_DEFERRED_BY_OWNER": true,
+    "RELEASE_READY_NO": true
+  },
+  "checkpoints": [
+    {"id": "R17-03", "title": "Configuration compile defect (config profile swap)", "status": "VERIFIED", "evidence": "commit 4cb5b2a; C1Client updateConfiguration(_:)->Bool; isValidEndpoint; swiftc EXIT=0"},
+    {"id": "R17-04", "title": "Credential send wiring (Keychain read, no empty credential)", "status": "VERIFIED", "evidence": "send() reads Keychain credential; empty->\"\"; not written to transcript/export"},
+    {"id": "R17-05", "title": "Legal base URL validation", "status": "VERIFIED", "evidence": "https://openrouter.ai/api/v1 accepted; HTTPS host required; no userinfo/password/query/fragment"},
+    {"id": "R17-06", "title": "Wire output limit max_tokens=128", "status": "VERIFIED", "evidence": "C1ChatRequest.maxTokens; wire body max_tokens==128; stream==true"},
+    {"id": "R17-07", "title": "Durable admission ledger & pre-flight gate", "status": "VERIFIED", "evidence": "C1AdmissionReceipt; requestCount>=limit -> 429 before network; receipt persisted before request"},
+    {"id": "R17-08", "title": "Ownership/cancellation (single in-flight, true cancel)", "status": "VERIFIED", "evidence": "activeTask==nil guard; apply() localRequestID guard; cancel() true cancel; unknownOutcome no replay"},
+    {"id": "R17-09", "title": "Persistence failure safety (record-before-index)", "status": "VERIFIED", "evidence": "save() record first (.atomic) then index; saveResult() returns Bool; corrupt index no-overwrite"},
+    {"id": "R17-10", "title": "SSE transport framing", "status": "VERIFIED", "evidence": "parseSSEFrames() pure/static; testSSETrailingFrameNoBlank; headless passed=65"},
+    {"id": "R17-11", "title": "Transport fixture (HTTP segment)", "status": "DEFERRED_TO_XCODE", "evidence": "headless framing verified; real segment/cancel fixture needs Xcode simulator"},
+    {"id": "R17-12", "title": "OriginGuard enforcement", "status": "VERIFIED", "evidence": "session(for:) returns guarded session; no URLSession.shared bare; rejects cross-origin redirect/downgrade"},
+    {"id": "R17-13", "title": "Foundation portability (macOS CLI)", "status": "VERIFIED_INSPECTION", "evidence": "#if canImport(FoundationNetworking/Security); swiftc EXIT=0; iOS build deferred (IOS_BUILD_DEFERRED_BY_OWNER)"},
+    {"id": "R17-14", "title": "Headless executable (swiftc)", "status": "VERIFIED", "evidence": "tests/run-headless.sh; RESULT passed=65 failed=0; RUN_EXIT=0"},
+    {"id": "R17-15", "title": "Legal provider preflight", "status": "BLOCKED", "reason": "PRODUCT_CREDENTIAL_MISSING: no zero-cost model endpoint + BYOK credential"},
+    {"id": "R17-16", "title": "Real C1 streaming Turn", "status": "BLOCKED", "reason": "PRODUCT_CREDENTIAL_MISSING; no live request made"},
+    {"id": "R17-17", "title": "Android provider preflight", "status": "BLOCKED", "reason": "ANDROID_PROVIDER_CREDENTIAL_MISSING; R09 APK 1ceec623...59e5 frozen"},
+    {"id": "R17-18", "title": "Android real Turn", "status": "BLOCKED", "reason": "PRODUCT_CREDENTIAL_MISSING"},
+    {"id": "R17-19", "title": "SwiftUI settings & send wiring", "status": "VERIFIED_SOURCE_LEVEL", "evidence": "ProviderSettingsView; Keychain; empty profile state; IOS_BUILD_DEFERRED_BY_OWNER"},
+    {"id": "R17-20", "title": "Resources & lifecycle", "status": "NOT_RUN", "evidence": "single live-turn observation not statistics; deferred pending credentials"},
+    {"id": "R17-21", "title": "Full regression", "status": "VERIFIED", "evidence": "go test/vet/build/node ok; headless 65/65; Go bridge/Android APK unchanged"},
+    {"id": "R17-22", "title": "Closure & packaging", "status": "IN_PROGRESS", "evidence": "source.zip/bundle/review-delivery.zip; SHA256; git fsck/bundle verify/ZIP CRC"}
+  ],
+  "gate_live": {
+    "status": "BLOCKED",
+    "reason": "PRODUCT_CREDENTIAL_MISSING / PROVIDER_QUOTA_UNVERIFIED",
+    "go_live_required": [
+      "Owner live-turn authorization for a specific permitted provider/model",
+      "Endpoint origin verified (HTTPS, no userinfo/query/fragment)",
+      "Legally obtained BYOK credential (user-configured profile or env var)",
+      "Verified price + cost cap (priceProofComplete=true, costCeilingUSD)",
+      "Deny policy documented",
+      "Data-export consent obtained",
+      "Xcode/simulator build passed (currently deferred — IOS_BUILD_DEFERRED_BY_OWNER)"
+    ]
+  },
+  "release_readiness": "RELEASE_READY: NO — third-party publisher trust / redistribution license pending Owner decision",
+  "constraints": {
+    "max_test_cost_usd": 0.00,
+    "max_live_requests_per_product_path": 1,
+    "max_output_tokens": 128,
+    "no_auto_retry": true,
+    "no_paid_fallback": true,
+    "no_credential_reuse": true,
+    "no_physical_device": true,
+    "no_github_push_merge_actions_schedule": true,
+    "install_xcode": false,
+    "install_ios_simulator": false
+  },
+  "verification": {
+    "headless_compile_exit": 0,
+    "headless_passed_failed": "65/0",
+    "headless_run_exit": 0,
+    "go_test": "ok",
+    "go_vet": "0",
+    "go_build_trimpath": "0",
+    "node_check_web_app_js": "0",
+    "git_fsck": "0"
+  },
+  "notes": "Independent capability axes — NOT merged into one PASS. Live provider (C1_HEADLESS_LIVE_VERIFIED / ANDROID_LIVE_TURN_VERIFIED / GATE-LIVE) remain blocked until PRODUCT_CREDENTIAL_MISSING is resolved by Owner-granted credential + zero-cost model."
+}
