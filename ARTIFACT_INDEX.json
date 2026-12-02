@@ -1,0 +1,68 @@
+{
+  "task_id": "OPENPOCKET-R21-DSH-PRODUCT-ACTIVATION-AND-CLOSURE",
+  "generated_at": "2026-12-03T01:57:00Z",
+  "workspace": "/Users/huang/Desktop/OpenPocket",
+  "head": "0658d57d0cd588df04d2959332aeb7a7143fa6d8",
+  "head_message": "chore(r21-24): sync STATE/RESUME/TODO/HANDOFF_STATE to completed R21 offline phase",
+  "r20_source_head": "44637234419ba0c3958de1839eab2256754482c5",
+  "r21_artifacts": {
+    "openpocket-r21-source.zip": {
+      "path": "dist/r21/openpocket-r21-source.zip",
+      "sha256": "7a7cbcf62dbedad4b0aa05aeb92f14494325403bb7e3fe6801202395022281ee",
+      "bytes": 1777684,
+      "contents": "git archive --prefix=r21-source/ HEAD 0658d57 (tracked source tree only)"
+    },
+    "openpocket-r21.bundle": {
+      "path": "dist/r21/openpocket-r21.bundle",
+      "sha256": "72df7e4271216a1faf1c68e378a465bf3c2048247cf9300817c1e758ccdb9f62",
+      "bytes": 2115021,
+      "contents": "git bundle create HEAD --all (5 refs, complete history)"
+    },
+    "openpocket-r21-review-delivery.zip": {
+      "path": "dist/r21/openpocket-r21-review-delivery.zip",
+      "sha256": "cd9eda30533f785ab895c899bcf44dd3969358500aebc36c3b87e97ac11f5735",
+      "bytes": 3963515,
+      "contents": "source.zip + bundle + RELEASE.txt + STATE/RESUME/TODO/CONTRACT/HANDOFF_STATE.R21 + C1 core sources + CLI/build scripts + headless tests"
+    },
+    "RELEASE.txt": {
+      "path": "dist/r21/RELEASE.txt",
+      "sha256": "7adf3fe203e41df5ff6e16160aaed9e68200b1d3054b0591ec2ce162de9db538",
+      "bytes": 3447
+    },
+    "SHA256SUMS": {
+      "path": "dist/r21/SHA256SUMS",
+      "sha256": "self-referencing (excluded from itself)",
+      "verify": "shasum -a 256 -c SHA256SUMS (run inside dist/r21/) -> all OK"
+    },
+    "dist/r21/bin/openpocket-cli": {
+      "path": "dist/r21/bin/openpocket-cli",
+      "kind": "Mach-O 64-bit executable arm64",
+      "bytes": 643744,
+      "source": "mobile/ios/cli/C1ProductCLI.swift + shared C1 core (swiftc, no Xcode)"
+    }
+  },
+  "evidence": {
+    "git_fsck": "exit 0",
+    "git_diff_check": "clean",
+    "go_test": "ok 3.613s",
+    "go_vet": "clean (0)",
+    "go_build_trimpath": "exit 0",
+    "node_check_web_app_js": "exit 0",
+    "swift_headless_suite": "passed=94 failed=0",
+    "zip_crc_source": "OK",
+    "zip_crc_review": "OK",
+    "bundle_verify": "complete history",
+    "shasum_check": "all OK",
+    "cli_smoke_test": "--help exit 0 / status exit 0 (unconfigured) / send no-profile exit 70 (rejected before POST)"
+  },
+  "blockers": [
+    "PRODUCT_CREDENTIAL_MISSING (no legal zero-cost Provider credential from Owner)",
+    "IOS_BUILD_DEFERRED_BY_OWNER (no Xcode / iOS simulator)",
+    "DEVICE_BLOCKED",
+    "REAL_PERMISSION_GATE_BLOCKED",
+    "PROVIDER_BLOCKED",
+    "RELEASE_READY=NO"
+  ],
+  "ideal_convergence": "R21_PRODUCT_ACTIVATION_READY / EXTERNAL_PROVIDER_GATE_BLOCKED",
+  "next": "Stop at R21_REVIEW_PENDING; do not open R22. Resume only on Owner-supplied legal zero-cost Provider credential for R21-19/20 live turn."
+}
