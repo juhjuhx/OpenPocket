@@ -1,3 +1,5 @@
+[R30-12 STATUS: SUPERSEDED — OpenPocket Lite (R30) now active. This R29 RESUME.md retained as historical evidence. Do not treat R29 items as current dispatch instructions. Current goal: OPENPOCKET-R30-LITE-CANONICAL-REFACTOR-AND-LEGACY-PURGE.]
+
 # RESUME.md — OPENPOCKET-R29-CANONICAL-GITHUB-STORAGE-AND-REVIEW-CLOSURE (DSH Builder)
 
 > 唯一進度來源為 `TODO.md`；本檔為下一個 Builder / Reviewer 的精確恢復點。恢復時請以 canonical HEAD 為準。R15–R28 內容保留為歷史，不以過期內容恢復開發。

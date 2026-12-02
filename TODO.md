@@ -1,3 +1,5 @@
+[R30-12 STATUS: SUPERSEDED — OpenPocket Lite (R30) now active. This R2 Canonical TODO retained as historical evidence. Do not treat R07-R18 items as current dispatch instructions. Current goal: OPENPOCKET-R30-LITE-CANONICAL-REFACTOR-AND-LEGACY-PURGE. R30 tasks begin at R30-01.]
+
 # OpenPocket R2｜Canonical TODO
 
 狀態 `[x]` 已在本輪完成且有證據；`[ ]` 待辦；`[/]` 進行中；`[!]` 有阻斷且已明確標記。進度採驗收關卡計數，不以主觀百分比冒充實作量。每項更新要寫證據及 SHA。產品 gate 目前 0/6 全通過（A1、A2、A2.1、A3、A3 closure、A3 final closure、A4、B1、R02-P0 已完成；Gate A 正式發行仍 BLOCKED，Gate B1 待人工驗收，B0 真機 BLOCKED）；本地交接 gate 見 VERIFY，回執見 `docs/evidence/GATE-A1.md`、`docs/evidence/GATE-A2.md`、`docs/evidence/GATE-A2.1.md`、`docs/evidence/GATE-A3.md`、`docs/evidence/GATE-A3-CLOSURE.md`、`docs/evidence/GATE-A3-FINAL.md`、`docs/evidence/GATE-A4.md`、`docs/evidence/GATE-B1.md`。
