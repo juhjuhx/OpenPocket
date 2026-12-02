@@ -1,0 +1,58 @@
+{
+  "reportId": "r30-storage-before-after-001",
+  "createdAt": "2026-12-03T07:13:00+08:00",
+  "builder": "DSH",
+  "phase": "STORAGE_BEFORE_AFTER (R30-27 to R30-31)",
+  "storageBefore": {
+    "volume": "disk3s5 (Macintosh HD - Data, APFS)",
+    "sizeBytes": 244795670528,
+    "usedBytes": 202084585472,
+    "availableBytes": 20391085056,
+    "capacityPercent": 91,
+    "openPocketRoot": "/Users/huang/Desktop/OpenPocket",
+    "trackedFiles": 306,
+    "untrackedItems": [
+      ".openpocket-cli-data/",
+      "archive/",
+      "OpenPocket-R29-Final-Report-2026-12-03.zip",
+      "dist/"
+    ],
+    "toolchainDirBytes": 667008000,
+    "distDirBytes": 0,
+    "archiveDirBytes": 0
+  },
+  "storageAfter": {
+    "volume": "disk3s5 (Macintosh HD - Data, APFS)",
+    "sizeBytes": 244795670528,
+    "usedBytes": 202084585472,
+    "availableBytes": 20391085056,
+    "capacityPercent": 91,
+    "openPocketRoot": "/Users/huang/Desktop/OpenPocket",
+    "trackedFiles": 306,
+    "untrackedItems": [
+      ".openpocket-cli-data/",
+      "archive/",
+      "OpenPocket-R29-Final-Report-2026-12-03.zip",
+      "dist/"
+    ],
+    "toolchainDirBytes": 667008000,
+    "distDirBytes": 0,
+    "archiveDirBytes": 0
+  },
+  "actualMovedBytes": 0,
+  "actualDeduplicatedBytes": 0,
+  "actualRemovedBytes": 0,
+  "allocatedBytesDelta": 0,
+  "physicalFreeSpaceDelta": 0,
+  "retainedItemsAndReasons": [
+    ".openpocket-cli-data/ — contains user credentials and conversation data; LOCAL_ONLY, never publish",
+    "archive/r19/ — legacy build artifacts retained untracked per R19 governance",
+    "dist/r19-r23/ — delivery packages (source.zip, bundle, review-delivery.zip) retained as evidence",
+    "OpenPocket-R29-Final-Report-2026-12-03.zip — R29 final report, retained as delivery evidence",
+    ".toolchain/ — active Go/Gradle/Android SDK toolchain; old build logs/binaries classified SAFE_REBUILDABLE_CACHE, purge deferred to next round with exact-path ledger"
+  ],
+  "failedItemsAndReasons": [
+    "No purge performed in R30 — exact-path cleanup ledger not yet complete (R30-30 condition 8 unmet)"
+  ],
+  "note": "0B purged — inventory completed, actual purge deferred. Per R30-31: inventory alone does not constitute cleaning."
+}

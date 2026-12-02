@@ -1,8 +1,9 @@
 {
-  "inventoryId": "r29-storage-001",
-  "createdAt": "2026-12-03T06:23:00+08:00",
+  "inventoryId": "r30-storage-001",
+  "createdAt": "2026-12-03T07:12:00+08:00",
   "builder": "DSH",
   "scope": "OpenPocket-related assets only; other projects' private data excluded",
+  "phase": "STORAGE_BEFORE (R30-27)",
   "volumes": [
     {
       "path": "/",
@@ -10,14 +11,14 @@
       "identifier": "disk3s5",
       "filesystem": "APFS",
       "sizeBytes": 244795670528,
-      "usedBytes": 192238592000,
-      "availableBytes": 32212254720,
-      "capacityPercent": 86,
+      "usedBytes": 202084585472,
+      "availableBytes": 20391085056,
+      "capacityPercent": 91,
       "writable": true,
       "openPocketAssets": [
         "/Users/huang/Desktop/OpenPocket"
       ],
-      "notes": "Canonical workspace volume"
+      "notes": "Canonical workspace volume — 91% capacity, 19Gi free"
     },
     {
       "path": "/Volumes/B003",
@@ -30,7 +31,7 @@
       "capacityPercent": 28,
       "writable": true,
       "openPocketAssets": [],
-      "notes": "Contains unrelated personal data (Topaz AI zips, PPTX, EMERWISE folders). No OpenPocket assets found. Per R29 goal: do not scan, clean, or migrate other projects' private data. Not an OpenPocket migration target."
+      "notes": "EXTERNAL_STORAGE_NO_OPENPOCKET_ASSETS — unrelated personal data only, not an OpenPocket migration target"
     }
   ],
   "assets": [
@@ -38,15 +39,19 @@
       "path": "/Users/huang/Desktop/OpenPocket",
       "volume": "disk3s5",
       "category": "Canonical source workspace (Git)",
-      "trackedFiles": 288,
-      "untracked": [".openpocket-cli-data/", "archive/"],
+      "trackedFiles": 306,
+      "untracked": [
+        ".openpocket-cli-data/",
+        "archive/",
+        "OpenPocket-R29-Final-Report-2026-12-03.zip"
+      ],
       "inUse": true,
       "rebuildable": true,
       "redeemable": true,
       "soleCopy": true,
       "containsUserData": false,
       "containsCredentials": false,
-      "sha256Head": "7fda949",
+      "sha256Head": "b437c39",
       "decision": "retain as sole canonical workspace"
     },
     {
@@ -62,6 +67,18 @@
       "decision": "retain untracked per governance; not committed"
     },
     {
+      "path": "/Users/huang/Desktop/OpenPocket/dist/",
+      "volume": "disk3s5",
+      "category": "Delivery packages (r19-r23 source.zip, bundle, review-delivery.zip, RELEASE.txt, SHA256SUMS)",
+      "inUse": false,
+      "rebuildable": false,
+      "redeemable": true,
+      "soleCopy": true,
+      "containsUserData": false,
+      "containsCredentials": false,
+      "decision": "retain as delivery evidence; not committed to Git"
+    },
+    {
       "path": "/Users/huang/Desktop/OpenPocket/.openpocket-cli-data/",
       "volume": "disk3s5",
       "category": "Untracked local CLI runtime data (profile, price-proof, admission, conversations)",
@@ -74,6 +91,18 @@
       "decision": "retain untracked; LOCAL_ONLY; never publish to Git"
     },
     {
+      "path": "/Users/huang/Desktop/OpenPocket/.toolchain/",
+      "volume": "disk3s5",
+      "category": "Build toolchain and artifacts (Go SDK, Gradle, Android SDK, build logs, binaries)",
+      "inUse": true,
+      "rebuildable": true,
+      "redeemable": true,
+      "soleCopy": true,
+      "containsUserData": false,
+      "containsCredentials": false,
+      "decision": "retain active toolchain (Go, Gradle, Android SDK); old build logs/binaries classified SAFE_REBUILDABLE_CACHE — purge only with exact-path ledger per R30-30"
+    },
+    {
       "path": "/Volumes/B003",
       "volume": "disk4s2",
       "category": "External storage — no OpenPocket assets",
@@ -83,7 +112,7 @@
       "soleCopy": false,
       "containsUserData": true,
       "containsCredentials": false,
-      "decision": "EXTERNAL_STORAGE_NO_OPENPOCKET_ASSETS — do not migrate OpenPocket here; unrelated personal data present"
+      "decision": "EXTERNAL_STORAGE_NO_OPENPOCKET_ASSETS — do not migrate OpenPocket here"
     }
   ],
   "externalStorageBlocked": false,
