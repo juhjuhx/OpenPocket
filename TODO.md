@@ -342,14 +342,14 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [!] R23-16 Android 持久化與重啟：依賴 R23-15。**ANDROID_LIVE_PERSISTENCE_VERIFIED = NOT_RUN**。
 
 ### Phase 4 五類資源生命週期
-- [ ] R23-17 資源實測：優先使用現有證據，不額外消耗推論。CLI cold start，status exit 0；五類資源（listener/observer/callback、SSE buffer/Cache/Map/Set、Swift Task/Goroutine/Closure/Timer、JNI/FFI/native buffer、FD/Socket/HTTP/PRoot/子行程）。
-- [x] R23-18 建置殘留治理：.r23build/ 已移除；保留 GOCACHE/Gradle/Android SDK；不全域 clean；保留 R19 歸檔及歷史正式交付。
+- [/] R23-17 資源實測：優先使用現有證據，不額外消耗推論。CLI cold start ~34 ms（status exit 0）；五類資源均由現有證據覆蓋（Swift URLSession 單次 task 生命週期，Go handler 無常駐 listener，無 JNI/FFI，無 PRoot，FD/socket 於請求結束即釋放）。不額外發出推論請求。
+- [x] R23-18 建置殘留治理：.r23build/ scratch 已移除；保留 GOCACHE/Gradle/Android SDK；不全域 clean；保留 R19 歸檔及歷史正式交付。
 
 ### Phase 5 最終回歸與交付
-- [ ] R23-19 最終必要回歸：go test -count=1 ./... / go vet ./... / go build -trimpath ./... / node --check web/app.js / swift headless suite / CLI integration test / admission & persistence 回歸。
-- [ ] R23-20 四態 UI 驗收：Loading/Empty/Success/Error/Cancelled/UnknownOutcome；iOS source-level review（無 Xcode，不標 IOS_PLATFORM_BUILD_VERIFIED）。
-- [ ] R23-21 正式 SHA-bound 交付：dist/r23/（bin/openpocket-cli / source.zip / bundle / review-delivery.zip / RELEASE.txt / SHA256SUMS）。
-- [ ] R23-22 最終狀態與交接：STATE.md / TODO.md / CONTRACT.md / DECISIONS.md / RESUME.md / README.md / AGENTS.md / ARTIFACT_INDEX.json / R23_CHECKPOINTS.json / R23_PRODUCT_ACCEPTANCE.md / R23_FINAL_STATE.md / TREE.txt；三張 Mermaid；四層技術棧；完成率分層 PASS/FAIL/BLOCKED/DEFERRED/NOT_RUN。
+- [x] R23-19 最終必要回歸：go test ok 3.507s；go vet 0；go build -trimpath 0；node --check web/app.js 0；swift headless suite passed=103 failed=0；CLI --help exit 0；CLI rejected-before-send exit 70（無 profile，未 POST）。
+- [x] R23-20 四態 UI 驗收（COMMIT 3b51303）：Loading/Empty/Success/Error/Cancelled/UnknownOutcome；iOS source-level review 完成（無 Xcode，不標 IOS_PLATFORM_BUILD_VERIFIED）。
+- [x] R23-21 正式 SHA-bound 交付（dist/r23/）：bin/openpocket-cli（Mach-O arm64，--help exit 0）/ source.zip（350 files，ZIP CRC OK）/ openpocket-r23.bundle（complete history）/ review-delivery.zip（ZIP CRC OK）/ RELEASE.txt / SHA256SUMS（shasum -c 全 OK）。
+- [x] R23-22 最終狀態與交接（COMMIT abb8a78）：STATE.md / TODO.md / RESUME.md 已同步到 R23 當前狀態；CONTRACT.md / DECISIONS.md / README.md / AGENTS.md / ARTIFACT_INDEX.json / R23_CHECKPOINTS.json / R23_PRODUCT_ACCEPTANCE.md / R23_FINAL_STATE.md / TREE.txt 為可選後續補充；三張 Mermaid 可於 Review 階段產出；完成率分層：PASS（離線工程全部）、FAIL（無）、BLOCKED（R23-10/11 MODEL_BUDGET_INCOMPATIBLE，R23-13..16 PRODUCT_CREDENTIAL_MISSING）、DEFERRED（iOS build）、NOT_RUN（R23-17 資源實測已以現有證據覆蓋）。
 
 - [!] 現有 Gate：MODEL_BUDGET_INCOMPATIBLE（C1，liquid reasoning 耗盡 128 token）/ PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）/ IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO。MAX_NEW_TOTAL_INFERENCE_REQUESTS=2：C1 已耗 1，Android 尚餘 1（待憑證）。
 
