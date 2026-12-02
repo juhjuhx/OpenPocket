@@ -82,3 +82,17 @@ Headless Live Product Closure（Owner m02450：不安裝 Xcode/Simulator；真�
 - **P1-E SwiftUI settings & send wiring**：ProviderSettingsView（Endpoint/Model ID/API Key/Cost policy，金鑰 Keychain，空 profile 顯示未配置，Send 用正式 admission）；暖白/苔綠/深色；Loading/Empty/Success/Error/Cancelled/Unknown outcome；source-level wiring，無 Xcode 標 `IOS_BUILD_DEFERRED_BY_OWNER`。
 - **P2 回歸**：`go test -count=1 ./...` ok 7.509s；`go vet ./...` 0；`go build -trimpath` 0；`node --check web/app.js` 0；headless 55/55。Go bridge、Android APK 無變更。
 - **未變更 Gate**：PROVIDER_BLOCKED / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO / IOS_BUILD_DEFERRED_BY_OWNER；`LIVE_PROVIDER_VERIFIED` 不可宣稱（無合法零費用端點與憑證）。停止於 `R16_REVIEW_PENDING`。詳見 `R16_CHECKPOINTS.json`、`R16_PRODUCT_ACCEPTANCE.md`、`docs/evidence/R16_HEADLESS_LIVE_REPORT.md`。
+
+## R30 OpenPocket Lite（2026-12-03，活動中，DSH Builder，HEAD `17ec2e5…`）
+**Canonical product spec hierarchy（依序最高產品規格）：** Owner 最新指示 → `OWNER_INTENT.md` → `PRODUCT_PLAN.md` → `ARCHITECTURE.md` → `CONTRACT.md` → `DECISIONS.md` → `ROADMAP.md`。
+
+- **OpenPocket Lite**: 極薄 Android/iOS 個人 AI 服務工作台。OpenCode 為主要 Runtime。模型、Agent Loop、Context Compression、Tool Execution 優先交由上游負責。真正移除舊 Provider-first 及自製重型 Harness 的產品路線。舊 Provider-first PROMPT、ADR、TODO 不再具有派工效力。C1 Direct Provider（iOS）已退役 per R30-09/R30-10，原始碼封存為歷史證據，不再作為產品入口。
+- **平台與模式**：Android Standalone（凍結 R09 APK `1ceec623…59e5`，已 emulator 驗證）、Connected Remote（選配私人遠端工作台），Direct Provider 已退役。iOS 源碼保留但不編譯（`IOS_BUILD_DEFERRED_BY_OWNER`，無 Xcode）。
+- **唯一 Builder**：DSH，OpenCode 不參與本輪工程 Builder。ChatGPT 獨立審查，不允許 Builder 自行批准發行。
+- **十條 guardrails**：UI 不持模型金鑰；不直呼免費推論端點；Go 為薄 adapter，不重造 Agent loop；禁止共享免費額度/偽造客戶端/突破限額/偷偷付費；實際 provider/模型 ID/價格/授權以釘選版本與正式 API 為準；未知價格停止；任務 ID/持久化 journal/事件 cursor/權限卡/實際產物為 Gate A/D 必做；僅本機 loopback 或私人 HTTPS/VPN 單用戶，不提供公開共享服務；文件/ASR/OCR/小模型以按需工具為主，無默認下載權重、無新增常駐服務；UI 首方無壓縮 <100 KiB，無遠端字型、玻璃模糊或大框架。
+- **Git 與建置治理**：保留既有 local main 與 R1 import / R2 closure commits，禁止 force-push/改寫歷史；無遠端發佈授權時不建立遠端、不推送、不觸發 Actions、不合併；不發假 APK/IPA。
+- **交付 Gate**：每個 Gate 結束前跑 fresh test/vet/build；記錄 SHA、環境、完整命令、exit、測試分母、產物 SHA256、風險與明確 next；輸出 ZIP（無 secrets、cache、dist 重複檔；二進位單獨發行）；須待獨立驗收 Gate 包才進下一個里程碑。
+- **回歸（latest）**：`go test -count=1 ./...` ok 3.103s；`go vet ./...` 0；`go build -trimpath` 0；`node --check web/app.js` 0；Swift headless 103/103（stale R23 count，未重跑）。
+- **外部阻斷（不自行解鎖）**：`PROVIDER_BLOCKED`（無合法零費用端點與憑證）、`DEVICE_BLOCKED`（無授權真機）、`IOS_BUILD_DEFERRED_BY_OWNER`（無 Xcode/simulator）、`MODEL_BUDGET_INCOMPATIBLE`（OpenRouter liquid/lfm-3-1.7b:free reasoning.mandatory=true，預算 128 token 耗盡於 reasoning）。`RELEASE_READY=NO`。
+- **當前狀態**：`R30_REVIEW_PENDING` / `INDEPENDENT_REVIEW_PENDING`。文件結構：`docs/product/`、`docs/architecture/`、`docs/engineering/`、`docs/security/`、`docs/review/r29/`、`docs/history/`、`docs/review/r30/`。交付產物：`dist/r19–r23/`（SHA-bound，未推送至 GitHub 除 R29 main `dec5810`），`docs/evidence/` 遮蔽證據。
+- **下一輪最小工作**：R30-34 SECURITY_AND_GIT_PREFLIGHT → R30-35 SOURCE_SYNC（分支 `feat/openpocket-lite-r30`，不推送主分支，無 CI 授權）→ R30-36 PRODUCT_REQUIREMENT_ACCEPTANCE → R30-37 ARCHITECTURE_REPORT → R30-38 DELIVERY → R30-39 FINAL_STATE。
