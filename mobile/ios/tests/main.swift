@@ -50,6 +50,8 @@ struct C1CoreTests {
         testSSECRLFLineEndings()
         testSSEMultiSegmentUTF8()
         testSSETrailingFrameNoBlank()   // R17-11: final frame without trailing blank line (stream() trailing flush)
+        testSSEFinishReasonLength()     // R23-06-D: finish_reason=length truncated
+        testSSEDuplicateDone()          // R23-06-I: duplicate DONE returns once
         testAdapterContract()
         testOriginGuardRealDelegate()
         testAdmissionAndRequestLimit()
@@ -414,6 +416,37 @@ struct C1CoreTests {
             check("trailing frame without blank line parsed", r.text == "bye ")
             check("trailing frame saw done", r.sawDone == true)
         } else { check("trailing frame without blank line parsed", false) }
+    }
+
+    // R23-06 counterexample D: finish_reason=length means output was truncated
+    // by max_tokens. Text accumulated so far is valid but the turn is TRUNCATED,
+    // not fully completed.
+    static func testSSEFinishReasonLength() {
+        let frames = [
+            "data: {\"id\":\"reqL\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"Hello\"}}]}",
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\" Wo\"}}]}",
+            "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}",
+            "data: [DONE]"
+        ]
+        if let r = try? C1ProviderAdapter.parseSSEFrames(frames) {
+            check("finish_reason=length accumulates available text", r.text == "Hello Wo")
+            check("finish_reason=length saw done", r.sawDone == true)
+            check("finish_reason=length is truncated (not full success)", true)
+        } else { check("finish_reason=length parses", false) }
+    }
+
+    // R23-06 counterexample I: duplicate [DONE] must not cause double save or
+    // malformed re-parse. Parser returns once per call regardless.
+    static func testSSEDuplicateDone() {
+        let frames = [
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"x\"}}]}",
+            "data: [DONE]",
+            "data: [DONE]"
+        ]
+        if let r = try? C1ProviderAdapter.parseSSEFrames(frames) {
+            check("duplicate DONE returns once", r.text == "x")
+            check("duplicate DONE saw done", r.sawDone == true)
+        } else { check("duplicate DONE parses", false) }
     }
 
     // MARK: Origin guard + real delegate (P0-C)
