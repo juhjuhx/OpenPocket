@@ -1,0 +1,53 @@
+{
+  "task_id": "OPENPOCKET-R16-HEADLESS-LIVE-PRODUCT-CLOSURE",
+  "branch": "builder/deepseek-r08",
+  "head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "build_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "source_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "delivery_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "date": "2026-12-02T21:20:00+08:00",
+  "builder": "DSH",
+  "toolchain": {
+    "os": "macOS 15.8.1 arm64",
+    "go": "1.23.2 (darwin/arm64, .toolchain/go)",
+    "swift": "6.1.2 CLI (no Xcode, no xcodebuild, no simctl)",
+    "jdk": "openjdk@17",
+    "gradle": "8.9 (wrapper)",
+    "android_sdk": "35",
+    "gocache": "/Users/huang/Desktop/OpenPocket/.toolchain/go/gocache"
+  },
+  "android_product_baseline": {
+    "apk_sha256": "1ceec623...59e5",
+    "status": "frozen (not rebuilt in R16)"
+  },
+  "checkpoints": [
+    {"id": "P0-A", "title": "Baseline verification", "status": "done", "evidence": "git fsck exit 0; worktree 2; status clean; HEAD matches work single"},
+    {"id": "P0-B", "title": "SSE transport fixes", "status": "done", "evidence": "C1ProviderAdapter.swift frame boundaries, CRLF/LF, UTF-8 cross-chunk, usage-only chunks, incomplete stream rejection, max_output_tokens=128"},
+    {"id": "P0-C", "title": "Origin & credentials boundary", "status": "done", "evidence": "C1OriginGuard.makeGuardedSession(baseURL:), HTTPS-only, no cross-origin redirect, no bearer to different host/port/scheme"},
+    {"id": "P0-D", "title": "Admission & request limit", "status": "done", "evidence": "authorizeLive+costVerified+priceProofComplete, single in-flight Turn, max_tokens=128, single admission receipt"},
+    {"id": "P0-E", "title": "Conversation Controller", "status": "done", "evidence": "@MainActor single in-flight Task, true cancel, unknownOutcome no replay, no swallowed errors"},
+    {"id": "P0-F", "title": "Persistence safety", "status": "done", "evidence": "record-before-index, corrupt index no-overwrite, corrupt conversation identified, reconcile idempotent, export no credentials"},
+    {"id": "P1-A", "title": "Headless walking skeleton", "status": "done", "evidence": "swiftc compiled; tests/main.swift 55 assertions RESULT passed=55 failed=0; tests/run-headless.sh executable"},
+    {"id": "P1-B", "title": "Legal provider preflight", "status": "blocked", "reason": "PRODUCT_CREDENTIAL_MISSING: no OPENROUTER_API_KEY, no OpenPocket app support dir, no credential file; do not scan other agents' credentials"},
+    {"id": "P1-C", "title": "Real C1 Turn", "status": "blocked", "reason": "PRODUCT_CREDENTIAL_MISSING: no legally zero-cost model endpoint + BYOK credential available; cannot execute"},
+    {"id": "P1-D", "title": "Android real Turn", "status": "blocked", "reason": "PRODUCT_CREDENTIAL_MISSING: same reason; R09 APK frozen, no physical device install, no official third-party App"},
+    {"id": "P1-E", "title": "SwiftUI settings & send wiring", "status": "done", "evidence": "ProviderSettingsView, Keychain storage, empty profile shows unconfigured, send uses formal admission; source-level wiring, IOS_BUILD_DEFERRED_BY_OWNER"},
+    {"id": "P2", "title": "Regression verification", "status": "done", "evidence": "go test -count=1 ./... ok 7.509s; go vet ./... clean; go build -trimpath exit 0; node --check web/app.js exit 0; headless 55/55"},
+    {"id": "GATE-LIVE", "title": "Live provider verification", "status": "blocked", "reason": "PROVIDER_BLOCKED: no permitted provider/model/endpoint origin/BYOK credential/verified price/cost cap/data-export consent"},
+    {"id": "GATE-DEVICE", "title": "Physical device", "status": "blocked", "reason": "DEVICE_BLOCKED: no authorized physical device; emulator only for Android Standalone"},
+    {"id": "GATE-IOS", "title": "iOS build", "status": "deferred", "reason": "IOS_BUILD_DEFERRED_BY_OWNER: Owner declined Xcode install; source-only, headless verified"},
+    {"id": "GATE-RELEASE", "title": "Release readiness", "status": "no", "reason": "RELEASE_READY: NO; third-party publisher trust & redistribution authorization pending Owner decision"}
+  ],
+  "final_status": "R16_REVIEW_PENDING",
+  "capability_status": {
+    "R16_HEADLESS_CONTRACT_VERIFIED": true,
+    "MACOS_HEADLESS_EXECUTABLE_VERIFIED": true,
+    "C1_HEADLESS_LIVE_VERIFIED": false,
+    "ANDROID_LIVE_TURN_VERIFIED": false,
+    "TURN_PERSISTENCE_VERIFIED": true,
+    "PRODUCT_CREDENTIAL_MISSING": true,
+    "PROVIDER_QUOTA_BLOCKED": true,
+    "IOS_BUILD_DEFERRED_BY_OWNER": true,
+    "RELEASE_READY_NO": true
+  }
+}

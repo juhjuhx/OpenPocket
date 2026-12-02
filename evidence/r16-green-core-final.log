@@ -1,0 +1,56 @@
+PASS context bounded under cap
+PASS context keeps current prompt
+PASS context truncates oldest first
+PASS current prompt injected once in history
+PASS A retained history within budget
+PASS A reported count equals payload
+PASS B oversized prompt rejected by typed error
+PASS serialized payload cap
+PASS API messages match snapshot
+PASS oversized instruction rejected
+PASS session envelope unwraps data
+PASS session list envelope decodes array
+PASS submitting is uncertain
+PASS streaming is uncertain
+PASS completed is not uncertain
+PASS unknownOutcome is uncertain
+PASS persistence saves
+PASS persistence round-trips
+PASS reconcile flags uncertain turn
+PASS reconcile marks unknownOutcome
+PASS corrupt index is typed error
+PASS corrupt index save refuses success
+PASS corrupt index not overwritten
+PASS corrupt conversation identified
+PASS good conversation still loads
+PASS concurrent saves keep both ids
+PASS export contains no authorization field
+PASS export contains no password field
+PASS SSE accumulated UTF-8 text
+PASS SSE final usage captured
+PASS SSE provider request id captured
+PASS SSE saw done terminator
+PASS single partial frame without DONE is incomplete
+PASS multi-frame events concatenate text
+PASS multi-frame saw done
+PASS only DONE without text is incomplete
+PASS usage-only chunk without text is incomplete
+PASS cancelled/incomplete stream rejected
+PASS CRLF frames parse text
+PASS CRLF frames saw done
+PASS multi-segment UTF-8 reassembles
+PASS multi-segment UTF-8 saw done
+PASS empty bearer rejected
+PASS non-HTTPS origin rejected
+PASS profile has no hardcoded endpoint
+PASS guarded session is not shared
+PASS origin guard compile-only (FoundationNetworking unavailable on host)
+PASS unverified cost not admission-eligible
+PASS max output tokens default 128
+PASS request limit default 1
+PASS verified price admission-eligible
+PASS persistence save succeeds
+PASS persistence rollback contract: conversation recoverable
+PASS admission receipt save
+PASS admission receipt load
+RESULT passed=55 failed=0

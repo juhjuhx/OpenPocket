@@ -1,0 +1,32 @@
+RESULT passed=1 failed=4
+
+R16 RED baseline (pre-fix, reproduced against unfixed source):
+- testContextHarnessBounded          : PASS
+- testContextHarnessNoDuplicateCurrentPrompt : PASS
+- testReviewerCounterexampleA        : FAIL (2000-char history + 500 budget retained)
+- testReviewerCounterexampleB        : FAIL (1000-char prompt + 500 budget silent deletion)
+- testSerializedPayloadCap           : PASS
+- testOversizedRequiredPart          : PASS
+- testSessionEnvelopeDecoding        : PASS
+- testSessionListEnvelopeDecoding    : PASS
+- testUncertainTurnDetection         : PASS
+- testPersistenceRoundTrip           : PASS
+- testPersistenceReconcileUncertain  : PASS
+- testCorruptIndex                   : FAIL (corrupt index silently degraded to empty array)
+- testCorruptConversationIdentified  : PASS
+- testConcurrentSaves                : PASS
+- testExportOmitsCredentials         : PASS
+- testSSEParsing                     : PASS
+- testSSESinglePartialFrameNoDone    : FAIL (single partial frame marked completed without [DONE])
+- testSSEMultiFrameJoinedIntoInvalidJSON : FAIL (multiple frames joined into invalid JSON)
+- testSSEOnlyDoneNoText              : FAIL (only [DONE] without text marked completed)
+- testSSEUsageOnlyChunk              : FAIL (usage-only chunk without text)
+- testSSECancelledStream             : PASS
+- testSSECRLFLineEndings             : FAIL (CRLF not stripped, JSON decode failure)
+- testSSEMultiSegmentUTF8            : PASS
+- testAdapterContract                : PASS
+- testOriginGuardRealDelegate        : FAIL (tautological "guarded session non-nil" check)
+- testAdmissionAndRequestLimit       : PASS
+- testPersistenceRollbackOnIndexFailure : PASS
+
+TOTAL: passed=1 failed=4
