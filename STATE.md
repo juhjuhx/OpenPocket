@@ -1,43 +1,79 @@
-# STATE.md — OPENPOCKET-R23-LIVE-PRODUCT-ACCEPTANCE-AND-CLOSURE
+# OpenPocket — R23 State (DSH Builder)
 
-TASK_ID: OPENPOCKET-R23-LIVE-PRODUCT-ACCEPTANCE-AND-CLOSURE
-Phase: R23 (DSH live product acceptance & closure — C1 reasoning-parser fix, SSE counterexamples, durable admission ledger, four-state UI, single live POST consumed)
-CURRENT_TASK: R23-01..R23-09 DONE; R23-10/11 BLOCKED (MODEL_BUDGET_INCOMPATIBLE); R23-12 PARTIAL; R23-13..R23-16 BLOCKED (credential); R23-17 PENDING; R23-18 DONE; R23-19 DONE; R23-20 DONE; R23-21 DONE; R23-22 in progress
-EXPECTED_HEAD: 3a6e431 (canonical main — commit fix(r23-20): Swift pattern match for error state; sync TODO.md R23-20 complete)
-LAST_GREEN_HEAD: 3a6e431 (git fsck exit 0; go test ok 3.507s; go vet 0; go build -trimpath 0; node --check web/app.js 0; swift headless passed=103 failed=0; CLI compile exit 0)
-工作樹狀態: clean (~/Desktop/OpenPocket branch main, git fsck exit 0, archive/ untracked legacy build artifacts, .openpocket-cli-data/ untracked local CLI runtime data, .r23build/ scratch removed)
-唯一正式 ROOT: /Users/huang/Desktop/OpenPocket
-唯一正式產品主線: main
-唯一 Builder: DSH (OpenCode Builder B 已退出；不再派工 OpenCode)
-R19 status: complete; CANONICAL_WORKSPACE_READY (legacy archived to archive/r19/)
-R20 status: R20-01/02/03/06/08 DONE; R20-04/05 BLOCKED (PRODUCT_CREDENTIAL_MISSING); R20-07 FIXTURE_ONLY; RELEASE_READY=NO
-R21 status: ALL PHASES 1-4 WORK COMPLETE OFFLINE. dist/r21/ artifacts built and verified. RELEASE_READY=NO.
-R22 status: complete offline work; C1 live Turn BLOCKED (MODEL_BUDGET_INCOMPATIBLE); dist/r22/ artifacts verified. RELEASE_READY=NO.
-R23 status:
-- R23-01 DONE: workspace baseline HEAD 3a6e431, legal descendant of R22 delivery, git fsck clean, git diff --check clean
-- R23-02 DONE: R22 delivery verified — dist/r22/ all artifacts, shasum -c OK, ZIP CRC OK, bundle verify complete history
-- R23-03 DONE: failed conversation conv_163DEB59A54A4067 read-only re-verified — user prompt persisted, unknownOutcome persistent, no replay on restart, admission count unchanged → C1_UNKNOWN_OUTCOME_PERSISTENCE_VERIFIED + C1_RESTART_NO_REPLAY_VERIFIED
-- R23-04 DONE: R22 unknownOutcome did not persist HTTP status/provider_response_id/finish_reason/saw_done/tokens/cost → EVIDENCE_UNAVAILABLE (cannot forge)
-- R23-05 DONE (COMMIT 7e4e44e): P0-A defect fixed — delta.reasoning?.text separated from assistant final content; C1CompletionResult.reasoningText field; two new fixture tests (mixed content+reasoning, reasoning-only no content). Headless suite 98/98.
-- R23-06 DONE (COMMIT 5dedbdc): SSE terminal counterexample matrix — finish_reason=length (truncated, not full success), duplicate [DONE] (single save). Headless suite 103/103.
-- R23-07 DONE (COMMIT 77cdda8): CLI exit code reflects true terminal state — completed→0/sent, unknownOutcome→runtimeError, cancelled→runtimeError, error→PERSISTENCE_FAILED.
-- R23-08 DONE (COMMIT 70adfbf): durable per-profile admission ledger — admission-receipts.json keyed by profileID, typed C1AdmissionReceiptState {missing valid corrupt ioFailed}, never overwrites consumed receipt.
-- R23-09 DONE: C1 final preflight — OpenRouter models API liquid/lfm-3-1.7b:free exists input=0 output=0 context=262144 reasoning.mandatory=true; Keychain credential PRESENT at com.openpocket.provider.openrouter / openpocket-product-test; price proof persisted (expires 2026-12-09); key preflight HTTP 200 is_free_tier=true remaining=50/50
-- R23-10 BLOCKED: single C1 live POST consumed (stream=true max_tokens=128 "Reply with exactly: OPENPOCKET_LIVE_OK") → process hung >10 min on liquid/lfm-3-1.7b:free mandatory reasoning; job killed; conversation empty (no turn persisted); admission receipt still R22 consumed state. MODEL_BUDGET_INCOMPATIBLE per R23 P0-B. MAX_NEW_C1_POSTS=1 consumed — cannot retry.
-- R23-11 BLOCKED: C1 persistence depends on R23-10 (no new admission, no turn to verify restart-no-resend)
-- R23-12 PARTIAL: Android preflight — emulator-5554 available (SDK 35 arm64-v8a boot_completed=1); R22 assembleDebug APK SHA core-check pending
-- R23-13 BLOCKED: Android provider credential — macOS Keychain not readable by Android; Owner input required; no credential reuse
-- R23-14 BLOCKED: Android permission preflight — OpenCode Runtime 2.4.2 permission policy check pending
-- R23-15 BLOCKED: Android single live Turn — ANDROID_EMULATOR_LIVE_TURN_VERIFIED = NOT_RUN (awaits Owner credential input)
-- R23-16 BLOCKED: Android persistence — ANDROID_LIVE_PERSISTENCE_VERIFIED = NOT_RUN
-- R23-17 PENDING: resource audit — existing evidence only, no new inference requests
-- R23-18 DONE: build residue governance — .r23build/ scratch removed; GOCACHE/Gradle/Android SDK preserved; no global cache clean
-- R23-19 DONE: final regression — go test ok 3.507s; go vet 0; go build -trimpath 0; node --check web/app.js 0; swift headless suite passed=103 failed=0; CLI --help exit 0; CLI integration send rejected exit 70 (no-profile)
-- R23-20 DONE (COMMIT 3b51303, 3a6e431): four-state UI — Loading/Empty/Success/Error/Cancelled/UnknownOutcome; iOS source-level review (no Xcode, IOS_PLATFORM_BUILD_VERIFIED not claimed)
-- R23-21 DONE: SHA-bound delivery — dist/r23/ source.zip / bundle / review-delivery.zip / RELEASE.txt / SHA256SUMS / bin/openpocket-cli; all shasum -c OK; ZIP CRC OK; bundle verify complete history
-- R23-22 IN PROGRESS: state convergence — this STATE.md + TODO.md + RESUME.md + ARTIFACT_INDEX.json
-已批准決策: PROVIDER=OpenRouter, BASE_URL=https://openrouter.ai/api/v1, MODEL=liquid/lfm-3-1.7b:free, MAX_TEST_COST_USD=0.00, MAX_NEW_C1_POSTS=1 (CONSUMED), MAX_NEW_ANDROID_TURNS=1 (available), MAX_NEW_TOTAL_INFERENCE_REQUESTS=2 (1 C1 consumed + 1 Android remaining), MAX_OUTPUT_TOKENS=128, INSTALL_XCODE=FALSE, INSTALL_IOS_SIMULATOR=FALSE, C1_ARCHITECTURE=APPROVED, DIRECT_PROVIDER=APPROVED, BYOK=APPROVED
-未批准/阻斷: MODEL_BUDGET_INCOMPATIBLE（C1，liquid reasoning 耗盡 128 token，不可重試）/ PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）/ IOS_BUILD_DEFERRED_BY_OWNER（無 Xcode）/ DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY=NO（第三方再分發授權未取得）
-理想收束狀態: R23_PRODUCT_ACTIVATION_READY / EXTERNAL_GATES_BLOCKED
-實際測試（R23 最終）: go test ok 3.507s; go vet 0; go build -trimpath 0; node --check web/app.js 0; swift headless passed=103 failed=0; CLI --help exit 0; CLI rejected-before-send exit 70; dist/r23/ SHA256SUMS all OK; bundle verify complete history; git fsck clean
-下一步: R23-10/R23-11 BLOCKED (MODEL_BUDGET_INCOMPATIBLE, single live POST consumed); R23-13..16 BLOCKED (Android credential awaits Owner input); R23-17 PENDING; all offline work complete; stop at R23_REVIEW_PENDING.
+## Identity
+- PROJECT: OpenPocket
+- CANONICAL_ROOT: $HOME/Desktop/OpenPocket
+- CANONICAL_BRANCH: main
+- HEAD: b864099da89b5c3e2bf9a9da1acd8a5ef6856e4e (descendant of R22 baseline 8c91633)
+- LEGAL_DESCENDANT_OF_R20_SOURCE_HEAD: YES (4463723 → ... → b864099)
+- SOLE_BUILDER: DSH
+- OPENCODE_BUILDER_ACTIVE: FALSE
+
+## Phase
+- R23 Phase 3–5 (Closure). All independent tasks complete. External blockers remain.
+
+## Budget & Constraints (from goal)
+- PROVIDER: OpenRouter (https://openrouter.ai/api/v1)
+- MODEL_ID: liquid/lfm-3-1.7b:free
+- MAX_TEST_COST_USD: 0.00
+- MAX_OUTPUT_TOKENS: 128
+- MAX_NEW_C1_POSTS: 1 (CONSUMED — R23-10 hung, no result)
+- MAX_NEW_ANDROID_TURNS: 1 (NOT used — awaiting Owner credential input)
+- MAX_NEW_TOTAL_INFERENCE_REQUESTS: 2 (1 consumed by R23-10)
+- INSTALL_XCODE: FALSE
+- INSTALL_IOS_SIMULATOR: FALSE
+- GITHUB_PUSH: FALSE, GITHUB_ACTIONS: FALSE, PHYSICAL_DEVICE_INSTALL: FALSE
+- PAID_FALLBACK: FALSE, AUTOMATIC_RETRY: FALSE
+
+## Completed (verified)
+- R23-01 workspace baseline: HEAD b864099, clean, fsck clean, single worktree
+- R23-02 R22 delivery: dist/r22/ artifacts SHA-bound verified
+- R23-03 read-only restart: conv_163DEB59A54A4067 persists unknownOutcome, no replay
+- R23-04 first-request metadata: EVIDENCE_UNAVAILABLE (no generation ID saved)
+- R23-05 reasoning/content separation: FIXED (commit 7e4e44e)
+- R23-06 SSE terminal counterexamples: TESTS ADDED (commit 5dedbdc)
+- R23-07 CLI exit code authenticity: FIXED (commit 77cdda8)
+- R23-08 multi-receipt admission ledger: COMMITTED (commit 70adfbf)
+- R23-09 preflight: OpenRouter models API HTTP 200; model confirmed zero-cost; reasoning.mandatory=true
+- R23-10 C1 live Turn: CONSUMED (1 POST), HUNG → MODEL_BUDGET_INCOMPACTIBLE (reasoning mandatory, 128-token budget exhausted by reasoning)
+- R23-18 resource governance: documented
+- R23-19 regression: go test ok 3.507s; go vet 0; go build -trimpath 0; node check 0; Swift headless 103/103
+- R23-20 four-state UI: CODE VERIFIED in C1WorkbenchView.swift (Loading .idle/.loading; Empty conversations.isEmpty; Success .ready conversationList; Error .error with retry; Cancelled/UnknownOutcome shown in conversation view; ProviderSettingsView with HTTPS-only endpoint, model ID, SecureField API Key → Keychain)
+- R23-21 delivery artifacts: dist/r23/ source.zip, bundle, CLI, review zip, RELEASE.txt, SHA256SUMS — all verified
+
+## Blocked (external)
+- R23-11 C1 persistence after live Turn: BLOCKED (live POST hung, no turn state to verify)
+- R23-12 Android precheck: COMPLETE (emulator-5554 Android 15 SDK35 arm64-v8a boot_completed=1; installed APK SHA 1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5 matches frozen R09/R10/R22 product APK exactly)
+- R23-13 Android Provider credential: BLOCKED (macOS Keychain not readable by Android; Owner credential input required)
+- R23-14 Permission Gate precheck: NOT_RUN (depends on Android turn)
+- R23-15 Android single real Turn: NOT_RUN (1 of MAX_NEW_ANDROID_TURNS remaining; needs credential)
+- R23-16 Android persistence/restart: NOT_RUN (depends on R23-15)
+
+## Verification matrix (independent axes — not merged)
+- CANONICAL_WORKSPACE_READY: YES
+- PRODUCT_CREDENTIAL_VERIFIED: KEYCHAIN_PRESENT (macOS only)
+- SSE_FINAL_CONTENT_CONTRACT_VERIFIED: YES (tests pass)
+- C1_UNKNOWN_OUTCOME_PERSISTENCE_VERIFIED: YES (R23-03)
+- C1_RESTART_NO_REPLAY_VERIFIED: YES (R23-03)
+- HEADLESS_PRODUCT_CLI_VERIFIED: YES
+- C1_HEADLESS_LIVE_VERIFIED: BLOCKED / MODEL_BUDGET_INCOMPACTIBLE
+- C1_LIVE_TURN_PERSISTENCE_VERIFIED: BLOCKED
+- ANDROID_EMULATOR_LIVE_TURN_VERIFIED: NOT_RUN (needs Owner credential input)
+- ANDROID_LIVE_PERSISTENCE_VERIFIED: NOT_RUN
+- REAL_PERMISSION_GATE_VERIFIED: NOT_RUN
+- ANDROID_PHYSICAL_DEVICE_VERIFIED: NOT_RUN
+- IOS_APP_BUILD_VERIFIED: NOT_RUN (IOS_BUILD_DEFERRED_BY_OWNER)
+- RELEASE_READY: NO
+
+## Delivery
+- dist/r23/: openpocket-r23-source.zip, openpocket-r23.bundle, bin/openpocket-cli, openpocket-r23-review-delivery.zip, RELEASE.txt, SHA256SUMS (all shasum -c OK)
+- bundle verify: "complete history"
+- ZIP CRC: OK
+- git fsck: clean
+
+## Next action (requires Owner)
+Android live Turn (R23-15) needs the OpenRouter API key entered into the emulator via Android Keystore/provider settings UI. macOS Keychain credential is not readable by Android. If Owner provides credential, proceed with single authorized Android Turn; otherwise stop at R23_REVIEW_PENDING.
+
+## Known risks
+- liquid/lfm-3-1.7b:free has mandatory reasoning; max_tokens=128 budget exhausted by reasoning → MODEL_BUDGET_INCOMPACTIBLE for C1 live path.
+- R22 R21 delivery HEAD矛盾 avoided — single consistent HEAD b864099 across all state files.

@@ -335,7 +335,7 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [!] R23-11 C1 真實持久化：依賴 R23-10，**BLOCKED**。（無新 admission，無 turn 可驗證重啟不重送。）
 
 ### Phase 3b Android 真實產品驗收（Owner 憑證輸入待定）
-- [/] R23-12 Android 預檢：emulator-5554 可用（SDK 35，arm64-v8a，boot_completed=1）。R22 assembleDebug APK 與實際安裝 APK SHA 待核對。Android standalone 架構：Host→WebView→Go Bridge→OpenCode Runtime 2.4.2→OpenRouter。
+- [x] R23-12 Android 預檢：emulator-5554 確認可用（SDK 35，arm64-v8a，boot_completed=1）。已安裝 APK SHA 1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5 與 frozen R09/R10/R22 產品 APK SHA 完全一致 → R23-12 COMPLETE。Android standalone 架構：Host→WebView→Go Bridge→OpenCode Runtime 2.4.2→OpenRouter。
 - [!] R23-13 Android Provider 憑證接入：Android 無法讀取 macOS Keychain；需 Owner 在模擬器單次輸入 OpenRouter API Key 才能進行。無憑證則 BLOCKED，不得挪用其他 Agent 憑證。
 - [!] R23-14 真實 Permission 預檢：OpenCode Runtime 2.4.2 permission policy 待核對（禁止 shell/檔案修改/MCP/外部自動化）。
 - [!] R23-15 Android 單次真實 Turn：等待 Owner 憑證輸入後才能執行。**ANDROID_EMULATOR_LIVE_TURN_VERIFIED = NOT_RUN**。
