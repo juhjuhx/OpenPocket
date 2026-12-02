@@ -45,3 +45,17 @@ Authoritative sources: `C1_DIRECT_PROVIDER_ADR.md` (OWNER_APPROVED), `C1_MVP_ACC
 - Active conversation ID is persisted to disk (`active-conversation.json`) and restored on restart; a restarted CLI resumes from durable state, not prior-process memory.
 - Terminal results are distinguishable: `REJECTED_BEFORE_SEND` / `COMPLETED_AND_PERSISTED` / `CANCELLED` / `UNKNOWN_OUTCOME` / `PERSISTENCE_FAILED` / `PROVIDER_REJECTED`; stdout/stderr/exit code reliably judged by downstream scripts.
 - Stale callbacks (old `localRequestID`) never overwrite a newer Turn's terminal state; cancellation only affects the actually-owned Turn.
+
+## Lite service-router contract (R24–R28)
+- Lite is a thin service router: no second Agent engine, no second Runtime, no SQLite, no new third-party packages, no lockfile upgrades, no hardcoded provider/model, no curl-as-product-turn, no fixture-as-success.
+- Thin routing only: forward requests/responses between client UI and upstream OpenCode Core / official Mobile public contract. No Agent loop rebuilt.
+- Upstream permission requirements presented & returned correctly; no forged assistant response.
+- Single Go bridge binary + embedded Web UI; loopback 127.0.0.1 only; no LAN/public exposure.
+- Runtime URL must be loopback HTTP or HTTPS; no userinfo/query/fragment; live mode requires explicit POCKET_ENABLE_LIVE=yes + POCKET_RUNTIME_AGENT + POCKET_REPO_ROOT; never falls back to cwd.
+- /pocket/* endpoints require loopback host + origin check; Cache-Control: no-store; CSP hardening applied.
+- No credentials logged; no credentials in URL/query/localStorage/sessionStorage/public Intent/exported provider/logcat/RELEASE.txt/git.
+- Frozen R09 Android standalone APK path preserved (`1ceec623…59e5`); POCKET_LOCAL_AUTH=required; app-private SecureRandom bridge credential separate from OpenCode password; extractNativeLibs=true; arm64 abiFilter; network_security_config 127.0.0.1 only.
+- iOS source-only (no Xcode per Owner); C1 Direct Provider retained as candidate, not Lite runtime.
+- Headless CLI: openpocket-cli via swiftc (no Xcode/simulator); reuses shared C1 core only; no second adapter/context-store/conversation-store/admission-ledger; --data-dir default ./.openpocket-cli-data relative to cwd; terminal states distinguishable.
+- Zero-cost budget: MAX_TEST_COST_USD=0.00; MAX_OUTPUT_TOKENS=512; MAX_REQUEST_WALL_TIME_SECONDS=120; MAX_NEW_TOTAL_INFERENCE_REQUESTS=2; no paid fallback; no auto-retry; no credential reuse.
+- RELEASE_READY=NO until live provider turn verified; target OPENPOCKET_LITE_REVIEW_PENDING.
