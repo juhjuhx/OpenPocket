@@ -47,7 +47,7 @@ Run the bridge on a private host over a VPN. Acquire a trusted TLS certificate m
 
 OpenPocket Lite is a thin service-router product: UI + assistant/service entry + thin routing + dialog/task presentation + platform adaptation + preference/state persistence + upstream permission presentation & return. Upstream OpenCode owns inference/Agent loop/tool execution/context compression/provider management. No second Agent engine, no SQLite, no custom Runtime, no Provider Harness.
 
-C1 Direct Provider (iOS) retired per R30-09/R30-10: Mode.direct, C1DirectProviderEntry(), C1DirectProviderApp.swift, C1WorkbenchView.swift removed from iOS app target; only Connected Remote path remains. C1 core libraries (C1Client, C1Persistence, C1ContextHarness, C1ProviderAdapter, C1Keychain, C1AdmissionLock) retained as headless CLI evidence; no iOS build per `IOS_BUILD_DEFERRED_BY_OWNER`. See `PRODUCT_LITE.md`, `LEGACY_FREEZE.md`, `DECISIONS.md`.
+C1 Direct Provider (iOS) retired per R30-09/R30-10: Mode.direct, C1DirectProviderEntry(), C1DirectProviderApp.swift, C1WorkbenchView.swift removed from iOS app target; only Connected Remote path remains. C1 core libraries (C1Client, C1Persistence, C1ContextHarness, C1ProviderAdapter, C1Keychain, C1AdmissionLock) retained as headless CLI evidence; no iOS build per `IOS_BUILD_DEFERRED_BY_OWNER`. See `docs/product/PRODUCT_LITE.md`, `docs/product/LEGACY_FREEZE.md`, `docs/product/DECISIONS.md`.
 
 R15 iOS Direct Provider evidence retained as historical archive: `evidence/r15-red-baseline.log`, `evidence/r15-green-core-final.log`, `R15_PRODUCT_ACCEPTANCE.md`, `docs/evidence/R15_DIRECT_PROVIDER_REPORT.md`. Status `R15_REVIEW_PENDING`; `PROVIDER_BLOCKED`, `IOS_TOOLCHAIN_BLOCKED`, `MODEL_BUDGET_INCOMPATIBLE`.
 

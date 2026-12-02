@@ -7,9 +7,9 @@ Status: R29 draft. Phase 3 skill routing per goal (direction 2: architecture aud
 | Skill | Used? | Purpose | Evidence |
 |-------|-------|---------|----------|
 | using-superpowers / Personal Tool Master | Yes (implied) | Task intake, skill routing, plan maintenance | R29 goal structured per Phase 0–8; CONTRACT.md/STATE.md/TODO.md maintained |
-| writing-plans / spec-driven-development | Yes | Lite service-router spec | PRODUCT_LITE.md, CONTRACT.md, DECISIONS.md created |
-| api-and-interface-design | Yes | Thin router API/IPC contracts | CONTRACT.md Lite section; Go bridge loopback contracts |
-| documentation-and-adrs | Yes | Decision records | DECISIONS.md (D-001..D-007), LEGACY_FREEZE.md |
+| writing-plans / spec-driven-development | Yes | Lite service-router spec | docs/product/PRODUCT_LITE.md, docs/engineering/CONTRACT.md, docs/product/DECISIONS.md created |
+| api-and-interface-design | Yes | Thin router API/IPC contracts | docs/engineering/CONTRACT.md Lite section; Go bridge loopback contracts |
+| documentation-and-adrs | Yes | Decision records | docs/product/DECISIONS.md (D-001..D-007), docs/product/LEGACY_FREEZE.md |
 | doubt-driven-development | Yes | Architecture drift audit | R29_ARCHITECTURE_DRIFT_REPORT.md (AD-01..AD-08, all INFO) |
 | systematic-debugging | Yes | R23 model budget incompatibility diagnosis | R23-10 empirical hung attempt; root cause = mandatory reasoning |
 | test-driven-development | Yes | Regression verification | go test ok / swift headless passed=103 failed=0 |
@@ -19,7 +19,7 @@ Status: R29 draft. Phase 3 skill routing per goal (direction 2: architecture aud
 | code-simplification | Not used | Architecture already minimal thin router | No redundant logic found |
 | frontend-ui-engineering | Not used | UI unchanged in R29 | web/app.js syntax check only |
 | ci-cd-and-automation | Yes | GitHub Actions preflight | R29-19 verify.yml (pull_request + workflow_dispatch only) |
-| deprecation-and-migration | Yes | Legacy freeze / retired modules | LEGACY_FREEZE.md; C1 admitted as source-only candidate |
+| deprecation-and-migration | Yes | Legacy freeze / retired modules | docs/product/LEGACY_FREEZE.md; C1 admitted as source-only candidate |
 | verification-before-completion | Yes | All claims backed by commands/exit codes | Every tool command recorded with exit code |
 
 ## OSS adoption

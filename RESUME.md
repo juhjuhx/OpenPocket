@@ -41,7 +41,7 @@ Mode C（混合雙軌協同）。單一 Builder = DSH；不再派工 OpenCode；
 
 ## 下次恢復的精確動作（按順序）
 
-1. 讀 `STATE.md`、`TODO.md`、`CONTRACT.md`、`R29_REVIEW_HANDOFF.json`。
+1. 讀 `STATE.md`、`TODO.md`、`docs/engineering/CONTRACT.md`、`docs/review/r29/R29_REVIEW_HANDOFF.json`。
 2. 確認唯一 Builder 為 DSH、HEAD 為 `a248bb166f54780d2d3bf5d8cdba5d4d1e21d581`、工作樹 clean（`archive/` 与 `.openpocket-cli-data/` untracked 可忽略）。
 3. 等待 ChatGPT 獨立審查（INDEPENDENT_REVIEW_PENDING）。審查輸入：GitHub 全 URL、branch/full commit SHA、PR URL 或首次 main commit URL、產品原始計畫書、最新規格與架構契約、主要程式碼入口索引、Build/test 證據、已知偏差與外部阻斷、建議下一輪最小任務。
 4. 若 Owner 注入合法零費用提供者憑證到 Android（emulator-5554）：解除 PROVIDER_BLOCKED，執行單次純文字 Turn（max_tokens≤128，一次請求，不重試），驗收 ANDROID_EMULATOR_LIVE_TURN_VERIFIED / ANDROID_LIVE_PERSISTENCE_VERIFIED。

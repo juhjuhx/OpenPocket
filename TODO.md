@@ -397,7 +397,7 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 
 ### Phase 7 完整建置與計畫書偏差報告
 - [x] R29-28 Plan completeness review：`R29_ACCEPTANCE.json`（REQ-01..14；PASS 9 / BLOCKED 5 外部；RELEASE_READY=NO；不能以單一 PASS 掩蓋未驗證部分；headless 103/103 ≠ 整體產品完成率）。
-- [x] R29-29 Architecture and dependency reports：`R29_ARCHITECTURE_DRIFT_REPORT.md` + `DEPENDENCY_GRAPH.md`（Mermaid 系統 Context/Container/資料流；四層技術棧；AS_BUILT/PROPOSED/UNVERIFIED 分區）。
+- [x] R29-29 Architecture and dependency reports：`docs/review/r29/R29_ARCHITECTURE_DRIFT_REPORT.md` + `docs/architecture/DEPENDENCY_GRAPH.md`（Mermaid 系統 Context/Container/資料流；四層技術棧；AS_BUILT/PROPOSED/UNVERIFIED 分區）。
 - [x] R29-30 Progress accounting：四組分母已建立（工程任務 14/14；產品功能驗收 9/14 PASS 5 BLOCKED；平台驗收 1/3 PASS 2 BLOCKED；發行準備度 0/1 BLOCKED）。
 
 ### Phase 8 SHA-bound 交付與 Reviewer Handoff
