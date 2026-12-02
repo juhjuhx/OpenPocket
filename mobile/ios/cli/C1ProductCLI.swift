@@ -328,8 +328,36 @@ final class C1ProductCLI {
             try await client.send(prompt: prompt, profile: configuration,
                                   authorizeLive: authorizeLive, credential: credential,
                                   urlSession: session)
-            print("sent")
-            return ExitCode.ok.rawValue
+            // R23-07: exit code must reflect the true terminal state, not just
+            // "the request was dispatched". unknownOutcome / truncated /
+            // persistence-failed are NOT completion.
+            if client.state == .error {
+                print("error: PERSISTENCE_FAILED — turn state could not be durably saved")
+                return ExitCode.runtimeError.rawValue
+            }
+            guard let convID = client.activeConversationID,
+                  let conv = client.conversations.first(where: { $0.id == convID }),
+                  let lastTurn = conv.turns.last else {
+                print("error: no turn state available after send")
+                return ExitCode.runtimeError.rawValue
+            }
+            switch lastTurn.state {
+            case .completed:
+                print("sent")
+                return ExitCode.ok.rawValue
+            case .unknownOutcome:
+                print("error: UNKNOWN_OUTCOME — turn was sent but delivery could not be confirmed")
+                return ExitCode.runtimeError.rawValue
+            case .cancelled:
+                print("error: CANCELLED — turn was cancelled")
+                return ExitCode.runtimeError.rawValue
+            case .submitting, .streaming, .interrupted:
+                print("error: turn still in flight")
+                return ExitCode.runtimeError.rawValue
+            default:
+                print("error: unknown terminal state \(lastTurn.state)")
+                return ExitCode.runtimeError.rawValue
+            }
         } catch let rejected as C1Error {
             print("error: admission rejected — \(rejected.localizedDescription)")
             return ExitCode.configError.rawValue
