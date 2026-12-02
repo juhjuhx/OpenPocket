@@ -13,7 +13,11 @@ struct C1DirectProviderEntry: View {
             baseURL: URL(string: "https://api.example.invalid/v1")!,
             modelID: "",
             credentialAccount: "OpenPocket.C1.direct",
-            costVerified: false
+            costVerified: false,
+            priceEvidenceTimestamp: nil,
+            inputBudgetCharacters: 12_000,
+            maxOutputTokens: 128,
+            costCeilingUSD: nil
         )
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())

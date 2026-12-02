@@ -1,7 +1,8 @@
 #if canImport(FoundationNetworking)
 import FoundationNetworking
-#endif
+#else
 import Foundation
+#endif
 
 // OpenAI-compatible Direct Provider adapter. Thin transport only: no Agent
 // loop, no inference engine, no auto-retry, no fallback. Credentials are
@@ -16,36 +17,52 @@ struct C1CompletionResult {
     let usage: C1UsageWire?
     let providerRequestID: String?
     let model: String?
+    let sawDone: Bool
 }
 
 // A redirect must never carry the bearer token to another origin (host, port
 // or scheme). URLSession follows redirects by default, so a task delegate is
 // required to drop them. Compare only scheme/host/port; ignore path.
-#if canImport(FoundationNetworking)
 final class C1OriginGuard: NSObject, URLSessionTaskDelegate {
-    let allowed: URLComponents
-    init(baseURL: URL) { self.allowed = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)! }
+    let allowedScheme: String
+    let allowedHost: String
+    let allowedPort: Int?
 
-    static func sameOrigin(_ a: URL, _ b: URL) -> Bool {
-        guard let ac = URLComponents(url: a, resolvingAgainstBaseURL: false),
-              let bc = URLComponents(url: b, resolvingAgainstBaseURL: false) else { return false }
-        return ac.scheme?.lowercased() == bc.scheme?.lowercased()
-            && ac.host?.lowercased() == bc.host?.lowercased()
-            && ac.port == bc.port
+    init(baseURL: URL) {
+        self.allowedScheme = baseURL.scheme?.lowercased() ?? ""
+        self.allowedHost = baseURL.host?.lowercased() ?? ""
+        self.allowedPort = baseURL.port
+    }
+
+    static func sameOrigin(_ requestURL: URL, scheme: String, host: String, port: Int?) -> Bool {
+        guard let rs = requestURL.scheme?.lowercased(),
+              let rh = requestURL.host?.lowercased() else { return false }
+        return rs == scheme && rh == host && requestURL.port == port
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask,
                     willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest,
                     completionHandler: @escaping (URLRequest?) -> Void) {
-        if let url = request.url, Self.sameOrigin(url, allowed.url!) {
+        if let url = request.url,
+           Self.sameOrigin(url, scheme: allowedScheme, host: allowedHost, port: allowedPort) {
             completionHandler(request)
         } else {
+            // Cross-origin redirect: drop it so the bearer never leaves the profile origin.
             completionHandler(nil)
         }
     }
+
+    /// Convenience: build a URLSession whose task delegate enforces this origin guard.
+    static func makeGuardedSession(baseURL: URL) -> URLSession {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForResource = 60
+        return URLSession(configuration: config,
+                          delegate: C1OriginGuard(baseURL: baseURL),
+                          delegateQueue: nil)
+    }
 }
-#endif
 
 struct C1ProviderAdapter {
     let configuration: C1ProviderConfiguration
@@ -65,6 +82,13 @@ struct C1ProviderAdapter {
         self.configuration = configuration
         self.urlSession = urlSession
         self.bearerToken = bearerToken
+    }
+
+    /// Build a guarded session for this profile. Callers that do not supply
+    /// their own session should use this so the OriginGuard is always active
+    /// on the production send path (never URLSession.shared bare).
+    static func session(for configuration: C1ProviderConfiguration) -> URLSession {
+        C1OriginGuard.makeGuardedSession(baseURL: configuration.baseURL)
     }
 
     private func makeRequest(messages: [[String: String]], stream: Bool) throws -> URLRequest {
@@ -96,35 +120,90 @@ struct C1ProviderAdapter {
         do { decoded = try JSONDecoder().decode(C1ChatResponseWire.self, from: data) }
         catch { throw C1Error.malformedPayload }
         let text = decoded.choices.compactMap { $0.message?.content }.joined()
+        guard !text.isEmpty else { throw C1Error.incompleteStream }
         return C1CompletionResult(text: text, usage: decoded.usage,
-                                  providerRequestID: decoded.id, model: decoded.model)
+                                  providerRequestID: decoded.id, model: decoded.model,
+                                  sawDone: true)
     }
 
-    // SSE frame parser is pure and testable without a network stack: accepts
-    // data: frames, UTF-8 across chunks, final usage, and [DONE].
+    // MARK: - SSE frame parser (pure, testable without a network stack)
+
+    // Each frame is one complete SSE event: header lines separated by \n.
+    // Multiple data: lines within one event are concatenated with \n per the SSE spec.
+    // Success requires BOTH non-empty text content AND a [DONE] terminator.
+    // A partial stream without [DONE], or [DONE] with no text, is incomplete.
     static func parseSSEFrames(_ frames: [String]) throws -> C1CompletionResult {
         var text = ""
         var usage: C1UsageWire?
         var providerID: String?
         var model: String?
         var sawDone = false
+
         for frame in frames {
-            for line in frame.split(separator: "\n") where line.hasPrefix("data:") {
-                let payload = line.dropFirst("data:".count).trimmingCharacters(in: .whitespaces)
-                if payload == "[DONE]" { sawDone = true; continue }
-                guard let d = payload.data(using: .utf8) else { continue }
-                do {
-                    let chunk = try JSONDecoder().decode(C1SSEChunkWire.self, from: d)
-                    providerID = providerID ?? chunk.id
-                    model = model ?? chunk.model
-                    for choice in chunk.choices { if let c = choice.delta.content { text.append(c) } }
-                    if let u = chunk.usage { usage = u }
-                } catch { throw C1Error.malformedPayload }
+            var dataPayloads: [String] = []
+            for line in frame.components(separatedBy: "\n") {
+                var lineStr = line
+                // Strip a trailing carriage return (CRLF transport) before processing.
+                if lineStr.hasSuffix("\r") { lineStr.removeLast() }
+                guard lineStr.hasPrefix("data:") else { continue }
+                var payload = String(lineStr.dropFirst("data:".count))
+                // SSE spec: optional single leading space after "data:" is stripped.
+                if payload.hasPrefix(" ") { payload = String(payload.dropFirst()) }
+                dataPayloads.append(payload)
+            }
+
+            guard !dataPayloads.isEmpty else { continue }
+
+            let combined = dataPayloads.joined(separator: "\n")
+
+            if combined == "[DONE]" {
+                sawDone = true
+                continue
+            }
+
+            // Try parsing the combined payload as one SSE chunk (most providers send
+            // one data: line per event). If that fails, fall back to per-line parsing.
+            let parsed: () throws -> C1SSEChunkWire = {
+                guard let d = combined.data(using: .utf8) else { throw C1Error.malformedPayload }
+                return try JSONDecoder().decode(C1SSEChunkWire.self, from: d)
+            }
+
+            do {
+                let chunk = try parsed()
+                providerID = providerID ?? chunk.id
+                model = model ?? chunk.model
+                for choice in chunk.choices ?? [] {
+                    if let c = choice.delta.content { text.append(c) }
+                }
+                if let u = chunk.usage { usage = u }
+            } catch {
+                // Per-line fallback: some providers send one JSON object per data: line.
+                var lineParsed = false
+                for payload in dataPayloads {
+                    guard let d = payload.data(using: .utf8) else { continue }
+                    do {
+                        let chunk = try JSONDecoder().decode(C1SSEChunkWire.self, from: d)
+                        providerID = providerID ?? chunk.id
+                        model = model ?? chunk.model
+                        for choice in chunk.choices ?? [] {
+                            if let c = choice.delta.content { text.append(c) }
+                        }
+                        if let u = chunk.usage { usage = u }
+                        lineParsed = true
+                    } catch {
+                        // continue trying other lines
+                    }
+                }
+                guard lineParsed else { throw C1Error.malformedPayload }
             }
         }
-        guard sawDone || !text.isEmpty else { throw C1Error.incompleteStream }
+
+        guard sawDone && !text.isEmpty else {
+            throw C1Error.incompleteStream
+        }
         return C1CompletionResult(text: text, usage: usage,
-                                  providerRequestID: providerID, model: model)
+                                  providerRequestID: providerID, model: model,
+                                  sawDone: sawDone)
     }
 
     func stream(messages: [[String: String]]) async throws -> C1CompletionResult {
@@ -132,16 +211,26 @@ struct C1ProviderAdapter {
         let (bytes, resp) = try await urlSession.bytes(for: req)
         guard let http = resp as? HTTPURLResponse else { throw C1Error.transportFailed("non-HTTP response") }
         try classify(http)
+
+        // SSE framing: events are separated by blank lines. bytes.lines strips line
+        // terminators, so an empty line marks the end of an event. We must NOT join
+        // all lines into one buffer (that would concatenate separate events into
+        // invalid JSON), nor drop empty lines (that loses the frame boundary).
         var frames: [String] = []
-        var buffer = ""
+        var currentEvent: [String] = []
         for try await line in bytes.lines {
-            buffer.append(line)
-            while let range = buffer.range(of: "\n\n") {
-                frames.append(String(buffer[buffer.startIndex..<range.lowerBound]))
-                buffer = String(buffer[range.upperBound...])
+            if line.isEmpty {
+                if !currentEvent.isEmpty {
+                    frames.append(currentEvent.joined(separator: "\n"))
+                    currentEvent.removeAll()
+                }
+            } else {
+                currentEvent.append(line)
             }
         }
-        if !buffer.isEmpty { frames.append(buffer) }
+        if !currentEvent.isEmpty {
+            frames.append(currentEvent.joined(separator: "\n"))
+        }
         return try Self.parseSSEFrames(frames)
     }
 }

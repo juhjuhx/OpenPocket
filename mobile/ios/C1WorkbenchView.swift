@@ -3,11 +3,13 @@ import SwiftUI
 // Direct Provider workbench: local conversation list + working chat UI.
 // Source-only on this host (IOS_TOOLCHAIN_BLOCKED); no fixture fallback, no
 // synthesized assistant answers. Live turns require explicit authorization.
+// All network traffic uses the C1OriginGuard-guarded session — never URLSession.shared.
 struct C1WorkbenchView: View {
     @ObservedObject var client: C1Client
     @State private var draft = ""
     @State private var showingExport = false
     @State private var exportData: Data?
+    @State private var showingSettings = false
 
     private let warmWhite = Color(red: 0.973, green: 0.969, blue: 0.949)  // #F8F7F2
     private let moss = Color(red: 0.212, green: 0.365, blue: 0.282)        // #365D48
@@ -38,6 +40,13 @@ struct C1WorkbenchView: View {
                     } label: { Image(systemName: "square.and.pencil") }
                     .accessibilityLabel("新對話")
                 }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { showingSettings = true } label: { Image(systemName: "gear") }
+                    .accessibilityLabel("提供者設定")
+                }
+            }
+            .sheet(isPresented: $showingSettings) {
+                ProviderSettingsView(client: client, isPresented: $showingSettings)
             }
             .sheet(isPresented: $showingExport) {
                 if let data = exportData,
@@ -57,7 +66,7 @@ struct C1WorkbenchView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 44))
                     Text("尚無對話").font(.headline)
-                    Text("點右上角新增對話，開始本機文字工作。")
+                    Text("設定合法的 Provider 後，點右上角新增對話，開始本機文字工作。")
                         .font(.subheadline).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                     Button("建立對話") { _ = client.newConversation() }
@@ -112,6 +121,10 @@ struct C1WorkbenchView: View {
                                 Text("結果不明，重新啟動時不會自動重送").font(.caption)
                                     .foregroundStyle(.orange)
                             }
+                            if turn.state == .cancelled {
+                                Text("已取消，不視為伺服器推論或計費").font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }.padding()
                 }
@@ -124,16 +137,20 @@ struct C1WorkbenchView: View {
                         draft = ""
                         client.select(id: id)
                         Task {
-                            // No live request is sent without explicit authorization
-                            // and a verified price. This surfaces the gate honestly.
-                            _ = try await client.send(prompt: text,
-                                                      profile: client.configuration,
-                                                      authorizeLive: false,
-                                                      credential: "",
-                                                      urlSession: .shared)
+                            do {
+                                _ = try await client.send(prompt: text,
+                                                          profile: client.configuration,
+                                                          authorizeLive: client.configuration.admissionEligible,
+                                                          credential: "",
+                                                          urlSession: C1ProviderAdapter.session(for: client.configuration))
+                            } catch {
+                                // Draft is preserved: failure is surfaced, never silently converted to success.
+                                print("Send failed: \(error)")
+                            }
                         }
                     } label: { Image(systemName: "arrow.up.circle.fill").font(.title2) }
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                              || !client.configuration.admissionEligible)
                     .accessibilityLabel("送出")
                 }.padding()
             } else {
@@ -145,6 +162,90 @@ struct C1WorkbenchView: View {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button("停止") { client.cancel() }.accessibilityLabel("停止請求")
             }
+        }
+    }
+}
+
+// Provider settings: endpoint, model ID, API key (Keychain only), cost policy.
+// No plaintext credential ever appears in UI state, logs, or persistence.
+struct ProviderSettingsView: View {
+    @ObservedObject var client: C1Client
+    @Binding var isPresented: Bool
+    @State private var endpoint = ""
+    @State private var modelID = ""
+    @State private var apiKey = ""
+    @State private var statusMessage = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section(header: Text("提供者端點")) {
+                    TextField("https://openrouter.ai/api/v1", text: $endpoint)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    Text("僅 HTTPS，無使用者資訊、查詢字串或片段。")
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
+                Section(header: Text("模型")) {
+                    TextField("thinkingmachines/inkling-2-small:free", text: $modelID)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                }
+                Section(header: Text("金鑰（僅本機鑰匙圈）")) {
+                    SecureField("API Key", text: $apiKey)
+                }
+                Section {
+                    Button("儲存設定並啟用即時推論") {
+                        saveSettings()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!isValid)
+                } footer: {
+                    Text(statusMessage).font(.caption).foregroundStyle(statusMessage.isEmpty ? .secondary : .red)
+                }
+            }
+            .navigationTitle("提供者設定")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("完成") { isPresented = false }
+                }
+            }
+        }
+    }
+
+    private var isValid: Bool {
+        guard let url = URL(string: endpoint),
+              url.scheme?.lowercased() == "https",
+              url.host != nil,
+              url.user == nil, url.password == nil,
+              url.query == nil, url.fragment == nil,
+              url.path.isEmpty || url.path == "/",
+              !modelID.isEmpty, !apiKey.isEmpty else { return false }
+        return true
+    }
+
+    private func saveSettings() {
+        guard let url = URL(string: endpoint) else { return }
+        let profile = C1ProviderConfiguration(
+            profileID: "user-configured",
+            baseURL: url,
+            modelID: modelID,
+            credentialAccount: "OpenPocket.C1.user-configured",
+            maxContextCharacters: 12_000,
+            requestLimit: 1,
+            capabilities: .default,
+            costVerified: false,
+            priceEvidenceTimestamp: nil,
+            inputBudgetCharacters: 12_000,
+            maxOutputTokens: 128,
+            costCeilingUSD: nil
+        )
+        client.configuration = profile
+        do {
+            try Keychain.shared.write(service: "OpenPocket.C1",
+                                      account: profile.credentialAccount,
+                                      value: apiKey)
+            statusMessage = "設定已儲存。即時推論仍須合法價格證明後才啟用。"
+        } catch {
+            statusMessage = "金鑰儲存失敗：\(error.localizedDescription)"
         }
     }
 }

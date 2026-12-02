@@ -79,6 +79,8 @@ struct C1ProviderCapabilities: Codable, Equatable {
 
 // Direct Provider configuration: no hardcoded endpoint or model. Every profile
 // is explicit about origin, credential reference, limits and verified cost.
+// costVerified is NOT a price claim by itself: it must be backed by
+// priceEvidenceTimestamp and an actual verified price/cost ceiling.
 struct C1ProviderConfiguration: Codable, Equatable {
     let profileID: String
     let baseURL: URL
@@ -88,6 +90,10 @@ struct C1ProviderConfiguration: Codable, Equatable {
     let requestLimit: Int
     let capabilities: C1ProviderCapabilities
     let costVerified: Bool
+    let priceEvidenceTimestamp: Date?
+    let inputBudgetCharacters: Int
+    let maxOutputTokens: Int
+    let costCeilingUSD: Double?
 
     init(profileID: String,
          baseURL: URL,
@@ -96,7 +102,11 @@ struct C1ProviderConfiguration: Codable, Equatable {
          maxContextCharacters: Int = 12_000,
          requestLimit: Int = 1,
          capabilities: C1ProviderCapabilities = .default,
-         costVerified: Bool = false) {
+         costVerified: Bool = false,
+         priceEvidenceTimestamp: Date? = nil,
+         inputBudgetCharacters: Int = 12_000,
+         maxOutputTokens: Int = 128,
+         costCeilingUSD: Double? = nil) {
         self.profileID = profileID
         self.baseURL = baseURL
         self.modelID = modelID
@@ -105,7 +115,36 @@ struct C1ProviderConfiguration: Codable, Equatable {
         self.requestLimit = max(1, requestLimit)
         self.capabilities = capabilities
         self.costVerified = costVerified
+        self.priceEvidenceTimestamp = priceEvidenceTimestamp
+        self.inputBudgetCharacters = max(0, inputBudgetCharacters)
+        self.maxOutputTokens = max(1, maxOutputTokens)
+        self.costCeilingUSD = costCeilingUSD
     }
+
+    /// Returns true only when cost is verified AND backed by a price evidence timestamp.
+    var priceProofComplete: Bool { costVerified && priceEvidenceTimestamp != nil }
+
+    /// Returns true when this profile is eligible for a live turn: authorized,
+    /// price verified with evidence, within request limit, and has a hard output cap.
+    var admissionEligible: Bool {
+        costVerified && priceProofComplete && maxOutputTokens > 0 && requestLimit >= 1
+    }
+}
+
+// Admission receipt persisted once before any live network request. A request
+// count of one makes the profile single-in-flight by construction.
+struct C1AdmissionReceipt: Codable, Equatable {
+    let profileID: String
+    let endpointOrigin: String
+    let modelID: String
+    let priceVerified: Bool
+    let priceEvidenceTimestamp: Date?
+    let inputBudgetCharacters: Int
+    let maxOutputTokens: Int
+    let costCeilingUSD: Double?
+    let requestCount: Int
+    let authorizedAt: Date
+    let localRequestID: String
 }
 
 // Budget unit is explicitly Swift Character count (String.count), NOT tokens
@@ -229,7 +268,7 @@ struct C1DeltaChoiceWire: Codable, Equatable {
 struct C1SSEChunkWire: Codable, Equatable {
     let id: String?
     let model: String?
-    let choices: [C1DeltaChoiceWire]
+    let choices: [C1DeltaChoiceWire]?
     let usage: C1UsageWire?
 }
 

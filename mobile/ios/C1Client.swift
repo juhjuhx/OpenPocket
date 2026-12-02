@@ -5,6 +5,8 @@ import Combine
 // context harness, one in-flight request, and persistence. No local OpenCode
 // runtime, no home server, no inference engine. A live turn is sent only when
 // the caller explicitly authorizes it and the profile's price is verified.
+// Admission is checked before any network request; exactly one request is
+// ever in flight per client instance.
 @MainActor
 final class C1Client: ObservableObject {
     enum State: Equatable {
@@ -22,6 +24,7 @@ final class C1Client: ObservableObject {
     private let persistence: C1Persistence
     private let harness: C1ContextHarness
     private var activeTask: Task<Void, Never>?
+    private var activeRequestID: String?   // request ownership gate
 
     init(configuration: C1ProviderConfiguration, persistence: C1Persistence) {
         self.configuration = configuration
@@ -34,8 +37,9 @@ final class C1Client: ObservableObject {
         do {
             let result = try persistence.loadResult()
             conversations = result.conversations
-            _ = try persistence.reconcileUncertainTurns()
-            conversations = (try? persistence.loadResult().conversations) ?? result.conversations
+            let flagged = try persistence.reconcileUncertainTurns()
+            _ = flagged
+            conversations = try persistence.loadResult().conversations
             state = .ready
         } catch {
             // A corrupt index is surfaced, never silently converted to empty.
@@ -71,19 +75,51 @@ final class C1Client: ObservableObject {
         return persistence.exportResult(for: conv)
     }
 
-    // A live turn requires: explicit authorization, a verified price, and a
-    // credential in Keychain bound to this exact provider profile. No fixture
-    // or fallback is ever used as a successful answer.
+    /// Returns true when a new live turn may begin: client idle, profile
+    /// admission-eligible, and within request limit.
+    var canBeginTurn: Bool {
+        activeTask == nil && configuration.admissionEligible
+    }
+
+    // A live turn requires: explicit authorization, a verified price with
+    // evidence, a credential in Keychain bound to this exact provider profile,
+    // and no other request in flight. No fixture or fallback is ever used as a
+    // successful answer.
     func send(prompt: String,
               profile: C1ProviderConfiguration,
               authorizeLive: Bool,
               credential: String,
               urlSession: URLSession) async throws {
+        // --- Admission gate (P0-D): checked before any network request ---
         guard authorizeLive else { throw C1Error.liveInferenceNotAuthorized }
-        guard profile.costVerified else { throw C1Error.costUnverified }
+        guard profile.costVerified, profile.priceProofComplete else {
+            throw C1Error.costUnverified
+        }
+        guard activeTask == nil else {
+            throw C1Error.serverError(429) // single in-flight; request limit enforced
+        }
         guard let convID = activeConversationID,
               var conv = conversations.first(where: { $0.id == convID }) else {
             throw C1Error.malformedPayload
+        }
+
+        // One-time admission receipt persisted before any network request.
+        let localRequestID = C1ID.next("req")
+        let receipt = C1AdmissionReceipt(
+            profileID: profile.profileID,
+            endpointOrigin: profile.baseURL.host ?? "",
+            modelID: profile.modelID,
+            priceVerified: profile.costVerified,
+            priceEvidenceTimestamp: profile.priceEvidenceTimestamp,
+            inputBudgetCharacters: profile.inputBudgetCharacters,
+            maxOutputTokens: profile.maxOutputTokens,
+            costCeilingUSD: profile.costCeilingUSD,
+            requestCount: 1,
+            authorizedAt: Date(),
+            localRequestID: localRequestID
+        )
+        guard persistence.saveAdmissionReceipt(receipt) else {
+            throw C1Error.ioFailed("admission receipt persist failed")
         }
 
         let snapshot = try harness.snapshot(conversation: conv, prompt: prompt, excerpts: [])
@@ -91,36 +127,52 @@ final class C1Client: ObservableObject {
                                             urlSession: urlSession,
                                             bearerToken: credential)
         let turn = C1Turn(id: C1ID.next("turn"), conversationID: convID,
-                          state: .submitting, localRequestID: C1ID.next("req"),
+                          state: .submitting, localRequestID: localRequestID,
                           createdAt: Date(), updatedAt: Date())
         conv.turns.append(turn)
         conv.messages.append(C1Message(id: C1ID.next("msg"), role: .user,
                                        text: prompt, createdAt: Date()))
+        // Persist pending turn THEN sync in-memory (P0-E: successful save first).
         guard persistence.saveResult(conv) else { throw C1Error.ioFailed("save failed") }
+        conversations = conversations.map { $0.id == convID ? conv : $0 }
+
+        activeRequestID = localRequestID
 
         let task = Task<Void, Never> { [weak self] in
             do {
                 let result = try await adapter.stream(messages: snapshot.apiMessages())
                 await MainActor.run {
                     guard let self else { return }
-                    self.apply(result: result, to: convID, turnID: turn.id)
+                    // Request ownership: apply only to the matching conv/turn/request.
+                    self.apply(result: result, to: convID, turnID: turn.id,
+                               localRequestID: localRequestID)
                 }
             } catch is CancellationError {
-                await MainActor.run { self?.mark(turnID: turn.id, in: convID, state: .cancelled) }
+                await MainActor.run {
+                    self?.mark(turnID: turn.id, in: convID, state: .cancelled)
+                    self?.activeTask = nil
+                    self?.activeRequestID = nil
+                }
             } catch {
-                // Do not distinguish delivery uncertainty as success; keep it
-                // unknown and never auto-resend on relaunch.
-                await MainActor.run { self?.mark(turnID: turn.id, in: convID, state: .unknownOutcome) }
+                // Delivery uncertainty: keep unknownOutcome, never auto-resend,
+                // and never claim the server did not infer or was not billed.
+                await MainActor.run {
+                    self?.mark(turnID: turn.id, in: convID, state: .unknownOutcome)
+                    self?.activeTask = nil
+                    self?.activeRequestID = nil
+                }
             }
         }
         activeTask = task
-        await task.value
+        try await task.value
         activeTask = nil
+        activeRequestID = nil
     }
 
     func cancel() {
         activeTask?.cancel()
         activeTask = nil
+        activeRequestID = nil
         if let id = activeConversationID {
             for i in conversations.indices where conversations[i].id == id {
                 for j in conversations[i].turns.indices where conversations[i].turns[j].isUncertain {
@@ -132,10 +184,13 @@ final class C1Client: ObservableObject {
         }
     }
 
-    private func apply(result: C1CompletionResult, to convID: String, turnID: String) {
+    private func apply(result: C1CompletionResult, to convID: String, turnID: String,
+                       localRequestID: String) {
         guard let i = conversations.firstIndex(where: { $0.id == convID }) else { return }
         var conv = conversations[i]
         guard let t = conv.turns.firstIndex(where: { $0.id == turnID }) else { return }
+        // Ownership gate: ignore stale callbacks from superseded requests.
+        guard conv.turns[t].localRequestID == localRequestID else { return }
         conv.turns[t].state = .completed
         conv.turns[t].providerRequestID = result.providerRequestID
         conv.turns[t].outcome = C1TurnOutcome(

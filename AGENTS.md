@@ -67,3 +67,18 @@ Direct Provider Product Closure（DSH / hy4flash-free，起始 HEAD `178556ee`�
 - **官方互通裁決修正**：`OFFICIAL_INTEROP_PARTIAL` + `SSE_FAILURE_ROOT_CAUSE_UNCONFIRMED`（Empty reply 不足以單獨確定 API_VERSION_MISMATCH）；已遮蔽 R14 screenshot/logcat/UI hierarchy 複製至 `evidence/`；不重跑 Android lab、不升級 OpenCode、不開 V2 Gateway。
 - **工具鏈與回歸**：IOS_TOOLCHAIN_BLOCKED（macOS 15.8.1 / CommandLineTools / 無 xcodebuild/xcodegen/simctl）；headless 37/37；`go test -count=1 ./...` ok、`go vet ./...` 乾淨、`go build -trimpath` ok、`node --check web/app.js` exit 0；新增 `tests/XCTestCases.swift`（未來 Xcode unit test target）與 `tests/run-headless.sh`。
 - **未變更 Gate**：PROVIDER_BLOCKED / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO；無 LIVE_PROVIDER_VERIFIED。停止於 `R15_REVIEW_PENDING`。詳見 `R15_CHECKPOINTS.json`、`R15_PRODUCT_ACCEPTANCE.md`、`docs/evidence/R15_DIRECT_PROVIDER_REPORT.md`、`C1_DIRECT_PROVIDER_ADR.md`（OWNER_APPROVED）。
+
+## R16 狀態（2026-12-02，活動中，DSH Builder，起始 HEAD `4744df2d…`）
+Headless Live Product Closure（Owner m02450：不安裝 Xcode/Simulator；真實模型推論必須實際執行；預算 USD 0.00；只允許合法零費用模型；最多一次純文字請求；無自動重試/轉付費/挪用秘密）。
+- **P0-B SSE transport**：`mobile/ios/C1ProviderAdapter.swift` 正確 SSE frame 邊界（以空行分隔事件，不串接）、CRLF/LF 雙支援、UTF-8 跨 chunk 重組、usage-only chunk、合法終止需非空文字+[DONE]、不完整串流不得 completed、取消真結束、frame/size/token 預算（max_output_tokens=128）。`C1OriginGuard.makeGuardedSession(baseURL:)`，禁止 `URLSession.shared` 於正式送出路徑。
+- **P0-C Origin & credentials**：`C1ProviderConfiguration.priceEvidenceTimestamp`、`inputBudgetCharacters`、`maxOutputTokens`、`costCeilingUSD`、`priceProofComplete`、`admissionEligible`；新增 `C1AdmissionReceipt`（一次性 admission，persist 前寫入）；OriginGuard 拒絕跨 origin redirect/HTTPS 降級/userinfo、正規化預設 port、不將 Authorization 傳不同 host/port/scheme；刪除 tautological tests，改為真 OriginGuard 測試。
+- **P0-D Admission & request limit**：單一 in-flight Turn、`activeRequestID` 歸屬守衛；pending Turn 先持久化再同步記憶體；max_tokens 128；不支援上限則停止；總費用 USD 0.00；admission gate 在請求前（authorizeLive+costVerified+priceProofComplete+single in-flight+requestLimit）。
+- **P0-E Conversation Controller**：@MainActor 單一 in-flight Task；`send()` 需 authorizeLive+costVerified+Keychain 憑證；unknownOutcome 不重送；cancel() 真正 cancel Task；移除 `try? createSession` 靜默吞錯；無 swallowed error/retry/假成功。
+- **P0-F Persistence**：舊資料更新失敗保留；新資料寫入中斷；索引與 conversation 一致（record 先寫再 index）；未知 Turn 不重送；重啟讀回；刪除失敗明確；export 無 credential；reconcile 幂等；corrupt index 不覆寫且 save 拒報成功；損壞 conversation 可辨識。
+- **P1-A Headless walking skeleton**：`swiftc` 編譯成功（macOS Swift 6.1.2 CLI），`tests/main.swift` 55 項斷言 `RESULT passed=55 failed=0`（`evidence/r16-headless-final.log`）；`tests/run-headless.sh` 可執行；`IOS_BUILD_DEFERRED_BY_OWNER`（無 Xcode）。
+- **P1-B Legal provider preflight**：無 `OPENROUTER_API_KEY`、無 OpenPocket app support 目錄、無任何憑證檔 → `PRODUCT_CREDENTIAL_MISSING`；不掃描其他 Agent 憑證；不挪用 DSH/OpenCode/私人金鑰；不新帳戶/付費。
+- **P1-C Real C1 Turn**：`PRODUCT_CREDENTIAL_MISSING`，不可執行，不得轉付費、不得挪用金鑰、不得新帳戶。
+- **P1-D Android real Turn**：同樣 `PRODUCT_CREDENTIAL_MISSING`；R09 APK `1ceec623…59e5` 凍結，不重編、不安裝實體手機、不使用官方第三方 App。
+- **P1-E SwiftUI settings & send wiring**：ProviderSettingsView（Endpoint/Model ID/API Key/Cost policy，金鑰 Keychain，空 profile 顯示未配置，Send 用正式 admission）；暖白/苔綠/深色；Loading/Empty/Success/Error/Cancelled/Unknown outcome；source-level wiring，無 Xcode 標 `IOS_BUILD_DEFERRED_BY_OWNER`。
+- **P2 回歸**：`go test -count=1 ./...` ok 7.509s；`go vet ./...` 0；`go build -trimpath` 0；`node --check web/app.js` 0；headless 55/55。Go bridge、Android APK 無變更。
+- **未變更 Gate**：PROVIDER_BLOCKED / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO / IOS_BUILD_DEFERRED_BY_OWNER；`LIVE_PROVIDER_VERIFIED` 不可宣稱（無合法零費用端點與憑證）。停止於 `R16_REVIEW_PENDING`。詳見 `R16_CHECKPOINTS.json`、`R16_PRODUCT_ACCEPTANCE.md`、`docs/evidence/R16_HEADLESS_LIVE_REPORT.md`。

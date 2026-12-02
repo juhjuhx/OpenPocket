@@ -3,7 +3,11 @@ import Foundation
 // Native JSON persistence. Does not share the Go Journal v2 binary format.
 // Uncertain turns are marked, never auto-resubmitted on relaunch.
 // All store mutations are serialized through one queue; a corrupt index is a
-// hard error, never coerced into an empty database.
+// hard error, never coerced into an existing database.
+// Rollback strategy: a conversation record is always written FIRST; the index
+// is updated second. If the index write fails, the orphan conversation file is
+// left on disk (never silently deleted) so data is never lost. Existing
+// conversations whose index does not change are never rewritten.
 
 struct C1LoadResult {
     let conversations: [C1Conversation]
@@ -31,7 +35,8 @@ final class C1Persistence {
     init(directory: URL) { self.directory = directory }
 
     private var indexURL: URL { directory.appendingPathComponent("conversations.json") }
-    private func fileURL(for id: String) -> URL { directory.appendingPathComponent("conversation-\(id).json") }
+    private func conversationURL(for id: String) -> URL { directory.appendingPathComponent("conversation-\(id).json") }
+    private var admissionReceiptURL: URL { directory.appendingPathComponent("admission-receipt.json") }
 
     // Internal helpers assume the caller holds `queue`.
     private func readIndexIDsLocked() throws -> [String] {
@@ -48,7 +53,7 @@ final class C1Persistence {
         var conversations: [C1Conversation] = []
         var corrupt: [String] = []
         for id in ids {
-            let url = fileURL(for: id)
+            let url = conversationURL(for: id)
             guard FileManager.default.fileExists(atPath: url.path) else { corrupt.append(id); continue }
             do {
                 let data = try Data(contentsOf: url)
@@ -62,17 +67,27 @@ final class C1Persistence {
 
     func load() -> [C1Conversation] { (try? loadResult())?.conversations ?? [] }
 
+    /// Save a conversation. The record is written first; the index second.
+    /// If the index write fails, the orphan record is kept (never deleted) so
+    /// no existing data is destroyed. An existing conversation whose ID is
+    /// already in the index causes no index rewrite.
     func save(_ conversation: C1Conversation) throws {
         try queue.sync {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let record = try JSONEncoder().encode(conversation)
+            try record.write(to: conversationURL(for: conversation.id), options: .atomic)
+
             var ids = try readIndexIDsLocked()
-            if !ids.contains(conversation.id) { ids.append(conversation.id) }
+            if ids.contains(conversation.id) { return } // already indexed; no rewrite
+
+            ids.append(conversation.id)
             let indexData = try JSONEncoder().encode(ids)
-            try record.write(to: fileURL(for: conversation.id), options: .atomic)
-            do { try indexData.write(to: indexURL, options: .atomic) }
-            catch {
-                try? FileManager.default.removeItem(at: fileURL(for: conversation.id))
+            do {
+                try indexData.write(to: indexURL, options: .atomic)
+            } catch {
+                // Index write failed: keep the orphan conversation file. Do NOT
+                // delete it — that would destroy data. Surface the error so the
+                // caller knows persistence did not fully succeed.
                 throw C1PersistenceError.ioFailed(error.localizedDescription)
             }
         }
@@ -81,12 +96,31 @@ final class C1Persistence {
     @discardableResult
     func saveResult(_ conversation: C1Conversation) -> Bool { do { try save(conversation); return true } catch { return false } }
 
+    /// Persist a one-time admission receipt before any live network request.
+    /// Overwrites any prior receipt for the same profile; this is the single
+    /// source of truth for admission state.
+    func saveAdmissionReceipt(_ receipt: C1AdmissionReceipt) -> Bool {
+        do {
+            try queue.sync {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                let data = try JSONEncoder().encode(receipt)
+                try data.write(to: admissionReceiptURL, options: .atomic)
+            }
+            return true
+        } catch { return false }
+    }
+
+    func loadAdmissionReceipt() -> C1AdmissionReceipt? {
+        guard let data = try? Data(contentsOf: admissionReceiptURL) else { return nil }
+        return try? JSONDecoder().decode(C1AdmissionReceipt.self, from: data)
+    }
+
     func delete(id: String) throws {
         try queue.sync {
             let ids = try readIndexIDsLocked()
             let data = try JSONEncoder().encode(ids.filter { $0 != id })
             try data.write(to: indexURL, options: .atomic)
-            try? FileManager.default.removeItem(at: fileURL(for: id))
+            try? FileManager.default.removeItem(at: conversationURL(for: id))
         }
     }
 
@@ -96,16 +130,24 @@ final class C1Persistence {
     func exportJSON(for conversation: C1Conversation) throws -> Data { try JSONEncoder().encode(conversation) }
     func exportResult(for conversation: C1Conversation) -> Data? { try? exportJSON(for: conversation) }
 
+    /// Idempotent reconciliation: mark all uncertain turns unknownOutcome and
+    /// persist each conversation file. Safe to run repeatedly; never rewrites
+    /// the index unless it was already valid.
     func reconcileUncertainTurns() throws -> Int {
         try queue.sync {
             let result = try loadLocked()
             var flagged = 0
             for var conversation in result.conversations {
+                var changed = false
                 for i in conversation.turns.indices where conversation.turns[i].isUncertain {
                     conversation.turns[i].state = .unknownOutcome
+                    conversation.turns[i].updatedAt = Date()
+                    changed = true
                     flagged += 1
                 }
-                try JSONEncoder().encode(conversation).write(to: fileURL(for: conversation.id), options: .atomic)
+                if changed {
+                    try JSONEncoder().encode(conversation).write(to: conversationURL(for: conversation.id), options: .atomic)
+                }
             }
             return flagged
         }
