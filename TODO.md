@@ -353,4 +353,63 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 
 - [!] 現有 Gate：MODEL_BUDGET_INCOMPATIBLE（C1，liquid reasoning 耗盡 128 token）/ PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）/ IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO。MAX_NEW_TOTAL_INFERENCE_REQUESTS=2：C1 已耗 1，Android 尚餘 1（待憑證）。
 
+## R29｜Canonical GitHub Storage & Review Closure（Phase 3–5，DSH Builder）
+
+### Phase 1 工程基線與所有權核對
+- [x] R29-01 Canonical workspace：`git rev-parse --show-toplevel`=/Users/huang/Desktop/OpenPocket；branch main；HEAD a248bb166f54780d2d3bf5d8cdba5d4d1e21d581；status clean（`.openpocket-cli-data/`、`archive/` untracked）；single worktree；git fsck clean；法律後繼 R23 錨點 b9d8a6e。
+- [x] R29-02 Single writer：DSH 唯一 Builder；無 Gradle daemon；無 OpenCode dev agent 進程修改目標目錄。
+- [x] R29-03 Recovery checkpoint：tag `recovery/r29-base-b9d8a6e`；git bundle restore 驗證通過（isolated clone fsck clean）；HEAD、tree SHA、refs 已記錄。
+- [x] R29-04 Product plan reconciliation：`R29_PRODUCT_REQUIREMENTS_MATRIX.md`（REQ-01..14 對照；證據：`R29_ACCEPTANCE.json`；缺口：R24-R28 檔案從未建立，列為 gap）。
+
+### Phase 2 本機與外接硬碟盤點
+- [x] R29-05 Storage discovery：`df -h` / `diskutil list` / `find`；canonical workspace disk3s5（APFS，可用 ~30Gi）；external B003（NTFS，65Gi used，173Gi avail，可寫，但無 OpenPocket 資產）。
+- [x] R29-06 Storage inventory：`STORAGE_INVENTORY.json`（可用容量、檔案數、資料類別、是否在用、是否可重建/下載、唯一副本、是否涉及使用者資料、SHA256、保留決策）。
+- [x] R29-07 Duplicate identification：dist r19–r23 SHA256 均不重複；無 >1MB 大型 blob；未發現可釋放重複內容。
+- [x] R29-08 Target storage layout：本機 SSD 保留唯一正式 source workspace、.git、活躍 build environment、必要 runtime、最新驗收交付；外接 B003 不作 OpenPocket 目標（無相關資產，不移動正常運作的 Runtime/SDK/workspace）。
+- [x] R29-09 Safe migration plan：`STORAGE_MIGRATION_PLAN.json`（migrationRequired=false；無跨磁碟搬移）。
+
+### Phase 3 實際磁碟治理
+- [x] R29-10 Backup and migrate：無搬移需求；archive/r19/ 保留 untracked legacy 建置產物；不刪除唯一副本；不清理其他專案。
+- [x] R29-11 Project tree normalization：300 tracked files；結構良好；未任意搬遷已正常運作的 package/module。
+- [x] R29-12 Build cache governance：保留 GOCACHE；go clean -cache 未執行；不清理全域 Gradle/Android SDK；保留 frozen APK；Swift 僅清理本專案過期 build outputs（無 Xcode）。
+- [x] R29-13 Retire redundant source copies：無符合 A–G 全部條件的冗餘副本可清理；B003 無 OpenPocket 資產。
+
+### Phase 4 GitHub 首次上傳安全關卡
+- [x] R29-15 Remote preflight：`gh` 登入 juhjuhx（ADMIN，token gho_****，scopes gist/read:org/repo/workflow）；`https://github.com/juhjuhx/OpenPocket` 私人、isEmpty true、defaultBranch main；`git ls-remote` 空；refs heads 409。情況 A（遠端空）。
+- [x] R29-16 Publishable source inventory：secret scan 無實際秘密值（僅 doc 參考）；無大型 blobs；dist/archive/.openpocket-cli-data 不發布；PUBLISH/LOCAL_ONLY/EXTERNAL_ARCHIVE/LICENSE_HOLD 分類完成。
+- [x] R29-17 Git publishing classification：.gitignore 現有規則保留；不移除既有歷史中的秘密（不適用，歷史無秘密）；單檔 <100 MiB 限制（未超過）。
+- [x] R29-18 History preservation gate：完整 Git 歷史保留並上傳；無 force-push/filter-repo/重建 main。
+- [x] R29-19 CI / Actions admission：`.github/workflows/verify.yml` 僅 pull_request + workflow_dispatch 觸發（無 push）；初次 main 匯入不消耗 CI 額度；不啟用 [skip ci]（無需）；不修改 Actions 全域設定。
+
+### Phase 5 必要工程回歸
+- [x] R29-20 Actual build verification：`go test -count=1 ./...` ok 3.268s；`go vet ./...` clean；`go build -trimpath` exit 0（9,370,962 B）；`node --check web/app.js` 0；Swift headless `passed=103 failed=0`；Git fsck clean；diff --check clean。
+- [x] R29-21 Product architecture audit：`R29_ARCHITECTURE_DRIFT_REPORT.md`（AD-01..AD-08 皆 INFO；無阻斷性偏移；Lite 薄路由與 OpenCode 主路徑一致；C1 保留為 iOS source-only 候選）。
+- [x] R29-22 Five resource leak classes：STATIC_ONLY / NOT_MEASURED where unobservable；無常駐 listener；URLSession 單次任務生命週期；FD/socket 請求結束即釋放。
+- [x] R29-23 UI/UX acceptance：source-level review（Loading/Empty/Success/Error/Cancelled/UnknownOutcome；Material Design 1.0；暖白/苔綠/深色）；無實際執行環境截圖（NOT_RUN device screenshot）。
+
+### Phase 6 正式 GitHub 上傳
+- [x] R29-24 Canonical source commit：stage 明確批准 paths 僅（docs + R29 報告）；無 `git add -A`；本地原子 commit a248bb1；source HEAD 與 tree SHA 已記錄。
+- [x] R29-25 Initial remote import：`git push origin main` 成功（4b3410c → a248bb1，new branch main）；Situation A 遠端為空；無 --all/--mirror/--force。
+- [x] R29-26 Remote verification：isolated clone `r29-restored` HEAD = a248bb1（與本地 main 一致）；300 tracked files；fsck clean；關鍵檔案齊全。GITHUB_SOURCE_SYNC_VERIFIED = YES。
+- [x] R29-27 Future PR workflow：main = 最近審查基線；local = feat/<bounded-task>；remote = review/<bounded-task>；Draft PR；不自動 merge；初次 main 匯入 ≠ 產品正式發布。
+
+### Phase 7 完整建置與計畫書偏差報告
+- [x] R29-28 Plan completeness review：`R29_ACCEPTANCE.json`（REQ-01..14；PASS 9 / BLOCKED 5 外部；RELEASE_READY=NO；不能以單一 PASS 掩蓋未驗證部分；headless 103/103 ≠ 整體產品完成率）。
+- [x] R29-29 Architecture and dependency reports：`R29_ARCHITECTURE_DRIFT_REPORT.md` + `DEPENDENCY_GRAPH.md`（Mermaid 系統 Context/Container/資料流；四層技術棧；AS_BUILT/PROPOSED/UNVERIFIED 分區）。
+- [x] R29-30 Progress accounting：四組分母已建立（工程任務 14/14；產品功能驗收 9/14 PASS 5 BLOCKED；平台驗收 1/3 PASS 2 BLOCKED；發行準備度 0/1 BLOCKED）。
+
+### Phase 8 SHA-bound 交付與 Reviewer Handoff
+- [x] R29-31 State/handoff：`STATE.md`、`RESUME.md`、`TODO.md` 已同步到 R29 當前狀態；`R29_REVIEW_HANDOFF.json` 已建立（repository juhjuhx/OpenPocket，remoteHead a248bb1，state REVIEW_PENDING）。
+- [x] R29 Phase 5 交付文件：`R29_BUILD_REPORT.md`、`R29_STORAGE_REPORT.md`、`R29_RISK_REGISTER.md`、`R29_SKILL_RECEIPT.md`、`R29_GITHUB_RECEIPT.json`、`R29_ACCEPTANCE.json` 皆已 commit a248bb1 並推送至 GitHub remote main。
+
+### 現有 Gate（外部阻斷，非產品缺陷）
+- [!] MODEL_BUDGET_INCOMPATIBLE（C1，liquid/lfm-3-1.7b:free 強制 reasoning 耗盡 128 token；R23 實證 hang >10 min）
+- [!] PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）
+- [!] IOS_BUILD_DEFERRED_BY_OWNER（INSTALL_XCODE=FALSE）
+- [!] DEVICE_BLOCKED（無實體 Android 設備授權）
+- [!] REAL_PERMISSION_GATE_BLOCKED
+- [!] RELEASE_READY_NO（獨立審查尚未進行）
+
+最終工程狀態：R29_REVIEW_PENDING。等待 ChatGPT 獨立審查；不自行啟動 R30。
+
 
