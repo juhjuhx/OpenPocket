@@ -40,6 +40,7 @@ struct C1CoreTests {
         testConcurrentSaves()
         testExportOmitsCredentials()
         testSSEParsing()
+        testSSEReasoningTextExtracted()        // R22-02: reasoning model delta.reasoning.text
         testSSESinglePartialFrameNoDone()      // RED counterexample 1
         testSSEMultiFrameJoinedIntoInvalidJSON() // RED counterexample 2
         testSSEOnlyDoneNoText()               // RED counterexample 3
@@ -268,6 +269,22 @@ struct C1CoreTests {
             check("SSE provider request id captured", r.providerRequestID == "req1")
             check("SSE saw done terminator", r.sawDone == true)
         } else { check("SSE accumulated UTF-8 text", false) }
+    }
+
+    // R22-02: OpenRouter reasoning-model stream (liquid/lfm-3-1.7b:free) puts
+    // content in delta.reasoning.text instead of delta.content. Parser must
+    // extract it; otherwise the turn lands in unknownOutcome (as observed in
+    // the live Turn that produced unknownOutcome instead of completed).
+    static func testSSEReasoningTextExtracted() {
+        let frames = [
+            "data: {\"id\":\"reqR\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"reasoning\":{\"text\":\"你好\"}},\"finish_reason\":null}]}",
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"reasoning\":{\"text\":\"好\"}},\"finish_reason\":null}]}",
+            "data: [DONE]"
+        ]
+        if let r = try? C1ProviderAdapter.parseSSEFrames(frames) {
+            check("reasoning-model SSE accumulates delta.reasoning.text", r.text == "你好好")
+            check("reasoning-model SSE saw done terminator", r.sawDone == true)
+        } else { check("reasoning-model SSE accumulates delta.reasoning.text", false) }
     }
 
     // RED counterexample 1: single partial frame, no [DONE], no valid termination.

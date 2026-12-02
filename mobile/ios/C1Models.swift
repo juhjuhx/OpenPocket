@@ -308,9 +308,14 @@ struct C1ChatResponseWire: Codable, Equatable {
     let usage: C1UsageWire?
 }
 
+struct C1ReasoningWire: Codable, Equatable {
+    let text: String?
+}
+
 struct C1DeltaWire: Codable, Equatable {
     let role: String?
     let content: String?
+    let reasoning: C1ReasoningWire?
 }
 
 struct C1DeltaChoiceWire: Codable, Equatable {

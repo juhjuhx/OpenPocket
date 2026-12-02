@@ -175,6 +175,7 @@ struct C1ProviderAdapter {
                 model = model ?? chunk.model
                 for choice in chunk.choices ?? [] {
                     if let c = choice.delta.content { text.append(c) }
+                    if let r = choice.delta.reasoning?.text { text.append(r) }
                 }
                 if let u = chunk.usage { usage = u }
             } catch {
@@ -188,6 +189,7 @@ struct C1ProviderAdapter {
                         model = model ?? chunk.model
                         for choice in chunk.choices ?? [] {
                             if let c = choice.delta.content { text.append(c) }
+                            if let r = choice.delta.reasoning?.text { text.append(r) }
                         }
                         if let u = chunk.usage { usage = u }
                         lineParsed = true
