@@ -3,6 +3,8 @@
 /.gate-a1/
 /openpocket
 /openpocket.exe
+/.openpocket-cli-data/
+/archive/
 *.apk
 *.ipa
 .env
