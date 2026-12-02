@@ -230,3 +230,29 @@ Owner 指示（m02124）：不安裝 Xcode、iOS C1 架構已批准、需確定�
 - [x] R17-22 closure and packaging：完成（build source.zip/bundle/review-delivery.zip、驗證 SHA256、commit e0b8c09、HEAD e0b8c09、work tree 乾淨、fsck exit 0）；停於 R17_REVIEW_PENDING。
 - [!] 既有 Gate：DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / IOS_BUILD_DEFERRED_BY_OWNER / RELEASE_READY_NO / PRODUCT_CREDENTIAL_MISSING / PROVIDER_QUOTA_UNVERIFIED；若真實模型請求尚未執行必須明寫 live requests=0；若已執行必須提供真正 response metadata；無外部授權或憑證時不允許假稱成功。
 - [!] 最終狀態：R17_REVIEW_PENDING（所有可執行工作完成；只剩外部 gate 時不建立新一輪無目的 Runtime 測試）。blocked: DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / IOS_BUILD_DEFERRED_BY_OWNER / RELEASE_READY_NO / PRODUCT_CREDENTIAL_MISSING / PROVIDER_QUOTA_UNVERIFIED；live requests=0（無合法零費用端點與憑證，未執行真實模型請求）。
+
+## R18｜Final Activation and Closure（2026-12-02，DSH Builder，起始 HEAD `43adac79…`）
+### Phase 1 R17 交付複審
+- [x] R18-01 基線與工作鎖：HEAD `43adac795e321707c7b05bc99a22b175f57fe92c` 與 EXPECTED_HEAD 相符；worktree clean；git fsck exit 0；git diff --check exit 0。證據：`git rev-parse`、`git status`、`git fsck`、`git diff --check`。
+- [x] R18-02 R17 實際交付核對：`dist/r17/openpocket-r17-source.zip`（1,749,277 B，SHA `291c72e3…142671`）、`openpocket-r17.bundle`（2,037,517 B，SHA `4179e1ce…ae42`）、`openpocket-r17-review-delivery.zip`（3,803,559 B，SHA `0d1236d3…4fc20`）、`RELEASE.txt`（5,545 B）；`shasum -c SHA256SUMS` 270/270 OK（TODO.md 後 commit 唯一不一致為預期）；ZIP CRC OK；bundle verify「complete history」。
+- [x] R18-03 驗收語義與 checkpoint：R17_CHECKPOINTS.json 14 個 checkpoint 逐一歸類（VERIFIED/DEFERRED_TO_XCODE/BLOCKED/NOT_RUN/VERIFIED_SOURCE_LEVEL）；獨立能力軸，不合併為單一 PASS；65/65 headless assertion ≠ 65 個產品功能；測試 executable ≠ 正式產品 CLI。
+### Phase 2 真正產品 Executable
+- [x] R18-04 真正產品 Executable：`tests/run-headless.sh` 編譯 `tests/main.swift` 僅為契約測試執行檔，無獨立 headless product CLI（`@main` 僅在 C1DirectProviderApp.swift / OpenPocketApp.swift 兩個 iOS App 入口）→ 簽發 `CORE_CONTRACT_TEST_EXECUTABLE_ONLY`，不以測試執行檔冒充 Live 產品 CLI。
+- [x] R18-05 R17 修復成果複驗：C1Client.swift updateConfiguration(_:)/send()/isValidEndpoint/cancel()/apply()/mark()；C1ProviderAdapter.swift SSE framing/C1OriginGuard/makeGuardedSession；swiftc -typecheck EXIT=0（餘 12 個 macOS host SwiftUI 型別限制，非產品缺陷）；headless passed=65 failed=0。
+### Phase 3 C1 合法 Provider 啟動
+- [ ] R18-06 C1 Provider 預檢：OpenRouter https://openrouter.ai/api/v1；OPENROUTER_API_KEY 未設定 → `PRODUCT_CREDENTIAL_MISSING`；不掃描其他 Agent 憑證；不挪用 DSH/OpenCode/私人金鑰；無新帳戶/付費；OpenCode 免費模型禁止接入 C1。
+- [ ] R18-07 Durable admission：C1AdmissionReceipt 已驗證（record-before-request、single in-flight、requestLimit=1）；無合法憑證時不發出推論 POST。
+- [!] R18-08 C1 真實 streaming Turn：`PRODUCT_CREDENTIAL_MISSING`，不可執行；未送任何模型請求；live requests=0。
+- [!] R18-09 C1 重啟與持久化：依賴 R18-08，同樣 BLOCKED；persistence failure safety 已頭部驗證（record-before-index、corrupt index 拒成功）。
+### Phase 3 Android 獨立驗收
+- [/] R18-10 Android 獨立預檢：R09 APK `1ceec623…59e5` SHA 已核對（dist/r09/）；emulator-5554 `device` 可用；OpenCode 2.4.2；正式產品啟動路徑凍結；Provider catalog/免費模型/額度缺憑證 → `ANDROID_PROVIDER_CREDENTIAL_MISSING`。
+- [!] R18-11 Android 真實 Turn：`PRODUCT_CREDENTIAL_MISSING`，不可執行；不以官方 Android App/curl 冒充 OpenPocket UI Turn；ANDROID_PHYSICAL_DEVICE_NOT_RUN 維持。
+### Phase 3 iOS 產品驗收邊界
+- [!] R18-12 C1 Native Source：Owner 拒絕安裝 Xcode/Simulator → `IOS_BUILD_DEFERRED_BY_OWNER`；source-level wiring 可核對（Conversation list/建立/輸入/送出/取消/Provider settings/Keychain/保存/匯出/錯誤與空狀態）；不聲稱 IOS_APP_BUILD_VERIFIED / IPA_READY。
+### Phase 4 資源與生命週期
+- [ ] R18-13 資源生命週期：五類巡檢（listener殘留/無界快取/closure-task殘留/native allocation/FD-socket-HTTP）；URLSession lifecycle、SSE bounded buffer、request ownership、cancel completion、persistence handle、CLI shutdown、Android owned process shutdown；單次觀測不當統計；無 Live Turn 時標示 fixture-only metrics。
+- [x] R18-14 最終必要回歸：go test ok 3.480s；go vet clean；go build -trimpath exit 0；node --check web/app.js exit 0；headless 65/65；Go bridge、Android APK 無變更；R09 APK SHA `1ceec623…59e5` 凍結。
+### Phase 5 SHA-bound 交付
+- [ ] R18-15 SHA-bound 交付：沿用 R17 source/bundle/review-delivery (無產品變更)；生成 R18 activation evidence 包；R18_CHECKPOINTS.json/R18_ACTIVATION_REPORT.md/R18_PRODUCT_ACCEPTANCE.md；STATE.md/TODO.md/CONTRACT.md/DECISIONS.md/RESUME.md/README.md/TREE.txt/RELEASE.txt；SHA256SUMS（源 manifest 與交付 manifest 分離）；git fsck/bundle verify/ZIP CRC/source tree identity；不重新建置相同大型產物；不封裝 secrets；不 push/merge/Actions/排程/平行 Builder。
+- [ ] R18-16 狀態封存：三張 Mermaid（全域架構與資料流、模組依賴與實際變更、里程碑與剩餘阻斷）；ASCII 目錄樹；四層技術棧；Completion % 來自實際 checkpoint；最終狀態：R18_ENGINEERING_FROZEN / EXTERNAL_PROVIDER_GATE_BLOCKED（缺合法憑證）；IOS_BUILD_DEFERRED_BY_OWNER / PHYSICAL_DEVICE_NOT_RUN / REAL_PERMISSION_GATE_NOT_VERIFIED 維持；RELEASE_READY_NO（第三方 publisher 信任及再散布授權待 Owner）；釋放本輪工作鎖；更新 STATE.md 與 RESUME.md；最終交付 ChatGPT 獨立複審。
+
