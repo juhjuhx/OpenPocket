@@ -8,8 +8,6 @@ targets:
     platform: iOS
     sources:
       - OpenPocketApp.swift
-      - C1DirectProviderApp.swift
-      - C1WorkbenchView.swift
       - C1Client.swift
       - C1Models.swift
       - C1ContextHarness.swift
