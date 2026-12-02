@@ -37,6 +37,7 @@ final class C1Persistence {
     private var indexURL: URL { directory.appendingPathComponent("conversations.json") }
     private func conversationURL(for id: String) -> URL { directory.appendingPathComponent("conversation-\(id).json") }
     private var admissionReceiptURL: URL { directory.appendingPathComponent("admission-receipt.json") }
+    private var activeConversationURL: URL { directory.appendingPathComponent("active-conversation.json") }
 
     // Internal helpers assume the caller holds `queue`.
     private func readIndexIDsLocked() throws -> [String] {
@@ -113,6 +114,29 @@ final class C1Persistence {
     func loadAdmissionReceipt() -> C1AdmissionReceipt? {
         guard let data = try? Data(contentsOf: admissionReceiptURL) else { return nil }
         return try? JSONDecoder().decode(C1AdmissionReceipt.self, from: data)
+    }
+
+    /// Persist the currently selected conversation id so a process restart does
+    /// not depend on the previous process's in-memory state.
+    func loadActiveConversationID() -> String? {
+        guard let data = try? Data(contentsOf: activeConversationURL) else { return nil }
+        return try? JSONDecoder().decode(String.self, from: data)
+    }
+
+    @discardableResult
+    func saveActiveConversationID(_ id: String?) -> Bool {
+        do {
+            try queue.sync {
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                if let id {
+                    let data = try JSONEncoder().encode(id)
+                    try data.write(to: activeConversationURL, options: .atomic)
+                } else {
+                    try? FileManager.default.removeItem(at: activeConversationURL)
+                }
+            }
+            return true
+        } catch { return false }
     }
 
     func delete(id: String) throws {

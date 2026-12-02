@@ -33,6 +33,10 @@ final class C1Client: ObservableObject {
         self.configuration = configuration
         self.persistence = persistence
         self.harness = C1ContextHarness(maxCharacters: configuration.maxContextCharacters)
+        // Load existing conversations and restore the selected conversation from
+        // persistence on construction, so a process restart does not depend on
+        // the previous process's in-memory state.
+        bootstrap()
     }
 
     /// Replace the active provider profile with validation.
@@ -88,6 +92,12 @@ final class C1Client: ObservableObject {
             let flagged = try persistence.reconcileUncertainTurns()
             _ = flagged
             conversations = try persistence.loadResult().conversations
+            // Restore the selected conversation from persistence so a process
+            // restart does not depend on the previous process's memory.
+            if let savedID = persistence.loadActiveConversationID(),
+               conversations.contains(where: { $0.id == savedID }) {
+                activeConversationID = savedID
+            }
             state = .ready
         } catch {
             // A corrupt index is surfaced, never silently converted to empty.
@@ -104,17 +114,18 @@ final class C1Client: ObservableObject {
         }
         conversations.append(conv)
         activeConversationID = conv.id
+        persistence.saveActiveConversationID(conv.id)
         return conv
     }
 
-    func select(id: String) { activeConversationID = id }
+    func select(id: String) { activeConversationID = id; persistence.saveActiveConversationID(id) }
 
     func delete(id: String) {
         guard persistence.deleteResult(id: id) else {
             state = .error("刪除對話失敗")
             return
         }
-        if activeConversationID == id { activeConversationID = nil }
+        if activeConversationID == id { activeConversationID = nil; persistence.saveActiveConversationID(nil) }
         conversations.removeAll { $0.id == id }
     }
 
@@ -124,9 +135,9 @@ final class C1Client: ObservableObject {
     }
 
     /// Returns true when a new live turn may begin: client idle, profile
-    /// admission-eligible, and within request limit.
+    /// admission-eligible, within request limit, and a conversation is selected.
     var canBeginTurn: Bool {
-        activeTask == nil && configuration.admissionEligible
+        activeTask == nil && configuration.admissionEligible && activeConversationID != nil
     }
 
     // A live turn requires: explicit authorization, a verified price with
