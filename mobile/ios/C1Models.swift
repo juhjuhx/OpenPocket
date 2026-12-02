@@ -149,6 +149,47 @@ struct C1AdmissionReceipt: Codable, Equatable {
     let remaining: Int = 0
 }
 
+/// Non-secret price evidence for a product provider profile. Only the digest
+/// (and expiry) is persisted alongside the profile; raw pricing pages are not
+/// stored. `costVerified` must be derived from this evidence, never from a
+/// user toggle or a model name containing "free".
+struct C1PriceProof: Codable, Equatable {
+    let providerID: String
+    let profileID: String
+    let canonicalOrigin: String
+    let baseEndpoint: URL
+    let exactModelID: String
+    let inputPriceUSD: Double
+    let outputPriceUSD: Double
+    let additionalRequestFeesUSD: Double
+    let currency: String
+    let sourceURL: URL
+    let verifiedAt: Date
+    let expiresAt: Date?
+    let pricingEvidenceDigest: String
+
+    var isExpired: Bool {
+        guard let expiresAt else { return true }
+        return Date() > expiresAt
+    }
+
+    /// Estimate only — never substitutes for an actual provider invoice.
+    func estimatedCostUSD(inputCharacters: Int, outputCharacters: Int) -> Double {
+        let inputUnits = max(0, inputCharacters) / 1_000
+        let outputUnits = max(0, outputCharacters) / 1_000
+        return Double(inputUnits) * inputPriceUSD
+            + Double(outputUnits) * outputPriceUSD
+            + additionalRequestFeesUSD
+    }
+
+    func matches(profileID: String, modelID: String, baseEndpoint: URL) -> Bool {
+        self.profileID == profileID
+            && self.exactModelID == modelID
+            && self.baseEndpoint.host == baseEndpoint.host
+            && self.baseEndpoint.scheme == baseEndpoint.scheme
+    }
+}
+
 // Budget unit is explicitly Swift Character count (String.count), NOT tokens
 // and NOT UTF-8 bytes. The canonical serialized payload is the single source
 // of truth for both the API body and characterCount.
