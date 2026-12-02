@@ -1,0 +1,22 @@
+{
+  "task_id": "OPENPOCKET-R19-DSH-TO-OPENCODE-CANONICAL-INTEGRATION",
+  "handoff_id": "R19-DSH-01",
+  "captured_at": "2026-12-03T00:23:00Z",
+  "old_builder": {"agent": "DeepSeek Harness (DSH Builder A)", "status": "stopped, released write rights, phase complete"},
+  "new_builder": {"agent": "OpenCode Builder B", "worktree": "/Users/huang/Desktop/OpenPocket", "branch": "main", "commit": "d1487698346e60d16fe8aa925340c482933ed787"},
+  "original_repo": "/Users/huang/Desktop/OpenPocket",
+  "original_head": "d1487698346e60d16fe8aa925340c482933ed787",
+  "original_branch": "main",
+  "integration_method": "fast-forward main -> builder/deepseek-r08 HEAD (d148769)",
+  "canonical_workspace": "/Users/huang/Desktop/OpenPocket",
+  "ds_released": true,
+  "opencode_acquired": true,
+  "opencode_takeover_accepted": true,
+  "canonical_workspace_ready": true,
+  "untracked_dirs_archived": ["OpenPocket-opencode/", "OpenPocket-Handoff/", "WORKSPACE_INVENTORY.md", "WORKSPACE_TOPOLOGY.json"],
+  "archive_location": "archive/r19/",
+  "latest_verified_checkpoint": "C04 regression: go test ok 3.991s, go vet 0, go build -trimpath 0, node --check 0, Swift headless passed=65 failed=0",
+  "current_blocker": "PRODUCT_CREDENTIAL_MISSING / IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / RELEASE_READY_NO",
+  "authorization_scope": "Local worktree/branch/commit/build/test/ZIP/bundle only. No remote push, Actions, merge, force-push, scheduled service. No credential in artifacts. No physical device; emulator-5554 pre-check only.",
+  "signals": ["DSH_FINAL_FROZEN", "OPENCODE_TAKEOVER_ACCEPTED", "CANONICAL_WORKSPACE_READY", "R19_D_COMPLETE"]
+}
