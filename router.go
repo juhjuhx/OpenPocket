@@ -18,8 +18,9 @@ type Model struct {
 	Status       string `json:"status"`
 	Cost         []Cost `json:"cost"`
 	Capabilities struct {
-		Tools bool     `json:"tools"`
-		Input []string `json:"input"`
+		Tools  bool     `json:"tools"`
+		Search bool     `json:"search"`
+		Input  []string `json:"input"`
 	} `json:"capabilities"`
 }
 
@@ -102,8 +103,24 @@ func choose(models []Model, sticky, text string) *Model {
 // Explicit work intent requires tool support; normal text uses the existing router.
 func chooseTask(models []Model, sticky, text, intent string) *Model {
 	switch intent {
-	case "", "chat", "write", "research":
+	case "", "chat", "write":
 		return choose(models, sticky, text)
+	case "research":
+		// Research requires declared search capability; never route general text as research.
+		var best *Model
+		for _, m := range models {
+			if !m.Capabilities.Search || !eligible(m) {
+				continue
+			}
+			if sticky == "" || m.key() == sticky {
+				return &m
+			}
+			if best == nil {
+				copy := m
+				best = &copy
+			}
+		}
+		return best
 	case "work", "document":
 		var best *Model
 		for _, m := range models {
@@ -120,6 +137,7 @@ func chooseTask(models []Model, sticky, text, intent string) *Model {
 		}
 		return best
 	default:
+		// Unknown intent -> Unavailable, never fall through to chat routing.
 		return nil
 	}
 }
