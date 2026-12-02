@@ -51,6 +51,13 @@ struct C1CoreTests {
         testAdmissionReceiptValid()
         testAdmissionReceiptCorruptIsNotMissing()
         await testAdmissionCorruptReceiptFailClosed()
+        testAdmissionLockAcquireRelease()
+        // R21-11: hard limits at the admission boundary.
+        testHardLimitOutputTokensOver128Rejected()
+        testHardLimitRequestLimitOver1Rejected()
+        testHardLimitPositiveCostCeilingRejected()
+        testHardLimitZeroCostEligible()
+        testHardLimitNilCostCeilingEligible()
 
         // R21-04 RED: Product CLI structural defects (headless, no live provider).
         // C1Client is @MainActor; run these two on the main actor.
@@ -484,6 +491,68 @@ struct C1CoreTests {
         store.cleanupForTesting()
     }
 
+    // MARK: R21-11 hard limits at the admission boundary
+
+    static func testHardLimitOutputTokensOver128Rejected() {
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 129,
+                                          costCeilingUSD: 0.00)
+        check("R21-11: max_output_tokens 129 not admission-eligible", !cfg.admissionEligible)
+    }
+
+    static func testHardLimitRequestLimitOver1Rejected() {
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 2,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: 0.00)
+        check("R21-11: request_limit 2 not admission-eligible", !cfg.admissionEligible)
+    }
+
+    static func testHardLimitPositiveCostCeilingRejected() {
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: 0.01)
+        check("R21-11: positive cost ceiling not admission-eligible", !cfg.admissionEligible)
+    }
+
+    static func testHardLimitZeroCostEligible() {
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: 0.00)
+        check("R21-11: zero cost ceiling + limit 1 + 128 tokens eligible", cfg.admissionEligible)
+    }
+
+    static func testHardLimitNilCostCeilingEligible() {
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: nil)
+        check("R21-11: nil cost ceiling + limit 1 + 128 tokens eligible", cfg.admissionEligible)
+    }
+
     // MARK: R21-09 admission receipt failure modes (fail closed)
 
     static func testAdmissionReceiptMissing() {
@@ -557,6 +626,21 @@ struct C1CoreTests {
         let remaining = try? String(contentsOf: receiptURL)
         check("R21-09: corrupt receipt not overwritten", remaining == "{ not json ")
         store.cleanupForTesting()
+    }
+
+    // R21-10: admission lock acquire/release lifecycle (single-process exercise of
+    // the flock primitive; cross-process contention is kernel-enforced and
+    // evidenced separately via the admission-lock shell check).
+    static func testAdmissionLockAcquireRelease() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let lock1 = C1AdmissionLock(directory: dir)
+        check("R21-10: first tryLock grants admission", lock1.tryLock())
+        lock1.unlock()
+        let lock2 = C1AdmissionLock(directory: dir)
+        check("R21-10: after unlock, tryLock grants admission again", lock2.tryLock())
+        lock2.unlock()
+        try? FileManager.default.removeItem(at: dir)
     }
 
     // MARK: R21-04 RED: Product CLI structural defects (headless, no live provider).

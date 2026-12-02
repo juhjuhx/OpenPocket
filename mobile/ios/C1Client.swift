@@ -28,6 +28,8 @@ final class C1Client: ObservableObject {
     private var harness: C1ContextHarness
     private var activeTask: Task<Void, Never>?
     private var activeRequestID: String?   // request ownership gate
+    private let admissionLock: C1AdmissionLock   // cross-process mutual exclusion
+    private var admissionHeld = false
 
     init(configuration: C1ProviderConfiguration, persistence: C1Persistence) {
         self.configuration = configuration
@@ -36,6 +38,7 @@ final class C1Client: ObservableObject {
         // Load existing conversations and restore the selected conversation from
         // persistence on construction, so a process restart does not depend on
         // the previous process's in-memory state.
+        self.admissionLock = C1AdmissionLock(directory: persistence.directory)
         bootstrap()
     }
 
@@ -157,6 +160,14 @@ final class C1Client: ObservableObject {
         guard activeTask == nil else {
             throw C1Error.serverError(429) // single in-flight; request limit enforced
         }
+        // Cross-process admission: at most one process may hold the one-time
+        // admission for a product path. Non-blocking; another process is
+        // refused immediately with no transport call.
+        guard admissionLock.tryLock() else {
+            throw C1Error.serverError(429) // admission held by another process
+        }
+        admissionHeld = true
+        defer { if admissionHeld { admissionLock.unlock(); admissionHeld = false } }
         guard let convID = activeConversationID,
               var conv = conversations.first(where: { $0.id == convID }) else {
             throw C1Error.malformedPayload
@@ -245,6 +256,7 @@ final class C1Client: ObservableObject {
 
     func cancel() {
         activeTask?.cancel()
+        if admissionHeld { admissionLock.unlock(); admissionHeld = false }
         activeTask = nil
         activeRequestID = nil
         if let id = activeConversationID {
