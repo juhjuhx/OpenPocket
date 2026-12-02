@@ -1,0 +1,80 @@
+{
+  "task_id": "OPENPOCKET-R18-FINAL-ACTIVATION-AND-CLOSURE",
+  "branch": "builder/deepseek-r08",
+  "head": "b115bcb834ace3e9498379382aa565adbe399d71",
+  "r17_final_head": "43adac795e321707c7b05bc99a22b175f57fe92c",
+  "r16_baseline": "b307c0f8259ed8d546264b1acc90bc03667b88c8",
+  "android_product_baseline": "8812c46",
+  "r09_apk_sha256": "1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5",
+  "date": "2026-12-02 Asia/Taipei",
+  "builder": "DSH (nemotron-3.5-super-vl:free)",
+  "status": "R18_ENGINEERING_FROZEN — blocked on PRODUCT_CREDENTIAL_MISSING / EXTERNAL_PROVIDER_GATE_BLOCKED",
+  "capability_status": {
+    "R17_HEADLESS_CONTRACT_VERIFIED": true,
+    "MACOS_HEADLESS_EXECUTABLE_VERIFIED": true,
+    "C1_HEADLESS_LIVE_VERIFIED": false,
+    "ANDROID_LIVE_TURN_VERIFIED": false,
+    "ANDROID_PREFLIGHT_VERIFIED": true,
+    "TURN_PERSISTENCE_VERIFIED": true,
+    "PRODUCT_CREDENTIAL_MISSING": true,
+    "PROVIDER_QUOTA_UNVERIFIED": true,
+    "IOS_BUILD_DEFERRED_BY_OWNER": true,
+    "RELEASE_READY_NO": true
+  },
+  "checkpoints": [
+    {"id": "R18-01", "title": "Baseline and work lock", "status": "VERIFIED", "evidence": "HEAD b115bcb == EXPECTED_HEAD; worktree clean; git fsck exit 0; git diff --check exit 0"},
+    {"id": "R18-02", "title": "R17 delivery check", "status": "VERIFIED", "evidence": "dist/r17 source.zip/bundle/review-delivery.zip present; shasum -c OK; ZIP CRC OK; bundle verify complete history"},
+    {"id": "R18-03", "title": "Acceptance semantics and checkpoint classification", "status": "VERIFIED", "evidence": "R17_CHECKPOINTS.json 14 checkpoints classified; independent axes not merged into one PASS"},
+    {"id": "R18-04", "title": "Real product executable", "status": "VERIFIED_CORE_CONTRACT_TEST_ONLY", "evidence": "tests/run-headless.sh compiles tests/main.swift; no separate product CLI entry (@main only in iOS app files); CORE_CONTRACT_TEST_EXECUTABLE_ONLY"},
+    {"id": "R18-05", "title": "R17 fix confirmation", "status": "VERIFIED", "evidence": "C1Client.swift/C1ProviderAdapter.swift fixes present; swiftc EXIT=0; headless passed=65 failed=0"},
+    {"id": "R18-06", "title": "C1 provider preflight", "status": "BLOCKED", "reason": "PRODUCT_CREDENTIAL_MISSING: OPENROUTER_API_KEY unset; no zero-cost model endpoint + BYOK credential"},
+    {"id": "R18-07", "title": "Durable admission", "status": "VERIFIED_SOURCE", "evidence": "C1AdmissionReceipt record-before-request; single in-flight; requestLimit=1; no POST without credential"},
+    {"id": "R18-08", "title": "Real C1 streaming Turn", "status": "BLOCKED", "reason": "PRODUCT_CREDENTIAL_MISSING; no live request made; live requests=0"},
+    {"id": "R18-09", "title": "C1 restart and persistence", "status": "BLOCKED", "reason": "depends on R18-08; persistence failure safety source-verified (record-before-index, corrupt index refuses success)"},
+    {"id": "R18-10", "title": "Android independent preflight", "status": "VERIFIED", "evidence": "emulator-5554 SDK 35 arm64-v8a boot_completed=1; R09 APK installed Success; package app.openpocket.client present"},
+    {"id": "R18-11", "title": "Android real Turn", "status": "BLOCKED", "reason": "PRODUCT_CREDENTIAL_MISSING; no credential; ANDROID_PHYSICAL_DEVICE_NOT_RUN"},
+    {"id": "R18-12", "title": "C1 native source and platform boundary", "status": "VERIFIED_SOURCE_LEVEL", "evidence": "SwiftUI wiring source-level verified; IOS_BUILD_DEFERRED_BY_OWNER (no Xcode); no IOS_APP_BUILD_VERIFIED/IPA_READY"},
+    {"id": "R18-13", "title": "Resource lifecycle", "status": "NOT_RUN", "evidence": "deferred pending credentials; single observation not statistics; fixture-only metrics"},
+    {"id": "R18-14", "title": "Final necessary regression", "status": "VERIFIED", "evidence": "go test ok 3.480s; go vet clean; go build -trimpath exit 0; node --check exit 0; headless 65/65; APK unchanged"},
+    {"id": "R18-15", "title": "SHA-bound delivery", "status": "IN_PROGRESS", "evidence": "R17 artifacts reused; R18 activation evidence added; SHA256; git fsck/bundle verify/ZIP CRC pending"},
+    {"id": "R18-16", "title": "State freeze", "status": "IN_PROGRESS", "evidence": "Mermaid diagrams; ASCII directory tree; four-layer stack; R18_ENGINEERING_FROZEN / EXTERNAL_PROVIDER_GATE_BLOCKED pending"}
+  ],
+  "gate_live": {
+    "status": "BLOCKED",
+    "reason": "PRODUCT_CREDENTIAL_MISSING / PROVIDER_QUOTA_UNVERIFIED",
+    "go_live_required": [
+      "Owner live-turn authorization for a specific permitted provider/model",
+      "Endpoint origin verified (HTTPS, no userinfo/query/fragment)",
+      "Legally obtained BYOK credential (user-configured profile or env var)",
+      "Verified price + cost cap (priceProofComplete=true, costCeilingUSD)",
+      "Deny policy documented",
+      "Data-export consent obtained",
+      "Xcode/simulator build passed (currently deferred — IOS_BUILD_DEFERRED_BY_OWNER)"
+    ]
+  },
+  "release_readiness": "RELEASE_READY: NO — third-party publisher trust / redistribution license pending Owner decision",
+  "constraints": {
+    "max_test_cost_usd": 0.00,
+    "max_live_requests_per_product_path": 1,
+    "max_output_tokens": 128,
+    "no_auto_retry": true,
+    "no_paid_fallback": true,
+    "no_credential_reuse": true,
+    "no_physical_device": true,
+    "no_github_push_merge_actions_schedule": true,
+    "install_xcode": false,
+    "install_ios_simulator": false
+  },
+  "verification": {
+    "headless_compile_exit": 0,
+    "headless_passed_failed": "65/0",
+    "headless_run_exit": 0,
+    "go_test": "ok 3.480s",
+    "go_vet": "0",
+    "go_build_trimpath": "0",
+    "node_check_web_app_js": "0",
+    "git_fsck": "0",
+    "android_emulator_preflight": "installed Success (app.openpocket.client)"
+  },
+  "notes": "Independent capability axes — NOT merged into one PASS. Live provider (C1_HEADLESS_LIVE_VERIFIED / ANDROID_LIVE_TURN_VERIFIED / GATE-LIVE) remain blocked until PRODUCT_CREDENTIAL_MISSING is resolved by Owner-granted credential + zero-cost model."
+}
