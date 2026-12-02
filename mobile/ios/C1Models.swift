@@ -125,9 +125,14 @@ struct C1ProviderConfiguration: Codable, Equatable {
     var priceProofComplete: Bool { costVerified && priceEvidenceTimestamp != nil }
 
     /// Returns true when this profile is eligible for a live turn: authorized,
-    /// price verified with evidence, within request limit, and has a hard output cap.
+    /// price verified with evidence, within the single-request limit, within the
+    /// hard output cap, and at zero test cost. Any violation fails closed.
     var admissionEligible: Bool {
-        costVerified && priceProofComplete && maxOutputTokens > 0 && requestLimit >= 1
+        costVerified
+        && priceProofComplete
+        && requestLimit == 1
+        && maxOutputTokens >= 1 && maxOutputTokens <= 128
+        && (costCeilingUSD ?? 0.0) <= 0.0
     }
 }
 
