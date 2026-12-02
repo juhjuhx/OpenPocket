@@ -314,4 +314,43 @@ Owner 指示（m02124）：不安裝 Xcode、iOS C1 架構已批准、需確定�
 - [x] R22-17 狀態收束：STATE.md、TODO.md（本節）、HANDOFF_STATE.R21-DSH-01.json 保留歷史；CONTRACT.md/DECISIONS.md/RESUME.md/README.md/AGENTS.md/TREE.txt/RELEASE.txt 同步。三張 Mermaid（全域架構與資料流、模組依賴與實際變更、里程碑與剩餘阻斷）待產出。ASCII 目錄樹待產出。Completion % 來自實際 checkpoint，不捏造。
 - [!] 現有 Gate：PRODUCT_CREDENTIAL_MISSING / IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO。C1_HEADLESS_LIVE_VERIFIED BLOCKED（單次 live POST 已耗盡，parser 修復僅透過 fixture 驗證）。理想收束：R22_LIVE_ACTIVATION_READY / EXTERNAL_GATES_BLOCKED；不開 R23。
 
+## R23｜DSH Live Product Acceptance & Closure（2026-12-03，DSH Builder，起始 HEAD `70adfbf…`）
+Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (CONSUMED — hung, killed), MAX_NEW_ANDROID_TURNS=1 (available), MAX_NEW_TOTAL_INFERENCE_REQUESTS=2 (1 C1 consumed + 1 Android remaining), PROVIDER=OpenRouter, MODEL=liquid/lfm-3-1.7b:free, INSTALL_XCODE=FALSE, INSTALL_IOS_SIMULATOR=FALSE, GITHUB_PUSH=FALSE, PHYSICAL_DEVICE_INSTALL=FALSE.
+
+### Phase 1 基線與證據收束
+- [x] R23-01 唯一工作區核對：HEAD `70adfbfc56a775a42164fd09faaae47c95080b87`，單一工作樹 main，clean，git fsck exit 0，git diff --check clean，唯一 Builder DSH。
+- [x] R23-02 R22 交付核對：dist/r22/ source.zip / bundle / review-delivery.zip / RELEASE.txt / SHA256SUMS / bin/openpocket-cli，shasum -c 全 OK（exit=0），ZIP CRC OK，bundle verify "complete history"。
+- [x] R23-03 失敗對話唯讀重啟驗證：conv_163DEB59A54A4067 讀回 user prompt 存在，request ID 未改，unknownOutcome 持久化，無偽造成功答案，重啟無新 POST，admission 計數不增加 → C1_UNKNOWN_OUTCOME_PERSISTENCE_VERIFIED + C1_RESTART_NO_REPLAY_VERIFIED。
+- [x] R23-04 第一次真實請求核對：R22 unknownOutcome 後未持久化 HTTP status/provider_response_id/finish_reason/saw_done/tokens/cost → EVIDENCE_UNAVAILABLE（無法補造）。
+- [x] R23-05 Review commit 59ed226 → P0-A 缺陷：delta.reasoning?.text 混入 final answer。Fix commit 7e4e44e：C1CompletionResult.gains reasoningText，text=content only，parsing 分離。Fixture testSSEReasoningTextExtracted（mixed content+reasoning）+ testSSEReasoningOnlyNoContent。Headless suite 98/98。
+
+### Phase 2 SSE 與產品終態修復
+- [x] R23-06 SSE 終態反例矩陣：testSSEFinishReasonLength（finish_reason=length → truncated，非 full success）、testSSEDuplicateDone（duplicate [DONE] → single save）。commit 5dedbdc。Headless suite 103/103。
+- [x] R23-07 CLI exit code 真實性：cmdSend 依 terminal state 回傳 exit code（completed→0 sent，unknownOutcome→runtimeError，cancelled→runtimeError，error→PERSISTENCE_FAILED）。commit 77cdda8。Headless suite 103/103。
+- [x] R23-08 耐久授權與多-receipt ledger：C1AdmissionReceiptState typed {missing valid corrupt ioFailed}，per-profile admission-receipts.json，R22 consumed receipt preserved（never overwritten）。commit 70adfbf。Headless suite 103/103。
+
+### Phase 3 真實 C1 Turn（單次，已耗盡）
+- [!] R23-09 C1 最終 preflight：OpenRouter models API → liquid/lfm-3-1.7b:free 存在，pricing prompt=0 completion=0（zero-cost），context=262144，reasoning.mandatory=true，max_completion_tokens=8192。Keychain credential PRESENT at com.openpocket.provider.openrouter / openpocket-product-test。Price proof persisted (expires 2026-12-09)。Key preflight HTTP 200 已完成（R22）。所有條件成立。
+- [!] R23-10 C1 真實 Turn：單次 live POST 執行（stream=true max_tokens=128，"Reply with exactly: OPENPOCKET_LIVE_OK"）→ CLI process hung >10 minutes，no response，job killed。**MODEL_BUDGET_INCOMPATIBLE**：liquid/lfm-3-1.7b:free 有強制 reasoning，128 token 預算被 reasoning 耗盡，未產生 content，turn 未持久化（conversation 空，無 turns，admission receipt 仍為 R22 consumed 狀態）。單次 C1 POST 已耗盡，不可重試。**C1_HEADLESS_LIVE_VERIFIED = BLOCKED / MODEL_BUDGET_INCOMPATIBLE**。
+- [!] R23-11 C1 真實持久化：依賴 R23-10，**BLOCKED**。（無新 admission，無 turn 可驗證重啟不重送。）
+
+### Phase 3b Android 真實產品驗收（Owner 憑證輸入待定）
+- [/] R23-12 Android 預檢：emulator-5554 可用（SDK 35，arm64-v8a，boot_completed=1）。R22 assembleDebug APK 與實際安裝 APK SHA 待核對。Android standalone 架構：Host→WebView→Go Bridge→OpenCode Runtime 2.4.2→OpenRouter。
+- [!] R23-13 Android Provider 憑證接入：Android 無法讀取 macOS Keychain；需 Owner 在模擬器單次輸入 OpenRouter API Key 才能進行。無憑證則 BLOCKED，不得挪用其他 Agent 憑證。
+- [!] R23-14 真實 Permission 預檢：OpenCode Runtime 2.4.2 permission policy 待核對（禁止 shell/檔案修改/MCP/外部自動化）。
+- [!] R23-15 Android 單次真實 Turn：等待 Owner 憑證輸入後才能執行。**ANDROID_EMULATOR_LIVE_TURN_VERIFIED = NOT_RUN**。
+- [!] R23-16 Android 持久化與重啟：依賴 R23-15。**ANDROID_LIVE_PERSISTENCE_VERIFIED = NOT_RUN**。
+
+### Phase 4 五類資源生命週期
+- [ ] R23-17 資源實測：優先使用現有證據，不額外消耗推論。CLI cold start，status exit 0；五類資源（listener/observer/callback、SSE buffer/Cache/Map/Set、Swift Task/Goroutine/Closure/Timer、JNI/FFI/native buffer、FD/Socket/HTTP/PRoot/子行程）。
+- [x] R23-18 建置殘留治理：.r23build/ 已移除；保留 GOCACHE/Gradle/Android SDK；不全域 clean；保留 R19 歸檔及歷史正式交付。
+
+### Phase 5 最終回歸與交付
+- [ ] R23-19 最終必要回歸：go test -count=1 ./... / go vet ./... / go build -trimpath ./... / node --check web/app.js / swift headless suite / CLI integration test / admission & persistence 回歸。
+- [ ] R23-20 四態 UI 驗收：Loading/Empty/Success/Error/Cancelled/UnknownOutcome；iOS source-level review（無 Xcode，不標 IOS_PLATFORM_BUILD_VERIFIED）。
+- [ ] R23-21 正式 SHA-bound 交付：dist/r23/（bin/openpocket-cli / source.zip / bundle / review-delivery.zip / RELEASE.txt / SHA256SUMS）。
+- [ ] R23-22 最終狀態與交接：STATE.md / TODO.md / CONTRACT.md / DECISIONS.md / RESUME.md / README.md / AGENTS.md / ARTIFACT_INDEX.json / R23_CHECKPOINTS.json / R23_PRODUCT_ACCEPTANCE.md / R23_FINAL_STATE.md / TREE.txt；三張 Mermaid；四層技術棧；完成率分層 PASS/FAIL/BLOCKED/DEFERRED/NOT_RUN。
+
+- [!] 現有 Gate：MODEL_BUDGET_INCOMPATIBLE（C1，liquid reasoning 耗盡 128 token）/ PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）/ IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO。MAX_NEW_TOTAL_INFERENCE_REQUESTS=2：C1 已耗 1，Android 尚餘 1（待憑證）。
+
 

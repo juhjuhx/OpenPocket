@@ -331,7 +331,7 @@ final class C1ProductCLI {
             // R23-07: exit code must reflect the true terminal state, not just
             // "the request was dispatched". unknownOutcome / truncated /
             // persistence-failed are NOT completion.
-            if client.state == .error {
+            if case .error = client.state {
                 print("error: PERSISTENCE_FAILED — turn state could not be durably saved")
                 return ExitCode.runtimeError.rawValue
             }
