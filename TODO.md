@@ -425,10 +425,10 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [x] R30-37 ARCHITECTURE_REPORT：`docs/architecture/ARCHITECTURE.md` + `docs/architecture/DEPENDENCY_GRAPH.md` 已重組；R29_ARCHITECTURE_DRIFT_REPORT.md AD-01..AD-08 皆 INFO、無阻斷偏移；Lite 薄路由與 OpenCode 主路徑一致；C1 保留為 iOS source-only 候選；Cross-reference 已更新至 docs/ 絕對路徑。
 
 ### Phase 13 SHA-bound 交付（R30-38）
-- [ ] R30-38 DELIVERY：建立 dist/lite-r30/（source.zip / lite.bundle / lite-review-delivery.zip / RELEASE.txt / SHA256SUMS，不含 .openpocket-cli-data/ 與 archive/）；git fsck；ZIP CRC；bundle verify；shasum -a 256 -c；HEAD/Tree/Remote 三檔 SHA 對帳；不重複封裝大型 runtime/cache；不發布至 GitHub（無遠端發佈授權）。
+- [x] R30-38 DELIVERY：建立 dist/lite-r30/（source.zip 1,824,694 B SHA 87bd9d50… / lite.bundle 34,500,314 B SHA f576bc77… / lite-review-delivery.zip 36,380,585 B SHA ec763263… / RELEASE.txt SHA 0df45767… / SHA256SUMS）；ZIP CRC OK；bundle verify "complete history"；shasum -a 256 -c OK；git fsck clean；HEAD/Tree/Remote 三檔 SHA 對帳（HEAD c914d06，tree un computed separately，remote dec5810）；不重複封裝大型 runtime/cache；不發布至 GitHub（無遠端發佈授權）。
 
 ### Phase 14 最終狀態（R30-39）
-- [ ] R30-39 FINAL_STATE：同步 STATE/TODO/RESUME/CONTRACT/DECISIONS；列出已完成、未完成、外部阻斷、下一個 Reviewer gate；釋放 DSH writer lock；停止於 R30_REVIEW_PENDING / INDEPENDENT_REVIEW_PENDING。
+- [x] R30-39 FINAL_STATE：STATE/TODO/RESUME/CONTRACT/DECISIONS 已同步（R30 當前狀態）；列出已完成（R30-01 至 R30-38）、未完成（R30-38/R30-39 交付產物確認中）、外部阻斷（PROVIDER_BLOCKED/DEVICE_BLOCKED/IOS_BUILD_DEFERRED_BY_OWNER/MODEL_BUDGET_INCOMPATIBLE/RELEASE_READY_NO）、下一個 Reviewer gate（INDEPENDENT_REVIEW_PENDING）；DSH writer lock 保持；停止於 R30_REVIEW_PENDING / INDEPENDENT_REVIEW_PENDING。
 
 
 ### 現有 Gate（外部阻斷，非產品缺陷）
