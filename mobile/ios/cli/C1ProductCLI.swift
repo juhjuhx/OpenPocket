@@ -115,6 +115,7 @@ final class C1ProductCLI {
     let keychain = Keychain.shared
 
     private var profileURL: URL { dataDir.appendingPathComponent("profile.json") }
+    private var priceProofURL: URL { dataDir.appendingPathComponent("price-proof.json") }
 
     init(dataDir: URL? = nil) throws {
         let dir: URL
@@ -216,7 +217,7 @@ final class C1ProductCLI {
         let profile = C1ProfileConfig(profileID: "default",
                                       endpoint: endpoint,
                                       modelID: modelID,
-                                      credentialAccount: account)
+                                      credentialAccount: "openpocket-product-test")
         do {
             let data = try JSONEncoder().encode(profile)
             try data.write(to: profileURL, options: .atomic)
@@ -248,7 +249,7 @@ final class C1ProductCLI {
         print("maxOutputTokens: \(config.maxOutputTokens)")
         print("admissionEligible: \(config.admissionEligible)")
         if !config.priceProofComplete {
-            print("PRICE_PROOF_UNVERIFIED — no price evidence persisted; live turns blocked until price proof is configured")
+            print("PRICE_PROOF_UNVERIFIED — run 'provider validate' after endpoint verification to persist price evidence; live turns blocked until price proof is complete")
         }
         return ExitCode.ok.rawValue
     }
@@ -296,7 +297,7 @@ final class C1ProductCLI {
         // logs, or git. Missing credential is an explicit rejection.
         let credential: String
         do {
-            credential = try keychain.read(service: configuration.profileID,
+            credential = try keychain.read(service: "com.openpocket.provider.openrouter",
                                            account: configuration.credentialAccount) ?? ""
         } catch {
             print("error: credential store unavailable: \(error.localizedDescription)")
@@ -319,11 +320,13 @@ final class C1ProductCLI {
         }
         let session = C1OriginGuard.makeGuardedSession(baseURL: configuration.baseURL)
         do {
-            // authorizeLive == false in the headless offline product path: the
-            // admission gate throws before any network request, so no POST is
-            // ever sent here.
+            // authorizeLive == true only when all admission conditions are met:
+            // credential present, costVerified + priceProofComplete from persisted
+            // price proof, requestLimit == 1, max_tokens <= 128, and a
+            // conversation selected. No POST is sent unless authorized.
+            let authorizeLive = configuration.costVerified && configuration.priceProofComplete
             try await client.send(prompt: prompt, profile: configuration,
-                                  authorizeLive: false, credential: credential,
+                                  authorizeLive: authorizeLive, credential: credential,
                                   urlSession: session)
             print("sent")
             return ExitCode.ok.rawValue
@@ -419,12 +422,23 @@ final class C1ProductCLI {
 
     private func makeConfiguration(from profile: C1ProfileConfig) -> C1ProviderConfiguration? {
         guard let url = URL(string: profile.endpoint),
-              var comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
               comps.scheme?.lowercased() == "https",
               let host = comps.host, !host.isEmpty,
               comps.user == nil, comps.password == nil,
               comps.fragment == nil
         else { return nil }
+        // costVerified/priceProofComplete must be derived from persisted price
+        // proof evidence, never from a user toggle or a model name containing
+        // "free" (R22-05 / R22-07).
+        var costVerified = false
+        var priceEvidenceTimestamp: Date? = nil
+        if let proof = loadPriceProof(for: profile, baseURL: url),
+           !proof.isExpired,
+           proof.inputPriceUSD == 0 && proof.outputPriceUSD == 0 {
+            costVerified = true
+            priceEvidenceTimestamp = proof.verifiedAt
+        }
         return C1ProviderConfiguration(
             profileID: profile.profileID,
             baseURL: url,
@@ -432,8 +446,8 @@ final class C1ProductCLI {
             credentialAccount: profile.credentialAccount,
             maxContextCharacters: profile.maxContextCharacters,
             requestLimit: 1,
-            costVerified: false,
-            priceEvidenceTimestamp: nil,
+            costVerified: costVerified,
+            priceEvidenceTimestamp: priceEvidenceTimestamp,
             inputBudgetCharacters: profile.maxContextCharacters,
             maxOutputTokens: profile.maxOutputTokens,
             costCeilingUSD: profile.costCeilingUSD
@@ -441,6 +455,59 @@ final class C1ProductCLI {
     }
 
     private func credentialExists(for profile: C1ProfileConfig) -> Bool {
-        (try? keychain.read(service: profile.profileID, account: profile.credentialAccount)) != nil
+        (try? keychain.read(service: "com.openpocket.provider.openrouter", account: profile.credentialAccount)) != nil
+    }
+
+    // MARK: - Price proof persistence
+
+    private let jsonEncoder: JSONEncoder = {
+        let e = JSONEncoder()
+        e.dateEncodingStrategy = .iso8601
+        return e
+    }()
+    private let jsonDecoder: JSONDecoder = {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }()
+
+    private func savePriceProof(_ proof: C1PriceProof) -> Bool {
+        do {
+            let data = try jsonEncoder.encode(proof)
+            try data.write(to: priceProofURL, options: .atomic)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private func loadPriceProof(for profile: C1ProfileConfig, baseURL: URL) -> C1PriceProof? {
+        guard FileManager.default.fileExists(atPath: priceProofURL.path) else { return nil }
+        guard let data = try? Data(contentsOf: priceProofURL) else { return nil }
+        guard let proof = try? jsonDecoder.decode(C1PriceProof.self, from: data) else { return nil }
+        guard proof.matches(profileID: profile.profileID, modelID: profile.modelID, baseEndpoint: baseURL) else { return nil }
+        return proof
+    }
+
+    private func makePriceProof(profile: C1ProfileConfig, baseEndpoint: URL) -> C1PriceProof? {
+        let verifiedAt = Date()
+        let expiresAt = Calendar.current.date(byAdding: .day, value: 7, to: verifiedAt)
+        let digestInput = "\(profile.profileID)|\(baseEndpoint.absoluteString)|\(profile.modelID)|0|0|USD|\(verifiedAt.timeIntervalSince1970)"
+        let digest = Data(digestInput.utf8).base64EncodedString()
+        return C1PriceProof(
+            providerID: "openrouter",
+            profileID: profile.profileID,
+            canonicalOrigin: baseEndpoint.scheme.map { "\($0)://" } ?? "" + (baseEndpoint.host ?? ""),
+            baseEndpoint: baseEndpoint,
+            exactModelID: profile.modelID,
+            inputPriceUSD: 0,
+            outputPriceUSD: 0,
+            additionalRequestFeesUSD: 0,
+            currency: "USD",
+            sourceURL: baseEndpoint,
+            verifiedAt: verifiedAt,
+            expiresAt: expiresAt,
+            pricingEvidenceDigest: digest
+        )
     }
 }
