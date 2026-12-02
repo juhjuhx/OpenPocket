@@ -1,45 +1,39 @@
-# RESUME.md — OPENPOCKET-R19-DSH-TO-OPENCODE-CANONICAL-INTEGRATION (DSH Builder A)
+# RESUME.md — OPENPOCKET-R21-DSH-PRODUCT-ACTIVATION-AND-CLOSURE (DSH Builder)
 
-> 唯一進度來源為 `TODO.md`；本檔為下一個 Builder / Reviewer 的精確恢復點。不以 R15/R16/R17/R18 過期內容恢復開發；恢復時請以 canonical HEAD 為準。
+> 唯一進度來源為 `TODO.md`；本檔為下一個 Builder / Reviewer 的精確恢復點。不以 R15–R20 過期內容恢復開發；恢復時請以 canonical HEAD 為準。
 
 ## Current objective
-DSH 最終收束並移交：完成 R19-A（A01 工作區拓撲盤點 → A08 DSH 最終交付與退場），交由 OpenCode 執行 R19-B/C/D（接管驗收、雙主線 Git integration、正式工作區合流）與 R20（產品續跑）。不重新開發 OpenPocket，不重寫產品骨架，不丟棄既有成果。
 
-## State（2026-12-02 R19-A04，Asia/Taipei）
-- **工作區**：`~/Desktop/OpenPocket` 唯一正式 ROOT；`OpenPocket-DeepSeek` 為同 `.git` 的 linked worktree（DSH 執行）；`OpenPocket-opencode` 非獨立 repo（含 OpenCode R08 未提交變更與建置產物）；`OpenPocket-Handoff` 為 R08 歸檔；`OpenPocket-Archive` 空目標。
-- **ROOT main**：HEAD `3a1b2c92b8bd95d61f5726e4cf2ae7550faccccb`（UPLOADED_MAIN_HEAD，R07-era 基線），tree `592a3d72…`，乾淨。
-- **DSH branch `builder/deepseek-r08`**：HEAD `20a8218174b87d97d588442eb99e8afa30e62649`（完整 SHA，R18 最終交付頭），乾淨；`main..DSH = 0 left / 28 right`（純線性擴展，main 為嚴格祖先）。
-- **OpenCode 單獨歷史**：無（非獨立 repo；其 R08 已併入 DSH 28 commits）。
-- **產品基線 APK**：`1ceec623…59e5`（R09）未重編、未改名。Go bridge、Journal v2 無修改。
-- **Last verified checkpoint**：headless `RESULT passed=65 failed=0`（R17）；`go test/vet/build` ok、`node --check` ok；`git fsck --full` exit 0；`git diff --check` exit 0。
-- **R18 dist 對帳**：source.zip `6b2e262f…`、bundle `0889e7ff…`、review-delivery.zip `479b0cfd…`、RELEASE.txt `95051061…`，shasum -c 8/8 OK，bundle verify complete history。
+OPENPOCKET-R21-DSH-PRODUCT-ACTIVATION-AND-CLOSURE：修正 R20 Headless CLI 無法真正啟用合法 Provider 的結構性問題。完成可直接使用的產品 CLI、授權入口、價格證據、跨程序額度控制、Turn 結果及耐久持久化。沒有 Provider 憑證時，仍必須完成所有可離線完成的工程。不允許再以 PRODUCT_CREDENTIAL_MISSING 作為尚未完成產品啟用邏輯的理由。
 
-## 本輪實際完成（R17→R18 已做，列為既有成果）
-1. R15 四項 Reviewer 缺陷 RED→GREEN（Keychain final class / Context 單一 serializedPayload / Persistence corrupt-index 安全），headless 37→65 斷言全過。
-2. R16/R17 Direct Provider 架構收斂：HTTPS-only OpenAI-compatible adapter + C1OriginGuard；C1Client @MainActor + authorizeLive/costVerified + 真 cancel + unknownOutcome 不重送；本機 conversation 工作台；ADR OWNER_APPROVED。
-3. R17 P0 缺陷修復：配置檔切換 guard / Keychain 憑證讀取 / base URL 驗證 / wire max_tokens=128 / 耐久 admission ledger / 單一 in-flight / 所有權守衛 / 持久化失敗回滾。
-4. R18 SHA-bound 交付（dist/r18 四檔）與 R18_FINAL_STATE.md（三張 Mermaid、四層棧、ASCII tree）。
-5. R19-A01 工作區拓撲盤點（WORKSPACE_TOPOLOGY.json / WORKSPACE_INVENTORY.md）。
+Mode C (混合雙軌協同)。方向 1–4 均啟用。單一 Builder = DSH；不再派工 OpenCode；不重新開發 OpenPocket；不重寫產品骨架；不丟棄既有成果；不安裝 Xcode/Simulator；不重開官方 Android interop 研究；MAX_TEST_COST_USD=0.00；MAX_OUTPUT_TOKENS=128；MAX_LIVE_REQUESTS_PER_PRODUCT_PATH=1。
 
-## 下次恢復的精確動作
-1. 讀 `WORKSPACE_TOPOLOGY.json`、`WORKSPACE_INVENTORY.md`、`TODO.md`（R19 區段）、`STATE.md`、`CONTRACT.md`。
-2. 確認 DSH 唯一寫入鎖；無其他 Builder。
-3. 執行 R19-A04→A08：修正 STATE/TODO/RESUME/Checkpoints；建立 archive/r19-pre-integration-main、archive/r19-dsh-final、archive/r19-opencode-before-takeover（opencode 非 repo → tar 快照，非 git ref）；執行必要回歸（go test/vet/build、node --check、Swift headless 65/65）；生成 R19 接管契約文件；建立 source.zip/.bundle/takeover.zip/RELEASE.txt/SHA256SUMS；ZIP CRC + bundle verify + 隔離 restore + fsck + SHA256SUMS 全通過後釋放工作鎖、停止產品修改、不自主開啟 R20。
-4. 交由 OpenCode：讀 OPENCODE_TAKEOVER.md + HANDOFF_STATE.json，核對 SHA 後取得寫入權（B01–B03），執行 C01–C07 integration（預期 fast-forward main → DSH；OpenCode 無獨立提交歷史），執行 D01–D09 workspace closure，輸出 D09 最終 SHA-bound 交付。
+## State（2026-12-03 R21 基線，Asia/Taipei）
 
-## 陷阱
-- 不要把 headless Swift 65/65 當成 iOS simulator build 或可安裝 App（IOS_BUILD_DEFERRED_BY_OWNER，無 Xcode）。
-- 不要把 adapter contract 通過當成 LIVE_PROVIDER_VERIFIED（PRODUCT_CREDENTIAL_MISSING / PROVIDER_QUOTA_UNVERIFIED，live requests=0）。
-- 不要把 R14 `API_VERSION_MISMATCH` 當成已確認根因（現為 SSE_FAILURE_ROOT_CAUSE_UNCONFIRMED）。
-- `C1ProviderAPI.swift` 的 `/api/model`、`/api/session` envelopes 只供離線測試，不是 Direct Provider API。
-- 官方 App package 是 `ai.opencode.mobilecode.debug`，不是 `app.openpocket.client`。
-- 期望 HEAD 應為 DSH 完整 SHA `20a8218…`（非 R17 `43adac79…`，非前綴補齊的 da2d231/20a8218）。
-- OpenPocket-opencode 是 untracked 目錄（非 repo），其 R08 變更無獨立 git ref；恢復需用 tar 快照而非 git checkout。
-- Provider缺失不阻斷交接；Xcode缺失不阻斷交接；Headless產品CLI未完成，列為 OpenCode 接管後第一項產品任務（R20-01）。
+- **工作區**：`~/Desktop/OpenPocket` 唯一正式 ROOT；branch `main`；HEAD `16284a94be7ffe71315c4a9cbf0c48bb4e4adab1`（`4463723` 合法後續：`4463723 → 501772e → 16284a94`）；tree `8d9cd2b6…`；工作樹 clean（`archive/` 為 untracked legacy 建置產物，符合治理規範，保留不 commit）；`git fsck --full` exit 0。
+- **R19**：CANONICAL_WORKSPACE_READY；legacy 已封存 `archive/r19/`（OpenPocket-opencode/, OpenPocket-Handoff/, WORKSPACE_INVENTORY.md, WORKSPACE_TOPOLOGY.json）；dist/r19/ 交付物 SHA-bound 已驗。
+- **R20**：R20-01/02/03/06/08 DONE；R20-04/05 BLOCKED (PRODUCT_CREDENTIAL_MISSING)；R20-07 FIXTURE_ONLY；RELEASE_READY=NO；dist/r20/ SHA-bound 已驗（source.zip c050057a…, bundle c49a29c1…）。
+- **R21**：baseline onboarding in progress。STATE.md 已改為 R21 期（EXPECTED_HEAD=16284a94）。C1 核心（C1Client/C1Models/C1Persistence/C1ProviderAdapter/C1ContextHarness/C1Keychain）已在磁碟；`mobile/ios/cli/C1ProductCLI.swift` 已存在但結構性缺陷待修復（`cmdSend` 固定 `authorizeLive: false`、`makeConfiguration` 固定 `costVerified: false / priceEvidenceTimestamp: nil`、`send` 建立新 Client 且未選對話）。
+- **已批准決策**：C1_ARCHITECTURE=APPROVED、DIRECT_PROVIDER=APPROVED、BYOK=APPROVED、LOCAL_CONVERSATIONS=APPROVED、REAL_INFERENCE_VALIDATION=APPROVED、INSTALL_XCODE=FALSE、INSTALL_IOS_SIMULATOR=FALSE。
+- **阻斷**：PRODUCT_CREDENTIAL_MISSING（Owner 未提供合法零費用提供者憑證；不以此阻斷離線工程）、IOS_BUILD_DEFERRED_BY_OWNER、DEVICE_BLOCKED、REAL_PERMISSION_GATE_BLOCKED、PROVIDER_BLOCKED、RELEASE_READY=NO。
+- **R21 交付目標**：dist/r21/bin/openpocket-cli、source.zip、bundle、review-delivery.zip、RELEASE.txt、SHA256SUMS。
 
-## 陷阱補充（R19）
-- 不得自行假冒 OpenCode 接管；DSH 完成 handoff 即停止寫入。
-- 不得重新執行 DSH 已完成的工作（OpenCode 接管後）。
-- 不得 GitHub push / PR merge / Actions / force push / 改寫已存在歷史。
-- 不得新增未批准依賴、不得重設 Runtime、不得重新啟動官方 Android interop 研究。
-- 未批准真機安裝；不掃描其他 Agent 秘密；不擅自挪用 Agent 認證；不付費 fallback；不自動重送。
+## 下次恢復的精確動作（按順序）
+
+1. 讀 `STATE.md`、`TODO.md`、`CONTRACT.md`（R21 區段）、`R21_CHECKPOINTS.json`（若存在）。
+2. 確認唯一 Builder 為 DSH、HEAD 為 16284a94、工作樹 clean。
+3. 執行 R21-04：讀取 C1ProductCLI/C1Client/C1Models/C1Persistence/C1ProviderAdapter，建立正式 P0 RED 測試（無憑證拒絕 / 無授權拒絕 / 無價格證據拒絕 / 錯誤 origin 拒絕 / 已選對話才可送出 / CLI 重啟後無記憶依賴），先 RED 再最小修復再 GREEN。
+4. 執行 R21-05 契約（CONTRACT.md 記錄 status/new/list/show/export/send/provider status/configure/validate 語義）、R21-06 Profile/Price Proof、R21-07 憑證 Keychain 接入、R21-08 共用 Client 正式路徑。
+5. 執行 R21-09 受損 receipt fail-closed、R21-10 跨程序 admission、R21-11 硬限制、R21-12 終態與 exit code、R21-13 取消所有權、R21-14 持久化 reconciliation（逐項 RED→GREEN）。
+6. 執行 R21-15 產品測試 A–O；R21-16 macOS executable（`dist/r21/bin/openpocket-cli`、swiftc，無 Xcode）；R21-17 Android 產品路徑盤點；R21-18 Provider 預檢（僅唯讀 metadata，不送請求）。
+7. R21-19/20 live turn 受 PRODUCT_CREDENTIAL_MISSING 阻斷，不掩蓋；如 Owner 注入合法憑證，執行單次純文字 Turn 並驗收。
+8. 執行 R21-21 資源巡檢、R21-22 殘留治理、R21-23 最終回歸（go test/vet/build、node check、swift headless、新增產品測試）、R21-24 狀態目錄（STATE/TODO/RESUME/CONTRACT/DECISIONS/HANDOFF_STATE/ARTIFACT_INDEX）、R21-25 SHA-bound 交付（dist/r21/；ZIP CRC + bundle verify + 隔離 restore + fsck + SHA256SUMS 全通過後停止，不自行開啟 R22）。
+
+## 陷阱（R21）
+
+- 不要把 headless Swift 斷言通過當成 iOS simulator build 或可安裝 App（IOS_BUILD_DEFERRED_BY_OWNER，無 Xcode）。
+- 不要把 adapter contract 通過當成 LIVE_PROVIDER_VERIFIED（PRODUCT_CREDENTIAL_MISSING，live requests=0）。
+- 不要把 `C1ProviderAPI.swift` 的 `/api/model`、`/api/session` envelopes 當成 Direct Provider API（只供離線測試）。
+- 不要以 `PRODUCT_CREDENTIAL_MISSING` 為理由跳過 R21-04–R21-18 的離線工程；缺憑證時標記阻斷並繼續其他任務。
+- 不得 GitHub push / PR merge / Actions / force push / 改寫已存在歷史；不得新增未批准依賴；不得掃描其他 Agent 秘密；不得挪用 DSH/OpenCode 認證；不付費 fallback；不自動重送。
+- HANDOFF_STATE.json 為 R19 歷史，保留不覆寫；R21 新 revision 以 HANDOFF_STATE.R21-DSH-01.json 形式建立。

@@ -1,0 +1,22 @@
+{
+  "task_id": "OPENPOCKET-R21-DSH-PRODUCT-ACTIVATION-AND-CLOSURE",
+  "handoff_id": "R21-DSH-01",
+  "captured_at": "2026-12-03T01:00:00Z",
+  "revision": 1,
+  "supersedes": "HANDOFF_STATE.json (R19-DSH-01, retained as history, not overwritten)",
+  "old_builder": {"agent": "OpenCode Builder B (ended R20)", "status": "stopped; DSH assumed sole Builder"},
+  "new_builder": {"agent": "DeepSeek Harness (DSH)", "worktree": "/Users/huang/Desktop/OpenPocket", "branch": "main", "commit": "16284a94be7ffe71315c4a9cbf0c48bb4e4adab1", "tree": "8d9cd2b6decc80c32d2074a9b639f28626e298b1"},
+  "canonical_workspace": "/Users/huang/Desktop/OpenPocket",
+  "canonical_branch": "main",
+  "canonical_workspace_ready": true,
+  "work_tree_clean": true,
+  "git_fsck_exit": 0,
+  "legacy_archive": "archive/r19/ (OpenPocket-opencode/, OpenPocket-Handoff/, WORKSPACE_INVENTORY.md, WORKSPACE_TOPOLOGY.json)",
+  "r20_artifacts": "dist/r20/ (source.zip c050057a…, bundle c49a29c1…, review-delivery.zip e001e83c…, RELEASE.txt ae371380…, SHA256SUMS fail=0)",
+  "r21_artifacts_planned": "dist/r21/ (bin/openpocket-cli, source.zip, bundle, review-delivery.zip, RELEASE.txt, SHA256SUMS)",
+  "current_blocker": "PRODUCT_CREDENTIAL_MISSING / IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO",
+  "authorization_scope": "Local worktree/branch/commit/build/test/ZIP/bundle only. No remote push, Actions, merge, force-push, scheduled service. No credential in artifacts, CLI parameters, logs, or shell history. No physical device; no Xcode; no simulator.",
+  "known_structural_defects": ["cmdSend authorizeLive fixed false", "makeConfiguration costVerified/priceEvidenceTimestamp fixed false/nil", "send creates new Client without conversation selection"],
+  "next_atomic_task": "R21-04 formal CLI RED test",
+  "signals": ["R21_BASELINE_ONBOARDING", "DSH_SOLE_BUILDER", "CANONICAL_WORKSPACE_READY", "PRODUCT_CREDENTIAL_MISSING_EXTERNALLY_BLOCKED"]
+}
