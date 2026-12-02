@@ -56,12 +56,19 @@ private func cliUsage() -> Int32 {
     Usage: openpocket-cli <command> [args]
 
     Commands:
-      status        Show profile + admission state (no secret values)
-      new <title>   Create a local conversation
-      send <prompt> Validate admission gate; never POST unless authorized
-      list          List local conversations
-      show <id>     Print a conversation transcript
-      export <id>   Print conversation JSON (no credentials)
+      status                    Show profile + admission state (no secret values)
+      provider configure <endpoint> <model> [account]
+                                Save a product provider profile (endpoint only;
+                                the credential stays in the Keychain)
+      provider validate         Validate endpoint (HTTPS-only, no userinfo/
+                                password/fragment) and report price-proof state
+      new <title>               Create a local conversation
+      send [--conversation <id>] <prompt>
+                                Admission-gated send; never POST unless
+                                authorized + cost verified + price proof complete
+      list                      List local conversations
+      show <id>                 Print a conversation transcript
+      export <id>               Print conversation JSON (no credentials)
 
     Options:
       --data-dir <path>   Isolated data directory
@@ -130,6 +137,7 @@ final class C1ProductCLI {
         switch cmd {
         case "--help", "-h", "help": return cliUsage()
         case "status": return cmdStatus()
+        case "provider": return cmdProvider(rest)
         case "new": return cmdNew(rest)
         case "send": return await cmdSend(rest)
         case "list": return cmdList()
@@ -145,12 +153,22 @@ final class C1ProductCLI {
         if let profile = loadProfile() {
             let configurationValid = makeConfiguration(from: profile) != nil
             let credentialPresent = credentialExists(for: profile)
+            let config = makeConfiguration(from: profile)
             print("profile: \(profile.profileID)")
             print("endpoint: \(profile.endpoint)")
             print("model: \(profile.modelID)")
             print("configurationValid: \(configurationValid)")
             print("credentialConfigured: \(credentialPresent)")
-            print("admissionEligible: false (offline; live inference not authorized, cost not verified)")
+            if let config {
+                print("costVerified: \(config.costVerified)")
+                print("priceProofComplete: \(config.priceProofComplete)")
+                print("maxOutputTokens: \(config.maxOutputTokens)")
+                print("admissionEligible: \(config.admissionEligible)")
+            } else {
+                print("costVerified: false")
+                print("priceProofComplete: false")
+                print("admissionEligible: false")
+            }
         } else {
             print("profile: not configured")
             print("credentialConfigured: false")
@@ -164,6 +182,73 @@ final class C1ProductCLI {
             }
         } catch {
             print("conversations: (index unavailable: \(error.localizedDescription))")
+        }
+        return ExitCode.ok.rawValue
+    }
+
+    // MARK: - provider
+
+    private func cmdProvider(_ rest: [String]) -> Int32 {
+        guard let sub = rest.first, !sub.isEmpty else {
+            print("usage: openpocket-cli provider configure <endpoint> <model> [account]")
+            print("       openpocket-cli provider validate")
+            return ExitCode.usage.rawValue
+        }
+        switch sub {
+        case "configure":
+            return cmdProviderConfigure(Array(rest.dropFirst()))
+        case "validate":
+            return cmdProviderValidate()
+        default:
+            print("error: unknown provider subcommand '\(sub)'")
+            return ExitCode.usage.rawValue
+        }
+    }
+
+    private func cmdProviderConfigure(_ args: [String]) -> Int32 {
+        guard args.count >= 2 else {
+            print("usage: openpocket-cli provider configure <endpoint> <model> [account]")
+            return ExitCode.usage.rawValue
+        }
+        let endpoint = args[0]
+        let modelID = args[1]
+        let account = args.count >= 3 ? args[2] : "apiKey"
+        let profile = C1ProfileConfig(profileID: "default",
+                                      endpoint: endpoint,
+                                      modelID: modelID,
+                                      credentialAccount: account)
+        do {
+            let data = try JSONEncoder().encode(profile)
+            try data.write(to: profileURL, options: .atomic)
+            print("profile saved: \(profile.profileID) endpoint=\(endpoint) model=\(modelID) account=\(account)")
+            print("credential is NOT stored here; bind it to the Keychain separately.")
+            return ExitCode.ok.rawValue
+        } catch {
+            print("error: failed to save profile: \(error.localizedDescription)")
+            return ExitCode.runtimeError.rawValue
+        }
+    }
+
+    private func cmdProviderValidate() -> Int32 {
+        guard let profile = loadProfile() else {
+            print("error: profile not configured")
+            return ExitCode.configError.rawValue
+        }
+        guard let config = makeConfiguration(from: profile) else {
+            print("error: endpoint invalid — must be HTTPS with a host and no userinfo/password/fragment")
+            print("endpoint: \(profile.endpoint)")
+            return ExitCode.configError.rawValue
+        }
+        print("endpoint: \(profile.endpoint)")
+        print("model: \(profile.modelID)")
+        print("account: \(profile.credentialAccount)")
+        print("configurationValid: true")
+        print("costVerified: \(config.costVerified)")
+        print("priceProofComplete: \(config.priceProofComplete)")
+        print("maxOutputTokens: \(config.maxOutputTokens)")
+        print("admissionEligible: \(config.admissionEligible)")
+        if !config.priceProofComplete {
+            print("PRICE_PROOF_UNVERIFIED — no price evidence persisted; live turns blocked until price proof is configured")
         }
         return ExitCode.ok.rawValue
     }
@@ -192,10 +277,17 @@ final class C1ProductCLI {
     // MARK: - send
 
     private func cmdSend(_ rest: [String]) async -> Int32 {
-        guard let prompt = rest.first, !prompt.isEmpty else {
-            print("usage: openpocket-cli send <prompt>")
+        var conversationID: String?
+        var promptIndex = 0
+        if rest.count >= 2 && rest[0] == "--conversation" {
+            conversationID = rest[1]
+            promptIndex = 2
+        }
+        guard promptIndex < rest.count, !rest[promptIndex].isEmpty else {
+            print("usage: openpocket-cli send [--conversation <id>] <prompt>")
             return ExitCode.usage.rawValue
         }
+        let prompt = rest[promptIndex]
         guard let configuration = loadConfiguration() else {
             print("error: profile not configured or endpoint invalid")
             return ExitCode.configError.rawValue
@@ -216,6 +308,15 @@ final class C1ProductCLI {
         }
         let client = C1Client(configuration: configuration, persistence: persistence)
         client.bootstrap()
+        // Explicit conversation selection is required before a live turn can
+        // begin (R21-05 contract). Restored from disk on bootstrap, or set here.
+        if let id = conversationID {
+            client.select(id: id)
+        }
+        guard client.canBeginTurn else {
+            print("error: REJECTED_BEFORE_SEND — no conversation selected or admission not eligible")
+            return ExitCode.configError.rawValue
+        }
         let session = C1OriginGuard.makeGuardedSession(baseURL: configuration.baseURL)
         do {
             // authorizeLive == false in the headless offline product path: the
