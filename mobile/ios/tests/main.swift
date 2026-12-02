@@ -41,6 +41,7 @@ struct C1CoreTests {
         testExportOmitsCredentials()
         testSSEParsing()
         testSSEReasoningTextExtracted()        // R22-02: reasoning model delta.reasoning.text
+        testSSEReasoningOnlyNoContent()        // R23-05: reasoning-only without content is incomplete
         testSSESinglePartialFrameNoDone()      // RED counterexample 1
         testSSEMultiFrameJoinedIntoInvalidJSON() // RED counterexample 2
         testSSEOnlyDoneNoText()               // RED counterexample 3
@@ -271,20 +272,39 @@ struct C1CoreTests {
         } else { check("SSE accumulated UTF-8 text", false) }
     }
 
-    // R22-02: OpenRouter reasoning-model stream (liquid/lfm-3-1.7b:free) puts
-    // content in delta.reasoning.text instead of delta.content. Parser must
-    // extract it; otherwise the turn lands in unknownOutcome (as observed in
-    // the live Turn that produced unknownOutcome instead of completed).
+    // R22-02 / R23-05: OpenRouter reasoning-model stream puts content in
+    // delta.reasoning.text instead of (or alongside) delta.content. Parser must
+    // extract reasoning into reasoningText, NOT into text (final answer).
+    // Content and reasoning are tracked separately; reasoning never replaces
+    // content as the assistant answer.
     static func testSSEReasoningTextExtracted() {
         let frames = [
-            "data: {\"id\":\"reqR\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"reasoning\":{\"text\":\"你好\"}},\"finish_reason\":null}]}",
-            "data: {\"choices\":[{\"index\":0,\"delta\":{\"reasoning\":{\"text\":\"好\"}},\"finish_reason\":null}]}",
+            "data: {\"id\":\"reqR\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"Hello\",\"reasoning\":{\"text\":\"thinking\"}},\"finish_reason\":null}]}",
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\" World\",\"reasoning\":{\"text\":\" more\"}},\"finish_reason\":null}]}",
             "data: [DONE]"
         ]
         if let r = try? C1ProviderAdapter.parseSSEFrames(frames) {
-            check("reasoning-model SSE accumulates delta.reasoning.text", r.text == "你好好")
+            check("reasoning-model SSE content accumulates delta.content", r.text == "Hello World")
+            check("reasoning-model SSE reasoningText accumulates delta.reasoning.text", r.reasoningText == "thinking more")
             check("reasoning-model SSE saw done terminator", r.sawDone == true)
-        } else { check("reasoning-model SSE accumulates delta.reasoning.text", false) }
+        } else { check("reasoning-model SSE parses successfully", false) }
+    }
+
+    // R23-05 counterexample: reasoning-only stream (no delta.content) must NOT
+    // be treated as a completed assistant answer (reasoning is not content).
+    static func testSSEReasoningOnlyNoContent() {
+        let frames = [
+            "data: {\"id\":\"reqX\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"reasoning\":{\"text\":\"only reasoning\"}},\"finish_reason\":null}]}",
+            "data: [DONE]"
+        ]
+        do {
+            _ = try C1ProviderAdapter.parseSSEFrames(frames)
+            check("reasoning-only without content is incomplete", false)
+        } catch let e as C1Error {
+            check("reasoning-only without content throws incompleteStream", e == .incompleteStream)
+        } catch {
+            check("reasoning-only without content throws incompleteStream", false)
+        }
     }
 
     // RED counterexample 1: single partial frame, no [DONE], no valid termination.

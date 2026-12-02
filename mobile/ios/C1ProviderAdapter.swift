@@ -13,7 +13,8 @@ import Foundation
 // OpenCode runtime and does not depend on a home machine.
 
 struct C1CompletionResult {
-    let text: String
+    let text: String          // assistant final content (delta.content only)
+    let reasoningText: String // reasoning model trace (delta.reasoning?.text), never mixed into text
     let usage: C1UsageWire?
     let providerRequestID: String?
     let model: String?
@@ -122,7 +123,7 @@ struct C1ProviderAdapter {
         catch { throw C1Error.malformedPayload }
         let text = decoded.choices.compactMap { $0.message?.content }.joined()
         guard !text.isEmpty else { throw C1Error.incompleteStream }
-        return C1CompletionResult(text: text, usage: decoded.usage,
+        return C1CompletionResult(text: text, reasoningText: "", usage: decoded.usage,
                                   providerRequestID: decoded.id, model: decoded.model,
                                   sawDone: true)
     }
@@ -135,6 +136,7 @@ struct C1ProviderAdapter {
     // A partial stream without [DONE], or [DONE] with no text, is incomplete.
     static func parseSSEFrames(_ frames: [String]) throws -> C1CompletionResult {
         var text = ""
+        var reasoningText = ""
         var usage: C1UsageWire?
         var providerID: String?
         var model: String?
@@ -175,7 +177,7 @@ struct C1ProviderAdapter {
                 model = model ?? chunk.model
                 for choice in chunk.choices ?? [] {
                     if let c = choice.delta.content { text.append(c) }
-                    if let r = choice.delta.reasoning?.text { text.append(r) }
+                    if let r = choice.delta.reasoning?.text { reasoningText.append(r) }
                 }
                 if let u = chunk.usage { usage = u }
             } catch {
@@ -189,7 +191,7 @@ struct C1ProviderAdapter {
                         model = model ?? chunk.model
                         for choice in chunk.choices ?? [] {
                             if let c = choice.delta.content { text.append(c) }
-                            if let r = choice.delta.reasoning?.text { text.append(r) }
+                            if let r = choice.delta.reasoning?.text { reasoningText.append(r) }
                         }
                         if let u = chunk.usage { usage = u }
                         lineParsed = true
@@ -204,7 +206,7 @@ struct C1ProviderAdapter {
         guard sawDone && !text.isEmpty else {
             throw C1Error.incompleteStream
         }
-        return C1CompletionResult(text: text, usage: usage,
+        return C1CompletionResult(text: text, reasoningText: reasoningText, usage: usage,
                                   providerRequestID: providerID, model: model,
                                   sawDone: sawDone)
     }
