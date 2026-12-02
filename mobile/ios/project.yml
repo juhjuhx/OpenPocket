@@ -13,7 +13,6 @@ targets:
       - C1Models.swift
       - C1ContextHarness.swift
       - C1Persistence.swift
-      - C1ProviderAPI.swift
       - C1Keychain.swift
       - C1ProviderAdapter.swift
     settings:
