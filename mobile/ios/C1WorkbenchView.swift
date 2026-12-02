@@ -62,7 +62,19 @@ struct C1WorkbenchView: View {
 
     private var conversationList: some View {
         Group {
-            if client.conversations.isEmpty {
+            if case .loading = client.state {
+                VStack(spacing: 12) {
+                    ProgressView()
+                    Text("載入中…").font(.subheadline).foregroundStyle(.secondary)
+                }.padding()
+            } else if case .error(let message) = client.state {
+                VStack(spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle").font(.system(size: 44))
+                    Text("錯誤").font(.headline)
+                    Text(message).font(.subheadline).foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                }.padding()
+            } else if client.conversations.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "bubble.left.and.bubble.right").font(.system(size: 44))
                     Text("尚無對話").font(.headline)
