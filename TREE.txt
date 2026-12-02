@@ -67,6 +67,7 @@ docs/evidence/R09_STANDALONE_REPORT.md
 docs/evidence/r1-bench.txt
 docs/evidence/r1-cpu.txt
 docs/evidence/R10_INTERNAL_ALPHA_REPORT.md
+docs/evidence/R14_INTEROP_AND_IOS_REPORT.md
 docs/evidence/r2-a1-models.txt
 docs/evidence/r2-a1-official-docs.md
 docs/evidence/r2-a1-stats.json
@@ -187,8 +188,17 @@ mobile/android/gradlew
 mobile/android/gradlew.bat
 mobile/android/settings.gradle
 mobile/ios/build.sh
+mobile/ios/C1Client.swift
+mobile/ios/C1ContextHarness.swift
+mobile/ios/C1DirectProviderApp.swift
+mobile/ios/C1Models.swift
+mobile/ios/C1Persistence.swift
+mobile/ios/C1ProviderAPI.swift
+mobile/ios/C1WorkbenchView.swift
 mobile/ios/OpenPocketApp.swift
 mobile/ios/project.yml
+mobile/ios/tests/main.swift
+mobile/ios/tests/README.md
 mobile/README.md
 policy_local_test.go
 policy_local.go
@@ -207,6 +217,7 @@ R11_ACTIVATION_STATE.json
 R11_CHECKPOINTS.json
 R12_CHECKPOINTS.json
 R12_UPSTREAM_INTEROP_REPORT.md
+R14_CHECKPOINTS.json
 README.md
 recovery_test.go
 recovery.go
@@ -227,7 +238,6 @@ tests/browser_smoke.py
 tests/journal_longcycle.py
 THIRD_PARTY_NOTICES.md
 TODO.md
-TREE.txt
 UPSTREAM_LICENSE_STATUS.md
 UPSTREAM_MOBILE_LOCK.json
 web/app.js
