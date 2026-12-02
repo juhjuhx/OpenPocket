@@ -20,9 +20,12 @@ final class C1Client: ObservableObject {
     @Published private(set) var conversations: [C1Conversation] = []
     @Published private(set) var activeConversationID: String?
 
-    let configuration: C1ProviderConfiguration
+    /// The active provider profile. Mutable only through updateConfiguration(_:)
+    /// so profile swaps are validated, request-owned, and never applied while a
+    /// live turn is in flight.
+    private(set) var configuration: C1ProviderConfiguration
     private let persistence: C1Persistence
-    private let harness: C1ContextHarness
+    private var harness: C1ContextHarness
     private var activeTask: Task<Void, Never>?
     private var activeRequestID: String?   // request ownership gate
 
@@ -30,6 +33,51 @@ final class C1Client: ObservableObject {
         self.configuration = configuration
         self.persistence = persistence
         self.harness = C1ContextHarness(maxCharacters: configuration.maxContextCharacters)
+    }
+
+    /// Replace the active provider profile with validation.
+    ///
+    /// - Rejects while a request is in flight (request ownership gate).
+    /// - Validates the endpoint: HTTPS, host present, no userinfo/password/fragment.
+    /// - Syncs the context harness budget to the new profile's maxContextCharacters.
+    /// - Clears the stale price proof: a new endpoint/model must be re-verified
+    ///   before any live turn.
+    /// - Preserves the original configuration until the new profile is validated.
+    ///
+    /// Returns true when the profile was replaced; false when rejected.
+    func updateConfiguration(_ newConfiguration: C1ProviderConfiguration) -> Bool {
+        guard activeTask == nil else { return false }
+        guard isValidEndpoint(newConfiguration.baseURL) else { return false }
+        // Sync context harness budget to the new profile.
+        self.harness = C1ContextHarness(maxCharacters: newConfiguration.maxContextCharacters)
+        // Clear stale price proof: re-verification required for the new profile.
+        let cleared = C1ProviderConfiguration(
+            profileID: newConfiguration.profileID,
+            baseURL: newConfiguration.baseURL,
+            modelID: newConfiguration.modelID,
+            credentialAccount: newConfiguration.credentialAccount,
+            maxContextCharacters: newConfiguration.maxContextCharacters,
+            requestLimit: newConfiguration.requestLimit,
+            capabilities: newConfiguration.capabilities,
+            costVerified: false,
+            priceEvidenceTimestamp: nil,
+            inputBudgetCharacters: newConfiguration.inputBudgetCharacters,
+            maxOutputTokens: newConfiguration.maxOutputTokens,
+            costCeilingUSD: newConfiguration.costCeilingUSD
+        )
+        self.configuration = cleared
+        return true
+    }
+
+    private func isValidEndpoint(_ url: URL) -> Bool {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return false
+        }
+        guard components.scheme?.lowercased() == "https" else { return false }
+        guard let host = components.host, !host.isEmpty else { return false }
+        guard components.user == nil, components.password == nil else { return false }
+        guard components.fragment == nil else { return false }
+        return true
     }
 
     func bootstrap() {
@@ -104,6 +152,12 @@ final class C1Client: ObservableObject {
         }
 
         // One-time admission receipt persisted before any network request.
+        // Block a second request once the request limit is already consumed
+        // (durable admission ledger: POST-before-request gate).
+        if let existing = persistence.loadAdmissionReceipt(),
+           existing.requestCount >= profile.requestLimit {
+            throw C1Error.serverError(429) // request limit exhausted
+        }
         let localRequestID = C1ID.next("req")
         let receipt = C1AdmissionReceipt(
             profileID: profile.profileID,
@@ -211,13 +265,17 @@ final class C1Client: ObservableObject {
         conversations[i] = conv
     }
 
-    private func mark(turnID: String, in convID: String, state: C1TurnState) {
-        guard let i = conversations.firstIndex(where: { $0.id == convID }) else { return }
+    private func mark(turnID: String, in convID: String, state: C1TurnState) -> Bool {
+        guard let i = conversations.firstIndex(where: { $0.id == convID }) else { return false }
         var conv = conversations[i]
-        guard let t = conv.turns.firstIndex(where: { $0.id == turnID }) else { return }
+        guard let t = conv.turns.firstIndex(where: { $0.id == turnID }) else { return false }
         conv.turns[t].state = state
         conv.turns[t].updatedAt = Date()
-        _ = persistence.saveResult(conv)
+        // Never claim a terminal/uncertain state in memory unless it is
+        // durably persisted; on failure leave memory unchanged so restart
+        // reconciliation sees the truthful uncertain turn.
+        guard persistence.saveResult(conv) else { return false }
         conversations[i] = conv
+        return true
     }
 }

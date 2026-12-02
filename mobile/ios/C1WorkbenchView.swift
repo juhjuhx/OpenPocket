@@ -138,10 +138,19 @@ struct C1WorkbenchView: View {
                         client.select(id: id)
                         Task {
                             do {
+                                // Read credential bound to this exact profile (account = scheme/host/port).
+                                // Changing the endpoint must NOT auto-apply a stale credential.
+                                let credential: String
+                                do {
+                                    credential = try Keychain.shared.read(service: "OpenPocket.C1",
+                                                                          account: client.configuration.credentialAccount) ?? ""
+                                } catch {
+                                    credential = ""
+                                }
                                 _ = try await client.send(prompt: text,
                                                           profile: client.configuration,
                                                           authorizeLive: client.configuration.admissionEligible,
-                                                          credential: "",
+                                                          credential: credential,
                                                           urlSession: C1ProviderAdapter.session(for: client.configuration))
                             } catch {
                                 // Draft is preserved: failure is surfaced, never silently converted to success.
@@ -217,7 +226,6 @@ struct ProviderSettingsView: View {
               url.host != nil,
               url.user == nil, url.password == nil,
               url.query == nil, url.fragment == nil,
-              url.path.isEmpty || url.path == "/",
               !modelID.isEmpty, !apiKey.isEmpty else { return false }
         return true
     }
@@ -238,7 +246,10 @@ struct ProviderSettingsView: View {
             maxOutputTokens: 128,
             costCeilingUSD: nil
         )
-        client.configuration = profile
+        guard client.updateConfiguration(profile) else {
+            statusMessage = "設定儲存失敗：目前有正在飛行的請求，或端點不合法。"
+            return
+        }
         do {
             try Keychain.shared.write(service: "OpenPocket.C1",
                                       account: profile.credentialAccount,

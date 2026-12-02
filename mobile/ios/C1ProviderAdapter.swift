@@ -97,7 +97,8 @@ struct C1ProviderAdapter {
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         req.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
-        let body = C1ChatRequest(model: configuration.modelID, messages: messages, stream: stream)
+        let body = C1ChatRequest(model: configuration.modelID, messages: messages, stream: stream,
+                                 maxTokens: configuration.maxOutputTokens)
         req.httpBody = try JSONEncoder().encode(body)
         return req
     }

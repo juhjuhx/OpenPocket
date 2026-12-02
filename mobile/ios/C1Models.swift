@@ -145,6 +145,8 @@ struct C1AdmissionReceipt: Codable, Equatable {
     let requestCount: Int
     let authorizedAt: Date
     let localRequestID: String
+    let authorizationID: String = UUID().uuidString
+    let remaining: Int = 0
 }
 
 // Budget unit is explicitly Swift Character count (String.count), NOT tokens
@@ -228,6 +230,12 @@ struct C1ChatRequest: Codable, Equatable {
     let model: String
     let messages: [[String: String]]
     let stream: Bool
+    let maxTokens: Int
+
+    enum CodingKeys: String, CodingKey {
+        case model, messages, stream
+        case maxTokens = "max_tokens"
+    }
 }
 
 struct C1ChatMessageWire: Codable, Equatable {

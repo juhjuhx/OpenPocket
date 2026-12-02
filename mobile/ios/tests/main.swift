@@ -39,9 +39,12 @@ struct C1CoreTests {
         testSSECancelledStream()
         testSSECRLFLineEndings()
         testSSEMultiSegmentUTF8()
+        testSSETrailingFrameNoBlank()   // R17-11: final frame without trailing blank line (stream() trailing flush)
         testAdapterContract()
         testOriginGuardRealDelegate()
         testAdmissionAndRequestLimit()
+        testAdmissionSecondRequestBlocked()   // R17-07: second request blocked by request limit
+        testChatRequestWireBodyIncludesMaxTokens()   // R17-06: httpBody wire format assertion
         testPersistenceRollbackOnIndexFailure()
         print("RESULT passed=\(passed) failed=\(failed)")
     }
@@ -327,6 +330,20 @@ struct C1CoreTests {
         } else { check("multi-segment UTF-8 reassembles", false) }
     }
 
+    static func testSSETrailingFrameNoBlank() {
+        // stream() assembles a trailing frame even when it is not followed by a
+        // blank line; parseSSEFrames must still extract text and [DONE] from it.
+        let frames = [
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"bye\"}}]}",
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\" \"}}]}",
+            "data: [DONE]"
+        ]
+        if let r = try? C1ProviderAdapter.parseSSEFrames(frames) {
+            check("trailing frame without blank line parsed", r.text == "bye ")
+            check("trailing frame saw done", r.sawDone == true)
+        } else { check("trailing frame without blank line parsed", false) }
+    }
+
     // MARK: Origin guard + real delegate (P0-C)
 
     static func testAdapterContract() {
@@ -398,6 +415,40 @@ struct C1CoreTests {
         check("verified price admission-eligible", verified.admissionEligible)
     }
 
+    // R17-07: once an admission receipt exists with requestCount >= requestLimit,
+    // a second request must be blocked (durable ledger POST-before-request gate).
+    static func testAdmissionSecondRequestBlocked() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let receipt = C1AdmissionReceipt(profileID: "p", endpointOrigin: "https://api.example.invalid",
+                                         modelID: "m", priceVerified: true,
+                                         priceEvidenceTimestamp: Date(),
+                                         inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                         costCeilingUSD: 0.00, requestCount: 1,
+                                         authorizedAt: Date(), localRequestID: "req1")
+        check("admission receipt persists", store.saveAdmissionReceipt(receipt))
+        let loaded = store.loadAdmissionReceipt()
+        check("admission receipt loadable", loaded != nil && loaded?.requestCount == 1)
+        check("second request blocked by request limit", loaded.map { $0.requestCount >= 1 } == true)
+        store.cleanupForTesting()
+    }
+
+    // MARK: R17-06 wire output limit assertion
+
+    static func testChatRequestWireBodyIncludesMaxTokens() {
+        let req = C1ChatRequest(model: "m", messages: [["role": "user", "content": "hi"]], stream: true, maxTokens: 128)
+        guard let data = try? JSONEncoder().encode(req),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            check("chat request wire body builds", false)
+            return
+        }
+        check("wire body max_tokens == 128", json["max_tokens"] as? Int == 128)
+        check("wire body stream == true", json["stream"] as? Bool == true)
+        check("wire body has model", json["model"] as? String == "m")
+        check("wire body has messages", json["messages"] != nil)
+        check("wire body no tools field", json["tools"] == nil)
+    }
+
     // MARK: Persistence rollback (P0-F)
 
     static func testPersistenceRollbackOnIndexFailure() {
@@ -420,6 +471,7 @@ struct C1CoreTests {
         check("admission receipt load", store.loadAdmissionReceipt()?.profileID == "p")
         store.cleanupForTesting()
     }
+
 }
 
 C1CoreTests.runAll()

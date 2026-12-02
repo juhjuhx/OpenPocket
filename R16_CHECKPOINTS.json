@@ -1,10 +1,11 @@
 {
   "task_id": "OPENPOCKET-R16-HEADLESS-LIVE-PRODUCT-CLOSURE",
   "branch": "builder/deepseek-r08",
-  "head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "head": "b307c0f8259ed8d546264b1acc90bc03667b88c8",
   "build_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
-  "source_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
-  "delivery_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "tested_head": "7df3b830532b738cb837aef5c55fb870506bea9e",
+  "source_head": "b307c0f8259ed8d546264b1acc90bc03667b88c8",
+  "delivery_head": "b307c0f8259ed8d546264b1acc90bc03667b88c8",
   "date": "2026-12-02T21:20:00+08:00",
   "builder": "DSH",
   "toolchain": {
@@ -33,7 +34,7 @@
     {"id": "P1-D", "title": "Android real Turn", "status": "blocked", "reason": "PRODUCT_CREDENTIAL_MISSING: same reason; R09 APK frozen, no physical device install, no official third-party App"},
     {"id": "P1-E", "title": "SwiftUI settings & send wiring", "status": "done", "evidence": "ProviderSettingsView, Keychain storage, empty profile shows unconfigured, send uses formal admission; source-level wiring, IOS_BUILD_DEFERRED_BY_OWNER"},
     {"id": "P2", "title": "Regression verification", "status": "done", "evidence": "go test -count=1 ./... ok 7.509s; go vet ./... clean; go build -trimpath exit 0; node --check web/app.js exit 0; headless 55/55"},
-    {"id": "GATE-LIVE", "title": "Live provider verification", "status": "blocked", "reason": "PROVIDER_BLOCKED: no permitted provider/model/endpoint origin/BYOK credential/verified price/cost cap/data-export consent"},
+    {"id": "GATE-LIVE", "title": "Live provider verification", "status": "blocked", "reason": "PRODUCT_CREDENTIAL_MISSING / PROVIDER_QUOTA_UNVERIFIED: no product BYOK credential, no verified price/cost cap, no data-export consent. Owner approved inference validation; remaining restriction is product credential, legal model, price and quota confirmation"},
     {"id": "GATE-DEVICE", "title": "Physical device", "status": "blocked", "reason": "DEVICE_BLOCKED: no authorized physical device; emulator only for Android Standalone"},
     {"id": "GATE-IOS", "title": "iOS build", "status": "deferred", "reason": "IOS_BUILD_DEFERRED_BY_OWNER: Owner declined Xcode install; source-only, headless verified"},
     {"id": "GATE-RELEASE", "title": "Release readiness", "status": "no", "reason": "RELEASE_READY: NO; third-party publisher trust & redistribution authorization pending Owner decision"}
@@ -46,7 +47,7 @@
     "ANDROID_LIVE_TURN_VERIFIED": false,
     "TURN_PERSISTENCE_VERIFIED": true,
     "PRODUCT_CREDENTIAL_MISSING": true,
-    "PROVIDER_QUOTA_BLOCKED": true,
+    "PROVIDER_QUOTA_UNVERIFIED": true,
     "IOS_BUILD_DEFERRED_BY_OWNER": true,
     "RELEASE_READY_NO": true
   }
