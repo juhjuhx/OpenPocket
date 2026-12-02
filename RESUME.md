@@ -8,26 +8,32 @@ OPENPOCKET-R21-DSH-PRODUCT-ACTIVATION-AND-CLOSURE：修正 R20 Headless CLI 無�
 
 Mode C (混合雙軌協同)。方向 1–4 均啟用。單一 Builder = DSH；不再派工 OpenCode；不重新開發 OpenPocket；不重寫產品骨架；不丟棄既有成果；不安裝 Xcode/Simulator；不重開官方 Android interop 研究；MAX_TEST_COST_USD=0.00；MAX_OUTPUT_TOKENS=128；MAX_LIVE_REQUESTS_PER_PRODUCT_PATH=1。
 
-## State（2026-12-03 R21 基線，Asia/Taipei）
+## State（2026-12-03 R21 已完成離線階段，Asia/Taipei）
 
-- **工作區**：`~/Desktop/OpenPocket` 唯一正式 ROOT；branch `main`；HEAD `16284a94be7ffe71315c4a9cbf0c48bb4e4adab1`（`4463723` 合法後續：`4463723 → 501772e → 16284a94`）；tree `8d9cd2b6…`；工作樹 clean（`archive/` 為 untracked legacy 建置產物，符合治理規範，保留不 commit）；`git fsck --full` exit 0。
-- **R19**：CANONICAL_WORKSPACE_READY；legacy 已封存 `archive/r19/`（OpenPocket-opencode/, OpenPocket-Handoff/, WORKSPACE_INVENTORY.md, WORKSPACE_TOPOLOGY.json）；dist/r19/ 交付物 SHA-bound 已驗。
-- **R20**：R20-01/02/03/06/08 DONE；R20-04/05 BLOCKED (PRODUCT_CREDENTIAL_MISSING)；R20-07 FIXTURE_ONLY；RELEASE_READY=NO；dist/r20/ SHA-bound 已驗（source.zip c050057a…, bundle c49a29c1…）。
-- **R21**：baseline onboarding in progress。STATE.md 已改為 R21 期（EXPECTED_HEAD=16284a94）。C1 核心（C1Client/C1Models/C1Persistence/C1ProviderAdapter/C1ContextHarness/C1Keychain）已在磁碟；`mobile/ios/cli/C1ProductCLI.swift` 已存在但結構性缺陷待修復（`cmdSend` 固定 `authorizeLive: false`、`makeConfiguration` 固定 `costVerified: false / priceEvidenceTimestamp: nil`、`send` 建立新 Client 且未選對話）。
-- **已批准決策**：C1_ARCHITECTURE=APPROVED、DIRECT_PROVIDER=APPROVED、BYOK=APPROVED、LOCAL_CONVERSATIONS=APPROVED、REAL_INFERENCE_VALIDATION=APPROVED、INSTALL_XCODE=FALSE、INSTALL_IOS_SIMULATOR=FALSE。
-- **阻斷**：PRODUCT_CREDENTIAL_MISSING（Owner 未提供合法零費用提供者憑證；不以此阻斷離線工程）、IOS_BUILD_DEFERRED_BY_OWNER、DEVICE_BLOCKED、REAL_PERMISSION_GATE_BLOCKED、PROVIDER_BLOCKED、RELEASE_READY=NO。
-- **R21 交付目標**：dist/r21/bin/openpocket-cli、source.zip、bundle、review-delivery.zip、RELEASE.txt、SHA256SUMS。
+- **工作區**：`~/Desktop/OpenPocket` 唯一正式 ROOT；branch `main`；HEAD `4c50073`（`chore(r21-16): add headless CLI build entry point`；合法後續：`4463723 → 501772e → 16284a94 → d6b7d06 → 09b3480 → 5791e07 → 7e906dd → 07a5b08 → a098a77 → 9f5bf53 → 4c50073`）；tree clean；`git fsck --full` exit 0；`archive/` 為 untracked legacy 建置產物，符合治理規範，保留不 commit。
+- **R19**：CANONICAL_WORKSPACE_READY；legacy 已封存 `archive/r19/`；dist/r19/ 交付物 SHA-bound 已驗。
+- **R20**：R20-01/02/03/06/08 DONE；R20-04/05 BLOCKED (PRODUCT_CREDENTIAL_MISSING)；R20-07 FIXTURE_ONLY；RELEASE_READY=NO；dist/r20/ SHA-bound 已驗。
+- **R21（已全部離線階段完成）**：
+  - R21-01/02/03 基線+狀態檔已對帳（STATE.md/RESUME.md/HANDOFF_STATE.R21-DSH-01.json）。
+  - R21-04..R21-11 完成：commit d6b7d06（選對話門檻＋持久化），09b3480（RED 測試＋headless runner 編入 C1Client），5791e07（R21 基線狀態），7e906dd（受損 receipt fail-closed，typed state missing/valid/corrupt/ioFailed），07a5b08（跨程序 admission flock 互斥），a098a77（硬限制：max_tokens≤128、requestLimit==1、cost ceiling≤0），9f5bf53（cancel() 安全；--help exit 0）。
+  - R21-12/13/14：終態與 exit code（transport failure→unknownOutcome，不報 completed）；取消所有權（cancel() 安全不覆寫新任務；已消耗 receipt 回 429，不自動重送）；持久化 reconciliation（corrupt index→client.state .error，不靜默為空）。
+  - R21-15：產品測試 A–O，headless 94/94 全綠（RED→GREEN）。
+  - R21-16：`mobile/ios/scripts/build-cli.sh` → `dist/r21/bin/openpocket-cli`（Mach-O arm64，swiftc 僅，無 Xcode；--help exit 0；status exit 0，顯示未配置）。
+  - R21-17：Android 產品路徑盤點完成（MainActivity/OpenPocketRuntime，bridge auth `POCKET_LOCAL_AUTH=required`，SecureRandom 憑證，R09 APK 冻結，無代碼變更）。
+  - R21-18：Provider 預檢完成（OpenRouter `nvidia/nemotron-3.5-super-vl:free` 等 5 個 `:free` 零成本模型，pricing 唯讀查證；**無任何提供者憑證 → PRODUCT_CREDENTIAL_MISSING 維持**）。
+  - R21-19/20 live turn：**BLOCKED 於 PRODUCT_CREDENTIAL_MISSING**（Owner 未提供合法零費用提供者憑證；live requests=0；不掩蓋）。
+  - R21-21 資源巡檢：CLI cold start ~34 ms；status exit 0；Go/Gradle/Android/NPM/Python/Rust/Swift/Docker 殘留治理符合治理規範（保留 GOCACHE/Gradle/Android SDK；不全域 clean；只清理本輪 build scratch `.r21headless/`/`mobile/ios/.r21headless/`）。
+  - R21-22 殘留治理：執行中（dist/r21/ 交付物尚未封裝；build scratch 已移除）。
+  - R21-23 最終回歸：go test ok 3.613s；go vet 0；go build -trimpath 0；node --check web/app.js 0；swift headless passed=94 failed=0。
+  - R21-24 狀態目錄：本檔＋STATE.md 已同步（待 TODO.md/DECISIONS.md/HANDOFF_STATE.R21-DSH-01.json/ARTIFACT_INDEX.json）。
+  - R21-25 交付：下一步（dist/r21/ source.zip / bundle / review-delivery.zip / RELEASE.txt / SHA256SUMS；ZIP CRC + bundle verify + 隔離 restore + fsck + shasum -c 全通過後停止，不自行開啟 R22）。
 
 ## 下次恢復的精確動作（按順序）
 
 1. 讀 `STATE.md`、`TODO.md`、`CONTRACT.md`（R21 區段）、`R21_CHECKPOINTS.json`（若存在）。
-2. 確認唯一 Builder 為 DSH、HEAD 為 16284a94、工作樹 clean。
-3. 執行 R21-04：讀取 C1ProductCLI/C1Client/C1Models/C1Persistence/C1ProviderAdapter，建立正式 P0 RED 測試（無憑證拒絕 / 無授權拒絕 / 無價格證據拒絕 / 錯誤 origin 拒絕 / 已選對話才可送出 / CLI 重啟後無記憶依賴），先 RED 再最小修復再 GREEN。
-4. 執行 R21-05 契約（CONTRACT.md 記錄 status/new/list/show/export/send/provider status/configure/validate 語義）、R21-06 Profile/Price Proof、R21-07 憑證 Keychain 接入、R21-08 共用 Client 正式路徑。
-5. 執行 R21-09 受損 receipt fail-closed、R21-10 跨程序 admission、R21-11 硬限制、R21-12 終態與 exit code、R21-13 取消所有權、R21-14 持久化 reconciliation（逐項 RED→GREEN）。
-6. 執行 R21-15 產品測試 A–O；R21-16 macOS executable（`dist/r21/bin/openpocket-cli`、swiftc，無 Xcode）；R21-17 Android 產品路徑盤點；R21-18 Provider 預檢（僅唯讀 metadata，不送請求）。
-7. R21-19/20 live turn 受 PRODUCT_CREDENTIAL_MISSING 阻斷，不掩蓋；如 Owner 注入合法憑證，執行單次純文字 Turn 並驗收。
-8. 執行 R21-21 資源巡檢、R21-22 殘留治理、R21-23 最終回歸（go test/vet/build、node check、swift headless、新增產品測試）、R21-24 狀態目錄（STATE/TODO/RESUME/CONTRACT/DECISIONS/HANDOFF_STATE/ARTIFACT_INDEX）、R21-25 SHA-bound 交付（dist/r21/；ZIP CRC + bundle verify + 隔離 restore + fsck + SHA256SUMS 全通過後停止，不自行開啟 R22）。
+2. 確認唯一 Builder 為 DSH、HEAD 為 4c50073、工作樹 clean（`archive/` untracked 可忽略）。
+3. 若需繼續：R21-24 完成 TODO.md/DECISIONS.md/HANDOFF_STATE.R21-DSH-01.json/ARTIFACT_INDEX.json；R21-25 封裝 dist/r21/ 四項交付物並驗證；停於 `R21_REVIEW_PENDING`，不開 R22。
+4. 若 Owner 注入合法零費用提供者憑證：解除 PRODUCT_CREDENTIAL_MISSING，執行 R21-19/20 單次純文字 Turn（Reply with exactly: OPENPOCKET_LIVE_OK，max_tokens≤128，一次請求，不重試），驗收 C1_HEADLESS_LIVE_VERIFIED / C1_LIVE_TURN_PERSISTENCE_VERIFIED / ANDROID_EMULATOR_LIVE_TURN_VERIFIED。
 
 ## 陷阱（R21）
 

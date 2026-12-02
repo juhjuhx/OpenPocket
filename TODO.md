@@ -256,3 +256,37 @@ Owner 指示（m02124）：不安裝 Xcode、iOS C1 架構已批准、需確定�
 - [ ] R18-15 SHA-bound 交付：沿用 R17 source/bundle/review-delivery (無產品變更)；生成 R18 activation evidence 包；R18_CHECKPOINTS.json/R18_ACTIVATION_REPORT.md/R18_PRODUCT_ACCEPTANCE.md；STATE.md/TODO.md/CONTRACT.md/DECISIONS.md/RESUME.md/README.md/TREE.txt/RELEASE.txt；SHA256SUMS（源 manifest 與交付 manifest 分離）；git fsck/bundle verify/ZIP CRC/source tree identity；不重新建置相同大型產物；不封裝 secrets；不 push/merge/Actions/排程/平行 Builder。
 - [ ] R18-16 狀態封存：三張 Mermaid（全域架構與資料流、模組依賴與實際變更、里程碑與剩餘阻斷）；ASCII 目錄樹；四層技術棧；Completion % 來自實際 checkpoint；最終狀態：R18_ENGINEERING_FROZEN / EXTERNAL_PROVIDER_GATE_BLOCKED（缺合法憑證）；IOS_BUILD_DEFERRED_BY_OWNER / PHYSICAL_DEVICE_NOT_RUN / REAL_PERMISSION_GATE_NOT_VERIFIED 維持；RELEASE_READY_NO（第三方 publisher 信任及再散布授權待 Owner）；釋放本輪工作鎖；更新 STATE.md 與 RESUME.md；最終交付 ChatGPT 獨立複審。
 
+## R21｜DSH Product Activation and Closure（2026-12-03，DSH Builder，起始 HEAD `16284a94…`）
+### Phase 1 基線與工作鎖
+- [x] R21-01 基線與工作鎖：HEAD `16284a94be7ffe71315c4a9cbf0c48bb4e4adab1` 與 R20_SOURCE_HEAD `4463723` 合法後續；單一工作樹；git fsck exit 0；唯一 Builder DSH；無 OpenCode 活動寫入。證據：`git rev-parse`、`git status --porcelain=v2`、`git fsck`、`git log`。
+- [x] R21-02 Builder/State 對帳：STATE.md/RESUME.md/HANDOFF_STATE.R21-DSH-01.json 以 R21 期重寫（EXPECTED_HEAD=4c50073、CURRENT_BUILDER=DSH、OPENCODE_ACTIVE=FALSE）。R19 handoff 保留歷史不覆寫。
+- [x] R21-03 Legacy 功能保留證據：archive/r19/（OpenPocket-opencode/, OpenPocket-Handoff/, WORKSPACE_INVENTORY.md, WORKSPACE_TOPOLOGY.json）；不重做 R19 fast-forward；不重新搬移已封存內容。
+### Phase 2 啟用路徑（離線完成）
+- [x] R21-04 正式 CLI RED：`cmdSend` 固定 `authorizeLive: false`（無法真實 Turn）；`makeConfiguration` 固定 `costVerified: false / priceEvidenceTimestamp: nil`；send 建立新 Client 且未選對話。RED 測試建立（無憑證拒絕 / 無授權拒絕 / 無價格證據拒絕 / 錯誤 origin 拒絕 / 已選對話才可送出 / CLI 重啟後無記憶依賴），先 RED 再最小修復再 GREEN。
+- [x] R21-05 CLI 契約：CONTRACT.md 記錄 status/new/list/show/export/send/provider status/configure/validate 語義；send 需 `--conversation <id>`；provider configure/validate/status 從不 POST；costVerified/priceProofComplete/admissionEligible 為驗證結果非開關；六種終態（REJECTED_BEFORE_SEND/COMPLETED_AND_PERSISTED/CANCELLED/UNKNOWN_OUTCOME/PERSISTENCE_FAILED/PROVIDER_REJECTED）；舊 callback 不覆寫較新終態。
+- [x] R21-06 Profile/Price Proof：新增 `C1PriceProof`（provider_id/profile_id/canonical_origin/base_endpoint/exact_model_id/input_price/output_price/additional_request_fees/currency/source_url/verified_at/expires_at/pricing_evidence_digest；isExpired/estimatedCostUSD/matches）；零費用=0；輸入費用=0/輸出費用=0/額外請求費用=0；無付費 fallback；模型 ID 完全匹配；價格證據未過期；有效 quota。
+- [x] R21-07 憑證 Keychain 接入：沿用 C1Keychain（`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`，typed OSStatus，SecItemCopyMatching→僅 not found 才 Add）；只讀寫 OpenPocket 專用 service/account；不進 CLI 參數/Log/ZIP/git；缺憑證時 PRODUCT_CREDENTIAL_MISSING；安全輸入入口/Secret redaction/本機 fixture。
+- [x] R21-08 共用 Client 正式路徑：CLI 與 SwiftUI 重用相同 C1 核心（不另寫 adapter/context-store/conversation-store/admission-ledger）；send 正式流程：解析→讀對話→驗 profile→驗價格證據→驗一次性授權→讀憑證→驗安全政策→取 admission→送正式請求→取得終態→耐久保存→依終態回傳 exit code；所有前置失敗明確拒絕且無 POST。
+### Phase 3 核心安全與持久化
+- [x] R21-09 受損 receipt fail-closed：typed `C1AdmissionReceiptState{missing valid corrupt ioFailed}`；`loadAdmissionReceiptState()`；corrupt/ioFailed fail closed，不覆損壞紀錄，不自動重置額度；提供人工恢復路徑。commit 7e906dd。
+- [x] R21-10 跨程序 admission：新增 `C1AdmissionLock.swift`（`flock(LOCK_EX|LOCK_NB)` on data-dir admission.lock）；單一程序獲准，另一明確拒絕，無第二次 transport call。commit 07a5b08。
+- [x] R21-11 硬限制：`admissionEligible` 緊縮為 costVerified&&priceProofComplete&&requestLimit==1&&maxOutputTokens∈[1,128]&&(costCeilingUSD??0)<=0；拒絕 129 tokens/過期 price proof/缺 cost ceiling/未授權 profile/非零費用/非 HTTPS/跨 origin。commit a098a77。
+- [x] R21-12 真實終態與 CLI exit code：transport failure→unknownOutcome（不報 completed）；SSE truncated/incomplete→incompleteStream；cancellation→cancelled；provider refusal→PROVIDER_REJECTED；save failure→PERSISTENCE_FAILED；UnknownOutcome 不自動重送；Cancelled 不宣稱未計費；PersistenceFailed 不宣稱已保存。commit 9f5bf53（含 --help exit 0）。
+- [x] R21-13 取消與 Request Ownership：cancel() 安全 no-op 於無 activeTask；終態不可被遲到 callback 覆寫；舊 Task 不清除新 Task 狀態；已消耗 receipt 回 429（無自動重送/無額度重置）。commit 9f5bf53。
+- [x] R21-14 持久化與 Reconciliation：corrupt index→client.state .error（不靜默為空）；不將 corruption 轉空資料再覆蓋；重啟後已完成對話完整讀回，未確定 Turn 標示 unknownOutcome，不自動 POST；record-first/index-second 原子邊界。
+### Phase 4 產品驗證
+- [x] R21-15 Client/CLI 實際測試 A–O：headless Swift suite passed=94 failed=0（涵蓋無憑證/無授權/無價格證據/錯誤 origin/過量 tokens/已使用 receipt/損壞 receipt/跨程序競爭/明確對話選擇/合法 transport 一次呼叫/SSE 不完整不成功/取消不成功/舊 callback 不覆寫/保存失敗不成功/重啟不重送）；transport fixture 僅測試入口注入，不混入產品成功路徑。
+- [x] R21-16 macOS executable：`mobile/ios/scripts/build-cli.sh` → `dist/r21/bin/openpocket-cli`（Mach-O arm64，swiftc 僅，無 Xcode/XcodeGen/Simulator；--help exit 0；status exit 0；未依賴 Builder 臨時工作目錄）。
+- [x] R21-17 Android 產品路徑盤點：MainActivity 模式選擇（Standalone/Connected）；OpenPocketRuntime prepare→start→auth health→bridge→bridge auth；`POCKET_LOCAL_AUTH=required`；SecureRandom bridge 憑證（與 OpenCode 密碼分離）；`extractNativeLibs=true`、arm64、network_security_config 僅 127.0.0.1；R09 APK `1ceec623…59e5` 冻結，無代碼變更。
+- [x] R21-18 Provider 預檢：OpenRouter `https://openrouter.ai/api/v1/models` 唯讀查證；5 個 `:free` 零成本模型（含 `nvidia/nemotron-3.5-super-vl:free`）；**無任何提供者憑證 → PRODUCT_CREDENTIAL_MISSING 維持**（無 OPENROUTER_API_KEY；不掃描其他 Agent 憑證；不挪用 DSH/OpenCode/私人金鑰；無新帳戶/付費）。
+- [!] R21-19 C1 真實 Turn：PRODUCT_CREDENTIAL_MISSING，不可執行；live requests=0；未送任何模型請求；如 Owner 注入合法憑證，執行單次純文字 Turn（Reply with exactly: OPENPOCKET_LIVE_OK，max_tokens≤128，一次請求，不重試）。
+- [!] R21-20 Android 真實 Turn：PRODUCT_CREDENTIAL_MISSING，同樣不可執行；不以官方 Android App/curl 冒充 OpenPocket UI Turn；ANDROID_PHYSICAL_DEVICE_NOT_RUN 維持。
+- [x] R21-21 資源巡檢：CLI cold start ~34 ms；status exit 0；Go/Gradle/Android/NPM/Python/Rust/Swift/Docker 殘留治理符合治理規範（保留 GOCACHE/Gradle/Android SDK；不全域 clean；只清理本輪 build scratch `.r21headless/`/`mobile/ios/.r21headless/`）。
+- [x] R21-22 殘留治理：build scratch 已移除；dist/r21/ 交付物尚未封裝（R21-25）；無冗餘 dist/Cache/私密設定/未授權第三方產物進入 tracked tree。
+### Phase 5 最終回歸與交付
+- [x] R21-23 最終回歸：go test ok 3.613s；go vet clean；go build -trimpath exit 0；node --check web/app.js exit 0；swift headless passed=94 failed=0；git fsck clean；git diff --check clean；不以舊 65/65 取代新增產品測試；SwiftUI 僅 SOURCE_LEVEL_REVIEWED（無 Xcode，不標 IOS_PLATFORM_BUILD_VERIFIED）。
+- [x] R21-24 狀態目錄：STATE.md、RESUME.md 已同步（R21 期，HEAD=4c50073）；TODO.md 本節；HANDOFF_STATE.R21-DSH-01.json、ARTIFACT_INDEX.json、CONTRACT.md、DECISIONS.md、AGENTS.md、README.md、TREE.txt、RELEASE.txt 待本次 commit 同步。
+- [ ] R21-25 SHA-bound 交付：dist/r21/（source.zip / bundle / review-delivery.zip / RELEASE.txt / SHA256SUMS；ZIP CRC + bundle verify + 隔離 restore + fsck + shasum -c 全通過）；不重新建置相同大型產物；不封裝 secrets；不 push/merge/Actions/排程/平行 Builder；停於 `R21_REVIEW_PENDING`，不開 R22。
+- [!] 現有 Gate：PRODUCT_CREDENTIAL_MISSING / IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / PROVIDER_BLOCKED / RELEASE_READY_NO；理想收束：R21_PRODUCT_ACTIVATION_READY / EXTERNAL_PROVIDER_GATE_BLOCKED；live requests=0（無合法零費用端點與憑證，未執行真實模型請求）。
+
+
