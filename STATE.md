@@ -4,9 +4,9 @@
 - PROJECT: OpenPocket Lite
 - CANONICAL_ROOT: $HOME/Desktop/OpenPocket
 - CANONICAL_BRANCH: feat/openpocket-lite-r30 (from main)
-- HEAD: 3581316 (local, after R30-34 TODO.md tasks; base main = 19a5813 AGENTS.md)
+- HEAD: 5b123e1 (local, feat/openpocket-lite-r30, R30-36 TODO.md final state complete; base main = 19a5813 AGENTS.md)
 - REMOTE_HEAD: dec5810852ca3941b9679455bbee3abdc7a63948 (remote main; divergence — not pushed per R30 CI authorization rule)
-- LEGAL_DESCENDANT_OF_R23_ANCHOR: YES (b9d8a6ea05a984cf8e0f3bca4a60315e94c6f920 → ... → dec5810 → 3581316)
+- LEGAL_DESCENDANT_OF_R23_ANCHOR: YES (b9d8a6ea05a984cf8e0f3bca4a60315e94c6f920 → ... → dec5810 → 5b123e1)
 - SOLE_BUILDER: DSH
 - OPENCODE_BUILDER_ACTIVE: FALSE
 
