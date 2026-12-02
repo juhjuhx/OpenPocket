@@ -111,9 +111,40 @@ final class C1Persistence {
         } catch { return false }
     }
 
+    /// Typed admission-receipt load: missing / valid / corrupt / ioFailed are
+    /// never conflated. A corrupt receipt must not be mistaken for "no receipt"
+    /// and therefore must not be silently overwritten by a new request.
+    enum C1AdmissionReceiptState {
+        case missing
+        case valid(C1AdmissionReceipt)
+        case corrupt
+        case ioFailed(String)
+    }
+
+    func loadAdmissionReceiptState() -> C1AdmissionReceiptState {
+        var result: C1AdmissionReceiptState = .missing
+        queue.sync {
+            guard FileManager.default.fileExists(atPath: admissionReceiptURL.path) else {
+                result = .missing
+                return
+            }
+            let data: Data
+            do { data = try Data(contentsOf: admissionReceiptURL) }
+            catch { result = .ioFailed(error.localizedDescription); return }
+            do {
+                result = .valid(try JSONDecoder().decode(C1AdmissionReceipt.self, from: data))
+            } catch {
+                result = .corrupt
+            }
+        }
+        return result
+    }
+
+    /// Backward-compatible wrapper: nil cannot distinguish missing from corrupt
+    /// or I/O failure; prefer loadAdmissionReceiptState().
     func loadAdmissionReceipt() -> C1AdmissionReceipt? {
-        guard let data = try? Data(contentsOf: admissionReceiptURL) else { return nil }
-        return try? JSONDecoder().decode(C1AdmissionReceipt.self, from: data)
+        if case .valid(let receipt) = loadAdmissionReceiptState() { return receipt }
+        return nil
     }
 
     /// Persist the currently selected conversation id so a process restart does

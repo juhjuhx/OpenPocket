@@ -163,11 +163,20 @@ final class C1Client: ObservableObject {
         }
 
         // One-time admission receipt persisted before any network request.
-        // Block a second request once the request limit is already consumed
-        // (durable admission ledger: POST-before-request gate).
-        if let existing = persistence.loadAdmissionReceipt(),
-           existing.requestCount >= profile.requestLimit {
+        // Fail closed: a corrupt or unreadable receipt is never treated as
+        // "no receipt" (which would allow overwriting it), and an existing
+        // receipt that already consumed the request limit blocks re-admission.
+        switch persistence.loadAdmissionReceiptState() {
+        case .valid(let existing) where existing.requestCount >= profile.requestLimit:
             throw C1Error.serverError(429) // request limit exhausted
+        case .valid:
+            throw C1Error.serverError(429) // admission already established; single-turn gate
+        case .corrupt:
+            throw C1Error.ioFailed("admission receipt is corrupt; refusing to proceed (fail closed)")
+        case .ioFailed(let reason):
+            throw C1Error.ioFailed("admission receipt unreadable: \(reason); refusing to proceed (fail closed)")
+        case .missing:
+            break
         }
         let localRequestID = C1ID.next("req")
         let receipt = C1AdmissionReceipt(

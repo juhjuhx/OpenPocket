@@ -46,6 +46,12 @@ struct C1CoreTests {
         testAdmissionSecondRequestBlocked()   // R17-07: second request blocked by request limit
         testChatRequestWireBodyIncludesMaxTokens()   // R17-06: httpBody wire format assertion
         testPersistenceRollbackOnIndexFailure()
+        // R21-09: admission receipt fail-closed modes.
+        testAdmissionReceiptMissing()
+        testAdmissionReceiptValid()
+        testAdmissionReceiptCorruptIsNotMissing()
+        await testAdmissionCorruptReceiptFailClosed()
+
         // R21-04 RED: Product CLI structural defects (headless, no live provider).
         // C1Client is @MainActor; run these two on the main actor.
         await MainActor.run {
@@ -475,6 +481,81 @@ struct C1CoreTests {
                                          costCeilingUSD: 0.00, requestCount: 1, authorizedAt: Date(), localRequestID: "req1")
         check("admission receipt save", store.saveAdmissionReceipt(receipt))
         check("admission receipt load", store.loadAdmissionReceipt()?.profileID == "p")
+        store.cleanupForTesting()
+    }
+
+    // MARK: R21-09 admission receipt failure modes (fail closed)
+
+    static func testAdmissionReceiptMissing() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        switch store.loadAdmissionReceiptState() {
+        case .missing: check("R21-09: no receipt => missing", true)
+        default: check("R21-09: no receipt => missing", false)
+        }
+        store.cleanupForTesting()
+    }
+
+    static func testAdmissionReceiptValid() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let receipt = C1AdmissionReceipt(profileID: "p", endpointOrigin: "https://api.example.invalid",
+                                         modelID: "m", priceVerified: true,
+                                         priceEvidenceTimestamp: Date(),
+                                         inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                         costCeilingUSD: 0.00, requestCount: 1,
+                                         authorizedAt: Date(), localRequestID: "req1")
+        check("R21-09: receipt persists", store.saveAdmissionReceipt(receipt))
+        switch store.loadAdmissionReceiptState() {
+        case .valid(let loaded): check("R21-09: valid receipt loads", loaded.profileID == "p")
+        default: check("R21-09: valid receipt loads", false)
+        }
+        store.cleanupForTesting()
+    }
+
+    static func testAdmissionReceiptCorruptIsNotMissing() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let receiptURL = dir.appendingPathComponent("admission-receipt.json")
+        try? "{ not json ".data(using: .utf8)?.write(to: receiptURL)
+        switch store.loadAdmissionReceiptState() {
+        case .corrupt: check("R21-09: corrupt receipt is not missing", true)
+        default: check("R21-09: corrupt receipt is not missing", false)
+        }
+        store.cleanupForTesting()
+    }
+
+    @MainActor
+    static func testAdmissionCorruptReceiptFailClosed() async {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: 0.00)
+        var client = C1Client(configuration: cfg, persistence: store)
+        _ = client.newConversation(title: "FailClosed")
+        let receiptURL = dir.appendingPathComponent("admission-receipt.json")
+        try? "{ not json ".data(using: .utf8)?.write(to: receiptURL)
+        switch store.loadAdmissionReceiptState() {
+        case .corrupt: check("R21-09: corrupt receipt detected", true)
+        default: check("R21-09: corrupt receipt detected", false)
+        }
+        do {
+            try await client.send(prompt: "probe", profile: cfg, authorizeLive: true, credential: "probe", urlSession: URLSession.shared)
+            check("R21-09: corrupt receipt fail closed (send rejected)", false)
+        } catch C1Error.ioFailed {
+            check("R21-09: corrupt receipt fail closed (send rejected)", true)
+        } catch {
+            check("R21-09: corrupt receipt fail closed (send rejected)", false)
+        }
+        let remaining = try? String(contentsOf: receiptURL)
+        check("R21-09: corrupt receipt not overwritten", remaining == "{ not json ")
         store.cleanupForTesting()
     }
 
