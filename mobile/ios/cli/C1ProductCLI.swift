@@ -50,7 +50,7 @@ struct C1ProductCLIMain {
     }
 }
 
-private func cliUsage() -> Int32 {
+private func cliUsage(ok: Bool = false) -> Int32 {
     print("""
     OpenPocket Headless Product CLI (R20-01)
     Usage: openpocket-cli <command> [args]
@@ -73,7 +73,7 @@ private func cliUsage() -> Int32 {
     Options:
       --data-dir <path>   Isolated data directory
     """)
-    return ExitCode.usage.rawValue
+    return ok ? ExitCode.ok.rawValue : ExitCode.usage.rawValue
 }
 
 enum ExitCode: Int32 {
@@ -135,7 +135,7 @@ final class C1ProductCLI {
         guard let cmd = args.first, !cmd.isEmpty else { return cliUsage() }
         let rest = Array(args.dropFirst())
         switch cmd {
-        case "--help", "-h", "help": return cliUsage()
+        case "--help", "-h", "help": return cliUsage(ok: true)
         case "status": return cmdStatus()
         case "provider": return cmdProvider(rest)
         case "new": return cmdNew(rest)

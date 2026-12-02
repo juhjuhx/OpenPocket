@@ -15,6 +15,14 @@ struct C1CoreTests {
         else { failed += 1; print("FAIL \(name)") }
     }
 
+    // C1Client.State carries an associated value (.error(String)), so avoid ==
+    // and pattern-match instead.
+    static func isErrorState(_ state: C1Client.State) -> Bool {
+        if case .error = state { return true }
+        return false
+    }
+
+    @MainActor
     static func runAll() async {
         testContextHarnessBounded()
         testContextHarnessNoDuplicateCurrentPrompt()
@@ -65,6 +73,14 @@ struct C1CoreTests {
             testRedR21_04C_CanBeginTurnRequiresSelectedConversation()
             testRedR21_04D_RestartRestoresActiveConversationID()
         }
+        // R21-12: truthful terminal result — failed transport must NOT report completed.
+        await testSendTransportFailureTurnsUnknownOutcome()
+        // R21-13: cancellation / request ownership — failure clears ownership.
+        await testSendAfterTransportFailureClearsOwnership()
+        // R21-15-L: cancel() safe when idle; never promotes to completed.
+        await testCancelIsSafeAndNeverCompletes()
+        // R21-14: persistence reconciliation — corrupt index surfaced as .error.
+        testInitSurfacesCorruptIndexAsError()
         print("RESULT passed=\(passed) failed=\(failed)")
     }
 
@@ -553,6 +569,44 @@ struct C1CoreTests {
         check("R21-11: nil cost ceiling + limit 1 + 128 tokens eligible", cfg.admissionEligible)
     }
 
+    // MARK: R21-12 truthful terminal result / CLI exit codes
+
+    @MainActor
+    static func testSendTransportFailureTurnsUnknownOutcome() async {
+        // No live provider is reachable (127.0.0.1:1 refuses the connection). The
+        // transport failure must surface as unknownOutcome, never as completed.
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://127.0.0.1:1/")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: nil)
+        var client = C1Client(configuration: cfg, persistence: store)
+        let conv = client.newConversation(title: "TransportFail")
+        check("R21-12: conversation created", conv != nil)
+
+        var threw = false
+        do {
+            try await client.send(prompt: "p", profile: cfg, authorizeLive: true,
+                                  credential: "x", urlSession: URLSession.shared)
+        } catch {
+            threw = true
+        }
+        // send() swallows transport errors into unknownOutcome rather than throwing out.
+        check("R21-12: send returns (does not throw transport failure upward)", !threw)
+
+        let turns = client.conversations.first(where: { $0.id == conv?.id })?.turns ?? []
+        check("R21-12: transport failure => unknownOutcome (not completed)",
+              turns.contains { $0.state == .unknownOutcome })
+        check("R21-12: no completed turn from failed transport",
+              !turns.contains { $0.state == .completed })
+        store.cleanupForTesting()
+    }
+
     // MARK: R21-09 admission receipt failure modes (fail closed)
 
     static func testAdmissionReceiptMissing() {
@@ -640,6 +694,106 @@ struct C1CoreTests {
         let lock2 = C1AdmissionLock(directory: dir)
         check("R21-10: after unlock, tryLock grants admission again", lock2.tryLock())
         lock2.unlock()
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    // R21-13: cancellation / request ownership — a transport failure clears
+    // ownership (activeTask == nil) so the task completes cleanly; a subsequent
+    // send is then refused by the one-time admission gate (no auto-resend, no
+    // quota reset), never by a stuck in-flight task.
+    @MainActor
+    static func testSendAfterTransportFailureClearsOwnership() async {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://127.0.0.1:1/")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: nil)
+        var client = C1Client(configuration: cfg, persistence: store)
+        let conv = client.newConversation(title: "Ownership")
+        check("R21-13: conversation created", conv != nil)
+
+        do { try await client.send(prompt: "first", profile: cfg, authorizeLive: true,
+                                   credential: "x", urlSession: URLSession.shared) }
+        catch { /* transport failure swallowed into unknownOutcome */ }
+
+        let turns = client.conversations.first(where: { $0.id == conv?.id })?.turns ?? []
+        check("R21-13: first turn terminal unknownOutcome (task completed cleanly)",
+              turns.count == 1 && turns.first?.state == .unknownOutcome)
+
+        // Second send refused by consumed one-time admission (correct; no auto-resend).
+        var refused = false
+        do { try await client.send(prompt: "second", profile: cfg, authorizeLive: true,
+                                   credential: "x", urlSession: URLSession.shared) }
+        catch C1Error.serverError(let code) where code == 429 { refused = true }
+        catch { /* transport failure swallowed */ }
+        check("R21-13: second send refused by one-time admission gate (429)", refused)
+
+        store.cleanupForTesting()
+    }
+
+    // R21-15-L: cancel() must be safe when idle and must never flip an uncertain
+    // turn into .completed. Offline we cannot drive a mid-flight stream, so we
+    // exercise cancel() after a transport failure (turn already unknownOutcome).
+    @MainActor
+    static func testCancelIsSafeAndNeverCompletes() async {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://127.0.0.1:1/")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: nil)
+        var client = C1Client(configuration: cfg, persistence: store)
+        let conv = client.newConversation(title: "Cancel")
+        check("R21-15-L: conversation created", conv != nil)
+
+        do { try await client.send(prompt: "first", profile: cfg, authorizeLive: true,
+                                   credential: "x", urlSession: URLSession.shared) }
+        catch { /* transport failure swallowed into unknownOutcome */ }
+
+        let before = client.conversations.first(where: { $0.id == conv?.id })?.turns ?? []
+        check("R21-15-L: turn terminal unknownOutcome before cancel",
+              before.count == 1 && before.first?.state == .unknownOutcome)
+
+        client.cancel() // safe no-op when no active task; never throws
+
+        let after = client.conversations.first(where: { $0.id == conv?.id })?.turns ?? []
+        check("R21-15-L: cancel never promotes to completed",
+              after.count == 1 && after.first?.state == .cancelled)
+        store.cleanupForTesting()
+    }
+
+    // R21-14: persistence reconciliation — a corrupt index at init is surfaced as
+    // .error, never silently converted to an empty conversation list.
+    @MainActor
+    static func testInitSurfacesCorruptIndexAsError() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let indexURL = dir.appendingPathComponent("conversations.json")
+        try? "{ not valid json".data(using: .utf8)?.write(to: indexURL)
+        let store = C1Persistence(directory: dir)
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: nil)
+        let client = C1Client(configuration: cfg, persistence: store)
+        check("R21-14: corrupt index => .error state (not silently empty)",
+              isErrorState(client.state))
+        check("R21-14: no conversations loaded from corrupt index",
+              client.conversations.isEmpty)
+        store.cleanupForTesting()
         try? FileManager.default.removeItem(at: dir)
     }
 
