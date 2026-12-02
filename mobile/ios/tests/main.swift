@@ -15,7 +15,7 @@ struct C1CoreTests {
         else { failed += 1; print("FAIL \(name)") }
     }
 
-    static func runAll() {
+    static func runAll() async {
         testContextHarnessBounded()
         testContextHarnessNoDuplicateCurrentPrompt()
         testReviewerCounterexampleA()
@@ -46,6 +46,12 @@ struct C1CoreTests {
         testAdmissionSecondRequestBlocked()   // R17-07: second request blocked by request limit
         testChatRequestWireBodyIncludesMaxTokens()   // R17-06: httpBody wire format assertion
         testPersistenceRollbackOnIndexFailure()
+        // R21-04 RED: Product CLI structural defects (headless, no live provider).
+        // C1Client is @MainActor; run these two on the main actor.
+        await MainActor.run {
+            testRedR21_04C_CanBeginTurnRequiresSelectedConversation()
+            testRedR21_04D_RestartRestoresActiveConversationID()
+        }
         print("RESULT passed=\(passed) failed=\(failed)")
     }
 
@@ -472,6 +478,56 @@ struct C1CoreTests {
         store.cleanupForTesting()
     }
 
+    // MARK: R21-04 RED: Product CLI structural defects (headless, no live provider).
+    // These assert the DESIRED end-state and currently FAIL (pure RED). They turn
+    // GREEN once the CLI/configuration/conversation defects are fixed in R21-05..R21-08.
+
+    // RED C: canBeginTurn must refuse when no conversation is selected, even with a
+    // verified price proof. Currently returns true purely from admissionEligible.
+    @MainActor
+    static func testRedR21_04C_CanBeginTurnRequiresSelectedConversation() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: 0.00)
+        let client = C1Client(configuration: cfg, persistence: store)
+        // No conversation selected yet.
+        check("R21-04 RED: canBeginTurn false without selected conversation", !client.canBeginTurn)
+        store.cleanupForTesting()
+    }
+
+    // RED D: CLI restart must restore the selected conversation from persistence so
+    // the next process does not depend on the previous process's memory. Currently
+    // activeConversationID is purely in-memory and lost on restart.
+    @MainActor
+    static func testRedR21_04D_RestartRestoresActiveConversationID() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let cfg = C1ProviderConfiguration(profileID: "p",
+                                          baseURL: URL(string: "https://api.example.invalid/v1")!,
+                                          modelID: "m", credentialAccount: "k",
+                                          maxContextCharacters: 12_000, requestLimit: 1,
+                                          capabilities: .default,
+                                          costVerified: true, priceEvidenceTimestamp: Date(),
+                                          inputBudgetCharacters: 12_000, maxOutputTokens: 128,
+                                          costCeilingUSD: 0.00)
+        var client = C1Client(configuration: cfg, persistence: store)
+        let conv = client.newConversation(title: "Restart")
+        check("R21-04 RED: conversation created", conv != nil)
+        // Simulate process restart: new client from the same persistence directory.
+        let client2 = C1Client(configuration: cfg, persistence: store)
+        check("R21-04 RED: active conversation restored after restart",
+              client2.activeConversationID == conv?.id)
+        store.cleanupForTesting()
+    }
+
 }
 
-C1CoreTests.runAll()
+// MARK: - (end of C1CoreTests)
+await C1CoreTests.runAll()
