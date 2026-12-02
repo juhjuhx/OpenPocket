@@ -9,6 +9,7 @@ targets:
     sources:
       - OpenPocketApp.swift
       - C1Client.swift
+      - C1AdmissionLock.swift
       - C1Models.swift
       - C1ContextHarness.swift
       - C1Persistence.swift
