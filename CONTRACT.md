@@ -37,3 +37,11 @@ Authoritative sources: `C1_DIRECT_PROVIDER_ADR.md` (OWNER_APPROVED), `C1_MVP_ACC
 - `--help` available; empty/unconfigured profile reports `unconfigured`, not success; missing credential rejected explicitly; no approved POST is ever sent without `authorizeLive && costVerified && priceProofComplete`.
 - All persisted conversation data lives under an isolated `--data-dir` (default `./.openpocket-cli-data` relative to the current working directory; no hardcoded absolute path or username in product code); never overwrites existing user conversations.
 - Zero-cost budget: `MAX_TEST_COST_USD=0.00`, `MAX_OUTPUT_TOKENS=128`, `MAX_LIVE_REQUESTS_PER_PRODUCT_PATH=1`; enforced in `C1ProviderConfiguration` admission eligibility.
+
+## Headless Product CLI — R21 activation contract (additions)
+- `send` requires explicit `--conversation <id>`; no conversation selected → rejected before any POST (not a SUCCESS exit code).
+- `provider status` (configured endpoint/model + price-proof validity), `provider configure` (profile entry; no secret in CLI args), `provider validate` (HTTPS-only endpoint check + price-proof digest) are the authorized entry points; none of them sends a live request.
+- `costVerified` / `priceProofComplete` are verification results, not user-toggled switches; unknown price → `PRICE_PROOF_UNVERIFIED`, admission rejected.
+- Active conversation ID is persisted to disk (`active-conversation.json`) and restored on restart; a restarted CLI resumes from durable state, not prior-process memory.
+- Terminal results are distinguishable: `REJECTED_BEFORE_SEND` / `COMPLETED_AND_PERSISTED` / `CANCELLED` / `UNKNOWN_OUTCOME` / `PERSISTENCE_FAILED` / `PROVIDER_REJECTED`; stdout/stderr/exit code reliably judged by downstream scripts.
+- Stale callbacks (old `localRequestID`) never overwrite a newer Turn's terminal state; cancellation only affects the actually-owned Turn.
