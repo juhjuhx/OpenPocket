@@ -29,3 +29,11 @@ Authoritative sources: `C1_DIRECT_PROVIDER_ADR.md` (OWNER_APPROVED), `C1_MVP_ACC
 
 ## Prohibited in R17
 - Second Agent engine, second Runtime, SQLite persistence, new third-party packages, lockfile upgrades, hardcoded provider/model, curl-as-product-turn, fixture-as-success.
+
+## Headless Product CLI (R20-01 / R20-02)
+- Single product executable `openpocket-cli` compiled with `swiftc` (macOS Swift CLI toolchain; no Xcode, no iOS simulator, not an iOS app).
+- Reuses the shared C1 core only: `C1Client`, `C1Persistence`, `C1ContextHarness`, `C1ProviderAdapter`, `C1ProviderConfiguration`, `C1Keychain`. No second adapter, context store, conversation store, or admission ledger.
+- Commands: `status` (profile + admission eligibility), `new <title>` (create conversation), `send <prompt>` (live turn, admission-gated), `list` (conversation list), `show <id>` (transcript), `export <id>` (JSON export, no credentials), `cancel` (cancel in-flight task).
+- `--help` available; empty/unconfigured profile reports `unconfigured`, not success; missing credential rejected explicitly; no approved POST is ever sent without `authorizeLive && costVerified && priceProofComplete`.
+- All persisted conversation data lives under an isolated `--data-dir` (default `./.openpocket-cli-data` relative to the current working directory; no hardcoded absolute path or username in product code); never overwrites existing user conversations.
+- Zero-cost budget: `MAX_TEST_COST_USD=0.00`, `MAX_OUTPUT_TOKENS=128`, `MAX_LIVE_REQUESTS_PER_PRODUCT_PATH=1`; enforced in `C1ProviderConfiguration` admission eligibility.

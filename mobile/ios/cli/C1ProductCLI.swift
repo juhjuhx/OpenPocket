@@ -1,0 +1,345 @@
+import Foundation
+
+// MARK: - R20-01 Headless Product CLI
+//
+// Single Swift/Foundation executable reusing the shared C1 Direct Provider core
+// (C1Client, C1Persistence, C1ContextHarness, C1ProviderAdapter,
+// C1ProviderConfiguration, C1Keychain). No Xcode, no iOS simulator, not an iOS
+// app, and no second adapter / context store / conversation store / admission
+// ledger. A live turn is sent only when explicitly authorized, price-verified,
+// and credential-bound; never a fixture or fallback.
+//
+// Commands:
+//   status        show profile + admission state (no secret values)
+//   new <title>   create a local conversation
+//   send <prompt> validate the admission gate; never POST unless authorized
+//   list          list local conversations
+//   show <id>     print a conversation transcript
+//   export <id>   print conversation JSON (no credentials)
+//   --help        usage
+//
+// Options:
+//   --data-dir <path>   isolated data directory (default: ./.openpocket-cli-data
+//                       relative to the current working directory)
+
+@main
+struct C1ProductCLIMain {
+    static func main() async {
+        let rawArgs = Array(CommandLine.arguments.dropFirst())
+        var dataDir: URL? = nil
+        var args: [String] = []
+        var i = 0
+        while i < rawArgs.count {
+            if rawArgs[i] == "--data-dir", i + 1 < rawArgs.count {
+                dataDir = URL(fileURLWithPath: rawArgs[i + 1])
+                i += 2
+            } else {
+                args.append(rawArgs[i])
+                i += 1
+            }
+        }
+        let cli: C1ProductCLI
+        do {
+            cli = try C1ProductCLI(dataDir: dataDir)
+        } catch {
+            print("error: \(error.localizedDescription)")
+            exit(ExitCode.configError.rawValue)
+        }
+        let code = await cli.run(args)
+        exit(code)
+    }
+}
+
+private func cliUsage() -> Int32 {
+    print("""
+    OpenPocket Headless Product CLI (R20-01)
+    Usage: openpocket-cli <command> [args]
+
+    Commands:
+      status        Show profile + admission state (no secret values)
+      new <title>   Create a local conversation
+      send <prompt> Validate admission gate; never POST unless authorized
+      list          List local conversations
+      show <id>     Print a conversation transcript
+      export <id>   Print conversation JSON (no credentials)
+
+    Options:
+      --data-dir <path>   Isolated data directory
+    """)
+    return ExitCode.usage.rawValue
+}
+
+enum ExitCode: Int32 {
+    case ok = 0, usage = 64, configError = 70, runtimeError = 71
+}
+
+// Non-secret profile description loaded from a JSON config file. The actual
+// credential is never stored here; it lives only in the Keychain.
+struct C1ProfileConfig: Codable, Equatable {
+    let profileID: String
+    let endpoint: String
+    let modelID: String
+    let credentialAccount: String
+    let maxContextCharacters: Int
+    let maxOutputTokens: Int
+    let costCeilingUSD: Double?
+
+    init(profileID: String = "default",
+         endpoint: String,
+         modelID: String,
+         credentialAccount: String = "apiKey",
+         maxContextCharacters: Int = 12_000,
+         maxOutputTokens: Int = 128,
+         costCeilingUSD: Double? = nil) {
+        self.profileID = profileID
+        self.endpoint = endpoint
+        self.modelID = modelID
+        self.credentialAccount = credentialAccount
+        self.maxContextCharacters = max(0, maxContextCharacters)
+        self.maxOutputTokens = max(1, maxOutputTokens)
+        self.costCeilingUSD = costCeilingUSD
+    }
+}
+
+@MainActor
+final class C1ProductCLI {
+    let dataDir: URL
+    let persistence: C1Persistence
+    let keychain = Keychain.shared
+
+    private var profileURL: URL { dataDir.appendingPathComponent("profile.json") }
+
+    init(dataDir: URL? = nil) throws {
+        let dir: URL
+        if let override = dataDir {
+            dir = override
+        } else {
+            let cwd = FileManager.default.currentDirectoryPath
+            dir = URL(fileURLWithPath: cwd).appendingPathComponent(".openpocket-cli-data")
+        }
+        self.dataDir = dir
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        self.persistence = C1Persistence(directory: dir)
+        // Idempotent reconciliation: marks uncertain turns without resending.
+        _ = try? persistence.reconcileUncertainTurns()
+    }
+
+    func run(_ args: [String]) async -> Int32 {
+        guard let cmd = args.first, !cmd.isEmpty else { return cliUsage() }
+        let rest = Array(args.dropFirst())
+        switch cmd {
+        case "--help", "-h", "help": return cliUsage()
+        case "status": return cmdStatus()
+        case "new": return cmdNew(rest)
+        case "send": return await cmdSend(rest)
+        case "list": return cmdList()
+        case "show": return cmdShow(rest)
+        case "export": return cmdExport(rest)
+        default: return cliUsage()
+        }
+    }
+
+    // MARK: - status
+
+    private func cmdStatus() -> Int32 {
+        if let profile = loadProfile() {
+            let configurationValid = makeConfiguration(from: profile) != nil
+            let credentialPresent = credentialExists(for: profile)
+            print("profile: \(profile.profileID)")
+            print("endpoint: \(profile.endpoint)")
+            print("model: \(profile.modelID)")
+            print("configurationValid: \(configurationValid)")
+            print("credentialConfigured: \(credentialPresent)")
+            print("admissionEligible: false (offline; live inference not authorized, cost not verified)")
+        } else {
+            print("profile: not configured")
+            print("credentialConfigured: false")
+            print("admissionEligible: false")
+        }
+        do {
+            let result = try persistence.loadResult()
+            print("conversations: \(result.conversations.count)")
+            if !result.corruptConversationIDs.isEmpty {
+                print("corruptConversations: \(result.corruptConversationIDs.joined(separator: ","))")
+            }
+        } catch {
+            print("conversations: (index unavailable: \(error.localizedDescription))")
+        }
+        return ExitCode.ok.rawValue
+    }
+
+    // MARK: - new
+
+    private func cmdNew(_ rest: [String]) -> Int32 {
+        guard let title = rest.first, !title.isEmpty else {
+            print("usage: openpocket-cli new <title>")
+            return ExitCode.usage.rawValue
+        }
+        guard let configuration = loadConfiguration() else {
+            print("error: profile not configured or endpoint invalid")
+            return ExitCode.configError.rawValue
+        }
+        let client = C1Client(configuration: configuration, persistence: persistence)
+        client.bootstrap()
+        guard let conversation = client.newConversation(title: title) else {
+            print("error: failed to create conversation")
+            return ExitCode.runtimeError.rawValue
+        }
+        print("created: \(conversation.id) \(conversation.title)")
+        return ExitCode.ok.rawValue
+    }
+
+    // MARK: - send
+
+    private func cmdSend(_ rest: [String]) async -> Int32 {
+        guard let prompt = rest.first, !prompt.isEmpty else {
+            print("usage: openpocket-cli send <prompt>")
+            return ExitCode.usage.rawValue
+        }
+        guard let configuration = loadConfiguration() else {
+            print("error: profile not configured or endpoint invalid")
+            return ExitCode.configError.rawValue
+        }
+        // Credential is read from the Keychain only — never from config, args,
+        // logs, or git. Missing credential is an explicit rejection.
+        let credential: String
+        do {
+            credential = try keychain.read(service: configuration.profileID,
+                                           account: configuration.credentialAccount) ?? ""
+        } catch {
+            print("error: credential store unavailable: \(error.localizedDescription)")
+            return ExitCode.runtimeError.rawValue
+        }
+        guard !credential.isEmpty else {
+            print("error: PRODUCT_CREDENTIAL_MISSING — no credential bound to profile '\(configuration.profileID)'")
+            return ExitCode.configError.rawValue
+        }
+        let client = C1Client(configuration: configuration, persistence: persistence)
+        client.bootstrap()
+        let session = C1OriginGuard.makeGuardedSession(baseURL: configuration.baseURL)
+        do {
+            // authorizeLive == false in the headless offline product path: the
+            // admission gate throws before any network request, so no POST is
+            // ever sent here.
+            try await client.send(prompt: prompt, profile: configuration,
+                                  authorizeLive: false, credential: credential,
+                                  urlSession: session)
+            print("sent")
+            return ExitCode.ok.rawValue
+        } catch let rejected as C1Error {
+            print("error: admission rejected — \(rejected.localizedDescription)")
+            return ExitCode.configError.rawValue
+        } catch {
+            print("error: \(error.localizedDescription)")
+            return ExitCode.runtimeError.rawValue
+        }
+    }
+
+    // MARK: - list / show / export (read from persistence directly)
+
+    private func cmdList() -> Int32 {
+        do {
+            let result = try persistence.loadResult()
+            if result.conversations.isEmpty {
+                print("(empty)")
+            } else {
+                for c in result.conversations {
+                    print("\(c.id)\t\(c.title)\tturns=\(c.turns.count)")
+                }
+            }
+            if !result.corruptConversationIDs.isEmpty {
+                print("corruptConversations: \(result.corruptConversationIDs.joined(separator: ","))")
+            }
+        } catch {
+            print("error: \(error.localizedDescription)")
+            return ExitCode.runtimeError.rawValue
+        }
+        return ExitCode.ok.rawValue
+    }
+
+    private func cmdShow(_ rest: [String]) -> Int32 {
+        guard let id = rest.first, !id.isEmpty else {
+            print("usage: openpocket-cli show <id>")
+            return ExitCode.usage.rawValue
+        }
+        do {
+            let result = try persistence.loadResult()
+            guard let conversation = result.conversations.first(where: { $0.id == id }) else {
+                print("error: conversation not found")
+                return ExitCode.runtimeError.rawValue
+            }
+            print("id: \(conversation.id)")
+            print("title: \(conversation.title)")
+            for m in conversation.messages {
+                print("[\(m.role.rawValue)] \(m.text)")
+            }
+        } catch {
+            print("error: \(error.localizedDescription)")
+            return ExitCode.runtimeError.rawValue
+        }
+        return ExitCode.ok.rawValue
+    }
+
+    private func cmdExport(_ rest: [String]) -> Int32 {
+        guard let id = rest.first, !id.isEmpty else {
+            print("usage: openpocket-cli export <id>")
+            return ExitCode.usage.rawValue
+        }
+        do {
+            let result = try persistence.loadResult()
+            guard let conversation = result.conversations.first(where: { $0.id == id }) else {
+                print("error: conversation not found")
+                return ExitCode.runtimeError.rawValue
+            }
+            guard let data = persistence.exportResult(for: conversation) else {
+                print("error: export failed")
+                return ExitCode.runtimeError.rawValue
+            }
+            print(String(decoding: data, as: UTF8.self))
+        } catch {
+            print("error: \(error.localizedDescription)")
+            return ExitCode.runtimeError.rawValue
+        }
+        return ExitCode.ok.rawValue
+    }
+
+    // MARK: - profile / configuration loading
+
+    private func loadProfile() -> C1ProfileConfig? {
+        guard FileManager.default.fileExists(atPath: profileURL.path) else { return nil }
+        guard let data = try? Data(contentsOf: profileURL) else { return nil }
+        return try? JSONDecoder().decode(C1ProfileConfig.self, from: data)
+    }
+
+    private func loadConfiguration() -> C1ProviderConfiguration? {
+        guard let profile = loadProfile() else { return nil }
+        return makeConfiguration(from: profile)
+    }
+
+    private func makeConfiguration(from profile: C1ProfileConfig) -> C1ProviderConfiguration? {
+        guard let url = URL(string: profile.endpoint),
+              var comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              comps.scheme?.lowercased() == "https",
+              let host = comps.host, !host.isEmpty,
+              comps.user == nil, comps.password == nil,
+              comps.fragment == nil
+        else { return nil }
+        return C1ProviderConfiguration(
+            profileID: profile.profileID,
+            baseURL: url,
+            modelID: profile.modelID,
+            credentialAccount: profile.credentialAccount,
+            maxContextCharacters: profile.maxContextCharacters,
+            requestLimit: 1,
+            costVerified: false,
+            priceEvidenceTimestamp: nil,
+            inputBudgetCharacters: profile.maxContextCharacters,
+            maxOutputTokens: profile.maxOutputTokens,
+            costCeilingUSD: profile.costCeilingUSD
+        )
+    }
+
+    private func credentialExists(for profile: C1ProfileConfig) -> Bool {
+        (try? keychain.read(service: profile.profileID, account: profile.credentialAccount)) != nil
+    }
+}
