@@ -412,6 +412,34 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [!] REAL_PERMISSION_GATE_BLOCKED
 - [!] RELEASE_READY_NO（獨立審查尚未進行）
 
-最終工程狀態：R29_REVIEW_PENDING。等待 ChatGPT 獨立審查；不自行啟動 R30。
+### Phase 9 安全與 Git 預檢（R30-34）
+- [x] R30-34 SECURITY_AND_GIT_PREFLIGHT：`.gitignore` 已覆蓋 /dist/ /.toolchain/ /.gate-a1/ /openpocket /openpocket.exe /.openpocket-cli-data/ /archive/ *.apk *.ipa .env *.key *.pem *.jks；`git status` 僅 OpenPocket-R29-Final-Report-2026-12-03.zip 未追蹤（交付證據，不入 Git）；`git grep` 追蹤檔案中無實際憑證值（僅 doc 參考與授權邊界敘述）。
+
+### Phase 10 原始碼同步（分支，不推送主分支；無 CI 授權）（R30-35）
+- [x] R30-35 SOURCE_SYNC：建立分支 `feat/openpocket-lite-r30`（HEAD 19a5813，遠端 dec5810 不偏移）；未推送主分支（無 CI/GitHub Actions 授權）；docs 目錄已重組為 docs/product/ / docs/architecture/ / docs/engineering/ / docs/security/ / docs/review/r29/ / docs/history/ / docs/review/r30/；舊根目錄 CONTRACT.md / DECISIONS.md / LEGACY_FREEZE.md / PRODUCT_LITE.md / ACCEPTANCE_MATRIX.md / RUNTIME_LOCK.json / SBOM.json / THIRD_PARTY_NOTICES.md / RELEASE_BLOCKERS.md / PROVIDER_ACTIVATION.md / DEPENDENCY_GRAPH.md / ARCHITECTURE.md 已移動並所有跨檔參考更新。
+
+### Phase 11 產品需求驗收（R30-36）
+- [x] R30-36 PRODUCT_REQUIREMENT_ACCEPTANCE：`docs/product/PRODUCT_LITE.md` 已具備 10 條 invariants H1–H10、雙軌端點合約（Go bridge / Android / iOS / CLI）、四態 UX（Loading/Empty/Success/Error/Cancelled/UnknownOutcome）、非目標清單、接受條件；同 docs/product/DECISIONS.md（D-001..D-007）、docs/security/RELEASE_BLOCKERS.md（RELEASE_READY=NO）。
+
+### Phase 12 架構審查報告（R30-37）
+- [x] R30-37 ARCHITECTURE_REPORT：`docs/architecture/ARCHITECTURE.md` + `docs/architecture/DEPENDENCY_GRAPH.md` 已重組；R29_ARCHITECTURE_DRIFT_REPORT.md AD-01..AD-08 皆 INFO、無阻斷偏移；Lite 薄路由與 OpenCode 主路徑一致；C1 保留為 iOS source-only 候選；Cross-reference 已更新至 docs/ 絕對路徑。
+
+### Phase 13 SHA-bound 交付（R30-38）
+- [ ] R30-38 DELIVERY：建立 dist/lite-r30/（source.zip / lite.bundle / lite-review-delivery.zip / RELEASE.txt / SHA256SUMS，不含 .openpocket-cli-data/ 與 archive/）；git fsck；ZIP CRC；bundle verify；shasum -a 256 -c；HEAD/Tree/Remote 三檔 SHA 對帳；不重複封裝大型 runtime/cache；不發布至 GitHub（無遠端發佈授權）。
+
+### Phase 14 最終狀態（R30-39）
+- [ ] R30-39 FINAL_STATE：同步 STATE/TODO/RESUME/CONTRACT/DECISIONS；列出已完成、未完成、外部阻斷、下一個 Reviewer gate；釋放 DSH writer lock；停止於 R30_REVIEW_PENDING / INDEPENDENT_REVIEW_PENDING。
+
+
+### 現有 Gate（外部阻斷，非產品缺陷）
+- [!] MODEL_BUDGET_INCOMPATIBLE（C1，liquid/lfm-3-1.7b:free 強制 reasoning 耗盡 128 token；R23 實證 hang >10 min）
+- [!] PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）
+- [!] IOS_BUILD_DEFERRED_BY_OWNER（INSTALL_XCODE=FALSE）
+- [!] DEVICE_BLOCKED（無實體 Android 設備授權）
+- [!] REAL_PERMISSION_GATE_BLOCKED
+- [!] RELEASE_READY_NO（獨立審查尚未進行）
+
+最終工程狀態：R30_REVIEW_PENDING（待 R30-38 交付產物、R30-39 最終狀態後維持）。不自行啟動 R31。
+
 
 
