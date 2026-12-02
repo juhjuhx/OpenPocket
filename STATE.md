@@ -3,8 +3,8 @@
 TASK_ID: OPENPOCKET-R22-FINAL-LIVE-ACTIVATION
 Phase: R22 (DSH final live activation — provider credential, price proof, live Turn, SSE streaming, persistence)
 CURRENT_TASK: R22-01..R22-08 complete (baseline, price proof, credential bind, CLI admission gate fixed); R22-09 live preflight; R22-10 C1 live Turn; R22-11 C1 live persistence
-EXPECTED_HEAD: f1e3a05 (canonical main — commit fix(r22-04): enable live admission gate in product CLI)
-LAST_GREEN_HEAD: f1e3a05 (git fsck exit 0; go test ok 3.846s; go vet 0; go build -trimpath 0; node --check web/app.js 0; swift headless passed=94 failed=0)
+EXPECTED_HEAD: 59ed226 (canonical main — commit fix(r22-08b): parse OpenRouter reasoning-model SSE delta.reasoning.text)
+LAST_GREEN_HEAD: 59ed226 (git fsck exit 0; go test ok 4.150s; go vet 0; go build -trimpath 0; node --check web/app.js 0; swift headless passed=96 failed=0)
 工作樹狀態: clean (~/Desktop/OpenPocket branch main，git fsck exit 0，archive/ untracked legacy build artifacts)
 唯一正式 ROOT: /Users/huang/Desktop/OpenPocket
 唯一正式產品主線: main

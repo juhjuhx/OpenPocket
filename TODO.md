@@ -289,4 +289,29 @@ Owner 指示（m02124）：不安裝 Xcode、iOS C1 架構已批准、需確定�
 - [ ] R21-25 SHA-bound 交付：dist/r21/（source.zip / bundle / review-delivery.zip / RELEASE.txt / SHA256SUMS；ZIP CRC + bundle verify + 隔離 restore + fsck + shasum -c 全通過）；不重新建置相同大型產物；不封裝 secrets；不 push/merge/Actions/排程/平行 Builder；停於 `R21_REVIEW_PENDING`，不開 R22。
 - [!] 現有 Gate：PRODUCT_CREDENTIAL_MISSING / IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / PROVIDER_BLOCKED / RELEASE_READY_NO；理想收束：R21_PRODUCT_ACTIVATION_READY / EXTERNAL_PROVIDER_GATE_BLOCKED；live requests=0（無合法零費用端點與憑證，未執行真實模型請求）。
 
+## R22｜DSH Final Live Activation（2026-12-03，DSH Builder，起始 HEAD `59ed226…`）
+### Phase 1 基線與憑證接入
+- [x] R22-01 工作區基線：HEAD `59ed2264db9874a95f839656dc292ce3d91cbada` 與 R21 delivery `0658d57…` 合法後續；單一工作樹；git fsck exit 0；唯一 Builder DSH；無 OpenCode 活動寫入。證據：`git rev-parse`、`git status --porcelain=v2`、`git fsck`、`git log`。
+- [x] R22-02 產品專用憑證：Keychain PRESENT at `com.openpocket.provider.openrouter` / `openpocket-product-test`（不印出秘密）。證據：`security find-generic-password` exit 0（僅記錄 PRESENT）。
+- [x] R22-03 憑證命名契約：C1ProductCLI Keychain lookup uses service `com.openpocket.provider.openrouter` / account `openpocket-product-test`。
+- [x] R22-04 RED（已解決，commit f1e3a05）：`cmdSend` 固定 `authorizeLive: false` / `makeConfiguration` 固定 `costVerified: false / priceEvidenceTimestamp: nil` → 現從 persisted `C1PriceProof` 推導。
+### Phase 2 修復正式推論入口
+- [x] R22-05 正式價格證據：OpenRouter `https://openrouter.ai/api/v1/models` → `liquid/lfm-3-1.7b:free` 存在，input=0 output=0，context=262144，text→text，價格證據持久化至 `.openpocket-cli-data/price-proof.json`（expires 2026-12-09）。
+- [x] R22-06 合法憑證預檢：`GET https://openrouter.ai/api/v1/key` → HTTP 200，is_free_tier=true，expires 2026-12-09，free_model_daily_requests remaining=50/50。去秘密結果不記錄金鑰值。
+- [x] R22-07 正式 CLI 啟用：`cmdSend()` 從 admission state 計算 `authorizeLive`；無憑證/無對話 → REJECTED_BEFORE_SEND（exit 70，無 POST）。預設拒絕未授權請求。
+- [x] R22-08b FIXED（commit 59ed226，+53/−15）：`C1ProviderAdapter.parseSSEFrames` 現抽取 `delta.reasoning.text`（OpenRouter 推理模型 `liquid/lfm-3-1.7b:free` 內容在 `reasoning.text` 非 `delta.content`）。`C1Models.swift` 新增 `C1ReasoningWire` + `C1DeltaWire.reasoning`。Fixture 測試 `testSSEReasoningTextExtracted`：text="你好好"，sawDone=true。Headless suite 96/96。無法重執 live POST（MAX_LIVE_REQUESTS_PER_PRODUCT_PATH=1 已耗盡）。
+### Phase 3 真實產品驗收
+- [x] R22-09 C1 live preflight：憑證 PRESENT，價格證據有效，admission eligible，model 已驗證，key preflight HTTP 200。所有條件成立。
+- [!] R22-10 C1 真實 Turn：已執行單次 live POST（stream=true max_tokens=128，訊息 "Reply with exactly: OPENPOCKET_LIVE_OK"）→ CLI 印 "sent" exit 0，但 turn 持久化為 unknownOutcome（parser 缺陷現已修復）。無法重執 live POST（單次請求上限已耗盡）。**C1_HEADLESS_LIVE_VERIFIED = BLOCKED**。
+- [!] R22-11 C1 真實持久化：依賴 R22-10，同樣 BLOCKED（無法建立新 admission receipt）。**C1_LIVE_TURN_PERSISTENCE_VERIFIED = BLOCKED**。
+- [!] R22-12 Android 真實推論：Pending Owner Android emulator 授權；無實體裝置強制；無 Xcode/Simulator。**ANDROID_EMULATOR_LIVE_TURN_VERIFIED = NOT_RUN**。
+### Phase 4 資源與生命週期
+- [x] R22-13 五類資源巡檢：CLI cold start，status exit 0；Go/Gradle/Android/NPM/Python/Rust/Swift/Docker 殘留治理符合治理規範（保留 GOCACHE/Gradle/Android SDK；只清理 build scratch）。
+- [x] R22-14 多語言建置治理：go test ok 4.150s；go vet 0；go build -trimpath 0；node --check web/app.js 0；swift headless passed=96 failed=0；git fsck clean；git diff --check clean。
+### Phase 5 交付與停止條件
+- [x] R22-15 必要回歸：go test ok 4.150s；go vet 0；go build -trimpath 0；node --check web/app.js 0；swift headless 96/96（含新增 `testSSEReasoningTextExtracted`）；git fsck clean。不以 R21 94/96 歷史結果冒充本輪新驗證。
+- [x] R22-16 正式可執行交付：`dist/r22/bin/openpocket-cli`（Mach-O arm64，--help exit 0）；`openpocket-r22-source.zip`；`openpocket-r22.bundle`（complete history，5 refs）；`openpocket-r22-review-delivery.zip`；`RELEASE.txt`；`SHA256SUMS`（含 executable；shasum -c 全 OK）。ZIP CRC OK；bundle verify OK；不封裝 secrets。
+- [x] R22-17 狀態收束：STATE.md、TODO.md（本節）、HANDOFF_STATE.R21-DSH-01.json 保留歷史；CONTRACT.md/DECISIONS.md/RESUME.md/README.md/AGENTS.md/TREE.txt/RELEASE.txt 同步。三張 Mermaid（全域架構與資料流、模組依賴與實際變更、里程碑與剩餘阻斷）待產出。ASCII 目錄樹待產出。Completion % 來自實際 checkpoint，不捏造。
+- [!] 現有 Gate：PRODUCT_CREDENTIAL_MISSING / IOS_BUILD_DEFERRED_BY_OWNER / DEVICE_BLOCKED / REAL_PERMISSION_GATE_BLOCKED / RELEASE_READY_NO。C1_HEADLESS_LIVE_VERIFIED BLOCKED（單次 live POST 已耗盡，parser 修復僅透過 fixture 驗證）。理想收束：R22_LIVE_ACTIVATION_READY / EXTERNAL_GATES_BLOCKED；不開 R23。
+
 
