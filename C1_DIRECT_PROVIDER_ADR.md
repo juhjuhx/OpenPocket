@@ -1,16 +1,21 @@
 # ADR — C1 Native Direct Provider（iOS / iPad）
 
 ## Status
-**OWNER_APPROVAL_PENDING**（草案，未經 Owner 明確裁決；不得視為已批准實作）
-日期 2026-12-01 · 上一版：2026-11-30 DRAFT · 本輪僅整理 ADR 與接續工作單，不執行 iOS 產品開發。
+**OWNER_APPROVED**（2026-12-02，Owner 於 m02124 明確裁決「ios c1批准」）
+日期 2026-12-02 · 上一版：2026-12-01 OWNER_APPROVAL_PENDING · R15 依批准將 C1 收斂為真正 Direct Provider（HTTPS Adapter + 本機 Conversation 工作台），並把誤用本機 OpenCode Runtime 的 Session client 移出執行路徑。
+
+**批准範圍（m02124）**：C1 Direct Provider 架構（SwiftUI → Bounded Context Harness → Native URLSession → Authorized Cloud Provider HTTPS API）已批准；不依賴 OpenCode Server、Android Runtime 或家中 Mac。
+**明確不包含在本次批准**：真實模型推論（無 endpoint/model/BYOK credential/已驗證價格/cost cap → `PROVIDER_BLOCKED`）、Xcode 安裝（Owner 明確不裝 → `IOS_TOOLCHAIN_BLOCKED`）、實體設備安裝、正式發布分發、第三方原始碼再散布。上述各項仍需獨立 Gate 與 Owner 裁決。
 
 ## Context
 OpenPocket 現有三種執行模式：Android Standalone（原版 OpenCode 2.4.2 本機 Runtime）、Direct Provider（本 ADR）、Connected Remote（選配私人遠端）。Owner 的 Mobile First 方向要求 iPhone/iPad **不依賴家中電腦**也能獨立進行合法 Cloud Provider 對話與日常文字工作。Android 的 PRoot/OpenCode 路徑不承諾原樣移植到 iOS：iOS 無 PRoot 等值機制、背景執行與 App Store 政策不同。Direct Provider 是**獨立模式**，不是替代 Android Standalone 或 Connected 的預設路徑。
 
 使用者價值：no-home-server 的獨立聊天與文字工作。必須清楚區分：**Connected / Cloud Provider 仍需網路**，與「完全離線 AI 推論」無關；本 ADR 不承諾 on-device inference。
 
-## Decision（提案，待裁決）
-若 Owner 明確批准，C1 MVP 採 native iOS 直接呼叫**合法 Cloud Provider API**：SwiftUI 介面 + URLSession 網路 + Keychain 憑證 + 本機 transcript storage + 輕量 Context Harness。共用 OpenPocket 的**概念契約**（Task / Request / Turn / Admission / Outcome / Workspace / Permission），但**不共用 Go journal 檔案格式**：native 端另定本地持久化格式，保留 export/import  interoperable 的文字格式而不假裝二進位相容。Connected Remote 保留為選配。
+## Decision（已批准，R15 據此實作）
+C1 MVP 採 native iOS 直接呼叫**合法 Cloud Provider API**：SwiftUI 介面 + URLSession 網路 + Keychain 憑證 + 本機 transcript storage + 輕量 Context Harness。共用 OpenPocket 的**概念契約**（Task / Request / Turn / Admission / Outcome / Workspace / Permission），但**不共用 Go journal 檔案格式**：native 端另定本地持久化格式，保留 export/import interoperable 的文字格式而不假裝二進位相容。Connected Remote 保留為選配。
+
+R15 補充：正式 API 為 OpenAI-compatible `POST {baseURL}/chat/completions`（Bearer、SSE），endpoint/model/credential reference/成本狀態全由本地 provider profile 提供，不硬編碼、不使用 DSH 工程憑證。舊 `127.0.0.1:4096` OpenCode Runtime Session client 已移出 Direct Provider 執行路徑（僅保留離線 wire contract 測試）。真實請求需使用者明確 `authorizeLive` + 已驗證價格 + cost cap；目前全數 BLOCKED，故本輪只交付 source + headless contract 驗證，無 LIVE turn。
 
 ## Alternatives Considered
 - **移植 Android PRoot/OpenCode 到 iOS**：被拒。iOS 無 PRoot/TRace 機制、JIT/背景/簽章限制，且第三方 runtime 信任未裁決。
@@ -57,4 +62,9 @@ OpenPocket 現有三種執行模式：Android Standalone（原版 OpenCode 2.4.2
 - 若未批准：iOS 維持 Connected only，與 Air standalone preview 互不影響。
 
 ## Re-evaluation Trigger
-Owner 明確 Direct Provider 授權（含 permitted provider/model、cost cap、credential 來源）後升級為正式 ADR 並另立 C1 實作 Gate。B0 真機、canonical continuity 文件取得可加速但**不取代**此授權。
+C1 架構已獲 Owner 批准（m02124）。升級至 LIVE 仍需獨立授權：permitted provider/model + endpoint origin + BYOK credential + 已驗證定價/cost cap + deny policy + 資料外送同意。Xcode/simulator build 與實機分發亦需各自 Gate。B0 真機、canonical continuity 文件取得可加速但**不取代**上述授權。
+
+## Revision
+- 2026-11-30 DRAFT。
+- 2026-12-01 OWNER_APPROVAL_PENDING（R14 整理）。
+- 2026-12-02 OWNER_APPROVED（m02124，R15 收斂 Direct Provider，移除 Runtime client 偏移）。

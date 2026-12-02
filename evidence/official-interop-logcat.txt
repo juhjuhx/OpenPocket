@@ -1,0 +1,188 @@
+12-01 16:38:40.521  1792  3194 D ShortcutService: rescanPackageIfNeeded 0@ai.opencode.mobilecode.debug, forceRescan=false , isNewApp=false
+12-01 16:38:42.643 11864 13269 D OpenCode/app: System directory published sessions=1
+12-01 16:38:42.779  1792  2386 D ShortcutService: rescanPackageIfNeeded 0@ai.opencode.mobilecode.debug, forceRescan=false , isNewApp=false
+12-01 16:38:42.853  2008  2008 D TileServices: Couldn't find tile for ComponentInfo{ai.opencode.mobilecode.debug/ai.opencode.feature.system.widgets.StartCallTileService}(0)
+12-01 16:38:42.862  2008  2008 D TileServices: Couldn't find tile for ComponentInfo{ai.opencode.mobilecode.debug/ai.opencode.feature.system.widgets.OpenSessionTileService}(0)
+12-01 16:38:42.886  1792  2386 D ShortcutService: rescanPackageIfNeeded 0@ai.opencode.mobilecode.debug, forceRescan=false , isNewApp=false
+12-01 16:38:44.455  1792  2098 D CoreBackPreview: Window{d68a5dc u0 ai.opencode.mobilecode.debug/ai.opencode.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@edcd747, mPriority=-1, mIsAnimationCallback=false}
+12-01 16:38:44.456  1792  2098 D CoreBackPreview: Window{d68a5dc u0 ai.opencode.mobilecode.debug/ai.opencode.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5897b74, mPriority=0, mIsAnimationCallback=true}
+12-01 16:38:55.637 11864 13475 W obilecode.debug: Long monitor contention with owner OkHttp http://127.0.0.1:4096/... (13480) at void ai.opencode.core.diagnostics.DiagnosticsRecorder.requestEnded(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsErrorCategory, java.lang.Long, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsFailurePhase)(DiagnosticsRecorder.kt:777) waiters=2 in boolean ai.opencode.core.diagnostics.DiagnosticsRecorder.isEnabled() for 290ms
+12-01 16:38:57.478 11864 13476 W obilecode.debug: Long monitor contention with owner OkHttp http://127.0.0.1:4096/... (13480) at void ai.opencode.core.diagnostics.DiagnosticsRecorder.requestEnded(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsErrorCategory, java.lang.Long, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsFailurePhase)(DiagnosticsRecorder.kt:777) waiters=1 in boolean ai.opencode.core.diagnostics.DiagnosticsRecorder.isEnabled() for 2.157s
+12-01 16:38:59.050 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4: URLError -1001 (SocketTimeoutException) (SocketException) → timedOut after 14.74 s
+12-01 16:38:59.171 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4 attempt 1 failed: transport timedOut; retry in 859 ms
+12-01 16:38:59.190 11864 13476 W obilecode.debug: Long monitor contention with owner OkHttp http://127.0.0.1:4096/... (13475) at void ai.opencode.core.diagnostics.DiagnosticsRecorder.requestEnded(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsErrorCategory, java.lang.Long, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsFailurePhase)(DiagnosticsRecorder.kt:777) waiters=1 in boolean ai.opencode.core.diagnostics.DiagnosticsRecorder.isEnabled() for 309ms
+12-01 16:38:59.193 11864 13480 W obilecode.debug: Long monitor contention with owner OkHttp http://127.0.0.1:4096/... (13475) at void ai.opencode.core.diagnostics.DiagnosticsRecorder.requestEnded(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsErrorCategory, java.lang.Long, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsFailurePhase)(DiagnosticsRecorder.kt:777) waiters=0 in void ai.opencode.core.diagnostics.DiagnosticsRecorder.networkMetrics(java.lang.String, java.lang.String, ai.opencode.core.diagnostics.DiagnosticsNetworkMetrics, java.lang.String, java.lang.Integer) for 901ms
+12-01 16:38:59.466 11864 11864 I OpenCode/network: GET /api/model: interrupted by a route or pool change after 15.22 s
+12-01 16:38:59.467 11864 11864 I OpenCode/network: GET /api/model attempt 1 failed: transport interrupted; retry in 517 ms
+12-01 16:38:59.483 11864 11864 I OpenCode/network: GET /api/model/default: interrupted by a route or pool change after 15.23 s
+12-01 16:38:59.509 11864 11864 I OpenCode/network: GET /api/model/default attempt 1 failed: transport interrupted; retry in 564 ms
+12-01 16:38:59.521 11864 11864 I OpenCode/network: GET /api/agent: interrupted by a route or pool change after 15.6 s
+12-01 16:38:59.522 11864 11864 I OpenCode/network: GET /api/agent attempt 1 failed: transport interrupted; retry in 993 ms
+12-01 16:38:59.531 11864 11864 I OpenCode/network: GET /api/permission/request: interrupted by a route or pool change after 12.82 s
+12-01 16:38:59.542 11864 11864 I OpenCode/network: GET /api/permission/request attempt 1 failed: transport interrupted; retry in 704 ms
+12-01 16:38:59.551 11864 11864 I OpenCode/network: GET /api/form: interrupted by a route or pool change after 12.79 s
+12-01 16:38:59.554 11864 11864 I OpenCode/network: GET /api/form attempt 1 failed: transport interrupted; retry in 568 ms
+12-01 16:38:59.565 11864 13270 I OpenCode/stream: Event stream: connections reset; reconnecting
+12-01 16:38:59.628 11864 11864 I OpenCode/network: Connections reset: timeouts
+12-01 16:38:59.629 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message: URLError -1001 (SocketTimeoutException) (SocketException) → timedOut after 15.33 s
+12-01 16:38:59.630 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message attempt 1 failed: transport timedOut; retry in 692 ms
+12-01 16:38:59.633 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/inbox: interrupted by a route or pool change after 12.76 s
+12-01 16:38:59.634 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/inbox attempt 1 failed: transport interrupted; retry in 655 ms
+12-01 16:38:59.636 11864 11864 I OpenCode/network: GET /api/shell: interrupted by a route or pool change after 15.41 s
+12-01 16:38:59.638 11864 11864 I OpenCode/network: GET /api/shell attempt 1 failed: transport interrupted; retry in 622 ms
+12-01 16:38:59.642 11864 11864 I OpenCode/network: GET /api/experimental/job: interrupted by a route or pool change after 15.41 s
+12-01 16:38:59.648 11864 11864 I OpenCode/network: GET /api/experimental/job attempt 1 failed: transport interrupted; retry in 571 ms
+12-01 16:38:59.670 11864 11864 I OpenCode/stream: Stream dropped after 64.22 s: interrupted
+12-01 16:38:59.863 11864 11864 I OpenCode/stream: Reconnecting: retry in 522 ms, sooner if the route changes or the server answers
+12-01 16:39:11.073 11864 13269 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:39:13.918 11864 11864 I OpenCode/stream: Stream failed: timedOut
+12-01 16:39:14.568 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.3 s, sooner if the route changes or the server answers
+12-01 16:39:22.898 11864 11864 I OpenCode/network: GET /api/shell: URLError -1001 (SocketTimeoutException) (SocketTimeoutException) → timedOut after 20.06 s
+12-01 16:39:23.020 11864 11864 I OpenCode/network: GET /api/shell attempt 2 failed: transport timedOut, after 2 attempts; retry in 1.99 s
+12-01 16:39:23.074 11864 11864 I OpenCode/network: GET /api/experimental/job: URLError -1001 (SocketTimeoutException) (SocketException) → timedOut after 20.32 s
+12-01 16:39:23.083 11864 11864 I OpenCode/network: GET /api/experimental/job attempt 2 failed: transport timedOut, after 2 attempts; retry in 1.49 s
+12-01 16:39:28.553 11864 11864 W obilecode.debug: Long monitor contention with owner OkHttp http://127.0.0.1:4096/... (13495) at void ai.opencode.core.diagnostics.DiagnosticsRecorder.requestEnded(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsErrorCategory, java.lang.Long, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsFailurePhase)(DiagnosticsRecorder.kt:777) waiters=0 in boolean ai.opencode.core.diagnostics.DiagnosticsRecorder.isEnabled() for 119ms
+12-01 16:39:28.599 11864 13270 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:39:28.796 11864 11864 I OpenCode/stream: Stream failed: timedOut
+12-01 16:39:28.989 11864 11864 I OpenCode/stream: Reconnecting: retry in 3.63 s, sooner if the route changes or the server answers
+12-01 16:39:29.025 11864 11864 I OpenCode/network: GET /api/agent: URLError -1001 (SocketTimeoutException) (SocketTimeoutException) → timedOut after 26.05 s
+12-01 16:39:29.058 11864 11864 E OpenCode/network: GET /api/agent gave up: transport timedOut, after 2 attempts (transient)
+12-01 16:39:31.225 11864 11864 I OpenCode/network: GET /api/experimental/job succeeded on attempt 3
+12-01 16:39:32.633 11864 11869 I obilecode.debug: Compiler allocated 7018KB to compile ai.opencode.core.store.Reduced ai.opencode.feature.session.SessionFeatureBrowserKt.reduceBrowserAndBackgroundWork(ai.opencode.feature.session.SessionFeature, ai.opencode.feature.session.SessionFeature$State, ai.opencode.feature.session.SessionFeature$Action)
+12-01 16:39:32.737 11864 11869 I obilecode.debug: Method exceeds compiler instruction limit: 17020 in ai.opencode.core.store.Reduced ai.opencode.feature.session.SessionFeaturePendingInputsKt.reducePendingInputs(ai.opencode.feature.session.SessionFeature, ai.opencode.feature.session.SessionFeature$State, ai.opencode.feature.session.SessionFeature$Action)
+12-01 16:39:32.996 11864 11864 I OpenCode/stream: Connected over Loopback
+12-01 16:39:41.946 11864 13530 W obilecode.debug: Long monitor contention with owner OkHttp http://127.0.0.1:4096/... (13529) at void ai.opencode.core.diagnostics.DiagnosticsRecorder.requestStarted(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer)(DiagnosticsRecorder.kt:763) waiters=0 in boolean ai.opencode.core.diagnostics.DiagnosticsRecorder.isEnabled() for 629ms
+12-01 16:39:46.073 11864 11864 I OpenCode/network: GET /api/session: URLError -1001 (SocketTimeoutException) → timedOut after 12.48 s
+12-01 16:39:46.149 11864 11864 I OpenCode/network: GET /api/session attempt 1 failed: transport timedOut; retry in 887 ms
+12-01 16:39:46.401 11864 11864 I OpenCode/network: GET /api/model: interrupted by a route or pool change after 43.72 s
+12-01 16:39:46.409 11864 11864 E OpenCode/network: GET /api/model gave up: transport interrupted, after 2 attempts (transient)
+12-01 16:39:46.616 11864 11864 I OpenCode/network: GET /api/project: interrupted by a route or pool change after 5.55 s
+12-01 16:39:46.617 11864 11864 I OpenCode/network: GET /api/project attempt 1 failed: transport interrupted; retry in 699 ms
+12-01 16:39:46.649 11864 11864 I OpenCode/network: GET /api/session: interrupted by a route or pool change after 5.51 s
+12-01 16:39:46.650 11864 11864 I OpenCode/network: GET /api/session attempt 1 failed: transport interrupted; retry in 692 ms
+12-01 16:39:46.658 11864 11864 I OpenCode/network: GET /api/session/active: interrupted by a route or pool change after 5.52 s
+12-01 16:39:46.659 11864 11864 I OpenCode/network: GET /api/session/active attempt 1 failed: transport interrupted; retry in 654 ms
+12-01 16:39:46.666 11864 11864 I OpenCode/network: GET /api/agent: interrupted by a route or pool change after 16.49 s
+12-01 16:39:46.667 11864 11864 I OpenCode/network: GET /api/agent attempt 1 failed: transport interrupted; retry in 781 ms
+12-01 16:39:46.767 11864 11864 I OpenCode/network: Connections reset: timeouts
+12-01 16:39:46.769 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4: URLError -1001 (SocketTimeoutException) → timedOut after 13.04 s
+12-01 16:39:46.770 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4 attempt 1 failed: transport timedOut; retry in 898 ms
+12-01 16:39:46.774 11864 11864 I OpenCode/network: GET /api/shell: interrupted by a route or pool change after 13.39 s
+12-01 16:39:46.799 11864 11864 I OpenCode/network: GET /api/shell attempt 1 failed: transport interrupted; retry in 597 ms
+12-01 16:39:46.801 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message: interrupted by a route or pool change after 13.1 s
+12-01 16:39:46.803 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message attempt 1 failed: transport interrupted; retry in 600 ms
+12-01 16:39:46.916 11864 13270 I OpenCode/stream: Event stream: connections reset; reconnecting
+12-01 16:39:47.074 11864 11864 I OpenCode/network: GET /api/session/active: interrupted by a route or pool change after 13.58 s
+12-01 16:39:47.084 11864 11864 I OpenCode/network: GET /api/session/active attempt 1 failed: transport interrupted; retry in 809 ms
+12-01 16:39:47.099 11864 11864 I OpenCode/stream: Stream dropped after 15.92 s: interrupted
+12-01 16:39:47.128 11864 11864 I OpenCode/stream: Reconnecting: retry in 960 ms, sooner if the route changes or the server answers
+12-01 16:39:53.117 11864 13474 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:39:53.550 11864 11864 I OpenCode/stream: Stream failed: timedOut
+12-01 16:39:53.603 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.23 s, sooner if the route changes or the server answers
+12-01 16:39:57.345 11864 11864 I OpenCode/network: GET /api/session succeeded on attempt 2
+12-01 16:40:01.134 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4 succeeded on attempt 2
+12-01 16:40:02.082 11864 13474 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:40:02.400 11864 11864 I OpenCode/network: GET /api/session/active succeeded on attempt 2
+12-01 16:40:02.507 11864 11864 I OpenCode/network: GET /api/shell: URLError -1001 (SocketTimeoutException) → timedOut after 14.92 s
+12-01 16:40:02.517 11864 11864 I OpenCode/network: GET /api/shell attempt 2 failed: transport timedOut, after 2 attempts; retry in 1.62 s
+12-01 16:40:05.259 11864 11864 I OpenCode/stream: Stream failed: timedOut
+12-01 16:40:05.631 11864 11864 I OpenCode/stream: Reconnecting: retry in 3.22 s, sooner if the route changes or the server answers
+12-01 16:40:05.651 11864 11864 I OpenCode/network: GET /api/agent: interrupted by a route or pool change after 17.89 s
+12-01 16:40:05.665 11864 11864 I OpenCode/network: GET /api/agent attempt 2 failed: transport interrupted, after 2 attempts; retry in 1.17 s
+12-01 16:40:05.682 11864 11864 I OpenCode/network: Connections reset: timeouts
+12-01 16:40:05.689 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message: URLError -1001 (SocketTimeoutException) (SocketTimeoutException) → timedOut after 18.06 s
+12-01 16:40:05.692 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message attempt 2 failed: transport timedOut, after 2 attempts; retry in 1.64 s
+12-01 16:40:21.551 11864 13269 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:40:24.913 11864 13269 W obilecode.debug: Long monitor contention with owner OkHttp http://127.0.0.1:4096/... (13544) at void ai.opencode.core.diagnostics.DiagnosticsRecorder.requestEnded(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsErrorCategory, java.lang.Long, java.lang.String, java.lang.String, java.lang.Integer, ai.opencode.core.diagnostics.DiagnosticsFailurePhase)(DiagnosticsRecorder.kt:777) waiters=0 in boolean ai.opencode.core.diagnostics.DiagnosticsRecorder.isEnabled() for 2.798s
+12-01 16:40:25.863 11864 11864 I OpenCode/network: GET /api/shell: URLError -1001 (SocketTimeoutException) (SocketException) → timedOut after 19.94 s
+12-01 16:40:25.868 11864 11864 E OpenCode/network: GET /api/shell gave up: transport timedOut, after 3 attempts (transient)
+12-01 16:40:26.115 11864 11864 I OpenCode/stream: Stream failed: timedOut
+12-01 16:40:26.134 11864 11864 I OpenCode/stream: Reconnecting: retry in 4.72 s, sooner if the route changes or the server answers
+12-01 16:40:26.163 11864 11864 I OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message: URLError -1001 (SocketTimeoutException) (SocketTimeoutException) → timedOut after 14.58 s
+12-01 16:40:26.214 11864 11864 E OpenCode/network: GET /api/session/ses_dcf4045c6ffeGS38cbCmm2q2k4/message gave up: transport timedOut, after 3 attempts (transient)
+12-01 16:40:26.490 11864 11864 W obilecode.debug: Verification of java.lang.Object ai.opencode.feature.session.SessionFeatureDeliveryKt.deliveryJob$deliver(ai.opencode.core.dependencies.Clock, ai.opencode.server.retry.NetworkPathClient, ai.opencode.server.OpenCodeServer, ai.opencode.feature.session.SessionFeature$SendTarget, ai.opencode.server.OpenCodeClient, boolean, ai.opencode.feature.session.SessionFeature$Companion, ai.opencode.feature.media.PageReaderClient, ai.opencode.feature.composer.UndeliveredPrompts, ai.opencode.feature.composer.PromptOutbox$Handle, kotlin.coroutines.Continuation) took 216.544ms (75338.01 bytecodes/s) (235488B approximate peak alloc)
+12-01 16:40:28.958 11864 13284 I OpenCode/network: Path status=unsatisfied interfaces=none tunnels=0 expensive=false constrained=false
+12-01 16:40:42.342 11864 13284 I OpenCode/network: Path status=satisfied interfaces=cellular tunnels=0 expensive=true constrained=false
+12-01 16:40:42.683 11864 11864 I OpenCode/network: GET /api/agent: URLError -1001 (SocketTimeoutException) (SocketTimeoutException) → timedOut after 31.13 s
+12-01 16:40:42.734 11864 11864 E OpenCode/network: GET /api/agent gave up: transport timedOut, after 3 attempts (transient)
+12-01 16:40:42.917 11864 13474 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:40:43.167 11864 11864 I OpenCode/stream: Network route changed
+12-01 16:40:43.611 11864 11864 I OpenCode/network: Connections reset: reroute
+12-01 16:40:44.887 11864 11869 I obilecode.debug: Method exceeds compiler instruction limit: 17020 in ai.opencode.core.store.Reduced ai.opencode.feature.session.SessionFeaturePendingInputsKt.reducePendingInputs(ai.opencode.feature.session.SessionFeature, ai.opencode.feature.session.SessionFeature$State, ai.opencode.feature.session.SessionFeature$Action)
+12-01 16:40:51.466 11864 13474 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:40:51.762 11864 11864 I OpenCode/stream: Stream failed: timedOut
+12-01 16:40:53.133 11864 11864 I OpenCode/stream: Reconnecting: retry in 918 ms, sooner if the route changes or the server answers
+12-01 16:41:01.322 11864 11864 I OpenCode/network: GET /api/agent: URLError -1005 (IOException) (EOFException) → interrupted after 16.36 s
+12-01 16:41:01.331 11864 11864 I OpenCode/network: GET /api/agent attempt 1 failed: transport interrupted; retry in 597 ms
+12-01 16:41:01.398 11864 11864 I OpenCode/stream: Stream failed: interrupted
+12-01 16:41:01.555 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.5 s, sooner if the route changes or the server answers
+12-01 16:41:06.208 11864 11864 I OpenCode/network: GET /api/agent: URLError -1004 (ConnectException) (ConnectException) → notSent after 4.05 s
+12-01 16:41:06.214 11864 11864 I OpenCode/network: GET /api/agent attempt 2 failed: transport notSent, after 2 attempts; retry in 1.77 s
+12-01 16:41:06.266 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:06.307 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.75 s, sooner if the route changes or the server answers
+12-01 16:41:08.196 11864 11864 I OpenCode/network: GET /api/agent: URLError -1004 (ConnectException) (ConnectException) → notSent after 130 ms
+12-01 16:41:08.197 11864 11864 I OpenCode/network: GET /api/agent attempt 3 failed: transport notSent, after 3 attempts; retry in 2.64 s
+12-01 16:41:08.208 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:08.239 11864 11864 I OpenCode/stream: Reconnecting: retry in 2.51 s, sooner if the route changes or the server answers
+12-01 16:41:08.682 11864 11869 I obilecode.debug: Compiler allocated 5762KB to compile ai.opencode.core.store.Reduced ai.opencode.feature.session.SessionFeatureStreamKt.refreshResponse(ai.opencode.feature.session.SessionFeature, ai.opencode.feature.session.SessionFeature$State, ai.opencode.feature.session.SessionFeature$Action$RefreshResponse)
+12-01 16:41:10.661 11864 13284 I OpenCode/network: Path status=unsatisfied interfaces=none tunnels=0 expensive=false constrained=false
+12-01 16:41:14.526 11864 11864 I OpenCode/network: GET /api/agent: URLError -1004 (ConnectException) (ConnectException) → notSent after 3.63 s
+12-01 16:41:14.630 11864 11864 I OpenCode/network: GET /api/agent attempt 4 failed: transport notSent, after 4 attempts; wait for the network (up to 16.75 s)
+12-01 16:41:14.697 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:14.758 11864 11864 I OpenCode/stream: Reconnecting: wait for the network, sooner if the route changes or the server answers
+12-01 16:41:29.640 11864 13284 I OpenCode/network: Path status=satisfied interfaces=cellular tunnels=0 expensive=true constrained=false
+12-01 16:41:30.297 11864 11864 I OpenCode/network: GET /api/agent: URLError -1004 (ConnectException) (ConnectException) → notSent after 251 ms
+12-01 16:41:30.337 11864 11864 E OpenCode/network: GET /api/agent gave up: transport notSent, after 5 attempts (transient)
+12-01 16:41:30.474 11864 11864 I OpenCode/network: Couldn’t load agents: transport notSent, after 5 attempts
+12-01 16:41:30.532 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:30.546 11864 11864 I OpenCode/stream: Reconnecting: retry in 715 ms, sooner if the route changes or the server answers
+12-01 16:41:30.548 11864 11864 I OpenCode/stream: Network route changed
+12-01 16:41:30.574 11864 11864 I OpenCode/network: Connections reset: reroute
+12-01 16:41:30.675 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:30.680 11864 11864 I OpenCode/stream: Reconnecting: retry in 501 ms, sooner if the route changes or the server answers
+12-01 16:41:31.228 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:31.251 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.94 s, sooner if the route changes or the server answers
+12-01 16:41:31.453 11864 13284 I OpenCode/network: Path status=satisfied interfaces=wifi tunnels=0 expensive=false constrained=false
+12-01 16:41:31.749 11864 11864 I OpenCode/stream: Network route changed
+12-01 16:41:31.806 11864 11864 I OpenCode/network: Connections reset: reroute
+12-01 16:41:31.879 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:31.884 11864 11864 I OpenCode/stream: Reconnecting: retry in 722 ms, sooner if the route changes or the server answers
+12-01 16:41:33.151 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:33.161 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.86 s, sooner if the route changes or the server answers
+12-01 16:41:35.173 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:35.212 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.53 s, sooner if the route changes or the server answers
+12-01 16:41:41.877 11864 13270 I OpenCode/stream: Event stream didn’t open; reconnecting
+12-01 16:41:42.179 11864 11864 I OpenCode/stream: Stream failed: timedOut
+12-01 16:41:42.306 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.03 s, sooner if the route changes or the server answers
+12-01 16:41:42.312 11864 11869 I obilecode.debug: Method exceeds compiler instruction limit: 17020 in ai.opencode.core.store.Reduced ai.opencode.feature.session.SessionFeaturePendingInputsKt.reducePendingInputs(ai.opencode.feature.session.SessionFeature, ai.opencode.feature.session.SessionFeature$State, ai.opencode.feature.session.SessionFeature$Action)
+12-01 16:41:43.055 11864 13284 I OpenCode/network: Path status=unsatisfied interfaces=none tunnels=0 expensive=false constrained=false
+12-01 16:41:43.898 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:43.993 11864 11864 I OpenCode/stream: Reconnecting: wait for the network, sooner if the route changes or the server answers
+12-01 16:41:49.485 11864 13284 I OpenCode/network: Path status=satisfied interfaces=cellular tunnels=0 expensive=true constrained=false
+12-01 16:41:49.910 11864 11864 I OpenCode/stream: Network route changed
+12-01 16:41:49.974 11864 11864 I OpenCode/network: Connections reset: reroute
+12-01 16:41:50.031 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:50.061 11864 11864 I OpenCode/stream: Reconnecting: retry in 781 ms, sooner if the route changes or the server answers
+12-01 16:41:54.973 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:55.062 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.21 s, sooner if the route changes or the server answers
+12-01 16:41:59.080 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:41:59.188 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.88 s, sooner if the route changes or the server answers
+12-01 16:42:03.111 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:03.122 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.41 s, sooner if the route changes or the server answers
+12-01 16:42:04.735 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:04.746 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.97 s, sooner if the route changes or the server answers
+12-01 16:42:04.821 11864 13284 I OpenCode/network: Path status=satisfied interfaces=wifi tunnels=0 expensive=false constrained=false
+12-01 16:42:05.321 11864 11864 I OpenCode/stream: Network route changed
+12-01 16:42:05.326 11864 11864 I OpenCode/network: Connections reset: reroute
+12-01 16:42:05.543 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:05.646 11864 11864 I OpenCode/stream: Reconnecting: retry in 976 ms, sooner if the route changes or the server answers
+12-01 16:42:06.662 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:06.666 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.37 s, sooner if the route changes or the server answers
+12-01 16:42:08.056 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:08.061 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.85 s, sooner if the route changes or the server answers
+12-01 16:42:09.920 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:09.922 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.49 s, sooner if the route changes or the server answers
+12-01 16:42:11.428 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:11.430 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.87 s, sooner if the route changes or the server answers
+12-01 16:42:13.403 11864 11864 I OpenCode/stream: Stream failed: notSent
+12-01 16:42:13.406 11864 11864 I OpenCode/stream: Reconnecting: retry in 1.06 s, sooner if the route changes or the server answers

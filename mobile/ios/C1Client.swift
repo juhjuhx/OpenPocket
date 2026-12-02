@@ -1,131 +1,168 @@
 import Foundation
 import Combine
 
-// Direct Provider client for the local OpenCode 2.4.2 runtime.
-// Thin adapter only: no Agent loop, no inference, no payment.
-// Credentials live in Keychain and are injected into C1ProviderAPI per call;
-// they are never stored here, logged, or exported.
-
+// Direct Provider client. Owns the local conversation list, the bounded
+// context harness, one in-flight request, and persistence. No local OpenCode
+// runtime, no home server, no inference engine. A live turn is sent only when
+// the caller explicitly authorizes it and the profile's price is verified.
+@MainActor
 final class C1Client: ObservableObject {
     enum State: Equatable {
         case idle
-        case connecting
+        case loading
         case ready
         case error(String)
     }
 
     @Published private(set) var state: State = .idle
-    @Published private(set) var sessions: [C1ProviderSession] = []
+    @Published private(set) var conversations: [C1Conversation] = []
+    @Published private(set) var activeConversationID: String?
 
     let configuration: C1ProviderConfiguration
     private let persistence: C1Persistence
-    private let harness = C1ContextHarness()
+    private let harness: C1ContextHarness
+    private var activeTask: Task<Void, Never>?
 
     init(configuration: C1ProviderConfiguration, persistence: C1Persistence) {
         self.configuration = configuration
         self.persistence = persistence
+        self.harness = C1ContextHarness(maxCharacters: configuration.maxContextCharacters)
     }
 
-    private var password: String? {
-        Keychain.shared.read(service: configuration.credentialAccount, account: "runtime")
-    }
-
-    private func api() throws -> C1ProviderAPI {
-        guard let pw = password else { throw C1Error.missingCredentials }
-        return try C1ProviderAPI(
-            configuration: configuration,
-            urlSession: URLSession(configuration: .ephemeral),
-            username: "opencode",
-            password: pw
-        )
-    }
-
-    func connect(password: String) async {
-        state = .connecting
-        Keychain.shared.write(service: configuration.credentialAccount, account: "runtime", value: password)
+    func bootstrap() {
+        state = .loading
         do {
-            let api = try self.api()
-            let verified = try await api.verifyModelCatalog()
-            guard verified else { throw C1Error.malformedPayload }
-            let list = try await api.listSessions()
-            await MainActor.run {
-                self.sessions = list
-                self.state = .ready
-            }
+            let result = try persistence.loadResult()
+            conversations = result.conversations
+            _ = try persistence.reconcileUncertainTurns()
+            conversations = (try? persistence.loadResult().conversations) ?? result.conversations
+            state = .ready
         } catch {
-            await MainActor.run { self.state = .error(error.localizedDescription) }
+            // A corrupt index is surfaced, never silently converted to empty.
+            state = .error(error.localizedDescription)
         }
     }
 
-    func createSession(title: String, directory: String) async throws -> C1ProviderSession {
-        let api = try self.api()
-        let created = try await api.createSession(title: title, directory: directory)
-        await MainActor.run { self.sessions.append(created) }
-        return created
+    func newConversation(title: String = "新對話") -> C1Conversation? {
+        let conv = C1Conversation(id: C1ID.next("conv"), title: title,
+                                  messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        guard persistence.saveResult(conv) else {
+            state = .error("儲存對話失敗")
+            return nil
+        }
+        conversations.append(conv)
+        activeConversationID = conv.id
+        return conv
     }
 
-    // Persist an optimistic, never-auto-replayed turn. A real model Turn
-    // requires explicit Owner authorization and a live provider gate; absent
-    // that, we only record structure, never synthesize an assistant answer.
-    func recordPendingTurn(conversationID: String, prompt: String) -> C1Turn? {
-        guard var conv = persistence.load().first(where: { $0.id == conversationID }) else { return nil }
-        let snapshot = harness.snapshot(conversation: conv, prompt: prompt, excerpts: [])
-        let turn = C1Turn(
-            id: C1ID.next("turn"),
-            conversationID: conversationID,
-            state: .submitting,
-            localRequestID: C1ID.next("req"),
-            createdAt: Date(),
-            updatedAt: Date()
-        )
-        var message = C1Message(id: C1ID.next("msg"), role: .user, text: prompt, createdAt: Date())
-        conv.messages.append(message)
+    func select(id: String) { activeConversationID = id }
+
+    func delete(id: String) {
+        guard persistence.deleteResult(id: id) else {
+            state = .error("刪除對話失敗")
+            return
+        }
+        if activeConversationID == id { activeConversationID = nil }
+        conversations.removeAll { $0.id == id }
+    }
+
+    func exportJSON(for id: String) -> Data? {
+        guard let conv = conversations.first(where: { $0.id == id }) else { return nil }
+        return persistence.exportResult(for: conv)
+    }
+
+    // A live turn requires: explicit authorization, a verified price, and a
+    // credential in Keychain bound to this exact provider profile. No fixture
+    // or fallback is ever used as a successful answer.
+    func send(prompt: String,
+              profile: C1ProviderConfiguration,
+              authorizeLive: Bool,
+              credential: String,
+              urlSession: URLSession) async throws {
+        guard authorizeLive else { throw C1Error.liveInferenceNotAuthorized }
+        guard profile.costVerified else { throw C1Error.costUnverified }
+        guard let convID = activeConversationID,
+              var conv = conversations.first(where: { $0.id == convID }) else {
+            throw C1Error.malformedPayload
+        }
+
+        let snapshot = try harness.snapshot(conversation: conv, prompt: prompt, excerpts: [])
+        let adapter = try C1ProviderAdapter(configuration: profile,
+                                            urlSession: urlSession,
+                                            bearerToken: credential)
+        let turn = C1Turn(id: C1ID.next("turn"), conversationID: convID,
+                          state: .submitting, localRequestID: C1ID.next("req"),
+                          createdAt: Date(), updatedAt: Date())
         conv.turns.append(turn)
-        conv.updatedAt = Date()
-        _ = snapshot
-        persistence.save(conv)
-        return turn
+        conv.messages.append(C1Message(id: C1ID.next("msg"), role: .user,
+                                       text: prompt, createdAt: Date()))
+        guard persistence.saveResult(conv) else { throw C1Error.ioFailed("save failed") }
+
+        let task = Task<Void, Never> { [weak self] in
+            do {
+                let result = try await adapter.stream(messages: snapshot.apiMessages())
+                await MainActor.run {
+                    guard let self else { return }
+                    self.apply(result: result, to: convID, turnID: turn.id)
+                }
+            } catch is CancellationError {
+                await MainActor.run { self?.mark(turnID: turn.id, in: convID, state: .cancelled) }
+            } catch {
+                // Do not distinguish delivery uncertainty as success; keep it
+                // unknown and never auto-resend on relaunch.
+                await MainActor.run { self?.mark(turnID: turn.id, in: convID, state: .unknownOutcome) }
+            }
+        }
+        activeTask = task
+        await task.value
+        activeTask = nil
     }
 
-    func stop() {
-        sessions.removeAll()
-        state = .idle
-    }
-}
-
-// Keychain wrapper. Secrets are device-only and never leave the app-private
-// store. No iCloud synchronization, no raw-file fallback.
-enum Keychain {
-    static let shared = Keychain()
-    private let queue = DispatchQueue(label: "OpenPocket.C1.keychain")
-
-    func write(service: String, account: String, value: String) {
-        queue.sync {
-            guard let data = value.data(using: .utf8) else { return }
-            let base: [String: Any] = [
-                kSecClass as String: kSecClassGenericPassword,
-                kSecAttrService as String: service,
-                kSecAttrAccount as String: account
-            ]
-            SecItemDelete(base as CFDictionary)
-            var add = base
-            add[kSecValueData as String] = data
-            add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-            SecItemAdd(add as CFDictionary, nil)
+    func cancel() {
+        activeTask?.cancel()
+        activeTask = nil
+        if let id = activeConversationID {
+            for i in conversations.indices where conversations[i].id == id {
+                for j in conversations[i].turns.indices where conversations[i].turns[j].isUncertain {
+                    conversations[i].turns[j].state = .cancelled
+                    conversations[i].turns[j].updatedAt = Date()
+                }
+            }
+            if let conv = conversations.first(where: { $0.id == id }) { _ = persistence.saveResult(conv) }
         }
     }
 
-    func read(service: String, account: String) -> String? {
-        var result: CFTypeRef?
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccount as String: account,
-            kSecReturnData as String: true,
-            kSecMatchLimit as String: kSecMatchLimitOne
-        ]
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+    private func apply(result: C1CompletionResult, to convID: String, turnID: String) {
+        guard let i = conversations.firstIndex(where: { $0.id == convID }) else { return }
+        var conv = conversations[i]
+        guard let t = conv.turns.firstIndex(where: { $0.id == turnID }) else { return }
+        conv.turns[t].state = .completed
+        conv.turns[t].providerRequestID = result.providerRequestID
+        conv.turns[t].outcome = C1TurnOutcome(
+            text: result.text,
+            usage: result.usage.map { C1Usage(inputTokens: $0.prompt_tokens,
+                                               outputTokens: $0.completion_tokens,
+                                               totalTokens: $0.total_tokens,
+                                               costAmount: nil, currency: nil) },
+            finishedAt: Date())
+        conv.turns[t].updatedAt = Date()
+        conv.messages.append(C1Message(id: C1ID.next("msg"), role: .assistant,
+                                       text: result.text, createdAt: Date()))
+        conv.updatedAt = Date()
+        guard persistence.saveResult(conv) else {
+            state = .error("儲存回覆失敗")
+            return
+        }
+        conversations[i] = conv
+    }
+
+    private func mark(turnID: String, in convID: String, state: C1TurnState) {
+        guard let i = conversations.firstIndex(where: { $0.id == convID }) else { return }
+        var conv = conversations[i]
+        guard let t = conv.turns.firstIndex(where: { $0.id == turnID }) else { return }
+        conv.turns[t].state = state
+        conv.turns[t].updatedAt = Date()
+        _ = persistence.saveResult(conv)
+        conversations[i] = conv
     }
 }

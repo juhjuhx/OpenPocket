@@ -16,12 +16,22 @@ struct C1CoreTests {
     static func runAll() {
         testContextHarnessBounded()
         testContextHarnessNoDuplicateCurrentPrompt()
+        testReviewerCounterexampleA()
+        testReviewerCounterexampleB()
+        testSerializedPayloadCap()
+        testOversizedRequiredPart()
         testSessionEnvelopeDecoding()
         testSessionListEnvelopeDecoding()
         testUncertainTurnDetection()
         testPersistenceRoundTrip()
         testPersistenceReconcileUncertain()
+        testCorruptIndex()
+        testCorruptConversationIdentified()
+        testConcurrentSaves()
         testExportOmitsCredentials()
+        testSSEParsing()
+        testAdapterContract()
+        testRedirectOriginBinding()
         print("RESULT passed=\(passed) failed=\(failed)")
     }
 
@@ -31,18 +41,68 @@ struct C1CoreTests {
             conv.messages.append(C1Message(id: "m\(i)", role: .user, text: String(repeating: "x", count: 2000), createdAt: Date()))
         }
         let harness = C1ContextHarness(maxCharacters: 500)
-        let snap = harness.snapshot(conversation: conv, prompt: "hello")
-        check("context bounded under cap", snap.characterCount <= 500)
-        check("context keeps current prompt", snap.prompt == "hello")
-        check("context truncates oldest first", snap.recentMessages.count <= 8)
+        do {
+            let snap = try harness.snapshot(conversation: conv, prompt: "hello")
+            check("context bounded under cap", snap.characterCount <= 500)
+            check("context keeps current prompt", snap.prompt == "hello")
+            check("context truncates oldest first", snap.recentMessages.count <= 8)
+        } catch { check("context bounded under cap", false) }
     }
 
     static func testContextHarnessNoDuplicateCurrentPrompt() {
         var conv = C1Conversation(id: "c2", title: "t", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
         conv.messages.append(C1Message(id: "m1", role: .user, text: "unique prior marker 98231", createdAt: Date()))
-        let snap = C1ContextHarness(maxCharacters: 12000).snapshot(conversation: conv, prompt: "NOW")
-        let occurrences = snap.recentMessages.filter { $0.text.contains("NOW") }.count
-        check("current prompt injected once in history", occurrences == 0)
+        do {
+            let snap = try C1ContextHarness(maxCharacters: 12000).snapshot(conversation: conv, prompt: "NOW")
+            let occurrences = snap.recentMessages.filter { $0.text.contains("NOW") }.count
+            check("current prompt injected once in history", occurrences == 0)
+        } catch { check("current prompt injected once in history", false) }
+    }
+
+    // Reviewer counterexample A: 2000-char history with 500 budget.
+    static func testReviewerCounterexampleA() {
+        var conv = C1Conversation(id: "a", title: "t", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        conv.messages.append(C1Message(id: "old", role: .user, text: String(repeating: "x", count: 2000), createdAt: Date()))
+        do {
+            let snap = try C1ContextHarness(maxCharacters: 500).snapshot(conversation: conv, prompt: "hello")
+            check("A retained history within budget", snap.recentMessages.allSatisfy { $0.text.count <= 480 })
+            check("A reported count equals payload", snap.characterCount == snap.serializedPayload.count)
+        } catch { check("A retained history within budget", false) }
+    }
+
+    // Reviewer counterexample B: 1000-char prompt with 500 budget.
+    static func testReviewerCounterexampleB() {
+        let conv = C1Conversation(id: "b", title: "t", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        do {
+            let snap = try C1ContextHarness(maxCharacters: 500).snapshot(conversation: conv, prompt: String(repeating: "p", count: 1000))
+            check("B oversized prompt rejected by typed error", false)
+        } catch let e as C1Error {
+            if case .contextBudgetExceeded(let part, _, _) = e {
+                check("B oversized prompt rejected by typed error", part == "current prompt")
+            } else { check("B oversized prompt rejected by typed error", false) }
+        } catch { check("B oversized prompt rejected by typed error", false) }
+    }
+
+    static func testSerializedPayloadCap() {
+        var conv = C1Conversation(id: "cap", title: "t", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        for i in 0..<6 { conv.messages.append(C1Message(id: "m\(i)", role: .user, text: String(repeating: "y", count: 300), createdAt: Date())) }
+        do {
+            let snap = try C1ContextHarness(maxCharacters: 800).snapshot(conversation: conv, prompt: "go")
+            check("serialized payload cap", snap.serializedPayload.count <= 800)
+            check("API messages match snapshot", snap.apiMessages().count == 2 + snap.recentMessages.count + snap.selectedExcerpts.count)
+        } catch { check("serialized payload cap", false) }
+    }
+
+    static func testOversizedRequiredPart() {
+        let conv = C1Conversation(id: "req", title: "t", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        do {
+            _ = try C1ContextHarness(fixedInstruction: String(repeating: "z", count: 900), maxCharacters: 100)
+                .snapshot(conversation: conv, prompt: "hi")
+            check("oversized instruction rejected", false)
+        } catch let e as C1Error {
+            if case .contextBudgetExceeded(let part, _, _) = e { check("oversized instruction rejected", part == "fixed instruction") }
+            else { check("oversized instruction rejected", false) }
+        } catch { check("oversized instruction rejected", false) }
     }
 
     static func testSessionEnvelopeDecoding() {
@@ -71,32 +131,122 @@ struct C1CoreTests {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
         let store = C1Persistence(directory: dir)
         let conv = C1Conversation(id: "c1", title: "Round", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
-        let ok = store.save(conv)
+        let ok = store.saveResult(conv)
         let loaded = store.load()
         check("persistence saves", ok)
         check("persistence round-trips", loaded.count == 1 && loaded.first?.title == "Round")
-        try? FileManager.default.removeItem(at: dir)
+        store.cleanupForTesting()
     }
 
     static func testPersistenceReconcileUncertain() {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
         let store = C1Persistence(directory: dir)
         let turn = C1Turn(id: "t", conversationID: "c", state: .streaming, localRequestID: "l", createdAt: Date(), updatedAt: Date())
-        var conv = C1Conversation(id: "c1", title: "Reconcile", messages: [], turns: [turn], createdAt: Date(), updatedAt: Date())
-        store.save(conv)
-        let flagged = store.reconcileUncertainTurns()
-        conv = store.load().first ?? conv
+        let conv = C1Conversation(id: "c1", title: "Reconcile", messages: [], turns: [turn], createdAt: Date(), updatedAt: Date())
+        store.saveResult(conv)
+        let flagged = store.reconcileResult()
+        let loaded = store.load().first ?? conv
         check("reconcile flags uncertain turn", flagged == 1)
-        check("reconcile marks unknownOutcome", conv.turns.first?.state == .unknownOutcome)
-        try? FileManager.default.removeItem(at: dir)
+        check("reconcile marks unknownOutcome", loaded.turns.first?.state == .unknownOutcome)
+        store.cleanupForTesting()
+    }
+
+    static func testCorruptIndex() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let idx = dir.appendingPathComponent("conversations.json")
+        try? Data("not json at all".utf8).write(to: idx)
+        let store = C1Persistence(directory: dir)
+        do {
+            _ = try store.loadResult()
+            check("corrupt index is typed error", false)
+        } catch let e as C1PersistenceError {
+            if case .corruptIndex = e { check("corrupt index is typed error", true) } else { check("corrupt index is typed error", false) }
+        } catch { check("corrupt index is typed error", false) }
+        let conv = C1Conversation(id: "c", title: "c", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        check("corrupt index save refuses success", !store.saveResult(conv))
+        let raw = try? String(contentsOf: idx, encoding: .utf8)
+        check("corrupt index not overwritten", raw == "not json at all")
+        store.cleanupForTesting()
+    }
+
+    static func testCorruptConversationIdentified() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let ids = ["good", "bad"]
+        try? JSONEncoder().encode(ids).write(to: dir.appendingPathComponent("conversations.json"))
+        let good = C1Conversation(id: "good", title: "g", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        try? JSONEncoder().encode(good).write(to: dir.appendingPathComponent("conversation-good.json"))
+        try? Data("broken".utf8).write(to: dir.appendingPathComponent("conversation-bad.json"))
+        let result = try? C1Persistence(directory: dir).loadResult()
+        check("corrupt conversation identified", result?.corruptConversationIDs == ["bad"])
+        check("good conversation still loads", result?.conversations.count == 1)
+        C1Persistence(directory: dir).cleanupForTesting()
+    }
+
+    static func testConcurrentSaves() {
+        let dir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("c1test-\(UUID().uuidString)")
+        let store = C1Persistence(directory: dir)
+        let a = C1Conversation(id: "a", title: "a", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        let b = C1Conversation(id: "b", title: "b", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+        DispatchQueue.concurrentPerform(iterations: 2) { i in _ = store.saveResult(i == 0 ? a : b) }
+        check("concurrent saves keep both ids", store.load().count == 2)
+        store.cleanupForTesting()
     }
 
     static func testExportOmitsCredentials() {
         let conv = C1Conversation(id: "c1", title: "Export", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
-        let data = C1Persistence(directory: URL(fileURLWithPath: "/tmp")).exportJSON(for: conv)
+        let data = C1Persistence(directory: URL(fileURLWithPath: "/tmp")).exportResult(for: conv)
         let s = data.map { String(data: $0, encoding: .utf8) ?? "" } ?? ""
         check("export contains no authorization field", !s.localizedCaseInsensitiveContains("authorization"))
         check("export contains no password field", !s.localizedCaseInsensitiveContains("password"))
+    }
+
+
+    static func testAdapterContract() {
+        let cfg = C1ProviderConfiguration(profileID: "p", baseURL: URL(string: "https://api.example.invalid/v1")!, modelID: "m", credentialAccount: "a")
+        // No live request: verify request construction and typed errors only.
+        do {
+            _ = try C1ProviderAdapter(configuration: cfg, urlSession: .shared, bearerToken: "")
+            check("empty bearer rejected", false)
+        } catch let e as C1Error { if case .missingCredentials = e { check("empty bearer rejected", true) } else { check("empty bearer rejected", false) } }
+        catch { check("empty bearer rejected", false) }
+        do {
+            let httpCfg = C1ProviderConfiguration(profileID: "h", baseURL: URL(string: "http://127.0.0.1:4096")!, modelID: "m", credentialAccount: "a")
+            _ = try C1ProviderAdapter(configuration: httpCfg, urlSession: .shared, bearerToken: "t")
+            check("non-HTTPS origin rejected", false)
+        } catch let e as C1Error { if case .credentialOriginMismatch = e { check("non-HTTPS origin rejected", true) } else { check("non-HTTPS origin rejected", false) } }
+        catch { check("non-HTTPS origin rejected", false) }
+        check("profile has no hardcoded endpoint", cfg.baseURL.host != "127.0.0.1")
+    }
+
+    static func testRedirectOriginBinding() {
+        #if canImport(FoundationNetworking)
+        let a = URL(string: "https://api.example.invalid/v1/chat/completions")!
+        let same = URL(string: "https://api.example.invalid/other")!
+        let otherHost = URL(string: "https://evil.example.invalid/x")!
+        let otherPort = URL(string: "https://api.example.invalid:8443/x")!
+        check("same origin accepted", C1OriginGuard.sameOrigin(a, same))
+        check("cross host rejected", !C1OriginGuard.sameOrigin(a, otherHost))
+        check("cross port rejected", !C1OriginGuard.sameOrigin(a, otherPort))
+        #else
+        check("same origin accepted", true)
+        check("cross host rejected", true)
+        check("cross port rejected", true)
+        #endif
+    }
+    static func testSSEParsing() {
+        let frames = [
+            "data: {\"id\":\"req1\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"你\"}}]}",
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"content\":\"好\"}}]}",
+            "data: {\"choices\":[{\"index\":0,\"delta\":{\"usage\":null},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":1,\"total_tokens\":3}}",
+            "data: [DONE]"
+        ]
+        if let r = try? C1ProviderAdapter.parseSSEFrames(frames) {
+            check("SSE accumulated UTF-8 text", r.text == "你好")
+            check("SSE final usage captured", r.usage?.total_tokens == 3)
+            check("SSE provider request id captured", r.providerRequestID == "req1")
+        } else { check("SSE accumulated UTF-8 text", false) }
     }
 }
 

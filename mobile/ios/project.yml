@@ -9,14 +9,27 @@ targets:
     sources:
       - OpenPocketApp.swift
       - C1DirectProviderApp.swift
-      - C1Client.swift
       - C1WorkbenchView.swift
+      - C1Client.swift
       - C1Models.swift
       - C1ContextHarness.swift
       - C1Persistence.swift
       - C1ProviderAPI.swift
+      - C1Keychain.swift
+      - C1ProviderAdapter.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.openpocket.client
         GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: '5.0'
+  OpenPocketTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - tests/XCTestCases.swift
+    dependencies:
+      - target: OpenPocket
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.openpocket.client.tests
         SWIFT_VERSION: '5.0'

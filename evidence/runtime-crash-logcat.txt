@@ -1,0 +1,58 @@
+12-01 16:40:27.915  1792  2386 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:27.915  1792  2386 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:40:28.560  1792  2098 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:28.560  1792  2098 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:40:28.591  1792  2305 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:28.591  1792  2305 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 16:40:28.630  1792  2098 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:28.630  1792  2098 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-01 16:40:43.999  2008  2084 W Looper  : Slow dispatch took 6687ms SysUiBg h=android.os.Handler c=android.net.wifi.WifiManager$ScanResultsCallback$ScanResultsCallbackProxy$$ExternalSyntheticLambda0@79188f9 m=0
+12-01 16:40:59.227  1792  1826 I ActivityManager: Killing PhantomProcessRecord {324d1c4 12170:12054:libopencode2_bin.so/u0a215}: excessive cpu 42250 during 301494 dur=691332 limit=10
+12-01 16:40:59.661  1792  1828 I ActivityManager: Process PhantomProcessRecord {2f38ad 12167:12054:libproot.so/u0a215} died
+12-01 16:40:59.797  1792  3241 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:59.797  1792  3241 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:40:59.981  1792  1807 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:59.981  1792  1807 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:40:59.983  1792  1807 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:59.983  1792  1807 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 16:40:59.985  1792  1807 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:40:59.985  1792  1807 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-01 16:41:01.067  1792  1828 I ActivityManager: Process PhantomProcessRecord {324d1c4 12170:12054:libopencode2_bin.so/u0a215} died
+12-01 16:41:06.498  1792  2050 W system_server: Long monitor contention with owner binder:1792_10 (2509) at void com.android.server.wm.Session.binderDied()(Session.java:237) waiters=0 in void com.android.server.wm.WindowProcessController.setThread(android.app.IApplicationThread) for 5.216s
+12-01 16:41:06.620  1792  1815 W system_server: Long monitor contention with owner binder:1792_10 (2509) at void com.android.server.wm.Session.binderDied()(Session.java:237) waiters=1 in void com.android.server.wm.WindowAnimator.lambda$new$1(long) for 145ms
+12-01 16:41:07.661  1792  1807 W system_server: Long monitor contention with owner binder:1792_5 (2050) at void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied()(ActivityManagerService.java:1620) waiters=0 in int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 6.153s
+12-01 16:41:07.791  1792  1814 W system_server: Long monitor contention with owner binder:1792_5 (2050) at void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied()(ActivityManagerService.java:1620) waiters=1 in void com.android.server.am.ActivityManagerService$LocalService.setHasOverlayUi(int, boolean) for 6.191s
+12-01 16:41:07.799  1792  1926 W system_server: Long monitor contention with owner binder:1792_5 (2050) at void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied()(ActivityManagerService.java:1620) waiters=2 in int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 783ms
+12-01 16:41:08.581  1792  2881 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:08.581  1792  2881 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:41:08.732  1792  2227 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:08.732  1792  2227 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:41:08.732  1792  2227 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:08.732  1792  2227 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 16:41:08.733  1792  2227 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:08.733  1792  2227 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-01 16:41:16.830  2008  2084 W Looper  : Slow dispatch took 1439ms SysUiBg h=android.os.Handler c=android.net.wifi.WifiManager$ScanResultsCallback$ScanResultsCallbackProxy$$ExternalSyntheticLambda0@e923895 m=0
+12-01 16:41:29.498  1792  2305 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:29.508  1792  2305 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:41:29.556  1792  2879 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:29.556  1792  2879 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:41:29.557  1792  2879 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:29.557  1792  2879 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 16:41:29.569  1792  2879 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:29.569  1792  2879 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-01 16:41:49.462  1792  2305 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:49.462  1792  2305 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:41:49.756  1792  2305 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:49.756  1792  2305 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:41:49.794  1792  2305 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:49.794  1792  2305 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 16:41:49.801  1792  2305 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:41:49.801  1792  2305 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List
+12-01 16:42:04.418  1792  2272 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:42:04.419  1792  2272 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:42:04.431  1792  3113 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:42:04.431  1792  3113 W WifiService: Attempt to retrieve WifiConfiguration with invalid scanResult List
+12-01 16:42:04.432  1792  3113 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:42:04.432  1792  3113 E WifiService: Attempt to retrieve passpoint with invalid scanResult List
+12-01 16:42:04.435  1792  2050 W ScanResultUtil: Empty or null ScanResult list
+12-01 16:42:04.435  1792  2050 W WifiService: Attempt to retrieve OsuProviders with invalid scanResult List

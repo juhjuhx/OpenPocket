@@ -1,0 +1,48 @@
+{
+  "task_id": "OPENPOCKET-R15-DIRECT-PROVIDER-PRODUCT-CLOSURE",
+  "builder": "DSH (hy4-flash-free)",
+  "reviewer": "ChatGPT",
+  "branch": "builder/deepseek-r08",
+  "round_start_head": "178556ee9cac2956f665f4a68e6d5a3697b72688",
+  "owner_approval": {
+    "message_ref": "m02124",
+    "c1_architecture": "OWNER_APPROVED",
+    "xcode_install": "OWNER_DECLINED",
+    "live_inference": "NOT_AUTHORIZED"
+  },
+  "checkpoints": [
+    {"id": "P0-A", "stage": "baseline", "status": "PASS", "evidence": "HEAD 178556ee; worktree 2 intact; git fsck --full exit 0; R14 dist 4 SHA match reviewer byte-for-byte"},
+    {"id": "P0-B", "stage": "official interop裁决降级", "status": "PASS", "evidence": "OFFICIAL_INTEROP_PARTIAL + SSE_FAILURE_ROOT_CAUSE_UNCONFIRMED; no re-run of Android lab; masked R14 screenshot/logcat/hierarchy copied to evidence/"},
+    {"id": "P0-C", "stage": "Keychain RED/GREEN", "status": "PASS", "evidence": "RED: swiftc 'Keychain' cannot be constructed + enums must not contain stored properties; GREEN: C1Keychain.swift final class, typed OSStatus, SecItemCopyMatching→Add/Update, WhenUnlockedThisDeviceOnly; typecheck exit 0"},
+    {"id": "P0-D-A", "stage": "context counterexample A RED/GREEN", "status": "PASS", "evidence": "2000-char history / 500 budget: old retained payload exceeded cap; GREEN: canonical serializedPayload single source, reported count == payload.count"},
+    {"id": "P0-D-B", "stage": "context counterexample B RED/GREEN", "status": "PASS", "evidence": "1000-char prompt / 500 budget: old count=1006; GREEN: typed .contextBudgetExceeded(part='current prompt')"},
+    {"id": "P0-E", "stage": "persistence corrupt/consistency RED/GREEN", "status": "PASS", "evidence": "corrupt index typed error + save refuses + index unmodified; corrupt conversation identified; concurrent saves keep both ids; reconcile unknownOutcome once; export credential-free"},
+    {"id": "P1-A", "stage": "C1 architecture偏移修正", "status": "PASS", "evidence": "ADR OWNER_APPROVED; runtime envelopes moved out of execution path; single @main; Connected retained"},
+    {"id": "P1-B", "stage": "Direct Provider HTTPS adapter", "status": "PASS", "evidence": "HTTPS-only bearer adapter; C1OriginGuard cross-host/cross-port redirect rejected; SSE/UTF-8/[DONE]/usage/cancel typed contract; 401/403/429/5xx classified; no retry/fallback"},
+    {"id": "P1-C", "stage": "Conversation workbench", "status": "PASS", "evidence": "@MainActor C1Client, authorizeLive+costVerified gate, unknownOutcome no-resend, real cancel, no try? createSession; SwiftUI list/composer/export"},
+    {"id": "P1-D", "stage": "toolchain", "status": "BLOCKED", "evidence": "IOS_TOOLCHAIN_BLOCKED: macOS 15.8.1 / CommandLineTools only / xcodebuild unavailable / xcodegen missing / simctl unavailable; XCTestCases.swift added for future Xcode"},
+    {"id": "P2", "stage": "regression", "status": "PASS", "evidence": "headless RESULT passed=37 failed=0; go test -count=1 ./... ok; go vet ./... exit 0; go build -trimpath exit 0; node --check web/app.js exit 0"},
+    {"id": "GATE-LIVE", "stage": "live provider turn", "status": "BLOCKED", "evidence": "PROVIDER_BLOCKED: no endpoint/model/BYOK credential/verified price/cost cap/consent; LIVE_PROVIDER_VERIFIED not claimed"},
+    {"id": "GATE-DEVICE", "stage": "physical device / distribution", "status": "BLOCKED", "evidence": "DEVICE_BLOCKED; RELEASE_READY_NO; third-party trust and redistribution authorization pending"}
+  ],
+  "verification": {
+    "headless": "RESULT passed=37 failed=0 (evidence/r15-green-core-final.log)",
+    "red_baseline": "RESULT passed=1 failed=4 (evidence/r15-red-baseline.log)",
+    "go_test": "ok openpocket 2.874s",
+    "go_vet": "exit 0",
+    "go_build_trimpath": "exit 0",
+    "node_check": "exit 0",
+    "git_fsck": "exit 0"
+  },
+  "final_status": "R15_REVIEW_PENDING",
+  "capability_status": {
+    "R15_REVIEW_FIXES_VERIFIED": true,
+    "C1_HEADLESS_CONTRACT_VERIFIED": true,
+    "C1_BUILD_VERIFIED": false,
+    "C1_SIMULATOR_MVP_VERIFIED": false,
+    "C1_OWNER_APPROVAL_PENDING": false,
+    "IOS_TOOLCHAIN_BLOCKED": true,
+    "LIVE_PROVIDER_VERIFIED": false
+  },
+  "unchanged_gates": ["PROVIDER_BLOCKED", "DEVICE_BLOCKED", "REAL_PERMISSION_GATE_BLOCKED", "RELEASE_READY_NO", "IOS_TOOLCHAIN_BLOCKED"]
+}

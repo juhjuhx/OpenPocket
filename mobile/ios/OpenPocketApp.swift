@@ -1,8 +1,8 @@
 import SwiftUI
 import SafariServices
 
-// Single app entry point. Mode selector: Connected Remote (existing) or
-// C1 Direct Provider (local runtime client). No auto inference, no payment.
+// Single app entry point. Mode selector: Connected Remote (existing, optional)
+// or C1 Direct Provider (independent, no home server). No auto inference.
 @main struct OpenPocketApp: App {
     var body: some Scene { WindowGroup { RootView() } }
 }
@@ -16,32 +16,23 @@ struct RootView: View {
             if let mode {
                 switch mode {
                 case .connected: ConnectionView(onBack: { self.mode = nil })
-                case .direct:
-                    NavigationStack {
-                        C1DirectProviderEntry()
-                            .toolbar {
-                                ToolbarItem(placement: .navigationBarLeading) {
-                                    Button("返回") { self.mode = nil }
-                                }
-                            }
-                    }
+                case .direct: C1DirectProviderEntry()
                 }
             } else {
                 VStack(spacing: 20) {
                     Text("OpenPocket").font(.largeTitle.weight(.semibold))
                     Button("私人工作台 (Connected)") { mode = .connected }
                         .buttonStyle(.borderedProminent)
-                    Button("本機 Direct Provider (C1)") { mode = .direct }
+                    Button("Direct Provider (C1)") { mode = .direct }
                         .buttonStyle(.bordered)
-                    Text("本機模式需本機 OpenCode 2.4.2 Runtime。")
-                        .font(.caption).foregroundStyle(.secondary)
+                    Text("Direct Provider 直接連接合法雲端 Provider，不需家中電腦，但仍需網路。")
+                        .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }.padding(24)
             }
         }
     }
 }
 
-// Connected client: system Safari view, not a local Agent runtime.
 struct ConnectionView: View {
     let onBack: () -> Void
     @State private var address = ""
@@ -66,16 +57,12 @@ struct ConnectionView: View {
             Spacer()
         }
         .padding(24)
-        .sheet(isPresented: $showing) { if let destination { Browser(url: destination) } }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button("返回") { onBack() }
-            }
-        }
+        .sheet(isPresented: $showing) { if let destination { SafariView(url: destination) } }
+        .toolbar { ToolbarItem(placement: .navigationBarLeading) { Button("返回") { onBack() } } }
     }
 }
 
-struct Browser: UIViewControllerRepresentable {
+struct SafariView: UIViewControllerRepresentable {
     let url: URL
     func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
     func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}

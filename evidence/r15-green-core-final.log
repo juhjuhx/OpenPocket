@@ -1,0 +1,45 @@
+tests/main.swift:77:17: warning: initialization of immutable value 'snap' was never used; consider replacing with assignment to '_' or removing it
+ 75 |         let conv = C1Conversation(id: "b", title: "t", messages: [], turns: [], createdAt: Date(), updatedAt: Date())
+ 76 |         do {
+ 77 |             let snap = try C1ContextHarness(maxCharacters: 500).snapshot(conversation: conv, prompt: String(repeating: "p", count: 1000))
+    |                 `- warning: initialization of immutable value 'snap' was never used; consider replacing with assignment to '_' or removing it
+ 78 |             check("B oversized prompt rejected by typed error", false)
+ 79 |         } catch let e as C1Error {
+PASS context bounded under cap
+PASS context keeps current prompt
+PASS context truncates oldest first
+PASS current prompt injected once in history
+PASS A retained history within budget
+PASS A reported count equals payload
+PASS B oversized prompt rejected by typed error
+PASS serialized payload cap
+PASS API messages match snapshot
+PASS oversized instruction rejected
+PASS session envelope unwraps data
+PASS session list envelope decodes array
+PASS submitting is uncertain
+PASS streaming is uncertain
+PASS completed is not uncertain
+PASS unknownOutcome is uncertain
+PASS persistence saves
+PASS persistence round-trips
+PASS reconcile flags uncertain turn
+PASS reconcile marks unknownOutcome
+PASS corrupt index is typed error
+PASS corrupt index save refuses success
+PASS corrupt index not overwritten
+PASS corrupt conversation identified
+PASS good conversation still loads
+PASS concurrent saves keep both ids
+PASS export contains no authorization field
+PASS export contains no password field
+PASS SSE accumulated UTF-8 text
+PASS SSE final usage captured
+PASS SSE provider request id captured
+PASS empty bearer rejected
+PASS non-HTTPS origin rejected
+PASS profile has no hardcoded endpoint
+PASS same origin accepted
+PASS cross host rejected
+PASS cross port rejected
+RESULT passed=37 failed=0

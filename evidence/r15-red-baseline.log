@@ -1,0 +1,16 @@
+=== RED: Keychain enum typecheck (HEAD 178556ee) ===
+mobile/ios/C1Client.swift:99:25: error: 'Keychain' cannot be constructed because it has no accessible initializers
+ 98 | enum Keychain {
+ 99 |     static let shared = Keychain()
+    |                         `- error: 'Keychain' cannot be constructed because it has no accessible initializers
+mobile/ios/C1Client.swift:100:17: error: enums must not contain stored properties
+ 98 | enum Keychain {
+ 99 |     static let shared = Keychain()
+    |                 `- error: enums must not contain stored properties
+=== RED: context/persistence counterexamples ===
+FAIL A: retained history honors 500-char budget
+PASS A: characterCount equals retained payload
+FAIL B: oversized prompt never serialized past cap
+FAIL D: corrupt index not silently overwritten
+FAIL D: save refuses to report success on corrupt index
+RESULT passed=1 failed=4
