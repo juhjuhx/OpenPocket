@@ -1,0 +1,21 @@
+{
+  "planId": "r29-storage-migration-001",
+  "createdAt": "2026-12-03T06:24:00+08:00",
+  "builder": "DSH",
+  "migrationRequired": false,
+  "reason": "Canonical workspace /Users/huang/Desktop/OpenPocket resides on local APFS volume with 30Gi available; external B003 contains no OpenPocket assets and holds unrelated personal data (do not touch per goal). No cross-disk migration required.",
+  "items": [],
+  "rulesHonored": [
+    "COPY -> VERIFY -> RESTORE_CHECK -> RETIRE_SOURCE (not applicable, no migration)",
+    "No mv cross-disk of sole copy (not applicable)",
+    "Do not overwrite same-named different-content files (not applicable)",
+    "Do not follow symlinks outside authorization scope (not applicable)",
+    "Retain Go GOCACHE, Gradle cache, Android SDK, frozen APK (not applicable, no cleaning)"
+  ],
+  "externalStorage": {
+    "path": "/Volumes/B003",
+    "filesystem": "NTFS",
+    "openPocketAssets": false,
+    "decision": "Not an OpenPocket migration target; unrelated personal data present"
+  }
+}
