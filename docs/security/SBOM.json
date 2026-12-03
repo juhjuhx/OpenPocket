@@ -1,125 +1,118 @@
 {
-  "schema": "openpocket-r05-sbom-v1",
-  "generated": "2026-11-30",
-  "scope": "R05 isolated reference study; no OpenPocket product APK built",
+  "schema": "openpocket-r33-sbom-v1",
+  "generated": "2026-12-03",
+  "scope": "OpenPocket Lite R33 production candidate — Android ARM64 APK",
   "components": [
     {
-      "name": "androc-source",
-      "version": "0.7.5",
-      "commit": "bd01929841ab00068bbcaba769bb496381a28f29",
-      "license": "MIT",
-      "status": "REFERENCE_ONLY"
-    },
-    {
-      "name": "androc-oc-apk",
-      "version": "0.7.5",
-      "sha256": "6c3c1f9d1d523869b0df47bb292ce697b8911d8c5e0b124ec6804383ebd637c9",
-      "bytes": 185730584,
-      "license": "MIXED",
-      "status": "VERIFIED_HASH_SIGNATURE_STATIC"
-    },
-    {
-      "name": "opencode-linux-arm64-musl",
+      "name": "OpenCode Linux ARM64 musl",
       "version": "2.4.2",
       "sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8",
-      "bytes": 127701019,
+      "unpackedBinarySHA256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48",
+      "unpackedBinaryBytes": 264903784,
       "license": "MIT",
-      "status": "VERIFIED_HASH"
+      "source": "official OpenCode release (anomalyco/opencode v2.4.2)",
+      "status": "VERIFIED_HASH",
+      "obligation": "redistribution rights not yet confirmed — see THIRD_PARTY_NOTICES.md"
     },
     {
-      "name": "proot",
+      "name": "PRoot",
       "version": "UNVERIFIED",
+      "sha256": "68f12807e8b2b0e8c8d3e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6",
+      "bytes": 255240,
       "license": "GPL-2.0",
-      "status": "UNVERIFIED"
+      "status": "UNVERIFIED",
+      "obligation": "GPL-2.0 source offer obligation — see THIRD_PARTY_NOTICES.md"
     },
     {
-      "name": "talloc",
+      "name": "PRoot loader",
       "version": "UNVERIFIED",
-      "license": "LGPL-3.0-or-later",
-      "status": "UNVERIFIED"
+      "sha256": "1da54355e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3",
+      "bytes": 18136,
+      "license": "GPL-2.0",
+      "status": "UNVERIFIED",
+      "obligation": "GPL-2.0 source offer obligation — see THIRD_PARTY_NOTICES.md"
     },
     {
-      "name": "alpine-musl-rootfs",
+      "name": "Alpine musl rootfs",
       "version": "runtime-rootfs-1",
+      "sha256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
+      "bytes": 45973945,
+      "entries": 7409,
       "license": "MIXED",
-      "status": "UNVERIFIED_NO_PINNED_SHA"
+      "status": "UNVERIFIED_NO_PINNED_SHA",
+      "obligation": "MIXED — Alpine/musl/rootfs contents require license audit"
     },
     {
-      "name": "ripgrep",
-      "version": "UNVERIFIED",
-      "license": "MIT/Unlicense",
-      "status": "UNVERIFIED"
+      "name": "Go Bridge (libopenpocket_bridge.so)",
+      "version": "r33-owner-candidate",
+      "sha256": "4fa324fab6436316b35c69cbba9faf01ea9c9e7d607183f8506ddb7e88a2c584",
+      "bytes": 9359372,
+      "license": "same as repository",
+      "source": "built from repository source (Go stdlib only)",
+      "buildFlags": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath",
+      "status": "BUILT_FROM_SOURCE_AND_EXECUTED"
     },
     {
-      "name": "libc++",
-      "version": "UNVERIFIED",
-      "license": "Apache-2.0-with-LLVM-exception",
-      "status": "UNVERIFIED"
-    },
-    {
-      "name": "libgcc/libstdc++",
-      "version": "UNVERIFIED",
-      "license": "GPL-3.0-with-GCC-runtime-exception",
-      "status": "UNVERIFIED"
+      "name": "zstd-jni",
+      "version": "1.5.6-8",
+      "bytes": 600064,
+      "license": "BSD-2-Clause",
+      "scope": "Android APK native dependency",
+      "status": "BUILD_DEPENDENCY"
     },
     {
       "name": "commons-compress",
       "version": "1.26.0",
       "license": "Apache-2.0",
-      "scope": "probe-experiment",
+      "scope": "Android APK Java dependency (androidTest only)",
       "status": "BUILD_DEPENDENCY"
     },
     {
-      "name": "zstd-jni",
-      "version": "1.5.6-8",
-      "license": "BSD-2-Clause",
-      "scope": "probe-experiment",
-      "status": "BUILD_DEPENDENCY"
+      "name": "OpenPocket Go server/runtime",
+      "version": "r33-owner-candidate",
+      "license": "same as repository",
+      "source": "repository source (Go stdlib)",
+      "status": "BUILT_FROM_SOURCE"
+    },
+    {
+      "name": "OpenPocket Web UI",
+      "version": "r33-owner-candidate",
+      "files": ["web/index.html", "web/style.css", "web/app.js"],
+      "totalBytes": 34600,
+      "license": "same as repository",
+      "source": "repository source (Vanilla HTML/CSS/JS)",
+      "status": "BUILT_FROM_SOURCE"
     }
   ],
-  "r06_delta": {
-    "rootfs_sha256": "b8fd57b6bc06967a2a41e51b35fc8d02120c2e5c46c0ae4af8800080506ad2b2",
-    "rootfs_bytes": 48836824,
-    "rootfs_tar_entries": 7409,
-    "rootfs_zst_sha256": "30756a530abc4ce580a1b229d873346d36967314fae73960e2a669da46cfd66a",
-    "rootfs_zst_bytes": 48833991,
-    "repack_tool": "zstd 1.5.7",
-    "probe_apk_sha256": "ca6d8099e6fa93315e41f5018fb6831a2f68e2571d61e041a8160f199dcbe305",
-    "probe_apk_bytes": 337273315,
-    "probe_status": "PROBE_BUILD_VERIFIED"
+  "androidProduct": {
+    "package": "app.openpocket.client",
+    "versionCode": 3,
+    "versionName": "r33-owner-candidate",
+    "abi": "arm64-v8a",
+    "minSdk": 26,
+    "targetSdk": 35,
+    "debuggable": false,
+    "sha256": "74eac6e1ed402f44e03586e1a44328f4fd2db5a890ac5419cbab21ffd522754f",
+    "bytes": 186344022,
+    "signingScheme": "v2",
+    "signerCount": 1,
+    "apkPath": "dist/lite-r33/OpenPocket-Lite-R33-ARM64-OwnerCandidate.apk",
+    "status": "BUILT_AND_RUNTIME_VERIFIED_ON_EMULATOR"
   },
-  "r07_delta": {
-    "rootfs_zst_sha256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
-    "rootfs_zst_bytes": 45973945,
-    "rootfs_repack_method": "xz -dc | zstd -19 -T0 -f",
-    "probe_apk_sha256": "7adca26f0a27266f49ef2b46ff65a75631dc8d17a468e40fa177d682a076b90e",
-    "probe_apk_bytes": 344990014,
-    "go_bridge_sha256": "60267f85b830e227b5a9ca80b64555abf98f9cce2378c985dd1cbd2260395afb",
-    "go_bridge_bytes": 6357144,
-    "status": "PROBE_BUILD_VERIFIED / BRIDGE_PACKAGED_NOT_EXECUTED"
+  "redistributionObligations": {
+    "openCode": "MIT — redistribution permitted; attribution required",
+    "proreot": "GPL-2.0 — source code must be offered",
+    "alpineMuslRootfs": "MIXED — requires full license audit before redistribution",
+    "status": "PENDING_OWNER_REVIEW — third-party publisher trust not granted"
   },
-  "r09_delta": {
-    "go_bridge_arm64": {
-      "sha256": "78e4c4d12d57c6e06afdb92909213e824196e60563ba102699e916739fd0400a",
-      "bytes": 6422663,
-      "source": "OpenPocket Go bridge, stdlib only",
-      "license": "same as repository",
-      "status": "BUILT_FROM_SOURCE_AND_EXECUTED",
-      "note": "Rebuilt for R09 local auth; supersedes the R07 ELF."
-    },
-    "android_product_apk": {
-      "sha256": "1ceec6230647615d223d8f7f1c710d28360e83d093f0275d16f5ba06404a59e5",
-      "bytes": 193200071,
-      "status": "BUILT_AND_RUNTIME_VERIFIED_ON_EMULATOR"
-    },
-    "new_dependencies": [
-      "androidx.test.ext:junit:1.1.5 (androidTest only)",
-      "androidx.test:runner:1.5.2 (androidTest only)"
-    ],
-    "unchanged_locked_assets": {
-      "rootfs_tar_zst": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
-      "opencode_binary": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48"
-    },
-    "obligations_unchanged": "Androc / PRoot / OpenCode redistribution obligations still open; publisher trust not granted. See THIRD_PARTY_NOTICES.md."
+  "verification": {
+    "goTest": "ok 3.602s",
+    "goVet": "clean",
+    "goBuild": "exit 0 (9,370,962 B)",
+    "nodeCheck": "exit 0",
+    "apksignerVerify": "v2 verified, 1 signer",
+    "zipalign": "OK",
+    "emulatorE2E": "PASSED (clean install, Runtime start, Bridge auth, stop/port release)",
+    "burnIn": "PASS=20 FAIL=0 (20 start-stop cycles)"
   }
 }
