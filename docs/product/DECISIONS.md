@@ -12,8 +12,8 @@ Decision: OpenPocket Lite is a thin service router, not a second Agent Runtime.
 
 ## D-002: C1 Direct Provider retired from Lite core
 
-Decision: C1 Direct Provider source (mobile/ios/C1*.swift, C1ProductCLI.swift) retained as iOS source-only candidate only.
-- Not Lite runtime; no iOS build/IPA in R24–R28 (IOS_TOOLCHAIN_BLOCKED: no Xcode per Owner; PROVIDER_BLOCKED: no credential).
+Decision: C1 Direct Provider source fully removed from active build per R31-07 (commit 9d15957). C1 history preserved as archived evidence only (mobile/ios/C1*.swift, C1ProductCLI.swift, tests, build scripts deleted from working tree; Git history retained).
+- Not Lite runtime; no iOS build/IPA (IOS_BUILD_DEFERRED_BY_OWNER; PROVIDER_BLOCKED).
 - Admission ledger / price-proof gating retired to archive; Lite does not gate on unverifiable price proof.
 - Review status: approved (RETIRED_BY_OWNER_DECISION); no re-ask required.
 

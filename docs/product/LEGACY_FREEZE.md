@@ -18,7 +18,7 @@ Status: R24 draft. Documents what is frozen (preserved unchanged) and what is re
 
 | Area | Asset | Disposition |
 |------|-------|-------------|
-| C1 Direct Provider as Lite runtime | mobile/ios/C1*.swift (C1Client, C1Models, C1Persistence, C1ProviderAdapter, C1Keychain, C1AdmissionLock, C1WorkbenchView, OpenPocketApp) | Retained as iOS source-only candidate (IOS_TOOLCHAIN_BLOCKED, PROVIDER_BLOCKED). Not Lite runtime; no iOS build/IPA in R24–R28. |
+| C1 Direct Provider as Lite runtime | mobile/ios/C1*.swift (C1Client, C1Models, C1Persistence, C1ProviderAdapter, C1Keychain, C1AdmissionLock, C1WorkbenchView, OpenPocketApp) | Removed from working tree per R31-07 (commit 9d15957; project.yml OpenPocket sources = OpenPocketApp.swift only; C1 active build target = 0). Git history retained as archived evidence only; not Lite runtime; no iOS build/IPA in R24–R28. |
 | Admission ledger / price-proof gating | C1AdmissionReceipt multi-receipt ledger, C1PriceProof, provider configure/validate CLI commands | Retired to archive; Lite does not gate on unverifiable price proof. |
 | Second Agent Runtime / Agent loop | Any notion of rebuilding Agent loop or Agent engine in Lite | Explicitly prohibited; upstream owns Agent loop. |
 | Provider Harness rebuild | No new provider harness built due to free-model unavailability | Prohibited by goal; no rebuild. |

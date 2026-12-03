@@ -32,7 +32,7 @@ OpenPocket Lite does NOT build a second complete Agent Runtime.
 | Non-Goal | Reason |
 |----------|--------|
 | Second complete Agent Runtime | Upstream owns Agent loop; Lite is a thin router. |
-| C1 Direct Provider as core product | C1 remains an iOS source-only candidate (IOS_TOOLCHAIN_BLOCKED, PROVIDER_BLOCKED), not Lite runtime. |
+| C1 Direct Provider as core product | C1 Direct Provider fully retired per R30-09/R30-10/R31-07; source removed from active build (commit 9d15957); history preserved as archived evidence only; not Lite runtime. |
 | Admission ledger / price-proof as core | R20–R23 admission machinery retired to archive; Lite does not gate on unverifiable price proof. |
 | Rebuild Provider Harness | No new provider harness built due to free-model unavailability. |
 | iOS native build / IPA | Owner declined Xcode/simulator; iOS source-only, no empty-shell IPA. |
@@ -78,17 +78,12 @@ Turn lifecycle: idle → submitting → streaming → {completed | failed | canc
 
 ### 5.3 iOS (source-only, build deferred)
 
-- SwiftUI + URLSession + Keychain; only loopback; no inference, no payment, no physical device.
-- IOS_TOOLCHAIN_BLOCKED: no Xcode/xcodebuild/iPhoneOS SDK/simctl; headless swiftc core tests only.
-- C1 Direct Provider source retained as candidate, not Lite runtime.
+- Connected Remote path only (SFSafariViewController to private remote host); Direct Provider retired per R30-09/R30-10/R31-07.
+- IOS_BUILD_DEFERRED_BY_OWNER: no Xcode/xcodebuild/iPhoneOS SDK/simctl; headless swiftc core tests only; no iOS build/IPA.
 
-### 5.4 CLI (headless product executable)
+### 5.4 CLI (headless product executable — removed per R31-07)
 
-- openpocket-cli compiled with swiftc (macOS Swift CLI toolchain; no Xcode, no iOS simulator, not an iOS app).
-- Reuses shared C1 core only: C1Client, C1Persistence, C1ContextHarness, C1ProviderAdapter, C1ProviderConfiguration, C1Keychain. No second adapter/context-store/conversation-store/admission-ledger.
-- Commands: status / new / send / list / show / export / cancel; --help exit 0; unconfigured profile reports unconfigured (not success); missing credential rejected explicitly.
-- --data-dir default ./.openpocket-cli-data relative to cwd; isolated per invocation; never overwrites existing conversations.
-- Terminal states distinguishable: REJECTED_BEFORE_SEND / COMPLETED_AND_PERSISTED / CANCELLED / UNKNOWN_OUTCOME / PERSISTENCE_FAILED / PROVIDER_REJECTED.
+- The `openpocket-cli` headless CLI was built on the shared C1 core and retired with C1 Direct Provider per R31-07 (commit 9d15957). No headless CLI entry point remains in Lite product source. Lite product routing is served by the existing Web UI → Go Bridge → OpenCode loopback path only.
 
 ## 6. Constraints & invariants (H1–H10)
 

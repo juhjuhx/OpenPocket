@@ -39,7 +39,7 @@
 
 ## 需新增架構（提交 ADR，不自行建設）
 
-- 手機端 provider credential 保存與輪替（Keychain/Keystore + BYOK）— 見 C1 ADR / TODO E1。
+- 手機端 provider credential 保存與輪替（Keychain/Keystore + BYOK）— C1 ADR 已退役 per R31-07，原始碼移除；Lite provider 路徑待定義（非 C1）。
 - 檔案分享/附件傳輸（SAF + Runtime 附件 API）— TODO D1/D2。
 - 工具/skills 實際掛載（隔離 workspace，不裝私人 plugin）— TODO E2。
 - 真實 Permission Gate 觸發環境（目前免费模型探測 0 pending，停止重跑）— A3 仍 BLOCKED。

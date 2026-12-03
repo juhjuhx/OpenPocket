@@ -27,7 +27,7 @@
 - [!] B1 真實私人 HTTPS handshake + Basic Auth、SAF 多檔／保存分享、實體設備：**BLOCKED**（無受信任 CA 可安裝、無 Owner 授權設備）；未降低安全限制。Permission 真雙向仍 BLOCKED。
 - [ ] B2 Android standalone：比較官方 runtime/既有 Android port/Termux；釘選原始來源及授權，驗證 ABI、啟停/背景、app-private storage、包大小及耗電。選一條可行路徑；不以舊 target SDK 規避商店政策。
 - [ ] B3 Android Gate：APK signature/hash、debug vs release、connected vs standalone 狀態分開；如 standalone 不可分發，交人工選擇 sideload 或僅 connected；Gate B ZIP。
-- [ ] C1 macOS/Xcode：`mobile/ios/build.sh`，XcodeGen 版本與 simulator 測試；修實際編譯錯誤。驗證正確憑證、私有 HTTPS、外部導航、local network 權限、背景與檔案分享。
+- [~] C1 macOS/Xcode：`mobile/ios/build.sh` 已隨 C1 Direct Provider 全數移除 per R31-07（commit 9d15957；project.yml OpenPocket sources = OpenPocketApp.swift 僅；C1Client/C1Persistence/C1ContextHarness/C1ProviderAdapter/C1Keychain/C1Models/C1AdmissionLock/C1ProductCLI/tests/build scripts 已 git rm）。IOS_BUILD_DEFERRED_BY_OWNER 維持；C1 不再為 Lite active path。LEGACY_NOT_APPLICABLE.
 - [ ] C2 使用者授權簽署/team，iPhone/iPad 真機測試與合法 distribution。沒有授權則 BLOCKED、交 source/simulator receipt；Gate C ZIP。
 - [ ] D1 workspace/artifacts：工作區 manifest、明確檔案選擇、限定路徑及 symlink 防護、檔案/資料夾/輸出 diff/hash、讀寫核准，下載/分享；測試大檔/壓縮炸彈/取消。
 - [ ] D2 PDF/Office：先 PDF.js + 文字/CSV；需 Office 才選 MarkItDown（主機工具）或與 Go 版本相容的釘選 Excelize；不加入常駐 Python/重型套件。
@@ -92,7 +92,7 @@
 - [x] P1-C 發布阻斷：`RELEASE_BLOCKERS.md` 六類（artifact integrity / publisher identity / license / corresponding source / runtime compatibility / signing & distribution），`RELEASE_READY: NO`；不發布、不上架、不分發。
 - [ ] P0-E 首個真實 Turn `NOT_RUN`：`live_provider_authorization BLOCKED`，無 permitted provider/model/cost cap，未使用 DSH 工程 API Key，未發任何模型請求。
 - [ ] P0-F 實機 `DEVICE_BLOCKED`（無授權實體設備）；Connected 動態 `CONNECTED_INFRA_BLOCKED`；16 KB runtime `NOT_RUN`；Journal turn-level / 真實 Permission Gate 仍 BLOCKED。
-- [ ] iOS C1 實作 `OWNER_APPROVAL_PENDING`；待 Owner 明確授權與 cost cap 才另立 Gate C。
+- [~] iOS C1 實作 `SUPERSEDED per R31-07`：C1 Direct Provider 已從活動建置目標完全移除（project.yml 僅 OpenPocketApp.swift；所有 C1*.swift/C1ProductCLI/tests/build scripts 已 git rm，commit 9d15957）。IOS_BUILD_DEFERRED_BY_OWNER 維持；Lite iOS 僅保留 Connected Remote 路徑（SFSafariViewController）。不再作為 Lite active path。LEGACY_NOT_APPLICABLE.
 
 ## R06｜Runtime 啟動定位與 Host Probe
 - [x] P0 Runtime lock 補齊：rootfs `runtime-rootfs-1` SHA256 `b8fd57b6…ad2b2`、48,836,824 bytes、7,409 entries；tar.gz 與解包 ELF SHA256 分欄；zstd 1.5.7 重打包摘要 `30756a53…6d66a`。證據：`RUNTIME_LOCK.json`、`SBOM.json`、`docs/evidence/r6-runtime-*`。
@@ -405,8 +405,8 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [x] R29 Phase 5 交付文件：`R29_BUILD_REPORT.md`、`R29_STORAGE_REPORT.md`、`R29_RISK_REGISTER.md`、`R29_SKILL_RECEIPT.md`、`R29_GITHUB_RECEIPT.json`、`R29_ACCEPTANCE.json` 皆已 commit a248bb1 並推送至 GitHub remote main。
 
 ### 現有 Gate（外部阻斷，非產品缺陷）
-- [!] MODEL_BUDGET_INCOMPATIBLE（C1，liquid/lfm-3-1.7b:free 強制 reasoning 耗盡 128 token；R23 實證 hang >10 min）
-- [!] PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）
+- [!] MODEL_BUDGET_INCOMPATIBLE：`LEGACY_NOT_APPLICABLE` per R31-08 — C1 Direct Provider 與 `liquid/lfm-3-1.7b:free` 單次測試已全數移除（commit 9d15957）；R23 實證 hang >10 min 僅保留為歷史證據（`evidence/`、`R30_RECONCILIATION.json`）；不再列為 Lite 整體 blocker。Lite 無 C1 依賴，故此條目不阻斷任何 active 任務。
+- [!] PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入；Lite provider 路徑待定義）
 - [!] IOS_BUILD_DEFERRED_BY_OWNER（INSTALL_XCODE=FALSE）
 - [!] DEVICE_BLOCKED（無實體 Android 設備授權）
 - [!] REAL_PERMISSION_GATE_BLOCKED
@@ -432,14 +432,59 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 
 
 ### 現有 Gate（外部阻斷，非產品缺陷）
-- [!] MODEL_BUDGET_INCOMPATIBLE（C1，liquid/lfm-3-1.7b:free 強制 reasoning 耗盡 128 token；R23 實證 hang >10 min）
-- [!] PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入）
+- [!] MODEL_BUDGET_INCOMPATIBLE：`LEGACY_NOT_APPLICABLE` per R31-08 — C1 Direct Provider 與 `liquid/lfm-3-1.7b:free` 單次測試已全數移除（commit 9d15957）；R23 實證 hang >10 min 僅保留為歷史證據（`evidence/`、`R30_RECONCILIATION.json`）；不再列為 Lite 整體 blocker。Lite 無 C1 依賴，故此條目不阻斷任何 active 任務。
+- [!] PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入；Lite provider 路徑待定義）
 - [!] IOS_BUILD_DEFERRED_BY_OWNER（INSTALL_XCODE=FALSE）
 - [!] DEVICE_BLOCKED（無實體 Android 設備授權）
 - [!] REAL_PERMISSION_GATE_BLOCKED
 - [!] RELEASE_READY_NO（獨立審查尚未進行）
 
-最終工程狀態：R30_REVIEW_PENDING（待 R30-38 交付產物、R30-39 最終狀態後維持）。不自行啟動 R31。
+### Phase 15 R31 遺留清理與 Lite 收斂（活動中，DSH Builder，HEAD `9d15957…`）
+- [x] R31-01 RESTORE_STATE：HEAD `6e9d9bf`（feat/openpocket-lite-r30）驗證完成；fsck 乾淨；唯一 untracked 為 `OpenPocket-R29-Final-Report-2026-12-03.zip`（交付證據）。
+- [x] R31-02 VERIFY_R30_DELIVERY：dist/lite-r30/ 於 HEAD `9d15957` 重建並 SHA 驗證通過（`source.zip` `56f2f5d6`、`lite.bundle` `1a765a1a`、`lite-review-delivery.zip` `f471d768`、`SHA256SUMS` 全 OK）。
+- [x] R31-03 R30_TASK_RECONCILIATION：39 項 R30 任務全部標記 VERIFIED（`R30_RECONCILIATION.json`），無重跑。
+- [x] R31-04 DIFF_AND_ACTIVE_GRAPH：R29 main `dec5810` → R30 HEAD `6e9d9bf`，39 個檔案變更，+364/−446；發現並修正 9 個 C1 檔案仍在 project.yml 活動來源中的問題（已由 R31-07 移除）。
+- [ ] R31-05 LEGACY_MANIFEST：`LEGACY_PURGE_MANIFEST.json` 待建立（R31-08 完成後補建，追蹤 exact-path deletion）。
+- [x] R31-07 REMOVE_LEGACY_ACTIVE_PATH：已完成（commit `9d15957`）。project.yml OpenPocket 目標來源縮減為 `OpenPocketApp.swift` 唯一；OpenPocketTests 目標已移除；14 個 C1/CLI/test/source 檔案 git rm；C1 active build target = 0；Direct Provider iOS entrypoint 已移除（R30-09/R30-10）。
+- [x] R31-08 REMOVE_WRONG_INSTRUCTIONS：已完成。README/STATE/AGENTS/RESUME/CONTRACT/DECISIONS/PRODUCT_LITE/ACCEPTANCE_MATRIX/LEGACY_FREEZE/PRODUCT_CAPABILITY_MATRIX/TODO 已標記 C1 SUPERSEDED；AGENTS.md/RESUME.md C1 標記已補齊；TODO.md gate 行已標 LEGACY_NOT_APPLICABLE。
+- [x] R31-09 LEGACY_ZERO_ACTIVE_GATE：已驗收。C1 default UI entrypoint = 0（OpenPocketApp.swift 僅 Mode.connected）；C1 active build target = 0（project.yml OpenPocket sources = OpenPocketApp.swift 唯一）；C1 dedicated CLI active build = 0（cli/C1ProductCLI.swift 已 git rm）；C1 Context Harness active dependency = 0（C1ContextHarness.swift 已 git rm）。mobile/ios/ 僅剩 OpenPocketApp.swift + project.yml。
+- [ ] R31-10 CANONICAL_CONTRACT：依 OWNER_INTENT/PRODUCT_PLAN 核對 ServiceProfile/ServiceCapability/ServiceSession/ServiceMessage/ServiceTask/BackendSessionRef/Availability/ExecutionLocation/CostPolicy/PermissionRequest/AttachmentReference；不建立第二套 Agent/session database；跨層重大變更進 Mode B。
+- [ ] R31-11 OPENCODE_API_TRACE：鎖定 OpenCode 2.4.2 實際版本；讀 RUNTIME_LOCK/runtime.go/server.go；確認 create/list/resume session, submit turn, message/event, cancel, permissions, tool availability, attachments。
+- [ ] R31-12 REAL_CAPABILITY_ROUTER：驗證 router.go 能力選路（chat/write/research/work/document/attachments）；研究需確認實際搜尋能力；Unknown → Unavailable，不捏造。
+- [ ] R31-13 LITE_HOME_UI：實作/核對主要輸入框、四類助理入口、最近對話、首頁/對話/任務三項導航、進階設定、服務狀態、必要附件入口；配色 #F8F7F2/#365D48/#151916/#B6D8B9；Vanilla HTML/CSS/JS、原生字體；壓縮後<100 KiB。
+- [ ] R31-14 FOUR_STATE_AND_OUTCOME：Loading/Empty/Success/Error；補 Unavailable/Cancelled/Interrupted/UnknownOutcome/AwaitingPermission；真正 upstream 完成才顯示成功；未知送達禁止重送；停止按鈕連接真實取消契約；重啟後 journal reconciliation。
+- [ ] R31-15 FILE_ATTACHMENT_CLOSURE：確認 REQ08 不列為 OUT_OF_SCOPE；picker/preview；使用者明確同意的文字引用；合成圖片/文字 fixture 驗證；不能確認的格式顯示 Unavailable。
+- [ ] R31-16 ANDROID_RUNTIME_PRODUCT：核對 Java Native Shell、MainActivity、OpenPocketRuntime、WebView bridge、manifest、Gradle；沿用 hash verified OpenCode/PRoot/rootfs/runtime assets；不將舊 R09 APK 改名為 R31。
+- [ ] R31-17 IOS_PRODUCT_CONTRACT：核對 R30 iOS 只剩 Connected Remote；標 IOS_INDEPENDENT_SERVICE_PATH_MISSING；不恢復 C1 Provider-first；研究 OpenCode public service contract / 官方 client integration / iOS 公開平台 API。
+- [ ] R31-18 CORE_REGRESSION：go test -count=1 ./... / go vet / go build -trimpath / node --check web/app.js。
+- [ ] R31-19 FRESH_ANDROID_APK：現有工具鏈重建 Go Bridge + 重新封裝 Android Lite APK；產出 APK/SHA256/size/package/ABI/manifest/build inputs/runtime lock/bridge build SHA/signing type。
+- [ ] R31-20 EMULATOR_E2E：已批准隔離 emulator；零推論：boot/本機 Runtime 啟停/Bridge auth/WebView 首頁/session metadata/四態/合成附件預覽/permissions fixtures/rotation/background/stop/restart/port release；logcat 去敏感輸出 + UI screenshot。
+- [ ] R31-21 UI_QA：可用 Playwright/browser 工具；390x844/1440x900/深色淺色/文字縮放/safe area/touch targets；Loading/Empty/Success/Error；screenshots + source SHA。
+- [ ] R31-22 FIVE_RESOURCE_CLASSES：listener/subscription/callback 殘留；無界 Map/Set/cache；closure/timer/goroutine/Task/Thread；malloc/FFI/JNI/WebGL/Canvas/GPU；FD/Socket/連接池/僵屍程序/背景CPU/I/O。
+- [ ] R31-23 MEASURE_BEFORE_AFTER：cold start/CPU/RSS/PSS/I/O/FD/background wakeups/process cleanup/Web raw compressed bytes/APK size。
+- [ ] R31-24 LICENSE_AND_SECURITY：RUNTIME_LOCK.json/SBOM.json/THIRD_PARTY_NOTICES.md/UPSTREAM_LICENSE_STATUS.md；.gitignore check-ignore；不輸出秘密值。
+- [ ] R31-25 STORAGE_BASELINE：盤點 OpenPocket canonical root/archive/dist/.toolchain/mobile build/舊 workspace/舊 CLI artifacts/專案暫存/重複 recovery packages；realpath/volume UUID/mount/filesystem/writable/free bytes/logical bytes/allocated bytes/file count/active reference/ownership/unique copy/backup status。
+- [ ] R31-26 ARCHIVE_AND_DEDUP：檢查 B003 裝置身分/NTFS writable/容量；專案專屬目錄 OpenPocket/archives/backups/artifacts/manifests；COPY/HASH_VERIFY/RESTORE_CHECK/RETIRE_SOURCE；不同內容不覆蓋；不跟隨超出授權範圍 symlink。
+- [ ] R31-27 LANGUAGE_RESIDUE_CLEANUP：Rust/Go/Node/TypeScript/Python/C-C++/CMake/NDK/JVM/Swift/Docker-OS 過期暫存清理；保留 GOCACHE/必要 SDK/活躍依賴；不清 Keychain。
+- [ ] R31-28 ACTUAL_FULL_LEGACY_PURGE：執行已確認安全的 exact-path deletion；輸出 path/sha256/logical size/allocated size/decision reason/backup location/deletion result。
+- [ ] R31-29 STORAGE_AFTER：STORAGE_BEFORE_AFTER.json before/after free bytes/actual removed/moved/deduplicated/allocated bytes delta/physical free-space delta/retained/blocked/delete failures；實際清理0B則回報0B。
+- [ ] R31-30 CLEAN_CANONICAL_TREE：沿用 R30 目錄整理；保留 README/AGENTS/STATE/TODO/RESUME/CONTRACT/DECISIONS/go.mod/現行 Go source/web/mobile/scripts/tests/docs/product/docs/architecture/docs/engineering/docs/security/docs/review/docs/history/INDEX.md；驗證 moved-file references。
+- [ ] R31-31 REMOTE_SYNC_PREFLIGHT：repo ID=1481354793/private/remote main actual SHA/local branch/ancestry/所有 workflows/push triggers/pull_request triggers/workflow_dispatch；local main ≠ remote main 不推送（無 CI 授權）；PUSH_AUTHORIZATION_PENDING。
+- [ ] R31-32 FEATURE_BRANCH_DELIVERY：延續 feat/openpocket-lite-r30 或建立 R31 review branch；推送前掃 secret/private data/logs/第三方 assets/大型 objects；git ls-remote origin <branch> 核對完整 remote SHA；無 CI/PR 授權不建立 PR。
+- [ ] R31-33 REQUIREMENTS_MATRIX：REQ01–REQ14 14 項；requirement/source path/symbol/actual implementation/test command/artifact/source SHA/platform/actual evidence/status/remaining gap；PASS/FAIL/PARTIAL/BLOCKED/DEFERRED/NOT_RUN 分開。
+- [ ] R31-34 ARCHITECTURE_AND_REVIEW：四層技術棧 L1–L4；語言/框架/函式庫/版本/工具鏈/entrypoint/依賴/設計模式/LOC/已驗證完成度/風險；Mermaid AS-BUILT/TO-BE/Request-event sequence/Legacy before-after dependencies；ASCII tree；未實作 PROPOSED，未觀測 UNVERIFIED。
+- [ ] R31-35 DELIVERY_PACKAGE：R30_EVIDENCE_ADMISSION.json/R30_RECONCILIATION.json/R31_OWNER_REPORT.md/R31_ACCEPTANCE.json/R31_BUILD_REPORT.md/R31_ARCHITECTURE_REPORT.md/R31_LEGACY_PURGE_REPORT.md/R31_STORAGE_REPORT.md/R31_RISK_REGISTER.md/R31_SKILL_RECEIPT.md/R31_GITHUB_RECEIPT.json/R31_REVIEW_HANDOFF.json/LEGACY_PURGE_MANIFEST.json/STORAGE_BEFORE_AFTER.json；dist/lite-r31/source.zip/lite.bundle/lite-review-delivery.zip/RELEASE.txt/SHA256SUMS；ZIP CRC/SHA256SUMS/bundle verify/隔離 restore/git fsck/source tree identity。
+- [ ] R31-36 FINAL_STATE：更新 STATE/TODO/RESUME/CONTRACT/DECISIONS/README；保存最近 green commit/完整 branch HEAD tree/已完成未完成任務/產品需求缺口/實際清理結果/外部阻斷/下一個 Reviewer gate；釋放 DSH writer lock；停止於 R31_REVIEW_PENDING。
+
+### 現有 Gate（外部阻斷，非產品缺陷）
+- [!] MODEL_BUDGET_INCOMPATIBLE：`LEGACY_NOT_APPLICABLE` per R31-08 — C1 Direct Provider 與 `liquid/lfm-3-1.7b:free` 單次測試已全數移除（commit 9d15957）；R23 實證 hang >10 min 僅保留為歷史證據（`evidence/`、`R30_RECONCILIATION.json`）；不再列為 Lite 整體 blocker。Lite 無 C1 依賴，故此條目不阻斷任何 active 任務。
+- [!] PRODUCT_CREDENTIAL_MISSING（Android，macOS Keychain 憑證不可跨平台，需 Owner 輸入；Lite provider 路徑待定義）
+- [!] IOS_BUILD_DEFERRED_BY_OWNER（INSTALL_XCODE=FALSE）
+- [!] DEVICE_BLOCKED（無實體 Android 設備授權）
+- [!] REAL_PERMISSION_GATE_BLOCKED
+- [!] RELEASE_READY_NO（獨立審查尚未進行）
+
+目前狀態：R31_REVIEW_PENDING（待 R31-10 起逐項驗收）。DSH 唯一 Builder，OpenCode 不參與 Builder。不自行啟動 R32。
 
 
 

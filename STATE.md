@@ -4,7 +4,7 @@
 - PROJECT: OpenPocket Lite
 - CANONICAL_ROOT: $HOME/Desktop/OpenPocket
 - CANONICAL_BRANCH: feat/openpocket-lite-r30 (from main)
-- HEAD: 5b123e1 (local, feat/openpocket-lite-r30, R30-36 TODO.md final state complete; base main = 19a5813 AGENTS.md)
+- HEAD: 6e9d9bf (local, feat/openpocket-lite-r30, R30-38 DELIVERY + R30-39 FINAL_STATE complete; dist/lite-r30 rebuilt at final HEAD per R31-02 remediation; base main = 19a5813 AGENTS.md)
 - REMOTE_HEAD: dec5810852ca3941b9679455bbee3abdc7a63948 (remote main; divergence — not pushed per R30 CI authorization rule)
 - LEGAL_DESCENDANT_OF_R23_ANCHOR: YES (b9d8a6ea05a984cf8e0f3bca4a60315e94c6f920 → ... → dec5810 → 5b123e1)
 - SOLE_BUILDER: DSH
@@ -18,7 +18,7 @@
 - R30-04 RECOVERY: complete — tag recovery/r30-base-dec5810; bundle r30-recovery.bundle verified (complete history); source ZIP r30-source.zip CRC OK; isolated clone fsck clean; HEAD dec5810 matches; tree dc856cd4 matches; tracked files 308.
 - R30-05 R29_RECEIPT_RECONCILIATION: complete — R29 receipts reference SHAs 4b3410c/a248bb1 but actual verified HEAD is dec5810 (R29-31 state-sync commit after receipts generated). Independent external receipt (git ls-remote + isolated clone fsck) binds final delivery SHA to dec5810, tree dc856cd4, 308 tracked files.
 - R30-06 REQ_MATRIX_RESET: complete — R30_REQUIREMENTS_MATRIX.md created with Reviewer-adjusted statuses; REQ08 Must-have (cannot be OUT_OF_SCOPE); REQ14 authorization not fully verified (cannot PASS).
-- R30-07 through R30-12: complete — Active call graph; iOS Direct Provider retired (C1DirectProviderApp.swift, C1WorkbenchView.swift removed); C1ProviderAPI.swift removed; PROMPT.md superseded; README.md R30 Lite section; AGENTS.md R30 Lite section; TODO.md/RESUME.md supersession notices.
+- R30-07 through R30-12: complete — Active call graph; iOS Direct Provider retired (C1DirectProviderApp.swift, C1WorkbenchView.swift removed); C1ProviderAPI.swift removed; PROMPT.md superseded; README.md R30 Lite section; AGENTS.md R30 Lite section; TODO.md/RESUME.md supersession notices; R31-07: all remaining C1 source files removed from active iOS build target (project.yml OpenPocket sources = OpenPocketApp.swift only; C1Client/C1AdmissionLock/C1Models/C1ContextHarness/C1Persistence/C1Keychain/C1ProviderAdapter/C1ProductCLI/tests/build scripts git rm'd, commit 9d15957). C1 active build target = 0.
 - R30-13 through R30-19: complete — Capabilities.Search contract; OpenCode adapter trace; UI_LITE_HOME <100KiB verified; FOUR_STATE_UX verified; TASK_SESSION_OWNERSHIP verified; ATTACHMENTS verified; iOS Lite Source verified; Go regression green (go test ok 3.103s, go vet 0, go build -trimpath OK).
 - R30-20 through R30-33: complete — iOS source-only (IOS_BUILD_DEFERRED_BY_OWNER); regression go test ok 3.103s/go vet 0/go build OK/node check OK; STORAGE_BEFORE 0B purged (deferred to R30-38 with exact-path ledger); CANONICAL_DOC_STRUCTURE docs/product/ / docs/architecture/ / docs/engineering/ / docs/security/ / docs/review/r29/ / docs/history/ / docs/review/r30/; .gitignore secret guard; README/AGENTS/TODO/RESUME updated; cross-references updated in R29 review files.
 - R30-34 SECURITY_AND_GIT_PREFLIGHT: complete — .gitignore covers /dist/ /.toolchain/ /.gate-a1/ /openpocket /openpocket.exe /.openpocket-cli-data/ /archive/ *.apk *.ipa .env *.key *.pem *.jks; git status clean except OpenPocket-R29-Final-Report-2026-12-03.zip (untracked delivery evidence); git grep tracked files: no actual credential values.
@@ -60,7 +60,7 @@
 - R30-37 ARCHITECTURE_REPORT: pass — ARCHITECTURE.md + DEPENDENCY_GRAPH.md; no blocking drift
 
 ## Blocked (external — NOT product defects)
-- PROVIDER_BLOCKED: no legal zero-cost provider credential configured for C1 live Turn (Owner to supply via formal App secure UI only)
+- PROVIDER_BLOCKED: no legal zero-cost provider credential configured for Lite live Turn (Owner to supply via formal App secure UI only; C1 live Turn path removed with C1 retirement per R31-07)
 - DEVICE_BLOCKED: no physical Android device authorized for runtime verification
 - IOS_BUILD_DEFERRED_BY_OWNER: INSTALL_XCODE=FALSE per R30 goal
 - MODEL_BUDGET_INCOMPATIBLE: liquid/lfm-3-1.7b:free mandatory reasoning exhausted 128-token budget (R23 empirical result); MAX_OUTPUT_TOKENS=512 in R30
