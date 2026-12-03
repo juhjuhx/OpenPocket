@@ -4,12 +4,12 @@ const $ = s => document.querySelector(s), el = (tag, text, cls) => { const n = d
 const read = (k, d) => { try {
     return JSON.parse(localStorage.getItem(k)) ?? d;
 }
-catch {
+catch (_e) {
     return d;
 } }, save = (k, v) => { try {
     localStorage.setItem(k, JSON.stringify(v));
 }
-catch { } };
+catch (_e) { } };
 const tasks = [['✎', '寫作與整理', '摘要、改寫、翻譯與文稿', '幫我整理以下內容：', 'write'], ['▤', '閱讀文件', '選取本機資料，整理成可交付內容', '幫我整理以下文件：', 'document'], ['⌘', '完成一項工作', '將想法變成可執行的任務', '幫我規劃並完成這項工作：', 'work'], ['⌕', '研究與分析', '建立問題、證據與行動方案', '幫我研究以下主題：', 'research']];
 const skills = [['Brief', '寫作與摘要', '候選技能 · 尚未啟用'], ['Document', '文件整理', '候選技能 · 尚未啟用'], ['Research Mesh', '研究、來源與反證', '未移植 · 需 Runtime 工具'], ['RepoGuard', '工程審查', '未移植 · 需 GitHub 授權']];
 let page = 'chat', intent = 'chat', live = false, busy = false, ready = false, pollFailures = 0, session = '', files = [], active = 0, convs = read('pocket-r1-conversations', []), previewURL, previewVersion = 0, providerConfigured = false;
@@ -104,7 +104,7 @@ else if (page === 'files') {
     for (const f of files) {
         row(c, f.name, `${Math.ceil(f.size / 1024)} KB · ${f.type || '檔案'}`, button('預覽', () => preview(f), 'outline'));
         if ((f.type.startsWith('text/') || /\.(md|txt|csv|json|log)$/i.test(f.name)) && f.size <= 8192)
-            c.append(button('引用文字', async () => { let t; try { t=await f.text(); } catch { alert('無法讀取檔案'); return; } if(!files.includes(f)) return; if (!confirm('將此文件內容加入訊息？送出時會傳至所選 AI 服務。'))
+            c.append(button('引用文字', async () => { let t; try { t=await f.text(); } catch (_e) { alert('無法讀取檔案'); return; } if(!files.includes(f)) return; if (!confirm('將此文件內容加入訊息？送出時會傳至所選 AI 服務。'))
                 return; const next = $('#prompt').value + '\n\n[文件 ' + f.name + ']\n' + t; if (new TextEncoder().encode(next).length > 16000) {
                 alert('文字超過本版限制');
                 return;
@@ -138,16 +138,105 @@ else {
 function renderAttachments() { let c = $('#attachments'); c.replaceChildren(); for (const f of files)
     c.append(button(f.name + ' ×', () => { files = files.filter(x => x !== f); renderAttachments(); if (page === 'files')
         render(); }, 'pill')); }
-async function fetchProviderSettings() { try {
-    const j = await api('settings');
-    providerConfigured = !!(j.provider && j.provider.configured);
-    renderProviderSettings(j);
-} catch { providerConfigured = false; } }
+async function fetchProviderSettings() {
+    try {
+        const j = await api('settings');
+        providerConfigured = !!(j.provider && j.provider.configured);
+        renderProviderSettings(j);
+    } catch (_e) {
+        providerConfigured = false;
+    }
+}
+async function apiPostForm(path, body) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+        let r = await fetch('/pocket/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal });
+        let j = await r.json();
+        clearTimeout(timer);
+        if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+        return j;
+    } catch (_e) {
+        clearTimeout(timer);
+        throw _e;
+    }
+}
+async function apiDelete(path) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+        let r = await fetch('/pocket/' + path, { method: 'DELETE', signal: controller.signal });
+        let j = await r.json();
+        clearTimeout(timer);
+        if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
+        return j;
+    } catch (_e) {
+        clearTimeout(timer);
+        throw _e;
+    }
+}
+async function fetchProviders() { try {
+    const j = await api('providers');
+    return (j && j.providers) || [];
+} catch (_e) { return []; } }
+async function addProvider(provider, endpoint, model, auth) { return await apiPostForm('providers', { provider, endpoint, model, auth }); }
+async function revokeProvider(id) { return await apiDelete('providers/' + id); }
+async function fetchProviderModels(id) { try {
+    const j = await api('providers/' + id + '/models');
+    return (j && j.models) || [];
+} catch (_e) { return []; } }
 function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) return; d.replaceChildren(); if (!j) { d.append(el('p', '無法讀取 Provider 狀態。', 'muted')); return; }
-    const p = j.provider || {}; d.append(el('h3', 'Provider 授權', 'dialog-title'));
-    d.append(el('p', p.configured ? '已配置合法 Provider，Runtime 可進行模型請求。' : '未配置 Provider。本版僅供本機預覽，不會發送模型請求。', 'muted'));
+    const p = j.provider || {};
+    d.append(el('h3', 'Provider 授權', 'dialog-title'));
+    const statusRow = el('div', undefined, 'list-row');
+    statusRow.append(el('div', '本機 Runtime', 'item'));
+    statusRow.append(el('div', p.configured ? '已配置合法 Provider，Runtime 可進行模型請求。' : '未配置 Provider。本版僅供本機預覽，不會發送模型請求。', p.configured ? 'ok' : 'muted'));
+    d.append(statusRow);
     if (p.endpoint) { const row = el('div', undefined, 'list-row'); row.append(el('div', '服務端點', 'item')); row.append(el('div', p.endpoint, 'muted')); d.append(row); }
-    d.append(el('div', p.hasAuth ? '認證：已設定' : '認證：未設定', 'notice'));
+    d.append(el('div', p.hasAuth ? '認證：已設定' : '認證：未設定', p.hasAuth ? 'ok' : 'notice'));
+    d.append(el('hr', undefined, 'dialog-sep'));
+    d.append(el('h4', '上游 Provider 清單', 'dialog-subtitle'));
+    d.append(el('p', '新增受限 OpenCode Agent 端點，僅限本機或經驗證的私人 HTTPS 服務。API Key 僅停留於本行，不寫入日誌。', 'muted'));
+    const list = el('div', undefined, 'provider-list');
+    d.append(list);
+    async function renderList() {
+        list.replaceChildren();
+        const ps = await fetchProviders();
+        if (ps.length === 0) { list.append(el('p', '尚無上游 Provider。', 'muted')); }
+        for (const prov of ps) {
+            const card = el('div', undefined, 'provider-card');
+            card.append(el('div', prov.provider + ' · ' + prov.model, 'provider-name'));
+            card.append(el('div', prov.endpoint, 'provider-endpoint muted'));
+            card.append(el('div', prov.hasAuth ? '認證已設定' : '未設定認證', prov.hasAuth ? 'ok' : 'muted'));
+            const btns = el('div', undefined, 'provider-actions');
+            btns.append(button('查詢模型', () => queryProviderModels(prov.id), 'outline'));
+            btns.append(button('撤銷', () => revokeProviderConfirmed(prov.id), 'destructive'));
+            card.append(btns);
+            list.append(card);
+        }
+    }
+    async function queryProviderModels(id) {
+        const ms = await fetchProviderModels(id);
+        alert('可用模型：' + (ms.length ? ms.map(m => m.id || m).join(', ') : '無'));
+    }
+    async function revokeProviderConfirmed(id) {
+        if (!confirm('確定撤銷此 Provider？')) return;
+        try { await revokeProvider(id); await renderList(); } catch (e) { alert('撤銷失敗：' + e.message); }
+    }
+    renderList();
+    d.append(el('hr', undefined, 'dialog-sep'));
+    d.append(el('h4', '新增 Provider', 'dialog-subtitle'));
+    const form = document.createElement('form');
+    form.onsubmit = async (e) => { e.preventDefault();
+        const fd = new FormData(form);
+        try { await addProvider(fd.get('provider'), fd.get('endpoint'), fd.get('model'), fd.get('auth')); await renderList(); form.reset(); } catch (err) { alert('新增失敗：' + err.message); }
+    };
+    form.append(el('label', 'Provider ID', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: '例如 openrouter', name: 'provider', required: true }));
+    form.append(el('label', '端點 (https)', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: 'https://openrouter.ai/api/v1', name: 'endpoint', required: true }));
+    form.append(el('label', '模型 ID', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: '例如 liquid/lfm-3-1.7b:free', name: 'model' }));
+    form.append(el('label', 'Bearer 權杖', 'form-label')); form.append(el('input', { type: 'password', placeholder: 'sk-or-...', name: 'auth' }));
+    form.append(button('儲存', null, 'primary'));
+    d.append(form);
     d.append(button('關閉', () => d.close(), 'outline')); }
 async function openProviderSettings() { await fetchProviderSettings(); $('#provider-settings').showModal(); }
 async function preview(f) { const version=++previewVersion; $('#preview-title').textContent = f.name; let b = $('#preview-body'); b.replaceChildren(); if (previewURL)
@@ -159,7 +248,7 @@ async function preview(f) { const version=++previewVersion; $('#preview-title').
     b.append(img);
 }
 else if ((f.type.startsWith('text/') || /\.(md|txt|csv|json|log)$/i.test(f.name)) && f.size <= 1024 * 1024) {
-    try { const text=await f.text(); if(version===previewVersion && $('#preview').open) b.append(el('pre',text)); } catch {if(version===previewVersion && $('#preview').open) b.append(el('p','無法讀取檔案。','muted'));}
+    try { const text=await f.text(); if(version===previewVersion && $('#preview').open) b.append(el('pre',text)); } catch (_e) {if(version===previewVersion && $('#preview').open) b.append(el('p','無法讀取檔案。','muted'));}
 }
 else
     b.append(el('p', '此格式尚未內建預覽，原檔未上傳。', 'muted')); }

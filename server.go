@@ -37,6 +37,17 @@ type session struct {
 	turn      int
 }
 
+// ProviderConfig is the product-facing BYOK endpoint/model/credential store.
+// Bridge->Runtime auth (rt.Auth) is separate and never exposed here.
+type ProviderConfig struct {
+	ID        string `json:"id"`
+	Provider  string `json:"provider"`   // e.g. "openrouter"
+	Endpoint  string `json:"endpoint"`   // base URL, https only
+	Model     string `json:"model"`      // selected model id
+	Auth      string `json:"auth,omitempty"` // bearer token, never returned in list
+	CreatedAt string `json:"createdAt"`
+}
+
 var validClientRequestID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 
 func newClientRequestID() string {
@@ -76,6 +87,9 @@ func newHandler(rt *Runtime) http.Handler {
 	sessions := map[string]*session{}
 	creating := 0
 	const maxSessions = 128
+
+	providers := map[string]*ProviderConfig{}
+	nextProviderID := 1
 
 	var store *JournalStore
 	if rt != nil && rt.Journal != "" {
@@ -925,6 +939,145 @@ func newHandler(rt *Runtime) http.Handler {
 		sendJSON(w, 200, map[string]any{"state": rec.State, "decision": decision, "requestID": reqID, "awaitingPermission": rec.State == TaskAwaitingPermission})
 	})
 
+	mux.HandleFunc("GET /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		out := make([]map[string]any, 0, len(providers))
+		for _, p := range providers {
+			out = append(out, map[string]any{
+				"id":        p.ID,
+				"provider":  p.Provider,
+				"endpoint":  p.Endpoint,
+				"model":     p.Model,
+				"hasAuth":   p.Auth != "",
+				"createdAt": p.CreatedAt,
+			})
+		}
+		mu.Unlock()
+		sendJSON(w, 200, map[string]any{"providers": out})
+	})
+
+	mux.HandleFunc("POST /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Provider string `json:"provider"`
+			Endpoint string `json:"endpoint"`
+			Model    string `json:"model"`
+			Auth     string `json:"auth"`
+		}
+		if decodeRequest(w, r, 4096, &in) != nil {
+			fail(w, 400, "invalid request")
+			return
+		}
+		if in.Provider == "" || in.Endpoint == "" {
+			fail(w, 400, "provider and endpoint required")
+			return
+		}
+		if !strings.HasPrefix(in.Endpoint, "https://") {
+			fail(w, 400, "endpoint must use https")
+			return
+		}
+		mu.Lock()
+		id := ""
+		for _, p := range providers {
+			if p.Provider == in.Provider && p.Endpoint == in.Endpoint {
+				id = p.ID
+				break
+			}
+		}
+		now := time.Now().UTC().Format(time.RFC3339)
+		if id == "" {
+			id = fmt.Sprintf("pv-%d", nextProviderID)
+			nextProviderID++
+		}
+		providers[id] = &ProviderConfig{
+			ID:        id,
+			Provider:  in.Provider,
+			Endpoint:  strings.TrimRight(in.Endpoint, "/"),
+			Model:     in.Model,
+			Auth:      in.Auth,
+			CreatedAt: now,
+		}
+		mu.Unlock()
+		sendJSON(w, 200, map[string]any{"id": id, "configured": true})
+	})
+
+	mux.HandleFunc("DELETE /pocket/providers/", func(w http.ResponseWriter, r *http.Request) {
+		id := strings.TrimPrefix(r.URL.Path, "/pocket/providers/")
+		if id == "" || id == "/" {
+			fail(w, 400, "provider id required")
+			return
+		}
+		mu.Lock()
+		_, ok := providers[id]
+		delete(providers, id)
+		mu.Unlock()
+		if !ok {
+			fail(w, 404, "provider not found")
+			return
+		}
+		sendJSON(w, 200, map[string]any{"revoked": id})
+	})
+
+	mux.HandleFunc("GET /pocket/providers/", func(w http.ResponseWriter, r *http.Request) {
+		id := strings.TrimPrefix(r.URL.Path, "/pocket/providers/")
+		if id == "" || id == "/" {
+			fail(w, 400, "provider id required")
+			return
+		}
+		mu.Lock()
+		p := providers[id]
+		mu.Unlock()
+		if p == nil {
+			fail(w, 404, "provider not found")
+			return
+		}
+		sendJSON(w, 200, map[string]any{
+			"id":        p.ID,
+			"provider":  p.Provider,
+			"endpoint":  p.Endpoint,
+			"model":     p.Model,
+			"hasAuth":   p.Auth != "",
+			"createdAt": p.CreatedAt,
+		})
+	})
+
+	mux.HandleFunc("GET /pocket/providers/:id/models", func(w http.ResponseWriter, r *http.Request) {
+		id := strings.TrimPrefix(r.URL.Path, "/pocket/providers/")
+		if !strings.HasSuffix(id, "/models") {
+			fail(w, 404, "not found")
+			return
+		}
+		id = strings.TrimSuffix(id, "/models")
+		mu.Lock()
+		p := providers[id]
+		mu.Unlock()
+		if p == nil {
+			fail(w, 404, "provider not found")
+			return
+		}
+		if p.Auth == "" || p.Endpoint == "" {
+			sendJSON(w, 200, map[string]any{"models": []any{}})
+			return
+		}
+		if rt == nil {
+			sendJSON(w, 200, map[string]any{"models": []any{}})
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+		defer cancel()
+		var out struct {
+			Data []Model `json:"data"`
+		}
+		if e := rt.call(ctx, "GET", "/api/model", nil, &out); e != nil {
+			sendJSON(w, 200, map[string]any{"models": []any{}})
+			return
+		}
+		models := make([]map[string]any, 0, len(out.Data))
+		for _, m := range out.Data {
+			models = append(models, map[string]any{"id": m.ID, "provider": m.Provider, "name": m.Name, "enabled": m.Enabled, "status": m.Status})
+		}
+		sendJSON(w, 200, map[string]any{"models": models})
+	})
+
 	mux.HandleFunc("GET /pocket/settings", func(w http.ResponseWriter, r *http.Request) {
 		endpoint := ""
 		hasAuth := false
@@ -934,14 +1087,24 @@ func newHandler(rt *Runtime) http.Handler {
 			hasAuth = rt.Auth != ""
 			journal = rt.Journal
 		}
+		mu.Lock()
+		provList := make([]map[string]any, 0, len(providers))
+		for _, p := range providers {
+			provList = append(provList, map[string]any{
+				"id":        p.ID,
+				"provider":  p.Provider,
+				"endpoint":  p.Endpoint,
+				"model":     p.Model,
+				"hasAuth":   p.Auth != "",
+				"createdAt": p.CreatedAt,
+			})
+		}
+		mu.Unlock()
 		sendJSON(w, 200, map[string]any{
-			"live": rt != nil,
-			"provider": map[string]any{
-				"configured": rt != nil && rt.Base != "" && rt.Auth != "",
-				"endpoint":   endpoint,
-				"hasAuth":    hasAuth,
-			},
-			"journal": journal,
+			"live":       rt != nil,
+			"provider":   map[string]any{"configured": rt != nil && rt.Base != "" && rt.Auth != "", "endpoint": endpoint, "hasAuth": hasAuth},
+			"providers":  provList,
+			"journal":    journal,
 		})
 	})
 
