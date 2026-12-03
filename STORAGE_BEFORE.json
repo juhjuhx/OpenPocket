@@ -1,0 +1,119 @@
+{
+  "taskId": "R32-03",
+  "phase": "P1",
+  "timestamp": "2026-12-03T09:47:00+08:00",
+  "canonicalRoot": "/Users/huang/Desktop/OpenPocket",
+  "filesystem": "APFS",
+  "volumeUUID": "37F088FA-C752-4D4E-93B4-C03178593C9E",
+  "device": "/dev/disk3s5",
+  "volumeName": "Macintosh HD - Data",
+  "mountPoint": "/System/Volumes/Data",
+  "totalBytes": 244777127936,
+  "usedBytes": 205212557312,
+  "availableBytes": 16106127360,
+  "capacityPercent": 93,
+  "gitObjectsCount": 1193,
+  "gitObjectsSizeBytes": 40237056,
+  "trackedFiles": 293,
+  "externalVolume": {
+    "device": "/dev/disk4s2",
+    "volumeName": "B003",
+    "filesystem": "ExFAT",
+    "mountPoint": "/Volumes/B003",
+    "totalBytes": 256048365568,
+    "usedBytes": 76141428736,
+    "availableBytes": 179906936832,
+    "writable": true,
+    "mediaReadOnly": false,
+    "suitableForArchive": true
+  },
+  "paths": [
+    {
+      "path": "dist/",
+      "realpath": "/Users/huang/Desktop/OpenPocket/dist/",
+      "logicalBytes": 102000000,
+      "fileCount": 6,
+      "subdirs": ["lite-r30", "r19", "r20", "r21", "r22", "r23"],
+      "classification": "REBUILDABLE_DELETE / STALE_DELIVERY",
+      "activeReference": false,
+      "rebuildable": true,
+      "uniqueCopy": false,
+      "backupStatus": "none"
+    },
+    {
+      "path": "archive/",
+      "realpath": "/Users/huang/Desktop/OpenPocket/archive/",
+      "logicalBytes": 2700000000,
+      "fileCount": 57,
+      "subdirs": ["r19"],
+      "classification": "RETIRED_SOURCE_DELETE / VERIFIED_ARCHIVE_MOVE",
+      "activeReference": false,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupStatus": "none"
+    },
+    {
+      "path": ".toolchain/",
+      "realpath": "/Users/huang/Desktop/OpenPocket/.toolchain/",
+      "logicalBytes": 14000000000,
+      "classification": "KEEP_ACTIVE",
+      "activeReference": true,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupStatus": "none",
+      "note": "SDK, JDK, Gradle, Go toolchain, runtime assets — do not delete"
+    },
+    {
+      "path": "mobile/android/",
+      "realpath": "/Users/huang/Desktop/OpenPocket/mobile/android/",
+      "logicalBytes": 21000000,
+      "classification": "KEEP_ACTIVE",
+      "activeReference": true,
+      "rebuildable": true,
+      "uniqueCopy": true,
+      "backupStatus": "source in git"
+    },
+    {
+      "path": "OpenPocket-R29-Final-Report-2026-12-03.zip",
+      "realpath": "/Users/huang/Desktop/OpenPocket/OpenPocket-R29-Final-Report-2026-12-03.zip",
+      "logicalBytes": 32684579,
+      "classification": "USER_PRIVATE / EVIDENCE_RETAIN",
+      "activeReference": false,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupStatus": "none"
+    },
+    {
+      "path": "R30_EVIDENCE_ADMISSION.json",
+      "realpath": "/Users/huang/Desktop/OpenPocket/R30_EVIDENCE_ADMISSION.json",
+      "classification": "EVIDENCE_RETAIN",
+      "activeReference": false,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupStatus": "none"
+    },
+    {
+      "path": "R30_RECONCILIATION.json",
+      "realpath": "/Users/huang/Desktop/OpenPocket/R30_RECONCILIATION.json",
+      "classification": "EVIDENCE_RETAIN",
+      "activeReference": false,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupStatus": "none"
+    }
+  ],
+  "distBreakdown": {
+    "lite-r30": { "bytes": 69000000, "staleHead": "6e9d9bf89a565f625abe65d2711bf73314f724d1", "currentHead": "8174fae757db3cf05c616cdf354a8e4f8eaf2c01", "status": "STALE_DELIVERY" },
+    "r19": { "bytes": 3700000, "status": "RETIRED_SOURCE_DELETE" },
+    "r20": { "bytes": 7400000, "status": "RETIRED_SOURCE_DELETE" },
+    "r21": { "bytes": 8200000, "status": "RETIRED_SOURCE_DELETE" },
+    "r22": { "bytes": 8100000, "status": "RETIRED_SOURCE_DELETE" },
+    "r23": { "bytes": 5000000, "status": "RETIRED_SOURCE_DELETE" }
+  },
+  "archiveBreakdown": {
+    "r19/OpenPocket-opencode": { "bytes": 2200000000, "classification": "RETIRED_BUILD_ARTIFACTS", "rebuildable": false, "uniqueCopy": true },
+    "r19/OpenPocket-Handoff": { "bytes": 500000000, "classification": "RETIRED_HANDOFF", "rebuildable": false, "uniqueCopy": true },
+    "r19/WORKSPACE_INVENTORY.md": { "bytes": 4399, "classification": "EVIDENCE_RETAIN" },
+    "r19/WORKSPACE_TOPOLOGY.json": { "bytes": 3796, "classification": "EVIDENCE_RETAIN" }
+  }
+}

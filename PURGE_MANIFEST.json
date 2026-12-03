@@ -1,0 +1,139 @@
+{
+  "taskId": "R32-04",
+  "phase": "P1",
+  "timestamp": "2026-12-03T09:48:00+08:00",
+  "purgeManifest": [
+    {
+      "path": "dist/r19/",
+      "classification": "RETIRED_SOURCE_DELETE",
+      "reason": "Old R19 delivery artifacts, superseded by R32 lite-r32 delivery",
+      "logicalBytes": 3700000,
+      "allocatedBytes": 3700000,
+      "rebuildable": true,
+      "uniqueCopy": false,
+      "backupLocation": "Git history retains r19 commits",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "dist/r20/",
+      "classification": "RETIRED_SOURCE_DELETE",
+      "reason": "Old R20 delivery artifacts, superseded by R32 lite-r32 delivery",
+      "logicalBytes": 7400000,
+      "allocatedBytes": 7400000,
+      "rebuildable": true,
+      "uniqueCopy": false,
+      "backupLocation": "Git history retains r20 commits",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "dist/r21/",
+      "classification": "RETIRED_SOURCE_DELETE",
+      "reason": "Old R21 delivery artifacts, superseded by R32 lite-r32 delivery",
+      "logicalBytes": 8200000,
+      "allocatedBytes": 8200000,
+      "rebuildable": true,
+      "uniqueCopy": false,
+      "backupLocation": "Git history retains r21 commits",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "dist/r22/",
+      "classification": "RETIRED_SOURCE_DELETE",
+      "reason": "Old R22 delivery artifacts, superseded by R32 lite-r32 delivery",
+      "logicalBytes": 8100000,
+      "allocatedBytes": 8100000,
+      "rebuildable": true,
+      "uniqueCopy": false,
+      "backupLocation": "Git history retains r22 commits",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "dist/r23/",
+      "classification": "RETIRED_SOURCE_DELETE",
+      "reason": "Old R23 delivery artifacts, superseded by R32 lite-r32 delivery",
+      "logicalBytes": 5000000,
+      "allocatedBytes": 5000000,
+      "rebuildable": true,
+      "uniqueCopy": false,
+      "backupLocation": "Git history retains r23 commits",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "dist/lite-r30/",
+      "classification": "STALE_DELIVERY",
+      "reason": "Built at R31 baseline HEAD 6e9d9bf, not final HEAD 8174fae; replaced by dist/lite-r32",
+      "logicalBytes": 69000000,
+      "allocatedBytes": 69000000,
+      "rebuildable": true,
+      "uniqueCopy": false,
+      "backupLocation": "Git history retains R31 commits",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "archive/r19/OpenPocket-opencode/",
+      "classification": "RETIRED_BUILD_ARTIFACTS",
+      "reason": "Legacy R19 build artifacts (2.2GB), replaced by clean R32 workspace",
+      "logicalBytes": 2200000000,
+      "allocatedBytes": 2200000000,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/OpenPocket-opencode/",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "archive/r19/OpenPocket-Handoff/",
+      "classification": "RETIRED_HANDOFF",
+      "reason": "Legacy R19 handoff directory (500MB), replaced by R32 review delivery",
+      "logicalBytes": 500000000,
+      "allocatedBytes": 500000000,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/OpenPocket-Handoff/",
+      "deletionResult": "pending"
+    },
+    {
+      "path": "archive/r19/WORKSPACE_INVENTORY.md",
+      "classification": "EVIDENCE_RETAIN",
+      "reason": "Historical workspace inventory evidence",
+      "logicalBytes": 4399,
+      "allocatedBytes": 4399,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/WORKSPACE_INVENTORY.md",
+      "deletionResult": "retain"
+    },
+    {
+      "path": "archive/r19/WORKSPACE_TOPOLOGY.json",
+      "classification": "EVIDENCE_RETAIN",
+      "reason": "Historical workspace topology evidence",
+      "logicalBytes": 3796,
+      "allocatedBytes": 3796,
+      "rebuildable": false,
+      "uniqueCopy": true,
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/WORKSPACE_TOPOLOGY.json",
+      "deletionResult": "retain"
+    }
+  ],
+  "protectedPaths": [
+    ".git/",
+    ".toolchain/",
+    "mobile/android/",
+    "web/",
+    "docs/",
+    "scripts/",
+    "tests/",
+    "go.mod",
+    "README.md",
+    "AGENTS.md",
+    "STATE.md",
+    "TODO.md",
+    "RESUME.md",
+    "CONTRACT.md",
+    "DECISIONS.md",
+    ".openpocket-cli-data/",
+    "archive/r19/WORKSPACE_INVENTORY.md",
+    "archive/r19/WORKSPACE_TOPOLOGY.json"
+  ],
+  "totalReclaimableBytes": 2297300000,
+  "totalProtectedBytes": 14200000000
+}
