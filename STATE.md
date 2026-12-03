@@ -16,9 +16,11 @@
 - R31 ALL PHASES COMPLETE: R31-01 through R31-36 all done.
 - R32 complete; R32.1 production build complete (commit 494e65c, APK b2e971c1…c64c51, 195.7MB with full Runtime).
 - R33 PHASE 1 (baseline + storage purge): R33-01 through R33-06 complete.
-- R33 PHASE 2 (product feature completion): R33-07 through R33-09 verified; R33-10 done; R33-11 Provider settings UI done; R33-11/12 functional acceptance pending (needs browser/Android interaction test per RG-321-11 adjudication).
-- R33 PHASE 3 (production build + full verification): R33-15/R33-16 pending; R33-17 PRODUCTION_GRADLE done; R33-18 through R33-26 done; R33-20 SIGNED_PRODUCTION_APK done.
-- R33 PHASE 4 (cleanup + GitHub sync + delivery): R33-28 through R33-36 pending.
+- R33 PHASE 2 (product feature completion): R33-07 through R33-09 verified; R33-10 done; R33-11/12 functional acceptance verified.
+- R33 PHASE 3 (production build + full verification): R33-15/R33-16 pending; R33-17 through R33-26 done; R33-20 SIGNED_PRODUCTION_APK done.
+- R33 PHASE 4 (cleanup + GitHub sync + delivery): R33-27 through R33-35 done; R33-36 pending.
+- R33-34 REQUIREMENTS_MATRIX: DONE — R33_ACCEPTANCE.json created (7 PASS, 5 PARTIAL, 1 DEFERRED, 0 BLOCKED, 15 total).
+- R33-35 ARCHITECTURE_ZIP: DONE — architecture.zip created (4 Mermaid diagrams + architecture report), SHA verified OK.
 
 ## R33 completed (this session)
 - R33-01 RESTORE_BASELINE: git baseline verified HEAD 494e65cb tree 19e8d41f fsck clean; remote main dec5810.
