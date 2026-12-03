@@ -89,3 +89,45 @@ H1: Single Builder (DSH); H2: ≤150 lines/slice; H3: zero-cost budget; H4: no X
 
 ### Mode B gate
 Cross-layer major changes (second database, new runtime, hardcoded provider/model, lockfile upgrade) require Mode B — Owner review + ADR before implementation. Not permitted in R31 lite active path.
+
+## R31-11 OpenCode API Trace (R31 active)
+Trace of the OpenCode Core API path used by Lite thin router:
+
+### runtime.go — Runtime client (single Go bridge → OpenCode loopback)
+- `Runtime{Base, Auth, Agent, Location, Repo, Journal, Client}` — Base must be loopback HTTP/HTTPS (127.0.0.1); Auth is Basic realm "OpenPocket local"; Agent/Runtime agent ID; Location = canonical repo root.
+- `call(ctx, method, path, in, out)` — `http.NewRequestWithContext` to `Base + path`; sets Authorization header if Auth non-empty; `Content-Type: application/json`; **no automatic retry** on non-2xx; response limited to 8 MiB; JSON unmarshal into `out`.
+- `models(ctx)` — `GET /api/model`; expects `{"location":{...},"data":[Model...]}`; rejects unknown catalog schema (fail-closed).
+- `create(ctx, models...)` — `POST /api/session` with `{"location":{"directory":...},"model":{"id":...,"providerID":...},"agent":...}`; validates session ID matches `^ses[a-zA-Z0-9_-]{1,200}$`; validates `location.directory` matches configured `rt.Location` (fail-closed on mismatch).
+- `verifySessionLocation(ctx, id)` — `GET /api/session/{id}`; re-reads session location and requires match with `rt.Location`.
+- `canonicalDir(p)` / `sameDirectory(a, b)` — symlink-resolved directory comparison; path boundary check (not OS sandbox).
+
+### router.go — Model selection / routing (thin router, no Agent loop)
+- `Model{ID, Provider, Name, Enabled, Status, Cost, Capabilities{Tools, Search, Input}}` — `key() = Provider + "/" + ID`.
+- `zeroCache(v)` — v2.4.2 requires both `cache.read` and `cache.write` present and zero; missing/null/unknown = unknown price → stop routing.
+- `eligible(m)` — enabled, non-empty ID, provider ∈ {opencode, opencode-go}, status ∈ {active, alpha, beta}, non-empty Cost, all costs zero (input/output), zeroCache true.
+- `pick(models, sticky, blocked)` — sticky session preference; first eligible non-blocked model.
+- `choose(models, sticky, text)` — detects tool-task keywords (run tests/edit code/write code); filters to `Capabilities.Tools == true`; then `pick`.
+- `chooseTask(models, sticky, text, intent)` — "" / "chat" / "write" → `choose`; "research" → requires `Capabilities.Search && eligible` (never route general text as research); "work"/"document" → requires `Capabilities.Tools && eligible`; default → **nil (Unavailable, never fall through to chat)**.
+
+### server.go — Go bridge HTTP handlers (loopback 127.0.0.1 only)
+- `newHandler(rt *Runtime)` — embeds `web/*` via `http.FileServer`; session map `map[string]*session` (max 128); JournalStore from `rt.Journal` (open + `repairDanglingPrepared`).
+- `lookupOrRestore(id)` — explicit Active mapping; no task chosen by iterating map; restores from journal snapshot via `activeRequestForSession`.
+- `refreshSession(st)` — journal request is single source of truth for in-memory pending state (after resume/Bridge restart).
+- `permissionSessionRegistered(sid)` — ownership gate: permission routes only accept sessions OpenPocket registered in journal, at expected workspace (`task.Workspace == rt.Location`).
+- `pendingPerms(ctx, sid)` — `GET /api/session/{id}/permission`; 404 = no pending permissions (not failure).
+- `setTaskState(reqID, state, outcome, checkpoint, errText)` — journal transaction with `validTransition` guard; terminal states marked.
+- Routes:
+  - `GET /pocket/status` — bridge + runtime status (loopback host + origin check)
+  - `GET /pocket/tasks` — task list from journal
+  - `POST /pocket/send` — submit task/request (journal first, then runtime call)
+  - `GET /pocket/messages` — message history
+  - `POST /pocket/resume` — resume suspended task
+  - `GET /pocket/permissions` — pending permissions
+  - `POST /pocket/permission/reply` — permission decision (ownership gate)
+  - `POST /pocket/stop` — stop task/request
+- All `/pocket/*` require loopback host + origin check; `Cache-Control: no-store`; CSP: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`.
+
+### Session ownership & journal (Gate A/D)
+- `session{mu, model, pending, before, admission, taskID, requestID, turn}` — in-memory per-session state, restored from JournalStore on lookup.
+- Task ID, persistent journal, event cursor, permission card, actual artifact — all preserved per H9; unknown never claimed as success.
+- No automatic retry on runtime failure; terminal states persisted before returning to caller.
