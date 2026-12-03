@@ -1006,8 +1006,10 @@ func newHandler(rt *Runtime) http.Handler {
 			CreatedAt: now,
 		}
 		mu.Unlock()
-		if e := saveProviders(rt.Repo); e != nil {
-			log.Printf("OpenPocket provider save failed: %v", e)
+		if rt != nil {
+			if e := saveProviders(rt.Repo); e != nil {
+				log.Printf("OpenPocket provider save failed: %v", e)
+			}
 		}
 		sendJSON(w, 200, map[string]any{"id": id})
 	})
@@ -1026,8 +1028,10 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 404, "provider not found")
 			return
 		}
-		if e := saveProviders(rt.Repo); e != nil {
-			log.Printf("OpenPocket provider save failed: %v", e)
+		if rt != nil {
+			if e := saveProviders(rt.Repo); e != nil {
+				log.Printf("OpenPocket provider save failed: %v", e)
+			}
 		}
 		sendJSON(w, 200, map[string]any{"revoked": id})
 	})
