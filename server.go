@@ -1032,23 +1032,6 @@ func newHandler(rt *Runtime) http.Handler {
 		sendJSON(w, 200, map[string]any{"revoked": id})
 	})
 
-	mux.HandleFunc("GET /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
-		mu.Lock()
-		out := make([]map[string]any, 0, len(providers))
-		for _, p := range providers {
-			out = append(out, map[string]any{
-				"id":        p.ID,
-				"provider":  p.Provider,
-				"endpoint":  p.Endpoint,
-				"model":     p.Model,
-				"hasAuth":   p.Auth != "",
-				"createdAt": p.CreatedAt,
-			})
-		}
-		mu.Unlock()
-		sendJSON(w, 200, map[string]any{"providers": out})
-	})
-
 	mux.HandleFunc("GET /pocket/providers/{id}", func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("id")
 		if id == "" {
@@ -1070,53 +1053,6 @@ func newHandler(rt *Runtime) http.Handler {
 			"hasAuth":   p.Auth != "",
 			"createdAt": p.CreatedAt,
 		})
-	})
-
-	mux.HandleFunc("POST /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Provider string `json:"provider"`
-			Endpoint string `json:"endpoint"`
-			Model    string `json:"model"`
-			Auth     string `json:"auth"`
-		}
-		if decodeRequest(w, r, 4096, &in) != nil {
-			fail(w, 400, "invalid request")
-			return
-		}
-		if in.Provider == "" || in.Endpoint == "" {
-			fail(w, 400, "provider and endpoint required")
-			return
-		}
-		if !strings.HasPrefix(in.Endpoint, "https://") {
-			fail(w, 400, "endpoint must use https")
-			return
-		}
-		mu.Lock()
-		id := ""
-		for _, p := range providers {
-			if p.Provider == in.Provider && p.Endpoint == in.Endpoint {
-				id = p.ID
-				break
-			}
-		}
-		now := time.Now().UTC().Format(time.RFC3339)
-		if id == "" {
-			id = fmt.Sprintf("pv-%d", nextProviderID)
-			nextProviderID++
-		}
-		providers[id] = &ProviderConfig{
-			ID:        id,
-			Provider:  in.Provider,
-			Endpoint:  strings.TrimRight(in.Endpoint, "/"),
-			Model:     in.Model,
-			Auth:      in.Auth,
-			CreatedAt: now,
-		}
-		mu.Unlock()
-		if e := saveProviders(rt.Repo); e != nil {
-			log.Printf("OpenPocket provider save failed: %v", e)
-		}
-		sendJSON(w, 200, map[string]any{"id": id})
 	})
 
 	mux.HandleFunc("GET /pocket/providers/{id}/models", func(w http.ResponseWriter, r *http.Request) {

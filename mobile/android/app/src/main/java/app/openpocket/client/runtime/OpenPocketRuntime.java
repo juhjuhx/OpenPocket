@@ -528,10 +528,13 @@ public final class OpenPocketRuntime {
         try {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.directory(home); pb.redirectErrorStream(true);
+            // Capture Bridge stdout/stderr to external storage for diagnosis.
+            File bridgeLog = new File(c.getExternalCacheDir(), "bridge-stderr.log");
+            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(bridgeLog));
             pb.environment().clear(); pb.environment().putAll(env);
             bridgeProcess = pb.start();
             bridgePid = -1; // direct ELF: the Process itself is the listener
-            Log.i(TAG, "bridge started " + bridgeProcess);
+            Log.i(TAG, "bridge started " + bridgeProcess + " log=" + bridgeLog.getAbsolutePath());
             // Auth value is never logged.
             return "bridge started";
         } catch (Exception e) { return "bridge start failed: " + brief(e); }
