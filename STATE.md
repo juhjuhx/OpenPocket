@@ -39,6 +39,8 @@
 - R33-23 UPGRADE_REGRESSION: NOT_RUN (requires R32.1 installed first with same signer; emulator already replaced with R33 — cannot test upgrade path without reinstalling R32.1 first)
 - R33-24 FIVE_RESOURCE_CLASSES: DONE — Go source review: no raw timers/tickers in production code; http.Client Timeout=25s in main.go; goroutines only in test files with proper sync.WaitGroup; no context.WithCancel leaks; no unbounded Map/Set/cache growth; single in-flight Task per conversation; owned PRoot/OpenCode/Bridge child processes terminate on app stop.
 - R33-25 BURN_IN: DONE — 20 start-stop cycles on emulator-5554, PASS=20 FAIL=0. Each cycle: install exit=0, process running, ports released after force-stop. Burn-in results logged to /tmp/burnin_results.txt.
+- R33-27 LANGUAGE_CLEANUP: DONE — no cleanup needed (GOCACHE kept per H8; only .DS_Store files present; no Python/Node/Rust caches).
+- R33-28 FINAL_STORAGE_PURGE: DONE — disk3s5 APFS 94% full, 13Gi avail; dist/ 731MB (R33 delivery artifacts only; stale dist/r19-r23 and dist/lite-r30 already deleted in R32); .toolchain 14G kept active per H8; archive/r19 moved to B003 in R32 (~2.3Gi reclaimed).
 
 ## R32.1 completed (verified)
 - R32.1-01 baseline: HEAD 494e65cb verified; fsck clean; git diff --check clean.
