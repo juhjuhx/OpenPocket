@@ -234,7 +234,7 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
     form.append(el('label', 'Provider ID', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: '例如 openrouter', name: 'provider', required: true }));
     form.append(el('label', '端點 (https)', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: 'https://openrouter.ai/api/v1', name: 'endpoint', required: true }));
     form.append(el('label', '模型 ID', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: '例如 liquid/lfm-3-1.7b:free', name: 'model' }));
-    form.append(el('label', 'Bearer 權杖', 'form-label')); form.append(el('input', { type: 'password', placeholder: 'sk-or-...', name: 'auth' }));
+    form.append(el('label', 'Bearer 權杖', 'form-label')); form.append(el('input', undefined, 'form-input', { type: 'password', placeholder: 'sk-or-...', name: 'auth' }));
     form.append(button('儲存', null, 'primary', 'submit'));
     d.append(form);
     d.append(button('關閉', () => d.close(), 'outline')); }

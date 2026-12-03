@@ -949,7 +949,7 @@ func newHandler(rt *Runtime) http.Handler {
 	})
 
 	mux.HandleFunc("GET /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
-		mu.Lock()
+		providersMu.Lock()
 		out := make([]map[string]any, 0, len(providers))
 		for _, p := range providers {
 			out = append(out, map[string]any{
@@ -961,7 +961,7 @@ func newHandler(rt *Runtime) http.Handler {
 				"createdAt": p.CreatedAt,
 			})
 		}
-		mu.Unlock()
+		providersMu.Unlock()
 		sendJSON(w, 200, map[string]any{"providers": out})
 	})
 
@@ -984,7 +984,7 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 400, "endpoint must use https")
 			return
 		}
-		mu.Lock()
+		providersMu.Lock()
 		id := ""
 		for _, p := range providers {
 			if p.Provider == in.Provider && p.Endpoint == in.Endpoint {
@@ -1005,7 +1005,7 @@ func newHandler(rt *Runtime) http.Handler {
 			Auth:      in.Auth,
 			CreatedAt: now,
 		}
-		mu.Unlock()
+		providersMu.Unlock()
 		if rt != nil {
 			if e := saveProviders(rt.Repo); e != nil {
 				log.Printf("OpenPocket provider save failed: %v", e)
@@ -1020,10 +1020,10 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 400, "provider id required")
 			return
 		}
-		mu.Lock()
+		providersMu.Lock()
 		_, ok := providers[id]
 		delete(providers, id)
-		mu.Unlock()
+		providersMu.Unlock()
 		if !ok {
 			fail(w, 404, "provider not found")
 			return
@@ -1042,9 +1042,9 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 400, "provider id required")
 			return
 		}
-		mu.Lock()
+		providersMu.Lock()
 		p := providers[id]
-		mu.Unlock()
+		providersMu.Unlock()
 		if p == nil {
 			fail(w, 404, "provider not found")
 			return
@@ -1065,9 +1065,9 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 400, "provider id required")
 			return
 		}
-		mu.Lock()
+		providersMu.Lock()
 		p := providers[id]
-		mu.Unlock()
+		providersMu.Unlock()
 		if p == nil {
 			fail(w, 404, "provider not found")
 			return
@@ -1105,7 +1105,7 @@ func newHandler(rt *Runtime) http.Handler {
 			hasAuth = rt.Auth != ""
 			journal = rt.Journal
 		}
-		mu.Lock()
+		providersMu.Lock()
 		provList := make([]map[string]any, 0, len(providers))
 		for _, p := range providers {
 			provList = append(provList, map[string]any{
@@ -1117,7 +1117,7 @@ func newHandler(rt *Runtime) http.Handler {
 				"createdAt": p.CreatedAt,
 			})
 		}
-		mu.Unlock()
+		providersMu.Unlock()
 		sendJSON(w, 200, map[string]any{
 			"live":       rt != nil,
 			"provider":   map[string]any{"configured": rt != nil && rt.Base != "" && providerHasAuth(), "endpoint": endpoint, "hasAuth": hasAuth},
