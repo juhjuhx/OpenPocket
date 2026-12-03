@@ -34,3 +34,58 @@ Authoritative sources: `RUNTIME_LOCK.json`, `docs/product/DECISIONS.md` (D-001..
 - iOS: Connected Remote path only (SFSafariViewController to private remote host); no Xcode per Owner; no iOS build; Direct Provider retired per R30-09/R30-10/R31-07.
 - Zero-cost budget: MAX_TEST_COST_USD=0.00; MAX_OUTPUT_TOKENS=512; MAX_REQUEST_WALL_TIME_SECONDS=120; MAX_NEW_TOTAL_INFERENCE_REQUESTS=0; no paid fallback; no auto-retry; no credential reuse; no live model Turn.
 - RELEASE_READY=NO until live provider turn verified; target OPENPOCKET_LITE_REVIEW_PENDING.
+
+## R31-10 CANONICAL_CONTRACT — OpenPocket Lite minimal contract (R31 active)
+Contract types defined per OWNER_INTENT/PRODUCT_PLAN hierarchy (Owner intent → PRODUCT_PLAN.md → ARCHITECTURE.md → CONTRACT.md → DECISIONS.md → ROADMAP.md → PRODUCT_LITE.md). OWNER_INTENT.md and PRODUCT_PLAN.md not present on disk; contract confirmed against existing docs and DECISIONS.md D-001..D-007.
+
+### ServiceProfile
+ServiceProfile { profileID, baseEndpoint, modelID, credentialAccount, maxContextCharacters, requestLimit, capabilities, costVerified, priceEvidenceTimestamp?, inputBudgetCharacters, maxOutputTokens, costCeilingUSD?, enabled }
+- priceProofComplete = costVerified && priceEvidenceTimestamp != nil
+- admissionEligible = costVerified && priceProofComplete && maxOutputTokens > 0 && requestLimit == 1 && maxOutputTokens <= 512 && (costCeilingUSD ?? 0) <= 0
+- No hardcoded provider/model ID; profile set via formal App settings UI only (Owner); never in git/config defaults.
+
+### ServiceCapability
+ServiceCapability { supportsStreaming, supportsUsage, verifiedPrice }
+- Streaming always required; usage reporting optional; verifiedPrice false unless price proof present.
+
+### ServiceSession
+ServiceSession { id, title, messages[], turns[], createdAt, updatedAt }
+- Durable JSON file per session under isolated data dir; no SQLite; no second Agent/session database.
+
+### ServiceMessage
+ServiceMessage { id, role, text, createdAt }
+- role ∈ {user, assistant, system}; text sourced from upstream runtime events only, never fabricated.
+
+### ServiceTask
+ServiceTask { id, sessionID, state, localRequestID, providerRequestID?, outcome?, createdAt, updatedAt }
+- state ∈ {idle, submitting, streaming, completed, failed, cancelled, interrupted, unknownOutcome}
+- Terminal state persisted before returning to caller; restart reads durable state, not process memory.
+
+### BackendSessionRef
+BackendSessionRef { backendID, sessionID, createdAt, active }
+- Reference to upstream backend session (OpenCode Core / official Mobile contract); not a second Agent session database.
+
+### Availability
+Availability { reachable, loopbackOnly, httpsOnly, credentialRequired, liveOptIn }
+
+### ExecutionLocation
+ExecutionLocation { local, remote, hybrid }
+- local = Go bridge loopback + upstream runtime loopback; remote = private HTTPS/VPN; hybrid = mixed (Lite supports local primarily).
+
+### CostPolicy
+CostPolicy { maxTestCostUSD, maxOutputTokens, maxRequestWallTimeSeconds, maxNewTotalInferenceRequests, paidFallbackAllowed, autoRetryAllowed, credentialReuseAllowed }
+- Fixed: MAX_TEST_COST_USD=0.00; MAX_OUTPUT_TOKENS=512; MAX_REQUEST_WALL_TIME_SECONDS=120; MAX_NEW_TOTAL_INFERENCE_REQUESTS=0; paidFallbackAllowed=false; autoRetryAllowed=false; credentialReuseAllowed=false.
+
+### PermissionRequest
+PermissionRequest { id, scope, requestedAt, decision, decidedAt }
+- scope ∈ {runtime_access, data_export, file_access, credential_input}; decision ∈ {pending, granted, denied}.
+
+### AttachmentReference
+AttachmentReference { id, filename, mimeType, sizeBytes, localPath, egressConsent }
+- egressConsent required before any file leaves local device.
+
+### Contract invariants (H1–H10 preserved)
+H1: Single Builder (DSH); H2: ≤150 lines/slice; H3: zero-cost budget; H4: no Xcode/simulator/new toolchain; H5: no physical device; H6: no second Agent/Runtime/SQLite/packages/lockfile/hardcoded provider/curl/fixture; H7: UI <100 KiB; H8: loopback/private HTTPS/VPN only; H9: Gate A/D task ID/journal/event cursor/permission card/actual artifact; H10: Go stdlib/Journal v2/vanilla HTML/CSS/JS/Material Design 1 invariants.
+
+### Mode B gate
+Cross-layer major changes (second database, new runtime, hardcoded provider/model, lockfile upgrade) require Mode B — Owner review + ADR before implementation. Not permitted in R31 lite active path.
