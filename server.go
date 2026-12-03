@@ -925,6 +925,26 @@ func newHandler(rt *Runtime) http.Handler {
 		sendJSON(w, 200, map[string]any{"state": rec.State, "decision": decision, "requestID": reqID, "awaitingPermission": rec.State == TaskAwaitingPermission})
 	})
 
+	mux.HandleFunc("GET /pocket/settings", func(w http.ResponseWriter, r *http.Request) {
+		endpoint := ""
+		hasAuth := false
+		journal := ""
+		if rt != nil {
+			endpoint = rt.Base
+			hasAuth = rt.Auth != ""
+			journal = rt.Journal
+		}
+		sendJSON(w, 200, map[string]any{
+			"live": rt != nil,
+			"provider": map[string]any{
+				"configured": rt != nil && rt.Base != "" && rt.Auth != "",
+				"endpoint":   endpoint,
+				"hasAuth":    hasAuth,
+			},
+			"journal": journal,
+		})
+	})
+
 	mux.HandleFunc("POST /pocket/stop", func(w http.ResponseWriter, r *http.Request) {
 		if typ, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || typ != "application/json" {
 			fail(w, 415, "JSON required")

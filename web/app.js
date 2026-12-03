@@ -12,7 +12,7 @@ catch {
 catch { } };
 const tasks = [['✎', '寫作與整理', '摘要、改寫、翻譯與文稿', '幫我整理以下內容：', 'write'], ['▤', '閱讀文件', '選取本機資料，整理成可交付內容', '幫我整理以下文件：', 'document'], ['⌘', '完成一項工作', '將想法變成可執行的任務', '幫我規劃並完成這項工作：', 'work'], ['⌕', '研究與分析', '建立問題、證據與行動方案', '幫我研究以下主題：', 'research']];
 const skills = [['Brief', '寫作與摘要', '候選技能 · 尚未啟用'], ['Document', '文件整理', '候選技能 · 尚未啟用'], ['Research Mesh', '研究、來源與反證', '未移植 · 需 Runtime 工具'], ['RepoGuard', '工程審查', '未移植 · 需 GitHub 授權']];
-let page = 'chat', intent = 'chat', live = false, busy = false, ready = false, pollFailures = 0, session = '', files = [], active = 0, convs = read('pocket-r1-conversations', []), previewURL, previewVersion = 0;
+let page = 'chat', intent = 'chat', live = false, busy = false, ready = false, pollFailures = 0, session = '', files = [], active = 0, convs = read('pocket-r1-conversations', []), previewURL, previewVersion = 0, providerConfigured = false;
 if (!Array.isArray(convs) || !convs.length)
     convs = [{ title: '新任務', messages: [] }];
 convs = convs.filter(c => c && typeof c.title === 'string' && Array.isArray(c.messages)).slice(0, 50);
@@ -122,9 +122,10 @@ else {
     title(c, 'PREFERENCES', '設定', '日常操作不需要理解模型與 API。');
     row(c, '外觀', '原生字體 · 低動效 · 深淺模式', button('切換', theme, 'outline'));
     row(c, 'AI 路由', live ? 'Runtime 目錄中零價格模型，預設自動選擇' : '尚未連接 Runtime', el('span', '自動', 'pill'));
-    row(c, 'Agnes 帳號', '預留正式 Provider 授權；本版未接入', el('span', '待驗證', 'pill'));
+    row(c, 'Provider 授權', providerConfigured ? '已配置 · 見下方詳情' : '未配置 · 僅本機預覽', button('設定', openProviderSettings, 'outline'));
     row(c, '資料儲存', live ? '任務與受理身分保存於本機 durable journal；附件只存在記憶體' : '預覽對話保存在此瀏覽器；附件只存在記憶體');
     notice(c, '本版僅限本機或經驗證的私人 HTTPS 服務、不儲存 API Key。正式使用需由操作者配置受限 OpenCode Agent。');
+    const dlg = document.createElement('dialog'); dlg.id = 'provider-settings'; c.append(dlg);
     c.append(button('清除本機預覽紀錄', () => { if (!live && confirm('清除本機預覽對話？')) {
         convs = [{ title: '新任務', messages: [] }];
         active = 0;
@@ -137,6 +138,18 @@ else {
 function renderAttachments() { let c = $('#attachments'); c.replaceChildren(); for (const f of files)
     c.append(button(f.name + ' ×', () => { files = files.filter(x => x !== f); renderAttachments(); if (page === 'files')
         render(); }, 'pill')); }
+async function fetchProviderSettings() { try {
+    const j = await api('settings');
+    providerConfigured = !!(j.provider && j.provider.configured);
+    renderProviderSettings(j);
+} catch { providerConfigured = false; } }
+function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) return; d.replaceChildren(); if (!j) { d.append(el('p', '無法讀取 Provider 狀態。', 'muted')); return; }
+    const p = j.provider || {}; d.append(el('h3', 'Provider 授權', 'dialog-title'));
+    d.append(el('p', p.configured ? '已配置合法 Provider，Runtime 可進行模型請求。' : '未配置 Provider。本版僅供本機預覽，不會發送模型請求。', 'muted'));
+    if (p.endpoint) { const row = el('div', undefined, 'list-row'); row.append(el('div', '服務端點', 'item')); row.append(el('div', p.endpoint, 'muted')); d.append(row); }
+    d.append(el('div', p.hasAuth ? '認證：已設定' : '認證：未設定', 'notice'));
+    d.append(button('關閉', () => d.close(), 'outline')); }
+async function openProviderSettings() { await fetchProviderSettings(); $('#provider-settings').showModal(); }
 async function preview(f) { const version=++previewVersion; $('#preview-title').textContent = f.name; let b = $('#preview-body'); b.replaceChildren(); if (previewURL)
     URL.revokeObjectURL(previewURL); previewURL = undefined; if (!$('#preview').open) $('#preview').showModal(); if (/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type) && f.size <= 20 * 1024 * 1024) {
     previewURL = URL.createObjectURL(f);
@@ -314,4 +327,4 @@ api('status').then(async j => { live = j.live; if (live) {
     setIntent('chat');
     updateRecent();
     render();
-} $('#runtime-label').textContent = live ? 'Runtime 已設定' : '介面預覽'; ready = true; setBusy(false); }).catch(() => { ready = true; setBusy(false); $('#footnote').textContent = '無法連接服務 · 僅本機預覽'; });
+} $('#runtime-label').textContent = live ? 'Runtime 已設定' : '介面預覽'; ready = true; setBusy(false); await fetchProviderSettings(); }).catch(() => { ready = true; setBusy(false); $('#footnote').textContent = '無法連接服務 · 僅本機預覽'; });
