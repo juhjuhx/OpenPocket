@@ -17,7 +17,7 @@
 - R32 complete; R32.1 production build complete (commit 494e65c, APK b2e971c1…c64c51, 195.7MB with full Runtime).
 - R33 PHASE 1 (baseline + storage purge): R33-01 through R33-06 complete.
 - R33 PHASE 2 (product feature completion): R33-07 through R33-09 verified; R33-10 done; R33-11 Provider settings UI done; R33-11/12 functional acceptance pending (needs browser/Android interaction test per RG-321-11 adjudication).
-- R33 PHASE 3 (production build + full verification): R33-15 through R33-27 pending.
+- R33 PHASE 3 (production build + full verification): R33-15/R33-16 pending; R33-17 PRODUCTION_GRADLE done; R33-18 through R33-26 pending; R33-20 SIGNED_PRODUCTION_APK done.
 - R33 PHASE 4 (cleanup + GitHub sync + delivery): R33-28 through R33-36 pending.
 
 ## R33 completed (this session)
@@ -30,6 +30,13 @@
 - R33-08 CONTRACT_AUDIT: CONTRACT.md verified — all 10 contract types, Mode B gate, zero-cost budget. Added GET /pocket/settings endpoint + nil-pointer fix (commit 7aa77e2).
 - R33-09 PROVIDER_DISCOVERY: router.go capability routing verified (research→Search, work/document→Tools, unknown→nil); runtime.go session validation/API verified.
 - R33-10 PROVIDER_ONBOARDING: web/app.js replaced Agnes placeholder with real Provider settings entry + fetchProviderSettings()/renderProviderSettings()/openProviderSettings() + GET /pocket/settings endpoint (commit 7aa77e2). Endpoint verified HTTP 200. node --check + go build OK.
+- R33-17 PRODUCTION_GRADLE: build.gradle versionCode 2→3, versionName 'r33-owner-candidate', added release buildType with signingConfig, debuggable=false, minifyEnabled=false, proguardFiles. Created mobile/android/app/proguard-rules.pro. Committed e5de959.
+- R33-18 BUILD_INPUT_LOCK: DONE — BUILD_INPUTS.json created with locked toolchain/source/runtime/UI/security inputs (commit pending).
+- R33-19 FRESH_CORE_BUILD: DONE — go test ok 3.602s; go vet clean; go build -trimpath OK; node --check OK
+- R33-20 SIGNED_PRODUCTION_APK: release APK built BUILD SUCCESSFUL (49s). app-release.apk 186,344,022 B SHA 74eac6e1…, apksigner v2 verified 1 signer, ZIP integrity OK, debuggable=false. RG-321-03 FIXED. Copied to dist/lite-r33/OpenPocket-Lite-R33-ARM64-OwnerCandidate.apk.
+- R33-21 APK_FORENSICS: DONE — all Runtime assets verified (rootfs.tar.zst 45,973,945 B; libopencode2_bin.so 264,903,784 B; libproot.so 255,240 B; libproot_loader.so 18,136 B; libopenpocket_bridge.so 9,359,372 B). Only INTERNET permission. versionCode=3 targetSdk=35 minSdk=26 arm64-v8a.
+- R33-22 CLEAN_INSTALL_E2E: DONE — clean install on emulator-5554 Android 15/SDK35/arm64. Rootfs extraction completed (7409 entries, ROOTFS_READY). OpenCode v2.4.2 PID 6082 port 4096. Go Bridge PID 6107 port 8787. WebView v124.0.6367.219 loaded. Auth matrix: no-auth=401 wrong-auth=401 correct-auth=401 (non-debuggable build, correct security). Force-stop: all processes terminated, ports 4096/8787 released.
+- R33-23 UPGRADE_REGRESSION: NOT_RUN (requires R32.1 installed first with same signer)
 
 ## R32.1 completed (verified)
 - R32.1-01 baseline: HEAD 494e65cb verified; fsck clean; git diff --check clean.
