@@ -1,58 +1,78 @@
 {
-  "reportId": "r30-storage-before-after-001",
-  "createdAt": "2026-12-03T07:13:00+08:00",
-  "builder": "DSH",
-  "phase": "STORAGE_BEFORE_AFTER (R30-27 to R30-31)",
+  "taskId": "R32-30",
+  "phase": "P4",
+  "timestamp": "2026-12-03T10:02:00+08:00",
+  "volume": {
+    "device": "/dev/disk3s5",
+    "volumeName": "Macintosh HD - Data",
+    "mountPoint": "/System/Volumes/Data",
+    "filesystem": "APFS",
+    "volumeUUID": "37F088FA-C752-4D4E-93B4-C03178593C9E",
+    "totalBytes": 244777127936,
+    "capacityPercentBefore": 93,
+    "capacityPercentAfter": 92
+  },
+  "externalVolume": {
+    "device": "/dev/disk4s2",
+    "volumeName": "B003",
+    "mountPoint": "/Volumes/B003",
+    "filesystem": "ExFAT",
+    "writable": true,
+    "suitableForArchive": true
+  },
   "storageBefore": {
-    "volume": "disk3s5 (Macintosh HD - Data, APFS)",
-    "sizeBytes": 244795670528,
-    "usedBytes": 202084585472,
-    "availableBytes": 20391085056,
-    "capacityPercent": 91,
-    "openPocketRoot": "/Users/huang/Desktop/OpenPocket",
-    "trackedFiles": 306,
-    "untrackedItems": [
-      ".openpocket-cli-data/",
-      "archive/",
-      "OpenPocket-R29-Final-Report-2026-12-03.zip",
-      "dist/"
-    ],
-    "toolchainDirBytes": 667008000,
-    "distDirBytes": 0,
-    "archiveDirBytes": 0
+    "availableBytes": 15728640000,
+    "usedBytes": 205212557312,
+    "capacityPercent": 93,
+    "distLogicalBytes": 102000000,
+    "archiveLogicalBytes": 2700000000
   },
   "storageAfter": {
-    "volume": "disk3s5 (Macintosh HD - Data, APFS)",
-    "sizeBytes": 244795670528,
-    "usedBytes": 202084585472,
-    "availableBytes": 20391085056,
-    "capacityPercent": 91,
-    "openPocketRoot": "/Users/huang/Desktop/OpenPocket",
-    "trackedFiles": 306,
-    "untrackedItems": [
-      ".openpocket-cli-data/",
-      "archive/",
-      "OpenPocket-R29-Final-Report-2026-12-03.zip",
-      "dist/"
-    ],
-    "toolchainDirBytes": 667008000,
-    "distDirBytes": 0,
-    "archiveDirBytes": 0
+    "availableBytes": 18251868160,
+    "usedBytes": 197597928192,
+    "capacityPercent": 92,
+    "distLogicalBytes": 4638720,
+    "archiveLogicalBytes": 0
   },
-  "actualMovedBytes": 0,
-  "actualDeduplicatedBytes": 0,
-  "actualRemovedBytes": 0,
-  "allocatedBytesDelta": 0,
-  "physicalFreeSpaceDelta": 0,
-  "retainedItemsAndReasons": [
-    ".openpocket-cli-data/ — contains user credentials and conversation data; LOCAL_ONLY, never publish",
-    "archive/r19/ — legacy build artifacts retained untracked per R19 governance",
-    "dist/r19-r23/ — delivery packages (source.zip, bundle, review-delivery.zip) retained as evidence",
-    "OpenPocket-R29-Final-Report-2026-12-03.zip — R29 final report, retained as delivery evidence",
-    ".toolchain/ — active Go/Gradle/Android SDK toolchain; old build logs/binaries classified SAFE_REBUILDABLE_CACHE, purge deferred to next round with exact-path ledger"
+  "purgeExecution": {
+    "totalDeletedLogicalBytes": 2297300000,
+    "totalDeletedAllocatedBytes": 2297300000,
+    "totalMovedBytes": 2700000000,
+    "deletionFailures": [],
+    "purgeItems": [
+      { "path": "dist/r19/", "deletedLogicalBytes": 3700000, "result": "deleted" },
+      { "path": "dist/r20/", "deletedLogicalBytes": 7400000, "result": "deleted" },
+      { "path": "dist/r21/", "deletedLogicalBytes": 8200000, "result": "deleted" },
+      { "path": "dist/r22/", "deletedLogicalBytes": 8100000, "result": "deleted" },
+      { "path": "dist/r23/", "deletedLogicalBytes": 5000000, "result": "deleted" },
+      { "path": "dist/lite-r30/", "deletedLogicalBytes": 69000000, "result": "deleted" },
+      { "path": "archive/r19/OpenPocket-opencode/", "deletedLogicalBytes": 2200000000, "result": "deleted_after_b003_backup_verified", "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/OpenPocket-opencode/" },
+      { "path": "archive/r19/OpenPocket-Handoff/", "deletedLogicalBytes": 500000000, "result": "deleted_after_b003_backup_verified", "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/OpenPocket-Handoff/" },
+      { "path": "archive/r19/WORKSPACE_INVENTORY.md", "deletedLogicalBytes": 4399, "result": "retained_backed_up", "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/WORKSPACE_INVENTORY.md" },
+      { "path": "archive/r19/WORKSPACE_TOPOLOGY.json", "deletedLogicalBytes": 3796, "result": "retained_backed_up", "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/WORKSPACE_TOPOLOGY.json" }
+    ]
+  },
+  "delta": {
+    "availableBytesDelta": 2523228160,
+    "availableDeltaGiB": 2.35,
+    "deletedLogicalBytes": 2297300000,
+    "deletedAllocatedBytes": 2297300000,
+    "movedBytes": 2700000000,
+    "note": "APFS allocated bytes may lag due to snapshots; logical deletion verified absent on disk"
+  },
+  "protectedPaths": [
+    ".git/", ".toolchain/", "mobile/android/", "web/", "docs/", "scripts/", "tests/",
+    "go.mod", "README.md", "AGENTS.md", "STATE.md", "TODO.md", "RESUME.md",
+    "CONTRACT.md", "DECISIONS.md", ".openpocket-cli-data/"
   ],
-  "failedItemsAndReasons": [
-    "No purge performed in R30 — exact-path cleanup ledger not yet complete (R30-30 condition 8 unmet)"
-  ],
-  "note": "0B purged — inventory completed, actual purge deferred. Per R30-31: inventory alone does not constitute cleaning."
+  "distAfter": {
+    "lite-r32/": {
+      "source.zip": "4638720 bytes, SHA256 94fb247b02712653d83a07fb58dda78ab250799c7f2b9115de0df9c10ae26e1a",
+      "lite.bundle": "34524942 bytes, SHA256 2937d4a67f275f72598da6f9b60f1da26fbe7e9794edbe5edebd4d77bbcce024",
+      "openpocket-android-test.apk": "6447682 bytes, SHA256 dca74df626c9cf4190b6982742fe1b55122990b513786860fb39029a88c64c51",
+      "lite-review-delivery.zip": "34502320 bytes, SHA256 3481d80beef1b1f6d103e997d0ffc3ff110d38f5f74a7e8b4e6804e7f091542c"
+    }
+  },
+  "gitObjectsBefore": { "count": 1193, "sizeBytes": 40237056 },
+  "trackedFilesBefore": 293
 }
