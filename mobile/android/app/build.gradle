@@ -6,8 +6,8 @@ android {
         applicationId 'app.openpocket.client'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName 'r09-standalone-preview'
+        versionCode 2
+        versionName 'r32.1-standalone-preview'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'arm64-v8a' }
     }
@@ -23,10 +23,12 @@ android {
     buildTypes { debug { signingConfig signingConfigs.debug } }
     sourceSets {
         main {
-            // Pinned Runtime assets (RUNTIME_LOCK.json). The Go bridge ELF here is
-            // rebuilt for R09 and carries the local-auth middleware.
-            jniLibs.srcDirs += ['../../../.toolchain/r09-assets/jniLibs']
-            assets.srcDirs += ['../../../.toolchain/r09-assets/assets']
+            // Pinned Runtime assets (RUNTIME_LOCK.json). r06-probe-assets provides the
+            // verified OpenCode 2.4.2 ELF, PRoot, PRoot loader, and rootfs asset.
+            // r09-assets provides the rebuilt R32.1 Go bridge (local-auth middleware);
+            // it is listed last so its libopenpocket_bridge.so overrides the r06 copy.
+            jniLibs.srcDirs += ['../../../.toolchain/r06-probe-assets/jniLibs', '../../../.toolchain/r09-assets/jniLibs']
+            assets.srcDirs += ['../../../.toolchain/r06-probe-assets/assets', '../../../.toolchain/r09-assets/assets']
         }
     }
     packagingOptions {
