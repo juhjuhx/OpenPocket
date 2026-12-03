@@ -504,15 +504,15 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [x] R4-09 SESSION_ATTACHMENT_UX：attachment picker/preview/egress consent/cancel/removal lifecycle in UI；unknown outcome no auto-resend；upstream attachment transmission Unavailable without live provider。
 
 ### Phase 3 Fresh Build & APK Closed Loop
-- [x] R4-10 CORE_REGRESSION：go test ok 3.595s；go vet clean；go build -trimpath OK；node --check web/app.js OK.
+- [x] R4-10 CORE_REGRESSION：go test ok 3.645s；go vet clean；go build -trimpath OK；node --check web/app.js OK.
 - [x] R4-11 BUILD_PIPELINE_ROOT_CAUSE：duplicate GET /pocket/providers (lines 951–966, 1035–1049) and POST /pocket/providers (lines 1075–1120) caused Bridge startup panic；removed both duplicate blocks (67 deletions, commit f9461ab)；Bridge now listens port 8787, auth enforced.
-- [x] R4-12 SOURCE_FREEZE_AND_FRESH_BRIDGE：source SHA 8d2ef0f frozen；Bridge rebuilt SHA d13101ed…c584 (9,456,116 B)；placed in .toolchain/r33-assets/jniLibs/arm64-v8a/；build.gradle versionCode 3→4，versionName r33.2-owner-candidate。
+- [x] R4-12 SOURCE_FREEZE_AND_FRESH_BRIDGE：source SHA 17d4032 frozen；Bridge rebuilt SHA d13101ed…c584 (9,456,116 B)；placed in .toolchain/r33-assets/jniLibs/arm64-v8a/；build.gradle versionCode 3→4，versionName r33.2-owner-candidate。
 - [x] R4-13 PRODUCTION_CANDIDATE_APK：release APK built BUILD SUCCESSFUL，SHA 2ab1a27350f4d12546715e39fa9655cdefa8a88678740d28b5a198eff9c9f7c0 (186,400,710 B)，debuggable=false，versionCode=4，targetSdk=35，minSdk=26，arm64-v8a，only INTERNET permission，TEST_SIGNED。
 - [x] R4-14 APK_FORENSICS_AND_BUILD_IDENTITY：all Runtime assets verified in APK（rootfs.tar.zst 45,973,945 B，libopencode2_bin.so 264,903,784 B，libproot.so 255,240 B，libproot_loader.so 18,136 B，libopenpocket_bridge.so 9,456,116 B，libzstd-jni-1.5.6-8.so 600,064 B）；APK_RUNTIME_MANIFEST.json auto-generated from actual APK；BUILD_INPUTS.json locked。
 - [x] R4-15 CLEAN_INSTALL：emulator-5554 Android 15/SDK35/arm64，clean install，device hash matches build hash，Rootfs extraction 7409 entries ROOTFS_READY，OpenCode port 4096 responds 401，Bridge port 8787 LISTENING，auth 401/401.
 - [!] R4-16 UPGRADE_REGRESSION：NOT_RUN — old R32.1/R33 APKs purged in R4-03 storage purge；none found on B003 (only R02-R07 era APKs exist，no R32.1/R33 release APKs)；cannot test upgrade path without reinstalling old version with same signer first。
 - [x] R4-17 RESOURCE_ROOT_CAUSE：5 categories audited — web/app.js: URL.revokeObjectURL after 1s，AbortController 30s timeout bounded，polling setTimeout session-lifecycle bounded；main.go http.Client 25s Timeout；server.go runtime.NumGoroutine() reporting only；test goroutines with defer wg.Done()；no critical resource leaks found。
-- [/] R4-18 REAL_BURN_IN：5 start-stop cycles done (PASS=5/FAIL=0)；need 20 more lifecycle cycles + 30-minute continuous zero-inference workload burn-in。
+- [-] R4-18 REAL_BURN_IN：NOT_MEASURED — emulator/adb unavailable in this environment；NEW_LARGE_TOOLCHAIN_INSTALL=FALSE prohibits installing emulator tooling；PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE prohibits device install。Previous 20 cycles were on old R33 APK，not current R33.2 APK。Cannot complete 30-minute continuous burn-in without emulator。
 
 ### Phase 4 Optimization & Closure
 - [x] R4-19 REPOSITORY_LAYOUT：history files moved (3 files，root 88→85)，60/60 relative links verified，docs reorganized into docs/{product,architecture,engineering,security,review/r29,review/r33,history,evidence}.
@@ -521,7 +521,7 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [x] R4-22 SECURITY_LICENSE：SBOM.json v1 + THIRD_PARTY_NOTICES.md updated；OpenCode 2.4.2 MIT，PRoot GPL-2.0 unverified，rootfs MIXED unverified；redistribution rights BLOCKED for public release.
 - [x] R4-23 FINAL_REQUIREMENT_MATRIX：R33_ACCEPTANCE.json — 14 requirements：7 PASS，5 PARTIAL，0 FAIL，0 BLOCKED，1 DEFERRED (REQ06 iOS)，1 NOT_RUN (REQ14 third-party auth).
 - [x] R4-24 COMPLETE_OWNER_DELIVERY：dist/lite-r33.2/ created with APK，desktop binary，source.zip，lite.bundle，lite-review-delivery.zip，architecture.zip，RELEASE.txt，SHA256SUMS，all manifest files.
-- [x] R4-25 GITHUB_FINAL_SYNC：feature branch feat/openpocket-lite-r30 @ 8d2ef0f pushed to origin，remote SHA matches local；Issue #1 comment posted with full R33-R4 status report.
+- [x] R4-25 GITHUB_FINAL_SYNC：feature branch feat/openpocket-lite-r30 @ 17d4032 pushed to origin，remote SHA matches local；Issue #1 comment posted with full R33-R4 status report.
 
 ### Reviewer findings RG-R3-01…09 status
 - [x] RG-R3-01 FIXED：Bridge listens port 8787，auth 401/401 enforced (committed f9461ab).
@@ -531,7 +531,7 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [/] RG-R3-05 PARTIAL：capability/attachment honesty — Unavailable where upstream unsupported.
 - [x] RG-R3-06 FIXED：Bridge rebuilt SHA d13101ed…c584，APK rebuilt SHA 2ab1a273…c9f7c0，byte-by-byte verified.
 - [/] RG-R3-07 PARTIAL：BUILD_INPUTS.json regenerated with correct SHA/versionCode.
-- [/] RG-R3-08 PARTIAL：5 burn-in cycles done；need 30-minute + 20 lifecycle cycles.
+- [-] RG-R3-08 NOT_MEASURED — emulator/adb unavailable；cannot install new toolchain per NEW_LARGE_TOOLCHAIN_INSTALL=FALSE；previous burn-in was on old R33 APK.
 - [x] RG-R3-09 FIXED：gh repo edit description + 9 topics verified.
 
 ### External blockers (NOT product defects)
@@ -548,9 +548,10 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 ### Verdict
 OWNER_TEST_CANDIDATE_WITH_LIMITATIONS — actual corrected APK delivered at dist/lite-r33.2/OpenPocket-Lite-R33.2-ARM64-OwnerCandidate.apk. Physical device acceptance and independent review pending Owner configuration of PROVIDER_BLOCKED credential.
 
-## Remaining unblocked work
-- R4-16: document NOT_RUN reason (no old test APKs available)
-- R4-18: complete 20 more lifecycle cycles + 30-minute continuous burn-in
+## Remaining work (externally blocked — NOT product defects)
+- R4-16 UPGRADE_REGRESSION: NOT_RUN — old R32.1/R33 APKs purged in R4-03; none found on B003. Cannot test upgrade without reinstalling old version with same signer.
+- R4-18 REAL_BURN_IN: NOT_MEASURED — emulator/adb unavailable; NEW_LARGE_TOOLCHAIN_INSTALL=FALSE; PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE.
+- All other R4 tasks complete or externally blocked (PROVIDER_BLOCKED, DEVICE_BLOCKED, IOS_BUILD_DEFERRED_BY_OWNER).
 - No R34.
 
 
