@@ -15,6 +15,8 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"runtime"
 	"sort"
@@ -49,6 +51,11 @@ type ProviderConfig struct {
 }
 
 var validClientRequestID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
+
+// providersMu guards the in-memory provider BYOK store.
+var providersMu sync.Mutex
+var providers map[string]*ProviderConfig
+var nextProviderID int
 
 func newClientRequestID() string {
 	b := make([]byte, 16)
@@ -88,8 +95,10 @@ func newHandler(rt *Runtime) http.Handler {
 	creating := 0
 	const maxSessions = 128
 
-	providers := map[string]*ProviderConfig{}
-	nextProviderID := 1
+	// Persist provider BYOK configs across restarts.
+	if rt != nil && rt.Repo != "" {
+		loadProviders(rt.Repo)
+	}
 
 	var store *JournalStore
 	if rt != nil && rt.Journal != "" {
@@ -997,12 +1006,15 @@ func newHandler(rt *Runtime) http.Handler {
 			CreatedAt: now,
 		}
 		mu.Unlock()
-		sendJSON(w, 200, map[string]any{"id": id, "configured": true})
+		if e := saveProviders(rt.Repo); e != nil {
+			log.Printf("OpenPocket provider save failed: %v", e)
+		}
+		sendJSON(w, 200, map[string]any{"id": id})
 	})
 
-	mux.HandleFunc("DELETE /pocket/providers/", func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimPrefix(r.URL.Path, "/pocket/providers/")
-		if id == "" || id == "/" {
+	mux.HandleFunc("DELETE /pocket/providers/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if id == "" {
 			fail(w, 400, "provider id required")
 			return
 		}
@@ -1014,12 +1026,32 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 404, "provider not found")
 			return
 		}
+		if e := saveProviders(rt.Repo); e != nil {
+			log.Printf("OpenPocket provider save failed: %v", e)
+		}
 		sendJSON(w, 200, map[string]any{"revoked": id})
 	})
 
-	mux.HandleFunc("GET /pocket/providers/", func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimPrefix(r.URL.Path, "/pocket/providers/")
-		if id == "" || id == "/" {
+	mux.HandleFunc("GET /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		out := make([]map[string]any, 0, len(providers))
+		for _, p := range providers {
+			out = append(out, map[string]any{
+				"id":        p.ID,
+				"provider":  p.Provider,
+				"endpoint":  p.Endpoint,
+				"model":     p.Model,
+				"hasAuth":   p.Auth != "",
+				"createdAt": p.CreatedAt,
+			})
+		}
+		mu.Unlock()
+		sendJSON(w, 200, map[string]any{"providers": out})
+	})
+
+	mux.HandleFunc("GET /pocket/providers/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if id == "" {
 			fail(w, 400, "provider id required")
 			return
 		}
@@ -1040,13 +1072,59 @@ func newHandler(rt *Runtime) http.Handler {
 		})
 	})
 
-	mux.HandleFunc("GET /pocket/providers/:id/models", func(w http.ResponseWriter, r *http.Request) {
-		id := strings.TrimPrefix(r.URL.Path, "/pocket/providers/")
-		if !strings.HasSuffix(id, "/models") {
-			fail(w, 404, "not found")
+	mux.HandleFunc("POST /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Provider string `json:"provider"`
+			Endpoint string `json:"endpoint"`
+			Model    string `json:"model"`
+			Auth     string `json:"auth"`
+		}
+		if decodeRequest(w, r, 4096, &in) != nil {
+			fail(w, 400, "invalid request")
 			return
 		}
-		id = strings.TrimSuffix(id, "/models")
+		if in.Provider == "" || in.Endpoint == "" {
+			fail(w, 400, "provider and endpoint required")
+			return
+		}
+		if !strings.HasPrefix(in.Endpoint, "https://") {
+			fail(w, 400, "endpoint must use https")
+			return
+		}
+		mu.Lock()
+		id := ""
+		for _, p := range providers {
+			if p.Provider == in.Provider && p.Endpoint == in.Endpoint {
+				id = p.ID
+				break
+			}
+		}
+		now := time.Now().UTC().Format(time.RFC3339)
+		if id == "" {
+			id = fmt.Sprintf("pv-%d", nextProviderID)
+			nextProviderID++
+		}
+		providers[id] = &ProviderConfig{
+			ID:        id,
+			Provider:  in.Provider,
+			Endpoint:  strings.TrimRight(in.Endpoint, "/"),
+			Model:     in.Model,
+			Auth:      in.Auth,
+			CreatedAt: now,
+		}
+		mu.Unlock()
+		if e := saveProviders(rt.Repo); e != nil {
+			log.Printf("OpenPocket provider save failed: %v", e)
+		}
+		sendJSON(w, 200, map[string]any{"id": id})
+	})
+
+	mux.HandleFunc("GET /pocket/providers/{id}/models", func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if id == "" {
+			fail(w, 400, "provider id required")
+			return
+		}
 		mu.Lock()
 		p := providers[id]
 		mu.Unlock()
@@ -1102,7 +1180,7 @@ func newHandler(rt *Runtime) http.Handler {
 		mu.Unlock()
 		sendJSON(w, 200, map[string]any{
 			"live":       rt != nil,
-			"provider":   map[string]any{"configured": rt != nil && rt.Base != "" && rt.Auth != "", "endpoint": endpoint, "hasAuth": hasAuth},
+			"provider":   map[string]any{"configured": rt != nil && rt.Base != "" && providerHasAuth(), "endpoint": endpoint, "hasAuth": hasAuth},
 			"providers":  provList,
 			"journal":    journal,
 		})
@@ -1199,4 +1277,68 @@ func repairDanglingPrepared(store *JournalStore) error {
 		_ = changed
 		return nil
 	})
+}
+
+func providersPath(repo string) string {
+	return filepath.Join(repo, ".gate-a1", "providers.json")
+}
+
+func loadProviders(repo string) {
+	if repo == "" {
+		return
+	}
+	p := providersPath(repo)
+	data, e := os.ReadFile(p)
+	if e != nil {
+		return
+	}
+	var list []*ProviderConfig
+	if e := json.Unmarshal(data, &list); e != nil {
+		log.Printf("OpenPocket provider load failed: %v", e)
+		return
+	}
+	providersMu.Lock()
+	for _, p := range list {
+		providers[p.ID] = p
+		if p.ID != "" {
+			n := 0
+			fmt.Sscanf(p.ID, "pv-%d", &n)
+			if n >= nextProviderID {
+				nextProviderID = n + 1
+			}
+		}
+	}
+	providersMu.Unlock()
+}
+
+func saveProviders(repo string) error {
+	if repo == "" {
+		return nil
+	}
+	providersMu.Lock()
+	list := make([]*ProviderConfig, 0, len(providers))
+	for _, p := range providers {
+		list = append(list, p)
+	}
+	providersMu.Unlock()
+	data, e := json.MarshalIndent(list, "", "  ")
+	if e != nil {
+		return e
+	}
+	dir := filepath.Join(repo, ".gate-a1")
+	if e := os.MkdirAll(dir, 0o700); e != nil {
+		return e
+	}
+	return os.WriteFile(providersPath(repo), data, 0o600)
+}
+
+func providerHasAuth() bool {
+	providersMu.Lock()
+	defer providersMu.Unlock()
+	for _, p := range providers {
+		if p.Auth != "" {
+			return true
+		}
+	}
+	return false
 }

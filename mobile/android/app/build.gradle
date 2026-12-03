@@ -37,11 +37,12 @@ android {
     }
     sourceSets {
         main {
-            // Pinned Runtime assets (RUNTIME_LOCK.json). r32.1-assets merges verified
+            // Pinned Runtime assets (RUNTIME_LOCK.json). r33-assets merges verified
             // r06-probe-assets (OpenCode 2.4.2 ELF, PRoot, PRoot loader, rootfs asset)
-            // with the rebuilt R32.1 Go bridge (local-auth middleware) from r09-assets.
-            jniLibs.srcDirs += ['../../../.toolchain/r32.1-assets/jniLibs']
-            assets.srcDirs += ['../../../.toolchain/r32.1-assets/assets']
+            // with the rebuilt R33 Go bridge (GET /pocket/settings + Provider settings UI)
+            // compiled against the current web/ directory.
+            jniLibs.srcDirs += ['../../../.toolchain/r33-assets/jniLibs']
+            assets.srcDirs += ['../../../.toolchain/r33-assets/assets']
         }
     }
     packagingOptions {

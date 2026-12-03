@@ -110,5 +110,7 @@ func main() {
 	}
 	addr := net.JoinHostPort("127.0.0.1", port)
 	log.Printf("OpenPocket: http://%s (live=%v local-auth=%v)", addr, rt != nil, localSecret != "")
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
 	log.Fatal((&http.Server{Addr: addr, Handler: protectLocal(newHandler(rt), localSecret), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServe())
 }

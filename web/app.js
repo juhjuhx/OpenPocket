@@ -1,6 +1,6 @@
-const $ = s => document.querySelector(s), el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined)
+const $ = s => document.querySelector(s), el = (tag, text, cls, attrs) => { const n = document.createElement(tag); if (text !== undefined)
     n.textContent = text; if (cls)
-    n.className = cls; return n; };
+    n.className = cls; if (attrs) for (const k of Object.keys(attrs)) { const v = attrs[k]; if (v === true) n.setAttribute(k, ''); else if (v !== false && v !== undefined && v !== null) n.setAttribute(k, String(v)); } return n; };
 const read = (k, d) => { try {
     return JSON.parse(localStorage.getItem(k)) ?? d;
 }
@@ -19,7 +19,7 @@ convs = convs.filter(c => c && typeof c.title === 'string' && Array.isArray(c.me
 for(const cv of convs) cv.messages=cv.messages.filter(m=>m&&typeof m.text==='string'&&['user','assistant','notice'].includes(m.type)).slice(-100);
 if (!convs.length)
     convs = [{ title: '新任務', messages: [] }];
-function button(text, fn, cls) { let b = el('button', text, cls); b.type = 'button'; b.addEventListener('click', fn); return b; }
+function button(text, fn, cls, type) { let b = el('button', text, cls); b.type = type || 'button'; if (fn) b.addEventListener('click', fn); return b; }
 function content() { const c = el('div', undefined, 'content'); $('#view').replaceChildren(c); return c; }
 function title(c, k, t, desc) { c.append(el('div', k, 'eyebrow'), el('h1', t, 'subhead'), el('p', desc, 'muted')); }
 function row(parent, name, description, action) { const r = el('div', undefined, 'list-row'), i = el('div', name, 'item'); i.append(el('small', description)); r.append(i); if (action)
@@ -235,7 +235,7 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
     form.append(el('label', '端點 (https)', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: 'https://openrouter.ai/api/v1', name: 'endpoint', required: true }));
     form.append(el('label', '模型 ID', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: '例如 liquid/lfm-3-1.7b:free', name: 'model' }));
     form.append(el('label', 'Bearer 權杖', 'form-label')); form.append(el('input', { type: 'password', placeholder: 'sk-or-...', name: 'auth' }));
-    form.append(button('儲存', null, 'primary'));
+    form.append(button('儲存', null, 'primary', 'submit'));
     d.append(form);
     d.append(button('關閉', () => d.close(), 'outline')); }
 async function openProviderSettings() { await fetchProviderSettings(); $('#provider-settings').showModal(); }
