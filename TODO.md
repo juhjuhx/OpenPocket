@@ -448,7 +448,7 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [x] R31-07 REMOVE_LEGACY_ACTIVE_PATH：已完成（commit `9d15957`）。project.yml OpenPocket 目標來源縮減為 `OpenPocketApp.swift` 唯一；OpenPocketTests 目標已移除；14 個 C1/CLI/test/source 檔案 git rm；C1 active build target = 0；Direct Provider iOS entrypoint 已移除（R30-09/R30-10）。
 - [x] R31-08 REMOVE_WRONG_INSTRUCTIONS：已完成。README/STATE/AGENTS/RESUME/CONTRACT/DECISIONS/PRODUCT_LITE/ACCEPTANCE_MATRIX/LEGACY_FREEZE/PRODUCT_CAPABILITY_MATRIX/TODO 已標記 C1 SUPERSEDED；AGENTS.md/RESUME.md C1 標記已補齊；TODO.md gate 行已標 LEGACY_NOT_APPLICABLE。
 - [x] R31-09 LEGACY_ZERO_ACTIVE_GATE：已驗收。C1 default UI entrypoint = 0（OpenPocketApp.swift 僅 Mode.connected）；C1 active build target = 0（project.yml OpenPocket sources = OpenPocketApp.swift 唯一）；C1 dedicated CLI active build = 0（cli/C1ProductCLI.swift 已 git rm）；C1 Context Harness active dependency = 0（C1ContextHarness.swift 已 git rm）。mobile/ios/ 僅剩 OpenPocketApp.swift + project.yml。
-- [ ] R31-10 CANONICAL_CONTRACT：依 OWNER_INTENT/PRODUCT_PLAN 核對 ServiceProfile/ServiceCapability/ServiceSession/ServiceMessage/ServiceTask/BackendSessionRef/Availability/ExecutionLocation/CostPolicy/PermissionRequest/AttachmentReference；不建立第二套 Agent/session database；跨層重大變更進 Mode B。
+- [/] R31-10 CANONICAL_CONTRACT：依 OWNER_INTENT/PRODUCT_PLAN 核對 ServiceProfile/ServiceCapability/ServiceSession/ServiceMessage/ServiceTask/BackendSessionRef/Availability/ExecutionLocation/CostPolicy/PermissionRequest/AttachmentReference；不建立第二套 Agent/session database；跨層重大變更進 Mode B。
 - [ ] R31-11 OPENCODE_API_TRACE：鎖定 OpenCode 2.4.2 實際版本；讀 RUNTIME_LOCK/runtime.go/server.go；確認 create/list/resume session, submit turn, message/event, cancel, permissions, tool availability, attachments。
 - [ ] R31-12 REAL_CAPABILITY_ROUTER：驗證 router.go 能力選路（chat/write/research/work/document/attachments）；研究需確認實際搜尋能力；Unknown → Unavailable，不捏造。
 - [ ] R31-13 LITE_HOME_UI：實作/核對主要輸入框、四類助理入口、最近對話、首頁/對話/任務三項導航、進階設定、服務狀態、必要附件入口；配色 #F8F7F2/#365D48/#151916/#B6D8B9；Vanilla HTML/CSS/JS、原生字體；壓縮後<100 KiB。
@@ -456,7 +456,7 @@ Constraints: MAX_TEST_COST_USD=0.00, MAX_OUTPUT_TOKENS=128, MAX_NEW_C1_POSTS=1 (
 - [ ] R31-15 FILE_ATTACHMENT_CLOSURE：確認 REQ08 不列為 OUT_OF_SCOPE；picker/preview；使用者明確同意的文字引用；合成圖片/文字 fixture 驗證；不能確認的格式顯示 Unavailable。
 - [ ] R31-16 ANDROID_RUNTIME_PRODUCT：核對 Java Native Shell、MainActivity、OpenPocketRuntime、WebView bridge、manifest、Gradle；沿用 hash verified OpenCode/PRoot/rootfs/runtime assets；不將舊 R09 APK 改名為 R31。
 - [ ] R31-17 IOS_PRODUCT_CONTRACT：核對 R30 iOS 只剩 Connected Remote；標 IOS_INDEPENDENT_SERVICE_PATH_MISSING；不恢復 C1 Provider-first；研究 OpenCode public service contract / 官方 client integration / iOS 公開平台 API。
-- [ ] R31-18 CORE_REGRESSION：go test -count=1 ./... / go vet / go build -trimpath / node --check web/app.js。
+- [x] R31-18 CORE_REGRESSION：go test ok 3.699s；go vet 0；go build -trimpath OK (9,370,962 bytes)；node --check web/app.js OK。
 - [ ] R31-19 FRESH_ANDROID_APK：現有工具鏈重建 Go Bridge + 重新封裝 Android Lite APK；產出 APK/SHA256/size/package/ABI/manifest/build inputs/runtime lock/bridge build SHA/signing type。
 - [ ] R31-20 EMULATOR_E2E：已批准隔離 emulator；零推論：boot/本機 Runtime 啟停/Bridge auth/WebView 首頁/session metadata/四態/合成附件預覽/permissions fixtures/rotation/background/stop/restart/port release；logcat 去敏感輸出 + UI screenshot。
 - [ ] R31-21 UI_QA：可用 Playwright/browser 工具；390x844/1440x900/深色淺色/文字縮放/safe area/touch targets；Loading/Empty/Success/Error；screenshots + source SHA。
