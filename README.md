@@ -1,50 +1,117 @@
-# OpenPocket R2 — task-first lightweight AI shell
+# OpenPocket Lite
 
-Prototype / connected runtime development candidate. Go 1.22+ standard library, native HTML/CSS/JS, no Node runtime. Built desktop executables are console-hosted browser UI, not installers. OpenCode itself is NOT bundled on desktop; the Android standalone preview pins and ships the official OpenCode 2.4.2 linux-arm64-musl build (see `RUNTIME_LOCK.json`). Android standalone preview: built, installed and runtime-verified on an arm64 emulator; real device `DEVICE_BLOCKED`. iOS client source is included but not compiled. No real model requests verified.
+**A lightweight, mobile-first personal AI workspace powered by OpenCode.**
 
-## Quick start
-Linux/macOS: extract, `chmod +x openpocket-*` if necessary, run appropriate executable. Windows: run `openpocket-windows-amd64.exe` from PowerShell. Open `http://127.0.0.1:8787`. Default is honest preview mode, no fake AI response. Source: `go run .`; build: `go build -trimpath -ldflags='-s -w' -o openpocket .`; all desktop targets: `./scripts/build.sh`. Use `POCKET_PORT` for local port. No global install needed.
+輕量、個人優先的 AI 工作台。以手機為主要使用場景，將個人助理、寫作與翻譯、研究與分析、工程任務收斂至同一個操作介面，沿用 OpenCode 的模型服務與 Agent Runtime。
 
-## Android standalone preview (R09)
+[產品定位](#product) · [平台與狀態](#platforms) · [快速開始](#quick-start) · [架構](#architecture) · [文件索引](docs/REPOSITORY_GUIDE.md) · [R33 工程進度](https://github.com/juhjuhx/OpenPocket/issues/1)
 
-`mobile/android` hosts the runtime on the device: it prepares a pinned Alpine musl
-rootfs, launches the official OpenCode 2.4.2 binary under PRoot on
-`127.0.0.1:4096`, starts the on-device Go bridge on `127.0.0.1:8787`, and loads the
-existing workbench in a WebView.
+> **Private development · Owner test candidate · Not a public release**
+>
+> Repository source and local delivery artifacts are not yet fully synchronized. The R33 issue is the live progress record. The prior R32.1 APK was independently inspected, but physical-device acceptance, real provider turns and production signing remain separate gates. Do not infer release readiness from this README.
 
-The bridge requires a local credential in this mode: the app generates it on
-device, keeps it app-private, and hands it to the WebView only through the
-platform HTTP auth callback for the `OpenPocket local` realm. The static shell
-stays public so the page can load before being challenged. Desktop and private
-HTTPS behaviour is unchanged when `POCKET_LOCAL_AUTH` is unset.
+<a id="product"></a>
+## Product / 產品
 
-```bash
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
-cd mobile/android && ./gradlew :app:assembleDebug :app:connectedDebugAndroidTest
+| Workspace | Intended workflow |
+| --- | --- |
+| Personal assistant | Daily questions, summaries and personal tasks |
+| Writing & translation | Draft, revise, translate and organize text |
+| Research & analysis | Research and synthesis when the configured service actually supports search |
+| Engineering & tasks | Work with sessions, task events and permitted tools |
+
+OpenPocket owns the interface, platform adaptation, thin routing, task presentation and necessary local state. OpenCode owns inference, provider integration, context management and tool execution. There is no second Agent engine. A service or capability that is unavailable must be presented honestly; unknown cost does not imply free usage. These four workspaces describe the intended product scope, not a claim that every live workflow has passed acceptance.
+
+<a id="platforms"></a>
+## Platforms / 平台
+
+| Platform | Deployment | Current evidence |
+| --- | --- | --- |
+| Android ARM64 | Java WebView + on-device Go bridge + pinned OpenCode 2.4.2 under PRoot | R32.1 local APK contains the runtime; emulator startup reported; physical phone acceptance pending. R33 production candidate in progress. |
+| macOS / Linux / Windows | Go console-hosted browser workspace; external authorized runtime for live requests | Source build path exists. Cross-compilation is not device execution verification. |
+| iOS | Thin SwiftUI connected client target | Native build deferred; no signed IPA or local iOS runtime claimed. Historical C1 source in the remote baseline is superseded as the product direction. |
+
+### Android owner testing
+
+The previous R32.1 owner test artifact is `OpenPocket-Lite-R32.1-ARM64-OwnerTest.apk` (195,728,308 bytes, ARM64, test-signed; independently identified as debuggable). It is a private engineering test candidate, not a release. Its SHA-256 is:
+
+```text
+b2e971c1294fad9000b729e38311bce7e2ddb3f6f9972aa443c29bf85d0588d1
 ```
 
-Status: `ANDROID_STANDALONE_PREVIEW_REVIEW_PENDING`. Verified: build, install,
-runtime start, authenticated health, bridge local auth, workbench render, session
-create and restart persistence, stop releasing processes and ports. Not verified:
-turn-level journal (needs inference authorisation), real device, 16 KB page
-execution. Third-party publisher trust for the bundled binaries is still open.
+No APK is hosted by this documentation branch. See [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) for the current delivery location, signature and acceptance evidence. Use only the verified owner delivery. Back up existing app data before considering any incompatible-signature uninstall. The R33 gate includes a working provider setup, corrected runtime hashes, a signed non-debuggable APK, clean installation, upgrade testing and resource measurements.
 
-## Actual OpenCode (experimental)
-Install an authorized original OpenCode 2 runtime yourself. Read its exact docs/version. Start its server on loopback in a dedicated test workspace, with a restricted agent and cost-safe configuration. Set `POCKET_RUNTIME_URL=http://127.0.0.1:4096`, `POCKET_RUNTIME_AGENT=<your actual restricted agent id>`, `POCKET_ENABLE_LIVE=yes`; optionally provide `POCKET_RUNTIME_AUTH` securely in host environment (full header value). Start bridge. Use synthetic text only initially. The price filter is not a billing guarantee; do not use if model policy disallows the task. Session registry is in memory; no durable live resume, no automatic replay. No arbitrary file uploads, no tool-approval UI yet. Agent must enforce permissions independently. See architecture.
+<a id="quick-start"></a>
+## Quick start / 開發者快速開始
 
-## Phone private access (single user)
-Run the bridge on a private host over a VPN. Acquire a trusted TLS certificate matching the exact hostname and configure firewall; never expose to public Internet or port-forward unauthenticated. Set `POCKET_PRIVATE_ORIGIN=https://your-private-host:8787` (no trailing slash), `POCKET_PRIVATE_BIND=<actual private or VPN IP>:8787`, `POCKET_PRIVATE_PASSWORD=<random password at least 24 characters>`, `POCKET_TLS_CERT=<cert file>`, `POCKET_TLS_KEY=<key file>`. Then run bridge; visit matching HTTPS address in Safari/Chrome, user `pocket` and your password. Install home screen shortcut if desired. No public proxy, no multi-user isolation; use only own trusted devices/network. Do not bypass certificate verification. Native source/build requirements in `mobile/README.md`; no APK or IPA is claimed. A local Android runtime may be investigated using a dedicated Termux/PRoot environment.
+Requirements: Git, Go 1.22+ (see [go.mod](go.mod)), Node.js for JavaScript syntax checks; optional Python/Playwright for existing browser fixtures. Android also requires the pinned runtime inputs, JDK 17, Android SDK 35 and the checked-in Gradle wrapper.
 
-## Tests
-`go test -v ./...`, `go vet ./...`, `node --check web/app.js`. Optional Python Playwright/Chromium `python tests/browser_smoke.py` (DOM fixture, not real transport). `go test -run '^$' -bench BenchmarkRoute -benchmem` synthetic CPU baseline. See `docs/evidence/VERIFY.txt` for actual run evidence. No real OpenCode or mobile device execution verified.
+```sh
+git clone https://github.com/juhjuhx/OpenPocket.git
+cd OpenPocket
+go run .
+```
 
-## Engineering handoff
-**HANDOFF_READY / PRODUCT_RELEASE_BLOCKED.** 已初始化本地 Git，請勿重新 init。先讀 `AGENTS.md`、`TODO.md`、`PROMPT.md`，再讀 `docs/ARCHITECTURE.md`、`docs/DESIGN.md`、`docs/RESEARCH.md`、`docs/REVIEW.md`、`docs/evidence/VERIFY.txt`。歷史 R1 文件可從第一個 commit 取回。以 `sha256sum -c SHA256SUMS` 與 `git fsck --full` 驗證交接，`sh scripts/verify.sh` 重跑本地驗證；Windows 可依序執行腳本內 Go/Node 指令。
+Open `http://127.0.0.1:8787`. The default preview is not a live model service; configure an authorized OpenCode runtime only after checking the exact version, workspace restrictions, provider credentials and costs. Keep secrets out of Git.
 
-兩個原創候選 skills 尚未啟用。沒有封裝 OpenCode、模型權重或其他第三方程式碼；對外發行前確認授權選擇。未設定遠端、未執行 GitHub Actions、未派遣外部 Builder。外部工具與真機阻礙依 TODO 管理。桌面 cross-build 不等於在該 OS 執行通過。
+```sh
+sh scripts/verify.sh
+sh scripts/build.sh
+```
 
-## R15 iOS Direct Provider (2026-12-02)
-C1 architecture is Owner-approved (m02124); the iOS candidate was converged from an OpenCode Runtime session client into a genuine Direct Provider: HTTPS OpenAI-compatible adapter (Bearer + SSE, cross-origin redirect guard), bounded context harness, serialized native JSON store with corrupt-index safety, real Keychain class, and a local conversation workbench. Four Reviewer defects were fixed with RED→GREEN evidence (`evidence/r15-red-baseline.log`, `evidence/r15-green-core-final.log`): Keychain enum-typed errors, two context-budget counterexamples, and corrupt-index overwrite. Headless core: 37/37 assertions pass; Go test/vet/build and `node --check web/app.js` pass. **No Xcode installed per Owner** → `IOS_TOOLCHAIN_BLOCKED`, no simulator build/IPA. **No live inference** → `PROVIDER_BLOCKED` (no endpoint/model/BYOK credential/verified price/cost cap). Official Android interop research is frozen at `OFFICIAL_INTEROP_PARTIAL` with `SSE_FAILURE_ROOT_CAUSE_UNCONFIRMED`. Status `R15_REVIEW_PENDING`. See `R15_PRODUCT_ACCEPTANCE.md` and `docs/evidence/R15_DIRECT_PROVIDER_REPORT.md`.
+The build script creates desktop executables under `dist/`. Android packaging requires the runtime assets documented in [RUNTIME_LOCK.json](RUNTIME_LOCK.json) and [mobile/android/](mobile/android/). Running Gradle alone does not prove a complete installable APK. For current Android build inputs and owner-test instructions, use the matching R33 delivery evidence rather than historical build commands.
 
-## R10 Android Internal Alpha (2026-12-01)
-The R09 standalone preview APK was exercised end to end on an ARM64 Android 15 emulator: Launcher → local runtime (OpenCode 2.4.2) → same-device authenticated Go bridge → existing workbench → a real journal-backed POST with no model inference → session restart → lifecycle (rotation/background/back) → performance sampling. 22 E2E checkpoints and 13 local-auth unit tests pass; see `docs/evidence/R10_INTERNAL_ALPHA_REPORT.md` and `R10_CHECKPOINTS.json`. The only source change this round is an androidTest (`dbf15e4`); the product APK is unchanged from R09. Live provider turns, physical-device verification, Connected remote E2E and 16KB page runtime remain `NOT_RUN`/`BLOCKED`; third-party redistribution authorization is pending, so this is not a release.
+<a id="architecture"></a>
+## Architecture / 技術架構
+
+```mermaid
+flowchart TD
+  U[Mobile-first workspace] --> P[Vanilla HTML CSS JS]
+  P --> B[Go HTTP bridge]
+  B --> R[Thin capability and cost router]
+  B --> J[Session and task journal]
+  R --> O[OpenCode Runtime]
+  O --> M[Authorized model services and tools]
+  A[Android Java host] --> P
+  A --> O
+  I[iOS connected target] -. private HTTPS .-> P
+```
+
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Presentation | HTML / CSS / JavaScript, Android Java WebView, iOS SwiftUI | Workspaces, conversations, tasks and platform interaction |
+| Domain | Go | Capability-aware routing, session coordination, journal and policy |
+| Transport | Go standard library HTTP, pinned runtime API | Requests, events, authentication and runtime adapter |
+| Runtime | OpenCode 2.4.2, Android PRoot / Alpine musl | Agent loop, model access and authorized tools |
+
+This is the intended Lite architecture. Platform acceptance and older source divergence are tracked separately. See [repository guide](docs/REPOSITORY_GUIDE.md) for exact source paths and historical material.
+
+<a id="status"></a>
+## Development & release status / 開發狀態
+
+- **R29 remote baseline:** existing implementation and historical evidence on the default branch.
+- **R30–R32.1:** local engineering and standalone Android delivery, awaiting complete source synchronization.
+- **R33:** active production-candidate closure. Follow [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) rather than outdated milestone prose.
+
+Release gates: verifiable runtime provenance and manifest, functional provider onboarding, signed production configuration, core regression, clean installation and upgrade, resource tests, licensing, physical-device acceptance and independent review. `RELEASE_READY=NO`.
+
+## Repository / 專案導航
+
+| Entry | Purpose |
+| --- | --- |
+| [Repository guide](docs/REPOSITORY_GUIDE.md) | Source map, reading order, historical records and About metadata |
+| [PRODUCT_LITE.md](PRODUCT_LITE.md) | Historical R24 Lite direction/spec; consult R33 for superseding decisions |
+| [CONTRACT.md](CONTRACT.md) · [DECISIONS.md](DECISIONS.md) | Existing contracts and decision history |
+| [web/](web/) · [mobile/](mobile/) | Shared UI and platform hosts |
+| [scripts/](scripts/) · [tests/](tests/) | Build and test entry points |
+| [R33 Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) | Current engineering progress and unresolved gates |
+
+## Security, privacy & licensing
+
+The intended deployment is single-user and local-first. Keep the default bridge on loopback; any connected mode requires a restricted private network, verified TLS and explicit authorization. Never expose a credential or private workspace in a repository, log or delivery archive. PRoot does not provide a complete security sandbox. Unknown prices and capabilities must fail honestly; do not silently retry uncertain requests or fall back to paid models.
+
+See [third-party notices](THIRD_PARTY_NOTICES.md), [runtime lock](RUNTIME_LOCK.json) and [upstream license status](UPSTREAM_LICENSE_STATUS.md). OpenCode Core licensing does not automatically authorize reuse of separate mobile application code, assets or branding. No new project-wide license or public distribution rights are asserted by this README.
+
+---
+
+OpenPocket Lite · Independent personal workspace · Under active private development.
