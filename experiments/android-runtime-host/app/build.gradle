@@ -24,8 +24,8 @@ android {
     buildTypes { debug { signingConfig signingConfigs.debug } }
     sourceSets {
         main {
-            jniLibs.srcDirs += ['../../../.toolchain/r06-probe-assets/jniLibs']
-            assets.srcDirs += ['../../../.toolchain/r06-probe-assets/assets']
+            // r06-probe-assets retired (R6-09): r33-assets is the merged superset.
+            // This probe remains as historical evidence only, not part of active build.
         }
     }
     packagingOptions {
