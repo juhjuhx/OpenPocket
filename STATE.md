@@ -1,36 +1,29 @@
-# OpenPocket — R33-R4 State (DSH Builder)
+# OpenPocket — R33-R5 State (DSH Builder)
 
 ## Identity
 - PROJECT: OpenPocket Lite
 - CANONICAL_ROOT: $HOME/Desktop/OpenPocket
 - CANONICAL_BRANCH: feat/openpocket-lite-r30 (from main)
-- HEAD: a751caa9571f52cfbf2d2f87bbe1cd66b2d69143 on feat/openpocket-lite-r30 (product frozen at 6bbc390; later commits are delivery-only)
-- TREE: (computed at commit time)
-- REMOTE_HEAD: dec5810852ca3941b9679455bbee3abdc7a63948 (remote main); local feat/openpocket-lite-r30 = 17d4032 pushed to origin ✓
-- LEGAL_DESCENDANT_OF_R23_ANCHOR: YES (b9d8a6ea05a984cf8e0f3bca4a60315e94c6f920 → ... → dec5810 → 494e65c → ce97ce6 → f9461ab → 6bbc390 → 8d2ef0f → 17d4032)
+- HEAD: 874335001250b6a3a52079d4140399549e427d05 on feat/openpocket-lite-r30
+- REMOTE_HEAD: e1179f3d5a38556bc7e63c3712d8e5b7fbf1d9ae (origin feature, pre-R5 push)
 - SOLE_BUILDER: DSH
 - OPENCODE_BUILDER_ACTIVE: FALSE
 
 ## Phase
-- R30 Phase 1–4 complete. R29 Phase 3–5 complete, stopped at R29_REVIEW_PENDING.
-- R31 ALL PHASES COMPLETE: R31-01 through R31-36 all done.
-- R32 complete; R32.1 production build complete (APK b2e971c1…, 195.7MB with full Runtime).
-- R33 PHASE 1–4 complete. R33-R3 FIX01+FIX02: HEAD ce97ce6 pushed to origin.
-- R33-R4 (this round): R4-01 SYNC done; R4-02 RECOVERY done; R4-03 STORAGE_PURGE done (~1.96 GiB reclaimed); R4-04 UI_FORM_RED_GREEN done; R4-05 ROUTE_RED_GREEN done; R4-06 PROVIDER_CANONICAL_CONTRACT done; R4-07 PROVIDER_BACKEND done; R4-08 MODEL_CAPABILITY NOT_RUN (PROVIDER_BLOCKED); R4-09 SESSION_ATTACHMENT_UX PARTIAL; R4-10 CORE_REGRESSION GREEN (go test ok 3.645s, go vet OK, go build OK, node check OK); R4-11 BUILD_PIPELINE_ROOT_CAUSE done; R4-12 SOURCE_FREEZE_AND_FRESH_BRIDGE done (source SHA 17d4032 frozen, Bridge SHA d13101ed…c584 rebuilt); R4-13 PRODUCTION_CANDIDATE_APK done (versionCode 4, versionName r33.2-owner-candidate, SHA 2ab1a273…c9f7c0, 186,400,710 B); R4-14 APK_FORENSICS done; R4-15 CLEAN_INSTALL done (emulator-5554, port 4096 OpenCode 401, port 8787 Bridge LISTENING); R4-16 UPGRADE_REGRESSION NOT_RUN (no prior app.openpocket.client release APK exists locally or on B003 — verified by search, not assumed); R4-17 RESOURCE_ROOT_CAUSE done (five categories sampled live); R4-18 REAL_BURN_IN done (30-minute continuous run with 1-minute sampling on the live emulator — the earlier NOT_MEASURED claim was wrong: adb and the emulator do exist under .toolchain/android-sdk); R4-19 REPOSITORY_LAYOUT done; R4-20 ABOUT_METADATA done; R4-21 LANGUAGE_STORAGE_CLOSURE done; R4-22 SECURITY_LICENSE done; R4-23 FINAL_REQUIREMENT_MATRIX done; R4-24 COMPLETE_OWNER_DELIVERY done; R4-25 GITHUB_FINAL_SYNC done.
+- R33-R5 Final Local Closure in progress. Completed this round:
+- R5-01 SYNC done (ff-merged e1179f3d). R5-02/03 storage inventory done (old purge candidates ALREADY_ABSENT; verified fresh). R5-04–08 provider contract fixes committed f372253 (real OpenCode model catalog verified on device; credential memory-only; providers map single mutex; isolated init). R5-09 fresh regression done (go test -count=1 100/100 + -race PASS + vet/node/build). R5-10 canonical build pipeline done (clean-clone bridge, vcs.revision=f372253, vcs.modified=false). R5-11 r33.4 APK done (54596c80…, versionCode 6, r33.4-owner-candidate). R5-12 device acceptance done (clean install + provider create/catalog/revoke + restart persistence). R5-13 burn-in done (31 samples/30.6 min, 0 dead, RSS flat 216944→217108 kB; 20-cycle lifecycle running). R5-14 SBOM v2 done (real hashes + 116-pkg Alpine inventory; PRoot revision UNPINNED honestly). R5-15 layout closure done (46 legacy files → docs/history/legacy-root/). R5-16 purge done (released 1,251,180,544 B; measured df in STORAGE_BASELINE.json). R5-17 evidence done (dist manifests). R5-18 delivery dist/lite-r33.4 assembled. R5-19 GitHub closure pending final lifecycle + push.
 
-## R4-24 delivery artifacts (dist/lite-r33.2/)
-- OpenPocket-Lite-R33.2-ARM64-OwnerCandidate.apk SHA 2ab1a27350f4d12546715e39fa9655cdefa8a88678740d28b5a198eff9c9f7c0 (186,400,710 B, release, debuggable=false, versionCode=4, versionName=r33.2-owner-candidate)
-- openpocket-desktop-darwin-arm64 (Mach-O 64-bit arm64, 9,475,602 B)
-- source.zip (git archive HEAD)
-- lite.bundle (complete history, 13 refs)
-- lite-review-delivery.zip (excludes APK+bundle)
-- architecture.zip (ARCHITECTURE.md, CONTRACT.md, RUNTIME_LOCK.json, SBOM.json, THIRD_PARTY_NOTICES.md)
-- RELEASE.txt, INSTALL-ANDROID-zh-TW.md, APK_RUNTIME_MANIFEST.json, BUILD_INPUTS.json, SBOM.json, R33_ACCEPTANCE.json, R33_STORAGE_REPORT.md, PURGE_MANIFEST.json, DOC_MOVE_MAP.json, R33_REVIEW_HANDOFF.json, SHA256SUMS
+## R5-18 delivery artifacts (dist/lite-r33.4/)
+- OpenPocket-Lite-R33.4-ARM64-OwnerCandidate.apk SHA 54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334 (186,400,178 B, debuggable=false, versionCode=6, versionName=r33.4-owner-candidate, apksigner v2 PASS)
+- openpocket-desktop-darwin-arm64 (9,458,850 B); source.zip (306 files == HEAD); lite.bundle (complete history)
+- RELEASE.txt, INSTALL-ANDROID-zh-TW.md, APK_RUNTIME_MANIFEST.json, BUILD_INPUTS.json, SBOM.json, ALPINE_ROOTFS_PACKAGES.json, R33_ACCEPTANCE.json (11 PASS/2 PARTIAL/1 BLOCKED), R33_REVIEW_HANDOFF.json, R33_STORAGE_REPORT.json, raw evidence (burnin/lifecycle/regression/credential-store), SHA256SUMS (generated last)
 
 ## Blocked (external — NOT product defects)
-- PROVIDER_BLOCKED: no legal zero-cost provider credential configured for Lite live Turn (Owner to configure via App settings UI per RG-321-04)
+- PROVIDER_BLOCKED: no legal zero-cost provider credential for a live model Turn (Owner configures via App settings UI)
 - DEVICE_BLOCKED: no authorized physical Android device (emulator-5554 verified only; vivo X200 Pro pending)
 - IOS_BUILD_DEFERRED_BY_OWNER: INSTALL_XCODE=FALSE per goal
+- THIRD_PARTY_REDISTRIBUTION_BLOCKED: PRoot/Alpine/OpenCode redistribution rights pending Owner adjudication
+- RELEASE_READY=NO until external gates pass
 
 ## Reviewer findings (RG-R3-01…09) status — R33-R4
 - RG-R3-01 FIXED — Bridge listens port 8787, auth 401/401 enforced (committed f9461ab, duplicate route panic fixed)
