@@ -8,7 +8,7 @@ OPENPOCKET-R33-FINAL-LOCAL-CLOSURE (R33-R5)：完成所有本機可執行的產�
 
 ## State（2026-12-04 R33-R5 執行完成，Asia/Taipei）
 
-- **工作區**：`~/Desktop/OpenPocket`；branch `feat/openpocket-lite-r30`；HEAD `740cfc895df56bf1f7f74801b96ac983dbf8d446`（已推送 origin，remote==local）；工作樹僅剩 untracked 歷史交付證據（R29 report zip、R30 admission/reconciliation、docs/evidence/r33.3）。
+- **工作區**：`~/Desktop/OpenPocket`；branch `feat/openpocket-lite-r30`；HEAD `9071afc426270cbe3f3b3769ddfead5bd372de18`（已推送 origin，remote==local）；工作樹僅剩 untracked 歷史交付證據（R29 report zip、R30 admission/reconciliation、docs/evidence/r33.3）。
 - **產品**：R33.4 owner candidate APK `OpenPocket-Lite-R33.4-ARM64-OwnerCandidate.apk`（186,400,178 B，versionCode 6，`r33.4-owner-candidate`，SHA `54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334`，apksigner v2，debuggable=false，INTERNET only）；Bridge 自 clean clone 建置（vcs.revision=f372253，vcs.modified=false，SHA `c9f82d26…5d5`）。
 - **R33.3 review（RG-333-01…09）全數處置**：01 provider→OpenCode 真實 catalog（device 實測 10 模型）；02 bearer 僅記憶體（`json:"-"` + 回歸測試）；03 providers map 單一 mutex + 隔離初始化；04/06 clean-clone provenance + APK forensic；05/07 SBOM v2（真 hash + 116 套件 Alpine 清單；PRoot revision 誠實標 UNPINNED）；08 fresh regression（go test 100/100 + -race + vet/build/node）；09 附件誠實標 PARTIAL。
 - **驗證證據**：`docs/evidence/r33.4/` — 30.6 分鐘 burn-in（31 樣本、0 dead、RSS 平坦 216,944→217,108 kB）、20/20 啟停生命週期（10–13s 暖啟）、fresh regression raw log、credential-store 驗證、APK forensics。
