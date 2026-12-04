@@ -1,0 +1,32 @@
+{
+  "schema": "openpocket-r33.4-gate-matrix-v1",
+  "generated": "2026-12-04",
+  "head": "7edc190c1626f79ff2dcc51f5eff271ff9ae158f",
+  "gates": {
+    "G01 provider→OpenCode real": "PASS (R5-12 device run: real 10-model catalog; docs/evidence/r33.4/R5-12-device-acceptance.md)",
+    "G02 credential not in workspace plaintext": "PASS (Auth json:\"-\"; TestSaveProvidersNeverPersistsAuth PASS; R5-05 evidence)",
+    "G03 configure/model/revoke/restart states": "PASS (device lifecycle incl. restart persistence + revoke)",
+    "G04 preview/local/private isolation": "PASS (providers init consolidated; go -race clean; four-state UX verified)",
+    "G05 fresh full regression": "PASS (go test 100/100, -race PASS, vet/build/node; R5-09 log)",
+    "G06 clean source→bridge→APK identity": "PASS (clean-clone vcs.modified=false; embedded bridge == fresh build)",
+    "G07 signed non-debuggable APK": "PASS (apksigner v2, signer 7780da26…, debuggable=false)",
+    "G08 runtime manifest/SBOM/native assets": "PASS (APK_RUNTIME_MANIFEST.json + SBOM v2 + Alpine inventory; real hashes)",
+    "G09 clean install": "PASS (uninstall→install→boot→workbench→auth 401/401/200)",
+    "G10 upgrade + data retention": "PASS (v5→v6 install -r; secret/rootfs marker retained; documented credential re-entry)",
+    "G11 burn-in + 20 cycles raw evidence": "PASS (30.6 min 0 dead RSS flat; 20/20 lifecycle; raw logs)",
+    "G12 wrong-path retirement + disk cleanup": "PASS (layout closure 46 files; 1,251,180,544 B measured release; STORAGE_BASELINE.json)",
+    "G13 GitHub layout/README/About": "PASS (README+RESUME synced; About done R33-R4, readback only)",
+    "G14 14REQ/license/ZIP restore": "PASS (R33_ACCEPTANCE 11/2/1; source.zip 314/314 restore; bundle complete)",
+    "G15 remote feature/Issue consistent": "PASS (remote==local 7edc190; Issue #1 final report + SHA comments readback)",
+    "G16 APK delivered": "PASS (dist/lite-r33.4/OpenPocket-Lite-R33.4-ARM64-OwnerCandidate.apk)"
+  },
+  "verdict": "OWNER_READY_PRODUCTION_CANDIDATE / PHYSICAL_DEVICE_ACCEPTANCE_PENDING / INDEPENDENT_REVIEW_PENDING",
+  "externalGates": [
+    "PROVIDER_BLOCKED (real model Turn)",
+    "DEVICE_BLOCKED (physical device)",
+    "IOS_BUILD_DEFERRED_BY_OWNER",
+    "THIRD_PARTY_REDISTRIBUTION_BLOCKED",
+    "release signing"
+  ],
+  "releaseReady": "NO"
+}
