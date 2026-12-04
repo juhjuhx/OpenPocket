@@ -1,6 +1,6 @@
 # OpenPocket Lite — Mobile platforms
 
-[Product README](../README.md) · [Runtime lock](../docs/security/RUNTIME_LOCK.json) · [Latest R33 review](../docs/review/r33/R33_3_REVIEW.md)
+[Product README](../README.md) · [Runtime lock](../docs/security/RUNTIME_LOCK.json) · [Latest R33 review](../docs/review/r33/R33_4_REVIEW.md)
 
 ## Android standalone
 - Source: [android/](android/), Java WebView and managed local runtime.
@@ -17,7 +17,7 @@ Use JDK 17, SDK 35, the checked-in Gradle wrapper, verified pinned runtime input
 4. Test on an isolated clean emulator, including authenticated runtime/bridge health, UI, settings, restart, upgrade, and resource lifecycle. Model requests require separate authorization.
 5. Generate current install instructions and artifact hashes. Retain the actual APK as a standalone owner deliverable.
 
-R33.3 v2 signature, runtime asset hashes and embedded web bytes verified independently. Its bridge VCS metadata indicates a dirty parent revision; rebuild cleanly before production. Provider settings do not yet connect to upstream and duplicate credential storage is open. Do not treat the inherited debug certificate as a production distribution identity.
+R33.4 v2 signature, six runtime hashes and embedded web assets verified offline. Android bridge is clean at f372253; desktop metadata is dirty and delivery HEAD differs. Provider integration and legacy credential migration remain open; use no real credentials during owner test. Inherited test signer is not commercial signing identity.
 
 ## iOS connected remote
 [OpenPocketApp.swift](ios/OpenPocketApp.swift) is the single app source listed in [project.yml](ios/project.yml). The retired C1 Direct Provider source is not part of the current target. The connected client uses a trusted private HTTPS host; no native iOS runtime or built IPA is claimed. Xcode and native testing remain deferred by owner decision.
