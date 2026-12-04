@@ -1,6 +1,6 @@
 # Repository guide / 專案導航
 
-[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/FOLLOWUP_R3.md)
+[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_3_REVIEW.md)
 
 ## Current layout
 ```text
@@ -29,7 +29,7 @@ OpenPocket/
 ├── b0/                     Historical runtime investigation
 └── .github/workflows/       Existing CI configuration
 ```
-Abbreviated from the R33 feature tree. Three unreferenced historical records were moved unchanged to [history](history/README.md) after checking the prior complete source ZIP and all changed text files through ce97ce6. Remaining historical reports and receipts require a full reference/migration and build check by DSH.
+Six historical records archived across two controller commits; the latest three moves were checked against 290 text files in the 304-file R33.3 source ZIP, with no external exact-name references or relative Markdown links found. Further retirement requires migration of live references and full local verification.
 
 ## Reading order
 | Subject | Entry |
@@ -38,7 +38,7 @@ Abbreviated from the R33 feature tree. Three unreferenced historical records wer
 | Engineering | [AGENTS](../AGENTS.md), [STATE](../STATE.md), [TODO](../TODO.md), [RESUME](../RESUME.md), [CONTRACT](engineering/CONTRACT.md), [DECISIONS](product/DECISIONS.md) |
 | Architecture | [ARCHITECTURE](architecture/ARCHITECTURE.md), [DEPENDENCY_GRAPH](architecture/DEPENDENCY_GRAPH.md) |
 | Platform | [mobile README](../mobile/README.md) |
-| Review | [R33 follow-up](review/r33/FOLLOWUP_R3.md), [prior R33](review/r33/INDEPENDENT_REVIEW.md), [R29 historical matrix](review/r29/R29_PRODUCT_REQUIREMENTS_MATRIX.md) |
+| Review | [R33 follow-up](review/r33/R33_3_REVIEW.md), [prior R33](review/r33/INDEPENDENT_REVIEW.md), [R29 historical matrix](review/r29/R29_PRODUCT_REQUIREMENTS_MATRIX.md) |
 | Security | [RUNTIME_LOCK](security/RUNTIME_LOCK.json), [SBOM](security/SBOM.json), [THIRD_PARTY_NOTICES](security/THIRD_PARTY_NOTICES.md), [RELEASE_BLOCKERS](security/RELEASE_BLOCKERS.md) |
 | Legacy | [History index](history/README.md), [LEGACY_FREEZE](product/LEGACY_FREEZE.md), [CHANGELOG](CHANGELOG.md), [evidence](evidence/), [b0](../b0/) |
 
@@ -51,4 +51,4 @@ Description:
 
 Topics: `opencode`, `ai-workspace`, `ai-assistant`, `mobile-first`, `android`, `golang`, `local-first`, `webview`, `task-management`.
 
-The connector cannot write these settings. Use the authorized local GitHub CLI (see [gh repo edit](https://cli.github.com/manual/gh_repo_edit)) and read them back. Keep visibility private, default branch unchanged, no fictitious website, no license change and no public release.
+Confirmed via GitHub readback on 2026-12-04: description and all nine topics are set; private visibility and main default unchanged. Do not reapply unnecessarily.

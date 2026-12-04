@@ -7,7 +7,7 @@
 
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
-> R33-R3 source is synchronized. A rebuilt APK is reported by the Builder but has not been supplied for independent inspection; the current Provider form, routing and source-to-artifact evidence still have blocking defects. See [latest follow-up review](docs/review/r33/FOLLOWUP_R3.md) and [prior APK review](docs/review/r33/INDEPENDENT_REVIEW.md). No public download or fully verified live service is claimed.
+> R33.3 APK and current embedded UI independently verified; live Provider integration, credential handling, exact clean-build provenance and release rights remain open. See [R33.3 independent review](docs/review/r33/R33_3_REVIEW.md).
 
 <a id="product"></a>
 ## Product / 產品
@@ -24,20 +24,16 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33 private test APK exists; signed and non-debuggable by independent static inspection. R33-R3 rebuild reported; exact new APK and embedded UI not independently verified; physical device pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.3 private test APK received, v2 signature and web assets verified; physical acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
 ### Android owner test
-**Latest Builder-reported candidate (not independently received):** 186,356,458 bytes; SHA-256 `425bc0e5a4b37cffe23c3fb454a985b6cff8b5ea28f438bf077018c583f1b46b`. Its source-to-binary identity is unresolved; no download is published here.
-
-**Previous independently inspected candidate (historical):** the received R33 artifact is `OpenPocket-Lite-R33-ARM64-OwnerCandidate.apk`, 186,344,022 bytes, versionCode 3, arm64-v8a, minSdk 26, targetSdk 35. The APK's v2 signature and content digest were independently checked.
-
+R33.3: `OpenPocket-Lite-R33.3-ARM64-OwnerCandidate.apk`, 186,403,018 bytes, versionCode 5, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
 ```text
-SHA256 74eac6e1ed402f44e03586e1a44328f4fd2db5a890ac5419cbab21ffd522754f
+SHA256 6fbb888f03444ebe786834b9e593c50f47036f7cb36072bba0f544e64e76aa93
 ```
-
-The previous artifact is for private owner evaluation only; do not confuse it with the new reported candidate or a public release. Obtain future corrected APKs from the verified owner delivery indicated in [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1). Do not uninstall an existing app without assessing signature compatibility and data backup. Storage needs must include extracted runtime and rootfs, not just APK size.
+14/14 delivery hashes and embedded web files independently verified. No public APK download. Use the privately supplied owner artifact; preserve application data with same-signer update when compatible. Allow 1–2 GB free space as a conservative testing allowance; actual device peak must be measured. Do not enter production credentials until Provider authorization/storage is corrected. [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) tracks gates.
 
 <a id="quick-start"></a>
 ## Quick start / 開發
@@ -88,7 +84,7 @@ This diagram describes the architecture at the source level. Exact binary-to-sou
 | [History index](docs/history/README.md) | Archived historical records, not active build inputs |
 | [Contract](docs/engineering/CONTRACT.md) · [Decisions](docs/product/DECISIONS.md) | Source contracts and decision history |
 | [Mobile](mobile/README.md) | Android and iOS build/test boundaries |
-| [Latest R33 review](docs/review/r33/FOLLOWUP_R3.md) · [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) | Latest inspected candidate and repair gates |
+| [Latest R33 review](docs/review/r33/R33_3_REVIEW.md) · [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) | Latest inspected candidate and repair gates |
 
 ## Security & licensing
 Single-user, local-first. Default loopback; private remote use requires authenticated TLS and a restricted network. PRoot is not a complete sandbox. Do not put credentials in URLs, logs, source or artifacts; do not auto-retry uncertain requests or fall back to paid models. See [release blockers](docs/security/RELEASE_BLOCKERS.md), [third-party notices](docs/security/THIRD_PARTY_NOTICES.md) and [upstream license status](UPSTREAM_LICENSE_STATUS.md). Core licensing does not automatically authorize separate upstream mobile code, branding or bundled runtime redistribution.
