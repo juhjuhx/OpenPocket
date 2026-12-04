@@ -4,8 +4,8 @@
 - PROJECT: OpenPocket Lite
 - CANONICAL_ROOT: $HOME/Desktop/OpenPocket
 - CANONICAL_BRANCH: feat/openpocket-lite-r30 (from main)
-- HEAD: 874335001250b6a3a52079d4140399549e427d05 on feat/openpocket-lite-r30
-- REMOTE_HEAD: e1179f3d5a38556bc7e63c3712d8e5b7fbf1d9ae (origin feature, pre-R5 push)
+- HEAD: 56c2daf on feat/openpocket-lite-r30 (final freeze; source.zip/lite.bundle regenerated at this HEAD)
+- REMOTE_HEAD: 56c2daf (origin feature, in sync)
 - SOLE_BUILDER: DSH
 - OPENCODE_BUILDER_ACTIVE: FALSE
 
