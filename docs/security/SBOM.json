@@ -1,7 +1,7 @@
 {
-  "schema": "openpocket-r33.4-sbom-v2",
+  "schema": "openpocket-r33.5-sbom-v1",
   "generated": "2026-12-04",
-  "scope": "OpenPocket Lite R33.4 production candidate APK 54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334",
+  "scope": "OpenPocket Lite R33.5 production candidate APK ecceabba8332e6e8f985b01c05028763a21de4affde51b4328c37834a08a4a15",
   "note": "All sha256 values below are real file hashes computed from .toolchain/r33-assets (the exact bytes staged into the APK). Replaces r33-sbom-v1 which carried patterned placeholder hashes for PRoot/loader (RG-333-07).",
   "components": [
     {
@@ -53,10 +53,10 @@
     },
     {
       "name": "OpenPocket Go Bridge (linux/arm64)",
-      "version": "r33.4 (vcs.revision=f372253066a8746b7887fe79d44061c9bac150ac, vcs.modified=false)",
+      "version": "r33.5 (vcs.revision=053d963cc520b84621f340ab0d858d5591ce13d9, vcs.modified=false)",
       "role": "product HTTP adapter + web host",
-      "sha256": "c9f82d26147546215be4ef8beda13b832a4fc742b30199f3d7e16a078517b5d5",
-      "bytes": 9456137,
+      "sha256": "fc8b17a8c92f58b20fc1f760f5883a4ee06e2e392cbbf042c866a4b9271c5a91",
+      "bytes": 9459503,
       "license": "project license",
       "source": "built this round from clean clone of feat/openpocket-lite-r30",
       "status": "BUILT_FROM_SOURCE"
