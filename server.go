@@ -1087,22 +1087,23 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 		defer cancel()
-		var out struct {
-			Data []Model `json:"data"`
-		}
-		if e := rt.call(ctx, "GET", "/api/model", nil, &out); e != nil {
-			fail(w, 502, "runtime catalog unavailable: "+e.Error())
+		models, e := rt.providerModels(ctx, p.Endpoint, p.Auth)
+		if e != nil {
+			fail(w, 502, "provider catalog unavailable: "+e.Error())
 			return
 		}
-		if out.Data == nil {
-			fail(w, 502, "unknown runtime catalog schema")
+		filtered := make([]map[string]any, 0, len(models))
+		for _, m := range models {
+			if m.ID != p.Model {
+				continue
+			}
+			filtered = append(filtered, map[string]any{"id": m.ID, "provider": m.Provider, "name": m.Name, "enabled": m.Enabled, "status": m.Status})
+		}
+		if len(filtered) == 0 {
+			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": true, "available": true, "reason": "provider model not in runtime catalog"})
 			return
 		}
-		models := make([]map[string]any, 0, len(out.Data))
-		for _, m := range out.Data {
-			models = append(models, map[string]any{"id": m.ID, "provider": m.Provider, "name": m.Name, "enabled": m.Enabled, "status": m.Status})
-		}
-		sendJSON(w, 200, map[string]any{"models": models, "configured": true, "available": true})
+		sendJSON(w, 200, map[string]any{"models": filtered, "configured": true, "available": true})
 	})
 
 	mux.HandleFunc("GET /pocket/settings", func(w http.ResponseWriter, r *http.Request) {
@@ -1252,7 +1253,12 @@ func loadProviders(repo string) {
 		return
 	}
 	providersMu.Lock()
+	legacyAuthPresent := false
 	for _, p := range list {
+		if p.Auth != "" {
+			legacyAuthPresent = true
+			p.Auth = "" // scrub legacy plaintext bearer on load; Owner must re-enter
+		}
 		providers[p.ID] = p
 		if p.ID != "" {
 			n := 0
@@ -1263,6 +1269,12 @@ func loadProviders(repo string) {
 		}
 	}
 	providersMu.Unlock()
+	// Persist the scrubbed file atomically so legacy plaintext never persists on disk.
+	if legacyAuthPresent {
+		if e := saveProviders(repo); e != nil {
+			log.Printf("OpenPocket legacy credential migration save failed: %v", e)
+		}
+	}
 }
 
 func saveProviders(repo string) error {
@@ -1283,7 +1295,12 @@ func saveProviders(repo string) error {
 	if e := os.MkdirAll(dir, 0o700); e != nil {
 		return e
 	}
-	return os.WriteFile(providersPath(repo), data, 0o600)
+	// Atomic write: temp file then rename, so a crash never leaves a partial providers.json.
+	tmp := filepath.Join(dir, ".providers.json.tmp")
+	if e := os.WriteFile(tmp, data, 0o600); e != nil {
+		return e
+	}
+	return os.Rename(tmp, providersPath(repo))
 }
 
 func providerHasAuth() bool {
