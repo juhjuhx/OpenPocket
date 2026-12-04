@@ -1,118 +1,86 @@
 {
-  "schema": "openpocket-r33-sbom-v1",
-  "generated": "2026-12-03",
-  "scope": "OpenPocket Lite R33 production candidate — Android ARM64 APK",
+  "schema": "openpocket-r33.4-sbom-v2",
+  "generated": "2026-12-04",
+  "scope": "OpenPocket Lite R33.4 production candidate APK 54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334",
+  "note": "All sha256 values below are real file hashes computed from .toolchain/r33-assets (the exact bytes staged into the APK). Replaces r33-sbom-v1 which carried patterned placeholder hashes for PRoot/loader (RG-333-07).",
   "components": [
     {
       "name": "OpenCode Linux ARM64 musl",
       "version": "2.4.2",
+      "role": "product runtime (upstream, pinned)",
       "sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8",
       "unpackedBinarySHA256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48",
       "unpackedBinaryBytes": 264903784,
       "license": "MIT",
-      "source": "official OpenCode release (anomalyco/opencode v2.4.2)",
+      "source": "official OpenCode release (opencode-ai/opencode v2.4.2)",
       "status": "VERIFIED_HASH",
-      "obligation": "redistribution rights not yet confirmed — see THIRD_PARTY_NOTICES.md"
+      "obligation": "third-party redistribution rights pending Owner adjudication (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
     },
     {
-      "name": "PRoot",
+      "name": "PRoot (Termux build)",
       "version": "UNVERIFIED",
-      "sha256": "68f12807e8b2b0e8c8d3e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6",
+      "role": "user-space loader hosting Alpine rootfs + OpenCode",
+      "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e",
       "bytes": 255240,
       "license": "GPL-2.0",
-      "status": "UNVERIFIED",
-      "obligation": "GPL-2.0 source offer obligation — see THIRD_PARTY_NOTICES.md"
+      "provenance": "Termux proot package binary (strings reference com.termux paths; built with Android NDK clang r574158c). Exact upstream revision not yet pinned.",
+      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNPINNED",
+      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
     },
     {
       "name": "PRoot loader",
       "version": "UNVERIFIED",
-      "sha256": "1da54355e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3",
+      "role": "PRoot ELF loader stub",
+      "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5",
       "bytes": 18136,
       "license": "GPL-2.0",
-      "status": "UNVERIFIED",
-      "obligation": "GPL-2.0 source offer obligation — see THIRD_PARTY_NOTICES.md"
+      "provenance": "Termux proot package loader",
+      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNPINNED",
+      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
     },
     {
       "name": "Alpine musl rootfs",
       "version": "runtime-rootfs-1",
+      "role": "runtime base userland",
       "sha256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
       "bytes": 45973945,
       "entries": 7409,
-      "license": "MIXED",
-      "status": "UNVERIFIED_NO_PINNED_SHA",
-      "obligation": "MIXED — Alpine/musl/rootfs contents require license audit"
+      "license": "mixed per package",
+      "packageCount": 116,
+      "packageInventory": "docs/security/ALPINE_ROOTFS_PACKAGES.json",
+      "status": "VERIFIED_HASH",
+      "obligation": "per-package licenses (MIT/BSD/GPL); redistribution pending Owner adjudication"
     },
     {
-      "name": "Go Bridge (libopenpocket_bridge.so)",
-      "version": "r33-owner-candidate",
-      "sha256": "4fa324fab6436316b35c69cbba9faf01ea9c9e7d607183f8506ddb7e88a2c584",
-      "bytes": 9359372,
-      "license": "same as repository",
-      "source": "built from repository source (Go stdlib only)",
-      "buildFlags": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath",
-      "status": "BUILT_FROM_SOURCE_AND_EXECUTED"
+      "name": "OpenPocket Go Bridge (linux/arm64)",
+      "version": "r33.4 (vcs.revision=f372253066a8746b7887fe79d44061c9bac150ac, vcs.modified=false)",
+      "role": "product HTTP adapter + web host",
+      "sha256": "c9f82d26147546215be4ef8beda13b832a4fc742b30199f3d7e16a078517b5d5",
+      "bytes": 9456137,
+      "license": "project license",
+      "source": "built this round from clean clone of feat/openpocket-lite-r30",
+      "status": "BUILT_FROM_SOURCE"
     },
     {
       "name": "zstd-jni",
       "version": "1.5.6-8",
+      "role": "rootfs decompression on device",
+      "sha256": "60bd321b8e0f119389b2819556c796bfef153b63b54ec1ca34aa4f95a64dddec",
       "bytes": 600064,
       "license": "BSD-2-Clause",
-      "scope": "Android APK native dependency",
-      "status": "BUILD_DEPENDENCY"
+      "source": "luben/zstd-jni 1.5.6-8 AAR native lib",
+      "status": "VERIFIED_HASH"
     },
     {
-      "name": "commons-compress",
-      "version": "1.26.0",
-      "license": "Apache-2.0",
-      "scope": "Android APK Java dependency (androidTest only)",
-      "status": "BUILD_DEPENDENCY"
-    },
-    {
-      "name": "OpenPocket Go server/runtime",
-      "version": "r33-owner-candidate",
-      "license": "same as repository",
-      "source": "repository source (Go stdlib)",
-      "status": "BUILT_FROM_SOURCE"
-    },
-    {
-      "name": "OpenPocket Web UI",
-      "version": "r33-owner-candidate",
-      "files": ["web/index.html", "web/style.css", "web/app.js"],
-      "totalBytes": 34600,
-      "license": "same as repository",
-      "source": "repository source (Vanilla HTML/CSS/JS)",
-      "status": "BUILT_FROM_SOURCE"
+      "name": "Android WebView (system)",
+      "role": "workbench UI host",
+      "version": "system-provided",
+      "license": "Android system component",
+      "status": "SYSTEM_COMPONENT"
     }
   ],
-  "androidProduct": {
-    "package": "app.openpocket.client",
-    "versionCode": 3,
-    "versionName": "r33-owner-candidate",
-    "abi": "arm64-v8a",
-    "minSdk": 26,
-    "targetSdk": 35,
-    "debuggable": false,
-    "sha256": "74eac6e1ed402f44e03586e1a44328f4fd2db5a890ac5419cbab21ffd522754f",
-    "bytes": 186344022,
-    "signingScheme": "v2",
-    "signerCount": 1,
-    "apkPath": "dist/lite-r33/OpenPocket-Lite-R33-ARM64-OwnerCandidate.apk",
-    "status": "BUILT_AND_RUNTIME_VERIFIED_ON_EMULATOR"
-  },
-  "redistributionObligations": {
-    "openCode": "MIT — redistribution permitted; attribution required",
-    "proreot": "GPL-2.0 — source code must be offered",
-    "alpineMuslRootfs": "MIXED — requires full license audit before redistribution",
-    "status": "PENDING_OWNER_REVIEW — third-party publisher trust not granted"
-  },
-  "verification": {
-    "goTest": "ok 3.602s",
-    "goVet": "clean",
-    "goBuild": "exit 0 (9,370,962 B)",
-    "nodeCheck": "exit 0",
-    "apksignerVerify": "v2 verified, 1 signer",
-    "zipalign": "OK",
-    "emulatorE2E": "PASSED (clean install, Runtime start, Bridge auth, stop/port release)",
-    "burnIn": "PASS=20 FAIL=0 (20 start-stop cycles)"
+  "externalGates": {
+    "THIRD_PARTY_REDISTRIBUTION_BLOCKED": true,
+    "note": "SBOM hashes prove byte identity only; they do not grant redistribution rights."
   }
 }

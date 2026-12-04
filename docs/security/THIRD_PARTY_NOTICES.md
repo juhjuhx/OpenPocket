@@ -7,9 +7,9 @@
 | 元件 | APK 內路徑 | 授權 | 義務／狀態 |
 |---|---|---|---|
 | OpenCode CLI (OpenCode Linux ARM64 musl) | `assets/runtime/opencode-linux-arm64-musl` → `lib/arm64-v8a/libopencode2_bin.so` | MIT | 版本 2.4.2 固定；SHA256 `f223e81d…`；須保留 copyright 與來源 |
-| PRoot | `lib/arm64-v8a/libproot.so` | GPL-2.0 | 若分發需提供原始碼或書面要約；不得改標 MIT |
-| PRoot loader | `lib/arm64-v8a/libproot_loader.so` | GPL-2.0 | 若分發需提供原始碼或書面要約；不得改標 MIT |
-| Alpine musl rootfs | `assets/runtime/rootfs.tar.zst` | 各 termux/Alpine 套件授權混合 (MIXED) | SHA256 `64941a3f…`；UNVERIFIED_NO_PINNED_SHA — 需正式取得並核對後才可分發 |
+| PRoot | `lib/arm64-v8a/libproot.so` | GPL-2.0 | SHA256 `68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e`（r33.4 實測）；Termux proot 套件二進位，上游 revision 未釘選；若分發需提供對應原始碼或書面要約；不得改標 MIT |
+| PRoot loader | `lib/arm64-v8a/libproot_loader.so` | GPL-2.0 | SHA256 `1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5`（r33.4 實測）；Termux proot 套件 loader；若分發需提供對應原始碼或書面要約 |
+| Alpine musl rootfs | `assets/runtime/rootfs.tar.zst` | 各 Alpine 套件授權混合 (MIXED) | SHA256 `64941a3f…`；116 個套件完整清單見 `ALPINE_ROOTFS_PACKAGES.json`（自 apk db 實測）；需正式核對後才可分發 |
 | zstd-jni | `lib/arm64-v8a/libzstd-jni-1.5.6-8.so` | BSD-2-Clause | 保留通知 |
 | commons-compress | `assets/` (androidTest 僅，不隨正式 APK) | Apache-2.0 | 保留通知 |
 

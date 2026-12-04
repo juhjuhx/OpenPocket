@@ -6,8 +6,8 @@ android {
         applicationId 'app.openpocket.client'
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName 'r33.3-owner-candidate'
+        versionCode 6
+        versionName 'r33.4-owner-candidate'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'arm64-v8a' }
     }

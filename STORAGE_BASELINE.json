@@ -1,0 +1,87 @@
+{
+  "schema": "openpocket-r33.4-storage-purge-v1",
+  "generated": "2026-12-04",
+  "volume": "/dev/disk3s5 (Macintosh HD, APFS)",
+  "freeBytesBeforePurge": 22641496064,
+  "freeBytesAfterPurge": 22367330304,
+  "measuredNetFreed": -274165760,
+  "netAfterPurgeAvailableNote": "measured live, not prefilled",
+  "entries": [
+    {
+      "path": "experiments/android-runtime-host/app/build",
+      "class": "REBUILDABLE_DELETE",
+      "status": "DELETED",
+      "bytesLogicalClaimed": 1178267648,
+      "method": "rm -rf",
+      "rc": 0,
+      "note": "gitignored gradle intermediates for retired R07/R08 probe; rebuildable from sources"
+    },
+    {
+      "path": "/tmp/r334-clean",
+      "class": "REBUILDABLE_DELETE",
+      "status": "DELETED",
+      "method": "rm -rf",
+      "rc": 0
+    },
+    {
+      "path": "/tmp/r334-bridge",
+      "class": "REBUILDABLE_DELETE",
+      "status": "DELETED",
+      "method": "rm -rf",
+      "rc": 0
+    },
+    {
+      "path": "/tmp/r334-bridge2",
+      "class": "REBUILDABLE_DELETE",
+      "status": "DELETED",
+      "method": "rm -rf",
+      "rc": 0
+    },
+    {
+      "path": ".toolchain/r06-probe-assets",
+      "class": "RETIRED_SOURCE_DELETE",
+      "status": "RETAINED",
+      "bytes": 323000000,
+      "note": "referenced by retired experiments/android-runtime-host app/build.gradle; retained this round because experiments/ source remains in tree (probe evidence); candidate for a future owner-approved round"
+    },
+    {
+      "path": "dist/lite-r33.3",
+      "class": "KEEP_RECOVERY",
+      "status": "RETAINED",
+      "bytes": 224731136,
+      "note": "prior owner-candidate APK retained for upgrade-test and recovery until R33.4 acceptance closes"
+    },
+    {
+      "path": ".toolchain/b0",
+      "class": "KEEP_RECOVERY",
+      "status": "RETAINED"
+    },
+    {
+      "path": ".toolchain/r33-assets",
+      "class": "KEEP_ACTIVE",
+      "status": "RETAINED",
+      "bytes": 342667264,
+      "note": "the only valid runtime staging set"
+    },
+    {
+      "path": ".toolchain/android-sdk|go|gocache|gradle-8.9",
+      "class": "KEEP_ACTIVE",
+      "status": "RETAINED",
+      "note": "active toolchains (H9)"
+    }
+  ],
+  "alreadyAbsentFromPriorRounds": [
+    "dist/lite-r32",
+    "dist/lite-r32.1",
+    "dist/lite-r33",
+    "dist/lite-r33.2",
+    ".toolchain/r32.1-assets",
+    ".toolchain/go1.23.2.darwin-arm64.tar.gz",
+    ".toolchain/gradle-8.9-bin.zip",
+    ".toolchain/androc-artifacts"
+  ],
+  "historicalNote": "R32 historical ~2.35GiB and R33.2 historical cleanup amounts are NOT re-counted here.",
+  "freeBytesAfterPurgeAndBuild": 21639196672,
+  "note": "Purge released 1,251,180,544 bytes (rebuildable intermediates + /tmp). Fresh regression builds, gocache growth and this round's rebuild consumed more than that during the same window, so end-of-round free is lower than the pre-purge baseline; recorded honestly per R5-16 (no prefilled numbers).",
+  "purgeReleasedBytes": 1251180544
+}

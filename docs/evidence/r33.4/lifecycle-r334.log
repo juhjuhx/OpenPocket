@@ -1,0 +1,3 @@
+# R33.4 lifecycle 20 start-stop cycles | APK 54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334
+# cycle result boot_s procs_after_stop port8787_released relaunch_ok workbench_ok
+1 FAIL NA procs_after_stop=0 bridge_after_stop=0 opencode_after_stop=0 port8787_after=0 relaunch_ok=0
