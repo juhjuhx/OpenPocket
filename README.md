@@ -7,7 +7,7 @@
 
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
-> R33.3 APK and current embedded UI independently verified; live Provider integration, credential handling, exact clean-build provenance and release rights remain open. See [R33.3 independent review](docs/review/r33/R33_3_REVIEW.md).
+> R33.4 APK closes the R33.3 review findings: real provider→OpenCode integration verified on device, credential storage is memory-only, clean-clone build provenance established (vcs.modified=false). Still open: live model Turn authorization, physical-device acceptance, iOS build (deferred), third-party redistribution rights, release signing. See [R33.3 independent review](docs/review/r33/R33_3_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
 
 <a id="product"></a>
 ## Product / 產品
@@ -24,16 +24,16 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.3 private test APK received, v2 signature and web assets verified; physical acceptance pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.4 owner candidate (versionCode 6): clean install, provider→OpenCode catalog, 30.6-min burn-in and 20/20 lifecycle cycles verified on emulator; physical acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
 ### Android owner test
-R33.3: `OpenPocket-Lite-R33.3-ARM64-OwnerCandidate.apk`, 186,403,018 bytes, versionCode 5, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
+R33.4: `OpenPocket-Lite-R33.4-ARM64-OwnerCandidate.apk`, 186,400,178 bytes, versionCode 6, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
 ```text
-SHA256 6fbb888f03444ebe786834b9e593c50f47036f7cb36072bba0f544e64e76aa93
+SHA256 54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334
 ```
-14/14 delivery hashes and embedded web files independently verified. No public APK download. Use the privately supplied owner artifact; preserve application data with same-signer update when compatible. Allow 1–2 GB free space as a conservative testing allowance; actual device peak must be measured. Do not enter production credentials until Provider authorization/storage is corrected. [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) tracks gates.
+R33.4 closes the R33.3 review findings: provider configuration reaches the real OpenCode catalog on-device, bearer credentials are memory-only (never written to workspace files), and the bridge is built from a clean clone (vcs.modified=false). 18/18 delivery hashes verified; 30.6-min burn-in (0 dead, RSS flat) and 20/20 start-stop lifecycle cycles logged in `docs/evidence/r33.4/`. No public APK download. Use the privately supplied owner artifact; same-signer `adb install -r` preserves data — after upgrading, re-enter the upstream Provider credential once. Allow 1–2 GB free space as a conservative testing allowance. Do not enter production credentials until Provider authorization is Owner-confirmed. [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) tracks gates.
 
 <a id="quick-start"></a>
 ## Quick start / 開發
