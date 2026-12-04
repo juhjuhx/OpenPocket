@@ -76,6 +76,10 @@ flowchart TD
 
 This diagram describes the architecture at the source level. Exact binary-to-source identity is a separate gate. [Architecture history](docs/architecture/ARCHITECTURE.md) and [contract](docs/engineering/CONTRACT.md) retain earlier decisions; superseded claims are not current acceptance.
 
+## OpenPocket Next (proposed, separate roadmap)
+
+The current OpenCode-based R33 release candidate is unchanged. The proposed next generation is a mobile-first daily work assistant with a portable task journal, a lightweight native agent candidate, Magpie as an optional model gateway, and Pi/DSH/OpenCode as optional execution adapters. No Next feature is claimed as shipped. [Architecture, evidence, gates and roadmap](docs/architecture/OPENPOCKET_NEXT.md).
+
 ## Project navigation
 | Entry | Purpose |
 | --- | --- |

@@ -52,3 +52,6 @@ Description:
 Topics: `opencode`, `ai-workspace`, `ai-assistant`, `mobile-first`, `android`, `golang`, `local-first`, `webview`, `task-management`.
 
 Confirmed via GitHub readback on 2026-12-04: description and all nine topics are set; private visibility and main default unchanged. Do not reapply unnecessarily.
+
+## OpenPocket Next (proposal)
+[Next architecture and proposed repository layout](architecture/OPENPOCKET_NEXT.md). Keep R33 layout and About unchanged until its freeze and subsequent native runtime acceptance. Do not treat proposed paths as existing or move active inputs prematurely.
