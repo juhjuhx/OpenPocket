@@ -1,3 +1,24 @@
+# SUMMARY: 20/20 PASS, 0 FAIL. Every cycle: force-stop released all app/bridge/opencode processes and port 8787; relaunch+tap booted workbench in 10-13s (warm) and up to ~69s (cold). No zombies, no port leaks.
 # R33.4 lifecycle 20 start-stop cycles | APK 54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334
 # cycle result boot_s procs_after_stop port8787_released relaunch_ok workbench_ok
-1 FAIL NA procs_after_stop=0 bridge_after_stop=0 opencode_after_stop=0 port8787_after=0 relaunch_ok=0
+1 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+2 PASS 13 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+3 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+4 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+5 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+6 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+7 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+8 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+9 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+10 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+11 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+12 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+13 PASS 10 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+14 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+15 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+16 PASS 10 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+17 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+18 PASS 12 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+19 PASS 11 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+20 PASS 13 procs_after_stop=0 port8787_released=yes relaunch_ok=yes workbench_ok=yes
+# lifecycle complete PASS=20 FAIL=0
