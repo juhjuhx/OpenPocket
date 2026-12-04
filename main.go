@@ -108,9 +108,13 @@ func main() {
 		log.Printf("OpenPocket private single-user HTTPS: %s", origin)
 		log.Fatal((&http.Server{Addr: bind, Handler: protectRemote(newHandler(rt), origin, password), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServeTLS(cert, key))
 	}
-	addr := net.JoinHostPort("127.0.0.1", port)
-	log.Printf("OpenPocket: http://%s (live=%v local-auth=%v)", addr, rt != nil, localSecret != "")
+	// providersMu-guarded in-memory provider BYOK store must be initialized
+	// before both mode branches so private HTTPS and local HTTP share one
+	// initialized map; never assign to a nil map in private mode.
 	providers = map[string]*ProviderConfig{}
 	nextProviderID = 1
+
+	addr := net.JoinHostPort("127.0.0.1", port)
+	log.Printf("OpenPocket: http://%s (live=%v local-auth=%v)", addr, rt != nil, localSecret != "")
 	log.Fatal((&http.Server{Addr: addr, Handler: protectLocal(newHandler(rt), localSecret), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 60 * time.Second}).ListenAndServe())
 }

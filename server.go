@@ -46,7 +46,10 @@ type ProviderConfig struct {
 	Provider  string `json:"provider"`   // e.g. "openrouter"
 	Endpoint  string `json:"endpoint"`   // base URL, https only
 	Model     string `json:"model"`      // selected model id
-	Auth      string `json:"auth,omitempty"` // bearer token, never returned in list
+	// Auth is held in memory only for the current process. It is intentionally
+	// excluded from JSON persistence so bearer tokens are never written to
+	// workspace .gate-a1/providers.json in plaintext.
+	Auth      string `json:"-"` // bearer token, never persisted
 	CreatedAt string `json:"createdAt"`
 }
 
@@ -1008,7 +1011,8 @@ func newHandler(rt *Runtime) http.Handler {
 		providersMu.Unlock()
 		if rt != nil {
 			if e := saveProviders(rt.Repo); e != nil {
-				log.Printf("OpenPocket provider save failed: %v", e)
+				fail(w, 500, "provider save failed: "+e.Error())
+				return
 			}
 		}
 		sendJSON(w, 200, map[string]any{"id": id})
@@ -1030,7 +1034,8 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		if rt != nil {
 			if e := saveProviders(rt.Repo); e != nil {
-				log.Printf("OpenPocket provider save failed: %v", e)
+				fail(w, 500, "provider save failed: "+e.Error())
+				return
 			}
 		}
 		sendJSON(w, 200, map[string]any{"revoked": id})
@@ -1073,11 +1078,11 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		if p.Auth == "" || p.Endpoint == "" {
-			sendJSON(w, 200, map[string]any{"models": []any{}})
+			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": false, "available": false, "reason": "no provider auth configured"})
 			return
 		}
 		if rt == nil {
-			sendJSON(w, 200, map[string]any{"models": []any{}})
+			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": false, "available": false, "reason": "runtime not live"})
 			return
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
@@ -1086,14 +1091,18 @@ func newHandler(rt *Runtime) http.Handler {
 			Data []Model `json:"data"`
 		}
 		if e := rt.call(ctx, "GET", "/api/model", nil, &out); e != nil {
-			sendJSON(w, 200, map[string]any{"models": []any{}})
+			fail(w, 502, "runtime catalog unavailable: "+e.Error())
+			return
+		}
+		if out.Data == nil {
+			fail(w, 502, "unknown runtime catalog schema")
 			return
 		}
 		models := make([]map[string]any, 0, len(out.Data))
 		for _, m := range out.Data {
 			models = append(models, map[string]any{"id": m.ID, "provider": m.Provider, "name": m.Name, "enabled": m.Enabled, "status": m.Status})
 		}
-		sendJSON(w, 200, map[string]any{"models": models})
+		sendJSON(w, 200, map[string]any{"models": models, "configured": true, "available": true})
 	})
 
 	mux.HandleFunc("GET /pocket/settings", func(w http.ResponseWriter, r *http.Request) {
@@ -1118,9 +1127,14 @@ func newHandler(rt *Runtime) http.Handler {
 			})
 		}
 		providersMu.Unlock()
+		// Runtime configured depends on Bridge->Runtime auth (rt.Auth), not on
+		// provider BYOK auth. Provider configured/available status is reported
+		// per-provider below and only after a provider has been saved and its
+		// upstream catalog verified.
+		runtimeConfigured := rt != nil && rt.Base != "" && rt.Auth != ""
 		sendJSON(w, 200, map[string]any{
 			"live":       rt != nil,
-			"provider":   map[string]any{"configured": rt != nil && rt.Base != "" && providerHasAuth(), "endpoint": endpoint, "hasAuth": hasAuth},
+			"provider":   map[string]any{"configured": runtimeConfigured, "endpoint": endpoint, "hasAuth": hasAuth},
 			"providers":  provList,
 			"journal":    journal,
 		})

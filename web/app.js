@@ -181,10 +181,10 @@ async function fetchProviders() { try {
 } catch (_e) { return []; } }
 async function addProvider(provider, endpoint, model, auth) { return await apiPostForm('providers', { provider, endpoint, model, auth }); }
 async function revokeProvider(id) { return await apiDelete('providers/' + id); }
-async function fetchProviderModels(id) { try {
+async function fetchProviderModels(id) {
     const j = await api('providers/' + id + '/models');
     return (j && j.models) || [];
-} catch (_e) { return []; } }
+}
 function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) return; d.replaceChildren(); if (!j) { d.append(el('p', '無法讀取 Provider 狀態。', 'muted')); return; }
     const p = j.provider || {};
     d.append(el('h3', 'Provider 授權', 'dialog-title'));
