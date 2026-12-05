@@ -54,3 +54,7 @@ Confirmed via GitHub readback on 2026-12-04: description and all nine topics are
 
 ## Current source and next layout
 R33.7 remote source: 0c6cd3abdf5283189fd081b029dd124a69a98302, 302 blobs. [Review](review/r33/R33_7_FREEZE_REVIEW.md) and [next roadmap](architecture/OPENPOCKET_NEXT.md). Keep active paths stable; consolidate historical AGENTS/STATE/RESUME only with reference and build checks. About and nine topics read back unchanged on 2026-12-05; future metadata only after features are implemented.
+
+## Active work orders
+- [R33 Android freeze #1](https://github.com/juhjuhx/OpenPocket/issues/1): bounded defects, provenance and owner artifact.
+- [R34 Magpie-first #2](https://github.com/juhjuhx/OpenPocket/issues/2): gateway integration, Android candidate, iOS Connected path and native core spike. Do not create duplicate tracking issues or repeat completed legacy work.

@@ -94,3 +94,6 @@ Android legacy freeze first; R34 Magpie gateway via OpenCode, R35 lightweight na
 Single-user, local-first. Default loopback; private remote use requires authenticated TLS and a restricted network. PRoot is not a complete sandbox. Do not put credentials in URLs, logs, source or artifacts; do not auto-retry uncertain requests or fall back to paid models. See [release blockers](docs/security/RELEASE_BLOCKERS.md), [third-party notices](docs/security/THIRD_PARTY_NOTICES.md) and [upstream license status](docs/history/legacy-root/UPSTREAM_LICENSE_STATUS.md). Core licensing does not automatically authorize separate upstream mobile code, branding or bundled runtime redistribution.
 
 The repository remains private. Public distribution, physical-device acceptance, live provider acceptance and commercial signing are separate from source tests.
+
+## Current engineering handoff (2026-12-05)
+The repeated R33.7 final delivery report names the same APK digest as before. No new product revision or independent APK was received. [R33 freeze](https://github.com/juhjuhx/OpenPocket/issues/1) remains a bounded evidence and repair gate; [R34 Magpie implementation](https://github.com/juhjuhx/OpenPocket/issues/2) is now tracked independently. External acceptance gates do not block isolated development. No Magpie implementation is claimed shipped.
