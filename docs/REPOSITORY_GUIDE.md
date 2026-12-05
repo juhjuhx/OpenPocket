@@ -1,6 +1,6 @@
 # Repository guide / 專案導航
 
-[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_5_REVIEW.md)
+[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_6_CONTROLLER_REVIEW.md)
 
 ## Current layout
 ```text
@@ -52,3 +52,6 @@ Description:
 Topics: `opencode`, `ai-workspace`, `ai-assistant`, `mobile-first`, `android`, `golang`, `local-first`, `webview`, `task-management`.
 
 Confirmed via GitHub readback on 2026-12-04: description and all nine topics are set; private visibility and main default unchanged. Do not reapply unnecessarily.
+
+## R33.6 and Next handoff
+Remote R33.6 source has 318 blobs at e4cfb7a5d8908d2fadad9ca9980864e1b5ac35d7. [Controller review](review/r33/R33_6_CONTROLLER_REVIEW.md) records open source and evidence gates. [Next architecture](architecture/OPENPOCKET_NEXT.md) is a separate proposed layout, not a shipped directory tree. Preserve active paths; consolidate retired experiments only after reference and recovery checks. Existing About and nine topics read back on 2026-12-05; do not announce unshipped features.

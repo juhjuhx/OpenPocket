@@ -7,7 +7,7 @@
 
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
-> R33.5 is Builder-reported, not yet independently artifact-verified. Selected-provider configuration, legacy on-disk credential cleanup and private-mode initialization remain open. See [R33.5 independent source review](docs/review/r33/R33_5_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
+> R33.6 (versionCode 8) is Builder-reported. Remote source review found unresolved legacy credential migration, private mode initialization, provider status and source-tree identity issues. **REQUEST_CHANGES / RELEASE_READY=NO**. See [R33.6 controller review](docs/review/r33/R33_6_CONTROLLER_REVIEW.md).
 
 <a id="product"></a>
 ## Product / 產品
@@ -24,16 +24,16 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.5 reported (versionCode 7); independent APK and physical acceptance pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.6 reported (versionCode 8); source findings and independent APK/physical acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
 ### Android owner test
-R33.5 (Builder report, bytes not received): `OpenPocket-Lite-R33.5-ARM64-OwnerCandidate.apk`, 186,405,902 bytes, versionCode 7, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
+R33.6 (Builder report, bytes not received): `OpenPocket-Lite-R33.6-ARM64-OwnerCandidate.apk`, 186,398,270 bytes, versionCode 8, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
 ```text
-SHA256 ecceabba8332e6e8f985b01c05028763a21de4affde51b4328c37834a08a4a15
+SHA256 c9656a4ca775f1627900b8b94d602a650a9a9ce3102285cb1b4d1c4deecb9cd9
 ```
-R33.4 is the last independently inspected APK. R33.5 claims clean build and emulator checks, but APK, complete source/bundle and evidence are not independently received. Do not enter real Provider credentials until the source findings are fixed and the corrected artifact verified. Private test only, same-signer update preferred; preserve data and allow 1–2 GB free. [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) tracks gates.
+R33.6 binary and evidence package are not independently received. Do not enter real Provider credentials until source findings are fixed and corrected artifact verified. Private test only; same-signer upgrade preferred, preserve data, allow 1–2 GB free. [Builder report](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7435965716).
 
 <a id="quick-start"></a>
 ## Quick start / 開發
@@ -76,6 +76,10 @@ flowchart TD
 
 This diagram describes the architecture at the source level. Exact binary-to-source identity is a separate gate. [Architecture history](docs/architecture/ARCHITECTURE.md) and [contract](docs/engineering/CONTRACT.md) retain earlier decisions; superseded claims are not current acceptance.
 
+## OpenPocket Next (proposed)
+
+Magpie-first, runtime-agnostic personal AI workspace: native lightweight Go agent candidate, durable tasks, optional Pi/DSH/OpenCode engines. Separate worktree; no new feature claimed shipped. [Next architecture](docs/architecture/OPENPOCKET_NEXT.md).
+
 ## Project navigation
 | Entry | Purpose |
 | --- | --- |
@@ -84,7 +88,7 @@ This diagram describes the architecture at the source level. Exact binary-to-sou
 | [History index](docs/history/README.md) | Archived historical records, not active build inputs |
 | [Contract](docs/engineering/CONTRACT.md) · [Decisions](docs/product/DECISIONS.md) | Source contracts and decision history |
 | [Mobile](mobile/README.md) | Android and iOS build/test boundaries |
-| [Latest R33 review](docs/review/r33/R33_5_REVIEW.md) · [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) | Latest inspected candidate and repair gates |
+| [Latest R33 review](docs/review/r33/R33_6_CONTROLLER_REVIEW.md) · [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) | Latest inspected candidate and repair gates |
 
 ## Security & licensing
 Single-user, local-first. Default loopback; private remote use requires authenticated TLS and a restricted network. PRoot is not a complete sandbox. Do not put credentials in URLs, logs, source or artifacts; do not auto-retry uncertain requests or fall back to paid models. See [release blockers](docs/security/RELEASE_BLOCKERS.md), [third-party notices](docs/security/THIRD_PARTY_NOTICES.md) and [upstream license status](docs/history/legacy-root/UPSTREAM_LICENSE_STATUS.md). Core licensing does not automatically authorize separate upstream mobile code, branding or bundled runtime redistribution.
