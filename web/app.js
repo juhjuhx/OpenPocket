@@ -179,8 +179,6 @@ async function fetchProviders() { try {
     const j = await api('providers');
     return (j && j.providers) || [];
 } catch (_e) { return []; } }
-async function addProvider(provider, endpoint, model, auth) { return await apiPostForm('providers', { provider, endpoint, model, auth }); }
-async function revokeProvider(id) { return await apiDelete('providers/' + id); }
 async function fetchProviderModels(id) {
     const j = await api('providers/' + id + '/models');
     return (j && j.models) || [];
@@ -210,7 +208,6 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
             card.append(el('div', prov.hasAuth ? '認證已設定' : '未設定認證', prov.hasAuth ? 'ok' : 'muted'));
             const btns = el('div', undefined, 'provider-actions');
             btns.append(button('查詢模型', () => queryProviderModels(prov.id), 'outline'));
-            btns.append(button('撤銷', () => revokeProviderConfirmed(prov.id), 'destructive'));
             card.append(btns);
             list.append(card);
         }
@@ -225,18 +222,8 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
     }
     renderList();
     d.append(el('hr', undefined, 'dialog-sep'));
-    d.append(el('h4', '新增 Provider', 'dialog-subtitle'));
-    const form = document.createElement('form');
-    form.onsubmit = async (e) => { e.preventDefault();
-        const fd = new FormData(form);
-        try { await addProvider(fd.get('provider'), fd.get('endpoint'), fd.get('model'), fd.get('auth')); await renderList(); form.reset(); } catch (err) { alert('新增失敗：' + err.message); }
-    };
-    form.append(el('label', 'Provider ID', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: '例如 openrouter', name: 'provider', required: true }));
-    form.append(el('label', '端點 (https)', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: 'https://openrouter.ai/api/v1', name: 'endpoint', required: true }));
-    form.append(el('label', '模型 ID', 'form-label')); form.append(el('input', undefined, 'form-input', { placeholder: '例如 liquid/lfm-3-1.7b:free', name: 'model' }));
-    form.append(el('label', 'Bearer 權杖', 'form-label')); form.append(el('input', undefined, 'form-input', { type: 'password', placeholder: 'sk-or-...', name: 'auth' }));
-    form.append(button('儲存', null, 'primary', 'submit'));
-    d.append(form);
+    d.append(el('h4', '提供者授權', 'dialog-subtitle'));
+    d.append(el('p', 'OpenCode 是唯一提供者與代理來源；任意 BYOK 端點註冊已停用。', 'muted'));
     d.append(button('關閉', () => d.close(), 'outline')); }
 async function openProviderSettings() { await fetchProviderSettings(); $('#provider-settings').showModal(); }
 async function preview(f) { const version=++previewVersion; $('#preview-title').textContent = f.name; let b = $('#preview-body'); b.replaceChildren(); if (previewURL)

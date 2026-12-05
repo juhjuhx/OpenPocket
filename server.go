@@ -968,77 +968,16 @@ func newHandler(rt *Runtime) http.Handler {
 		sendJSON(w, 200, map[string]any{"providers": out})
 	})
 
+	// POST /pocket/providers is intentionally disabled: OpenCode is the sole
+	// provider authority; arbitrary BYOK endpoint/credential registration is not
+	// supported. See RG-335-01.
 	mux.HandleFunc("POST /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
-		var in struct {
-			Provider string `json:"provider"`
-			Endpoint string `json:"endpoint"`
-			Model    string `json:"model"`
-			Auth     string `json:"auth"`
-		}
-		if decodeRequest(w, r, 4096, &in) != nil {
-			fail(w, 400, "invalid request")
-			return
-		}
-		if in.Provider == "" || in.Endpoint == "" {
-			fail(w, 400, "provider and endpoint required")
-			return
-		}
-		if !strings.HasPrefix(in.Endpoint, "https://") {
-			fail(w, 400, "endpoint must use https")
-			return
-		}
-		providersMu.Lock()
-		id := ""
-		for _, p := range providers {
-			if p.Provider == in.Provider && p.Endpoint == in.Endpoint {
-				id = p.ID
-				break
-			}
-		}
-		now := time.Now().UTC().Format(time.RFC3339)
-		if id == "" {
-			id = fmt.Sprintf("pv-%d", nextProviderID)
-			nextProviderID++
-		}
-		providers[id] = &ProviderConfig{
-			ID:        id,
-			Provider:  in.Provider,
-			Endpoint:  strings.TrimRight(in.Endpoint, "/"),
-			Model:     in.Model,
-			Auth:      in.Auth,
-			CreatedAt: now,
-		}
-		providersMu.Unlock()
-		if rt != nil {
-			if e := saveProviders(rt.Repo); e != nil {
-				fail(w, 500, "provider save failed: "+e.Error())
-				return
-			}
-		}
-		sendJSON(w, 200, map[string]any{"id": id})
+		fail(w, 403, "provider registration disabled: OpenCode is the sole provider authority")
 	})
 
+	// DELETE /pocket/providers/{id} is intentionally disabled for the same reason.
 	mux.HandleFunc("DELETE /pocket/providers/{id}", func(w http.ResponseWriter, r *http.Request) {
-		id := r.PathValue("id")
-		if id == "" {
-			fail(w, 400, "provider id required")
-			return
-		}
-		providersMu.Lock()
-		_, ok := providers[id]
-		delete(providers, id)
-		providersMu.Unlock()
-		if !ok {
-			fail(w, 404, "provider not found")
-			return
-		}
-		if rt != nil {
-			if e := saveProviders(rt.Repo); e != nil {
-				fail(w, 500, "provider save failed: "+e.Error())
-				return
-			}
-		}
-		sendJSON(w, 200, map[string]any{"revoked": id})
+		fail(w, 403, "provider revocation disabled: OpenCode is the sole provider authority")
 	})
 
 	mux.HandleFunc("GET /pocket/providers/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -1081,15 +1020,15 @@ func newHandler(rt *Runtime) http.Handler {
 			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": false, "available": false, "reason": "no provider auth configured"})
 			return
 		}
-		if rt == nil {
+		if rt == nil || rt.Client == nil {
 			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": false, "available": false, "reason": "runtime not live"})
 			return
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 		defer cancel()
-		models, e := rt.providerModels(ctx, p.Endpoint, p.Auth)
+		models, e := rt.models(ctx)
 		if e != nil {
-			fail(w, 502, "provider catalog unavailable: "+e.Error())
+			fail(w, 502, "runtime catalog unavailable: "+e.Error())
 			return
 		}
 		filtered := make([]map[string]any, 0, len(models))
@@ -1100,7 +1039,7 @@ func newHandler(rt *Runtime) http.Handler {
 			filtered = append(filtered, map[string]any{"id": m.ID, "provider": m.Provider, "name": m.Name, "enabled": m.Enabled, "status": m.Status})
 		}
 		if len(filtered) == 0 {
-			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": true, "available": true, "reason": "provider model not in runtime catalog"})
+			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": true, "available": false, "reason": "provider model not in runtime catalog"})
 			return
 		}
 		sendJSON(w, 200, map[string]any{"models": filtered, "configured": true, "available": true})

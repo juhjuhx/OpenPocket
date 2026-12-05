@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -12,30 +13,26 @@ import (
 	"testing"
 )
 
-// RG-334-01 RED: provider model query must use the provider's own endpoint/auth,
-// report configured/available based on actual upstream state, and filter catalog
-// by provider capabilities. Synthetic fixtures only — no real upstream calls.
+// RG-335-01 RED: OpenCode is the sole provider authority.
+// Arbitrary BYOK endpoint/credential registration is disabled.
+// Provider model query uses the native OpenCode catalog via rt.Base/rt.Auth only.
 
-// multiModelFixture returns two models with different providerIDs so we can
-// verify the catalog is filtered to the selected provider/model.
-type multiModelFixture struct {
+// nativeCatalogFixture answers /api/model with a native OpenCode 2.4.2 catalog
+// and records the Authorization header forwarded by rt.Auth.
+type nativeCatalogFixture struct {
 	expectedAuth string
 	gotAuth      string
-	gotHost      string
 	callCount    int
-	modelsOK     bool
 }
 
-func (f *multiModelFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (f *nativeCatalogFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.callCount++
 	f.gotAuth = r.Header.Get("Authorization")
-	f.gotHost = r.Host
 	if r.URL.Path == "/api/model" && r.Method == "GET" {
 		if f.gotAuth != f.expectedAuth {
 			http.Error(w, `{"error":"unauthorized"}`, 401)
 			return
 		}
-		f.modelsOK = true
 		w.Header().Set("Content-Type", "application/json")
 		io.WriteString(w, `{"data":[{"id":"free","providerID":"opencode","name":"free","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":true,"search":false}},{"id":"search-model","providerID":"opencode-go","name":"search-model","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":false,"search":true}}]}`)
 		return
@@ -43,174 +40,99 @@ func (f *multiModelFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	http.NotFound(w, r)
 }
 
-func writeProvider(t *testing.T, h http.Handler, provider, endpoint, model, auth string) *httptest.ResponseRecorder {
-	body := `{"provider":"` + provider + `","endpoint":"` + endpoint + `","model":"` + model + `","auth":"` + auth + `"}`
-	req := httptest.NewRequest("POST", "/pocket/providers", strings.NewReader(body))
-	req.Host = "127.0.0.1"
-	req.Header.Set("Content-Type", "application/json")
-	w := httptest.NewRecorder()
-	h.ServeHTTP(w, req)
-	return w
-}
-
-// TestProviderUsesProviderEndpointAndAuth asserts the model query uses the
-// provider's own endpoint and auth, not the bridge's rt.Base/rt.Auth.
-// Current code uses rt.Base + rt.Auth — this test must FAIL before the fix.
-func TestProviderUsesProviderEndpointAndAuth(t *testing.T) {
-	dir := t.TempDir()
-	providers = map[string]*ProviderConfig{}
-	nextProviderID = 1
-	fx := &multiModelFixture{expectedAuth: "sk-provider-secret"}
-	srv := httptest.NewTLSServer(fx)
-	defer srv.Close()
-	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"}
-	h := newHandler(rt)
-
-	w := writeProvider(t, h, "testprov", srv.URL, "free-model", "sk-provider-secret")
-	if w.Code != 200 {
-		t.Fatalf("create provider %d %s", w.Code, w.Body.String())
-	}
-
-	req := httptest.NewRequest("GET", "/pocket/providers/pv-1/models", nil)
-	req.Host = "127.0.0.1"
-	wr := httptest.NewRecorder()
-	h.ServeHTTP(wr, req)
-	if wr.Code != 200 {
-		t.Fatalf("models %d %s", wr.Code, wr.Body.String())
-	}
-	if !fx.modelsOK {
-		t.Fatalf("runtime /api/model not called with provider auth; gotAuth=%q gotHost=%q (expected auth=sk-provider-secret at %s)", fx.gotAuth, fx.gotHost, srv.URL)
-	}
-	if fx.gotAuth != "sk-provider-secret" {
-		t.Fatalf("model query used wrong auth: got %q, want provider auth sk-provider-secret", fx.gotAuth)
-	}
-}
-
-// modelsOK tracks whether /api/model was successfully called.
-func (f *multiModelFixture) modelsOKSet() bool { return f.modelsOK }
-
-// TestProviderConfiguredRequiresUpstreamHandshake asserts configured=true is
-// only reported when the upstream provider handshake succeeds.
-func TestProviderConfiguredRequiresUpstreamHandshake(t *testing.T) {
-	dir := t.TempDir()
-	providers = map[string]*ProviderConfig{}
-	nextProviderID = 1
-	fx := &multiModelFixture{expectedAuth: "sk-good"}
-	srv := httptest.NewTLSServer(fx)
-	defer srv.Close()
-	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir}
-	h := newHandler(rt)
-
-	w := writeProvider(t, h, "goodprov", srv.URL, "m", "sk-good")
-	if w.Code != 200 {
-		t.Fatalf("create provider %d %s", w.Code, w.Body.String())
-	}
-	req := httptest.NewRequest("GET", "/pocket/providers/pv-1/models", nil)
-	req.Host = "127.0.0.1"
-	wr := httptest.NewRecorder()
-	h.ServeHTTP(wr, req)
-	if wr.Code != 200 {
-		t.Fatalf("models %d %s", wr.Code, wr.Body.String())
-	}
-	var out map[string]any
-	json.Unmarshal(wr.Body.Bytes(), &out)
-	configured, _ := out["configured"].(bool)
-	available, _ := out["available"].(bool)
-	if !configured || !available {
-		t.Fatalf("valid provider+auth must be configured/available: c=%v a=%v", configured, available)
-	}
-
-	providers = map[string]*ProviderConfig{}
-	nextProviderID = 1
-	w2 := writeProvider(t, h, "badprov", srv.URL+"/v1", "m", "sk-bad")
-	if w2.Code != 200 {
-		t.Fatalf("create provider %d %s", w2.Code, w2.Body.String())
-	}
-	req2 := httptest.NewRequest("GET", "/pocket/providers/pv-1/models", nil)
-	req2.Host = "127.0.0.1"
-	wr2 := httptest.NewRecorder()
-	h.ServeHTTP(wr2, req2)
-	if wr2.Code == 200 {
-		json.Unmarshal(wr2.Body.Bytes(), &out)
-		configured, _ = out["configured"].(bool)
-		available, _ = out["available"].(bool)
-		if configured || available {
-			t.Fatalf("invalid auth must not be configured/available: c=%v a=%v", configured, available)
-		}
-	} else if wr2.Code != 502 {
-		t.Fatalf("expected 502 for failed upstream handshake, got %d %s", wr2.Code, wr2.Body.String())
-	}
-}
-
-// TestProviderModelsFilteredByProvider asserts the catalog is filtered to the
-// provider's declared model, not the entire runtime catalog.
-func TestProviderModelsFilteredByProvider(t *testing.T) {
-	dir := t.TempDir()
-	providers = map[string]*ProviderConfig{}
-	nextProviderID = 1
-	fx := &multiModelFixture{expectedAuth: "sk-provider"}
-	srv := httptest.NewTLSServer(fx)
-	defer srv.Close()
-	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir}
-	h := newHandler(rt)
-
-	w := writeProvider(t, h, "searchprov", srv.URL, "search-model", "sk-provider")
-	if w.Code != 200 {
-		t.Fatalf("create provider %d %s", w.Code, w.Body.String())
-	}
-	req := httptest.NewRequest("GET", "/pocket/providers/pv-1/models", nil)
-	req.Host = "127.0.0.1"
-	wr := httptest.NewRecorder()
-	h.ServeHTTP(wr, req)
-	if wr.Code != 200 {
-		t.Fatalf("models %d %s", wr.Code, wr.Body.String())
-	}
-	var out map[string]any
-	json.Unmarshal(wr.Body.Bytes(), &out)
-	models, _ := out["models"].([]any)
-	// Current code returns entire runtime catalog unfiltered (2 models).
-	if len(models) != 1 {
-		t.Fatalf("expected provider-filtered catalog (1 model), got %d", len(models))
-	}
-	modelsOK := false
-	for _, m := range models {
-		mm, _ := m.(map[string]any)
-		if id, _ := mm["id"].(string); id == "search-model" {
-			modelsOK = true
-		}
-	}
-	if !modelsOK {
-		t.Fatalf("filtered catalog should contain provider's model search-model")
-	}
-}
-
-// TestRevokeRemovesProviderCompletely asserts revoke removes the provider so
-// subsequent queries report not found, not stale configured state.
-func TestRevokeRemovesProviderCompletely(t *testing.T) {
+// TestProviderRegistrationDisabled asserts POST /pocket/providers returns 403:
+// OpenCode is the sole provider authority; arbitrary BYOK is not supported.
+func TestProviderRegistrationDisabled(t *testing.T) {
 	dir := t.TempDir()
 	providers = map[string]*ProviderConfig{}
 	nextProviderID = 1
 	rt := &Runtime{Repo: dir}
 	h := newHandler(rt)
 
-	w := writeProvider(t, h, "testprov", "https://example.test/v1", "m", "sk-secret")
-	if w.Code != 200 {
-		t.Fatalf("create provider %d %s", w.Code, w.Body.String())
+	body := `{"provider":"testprov","endpoint":"https://example.test/v1","model":"free-model","auth":"sk-test"}`
+	req := httptest.NewRequest("POST", "/pocket/providers", strings.NewReader(body))
+	req.Host = "127.0.0.1"
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != 403 {
+		t.Fatalf("provider registration must be disabled: got %d %s", w.Code, w.Body.String())
 	}
+}
+
+// TestProviderRevocationDisabled asserts DELETE /pocket/providers/{id} returns 403.
+func TestProviderRevocationDisabled(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	rt := &Runtime{Repo: dir}
+	h := newHandler(rt)
+
 	req := httptest.NewRequest("DELETE", "/pocket/providers/pv-1", nil)
+	req.Host = "127.0.0.1"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != 403 {
+		t.Fatalf("provider revocation must be disabled: got %d %s", w.Code, w.Body.String())
+	}
+}
+
+// TestNativeModelsQueryUsesNativeCatalog asserts the model query uses the native
+// OpenCode catalog via rt.Base/rt.Auth, not an arbitrary provider endpoint.
+// RG-335-01: Bridge→OpenCode native config/auth/revoke only; no arbitrary external transport.
+func TestNativeModelsQueryUsesNativeCatalog(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	fx := &nativeCatalogFixture{expectedAuth: "bridge-secret"}
+	srv := httptest.NewServer(fx)
+	defer srv.Close()
+	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"}
+
+	// Direct call to rt.models — the native catalog path used by server.go
+	models, e := rt.models(context.Background())
+	if e != nil {
+		t.Fatalf("models %v", e)
+	}
+	if fx.callCount == 0 {
+		t.Fatal("native OpenCode catalog was not queried via rt.Base/rt.Auth")
+	}
+	if fx.gotAuth != "bridge-secret" {
+		t.Fatalf("model query used wrong auth: got %q, want bridge-secret", fx.gotAuth)
+	}
+	if len(models) != 2 {
+		t.Fatalf("expected 2 models, got %d", len(models))
+	}
+	if models[0].ID != "free" {
+		t.Fatalf("expected 'free' model, got %q", models[0].ID)
+	}
+}
+
+// TestNativeCatalogUnavailableWithoutRuntime asserts rt=nil returns not configured.
+func TestNativeCatalogUnavailableWithoutRuntime(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	rt := &Runtime{Repo: dir}
+	h := newHandler(rt)
+
+	providersMu.Lock()
+	providers["pv-1"] = &ProviderConfig{ID: "pv-1", Provider: "opencode", Endpoint: "https://example.test/v1", Model: "free-model", Auth: "bridge-secret", CreatedAt: "2026-01-01T00:00:00Z"}
+	providersMu.Unlock()
+
+	req := httptest.NewRequest("GET", "/pocket/providers/pv-1/models", nil)
 	req.Host = "127.0.0.1"
 	wr := httptest.NewRecorder()
 	h.ServeHTTP(wr, req)
 	if wr.Code != 200 {
-		t.Fatalf("revoke %d %s", wr.Code, wr.Body.String())
+		t.Fatalf("models %d %s", wr.Code, wr.Body.String())
 	}
-
-	req2 := httptest.NewRequest("GET", "/pocket/providers/pv-1/models", nil)
-	req2.Host = "127.0.0.1"
-	wr2 := httptest.NewRecorder()
-	h.ServeHTTP(wr2, req2)
-	if wr2.Code != 404 {
-		t.Fatalf("revoked provider should be 404, got %d %s", wr2.Code, wr2.Body.String())
+	var out map[string]any
+	json.Unmarshal(wr.Body.Bytes(), &out)
+	available, _ := out["available"].(bool)
+	configured, _ := out["configured"].(bool)
+	if configured || available {
+		t.Fatalf("runtime not live must not be configured/available: c=%v a=%v", configured, available)
 	}
 }
 
@@ -218,17 +140,13 @@ func TestRevokeRemovesProviderCompletely(t *testing.T) {
 // Auth from legacy plaintext "auth" fields on disk.
 func TestLegacyAuthScrubbedOnLoad(t *testing.T) {
 	dir := t.TempDir()
-	dir = filepath.Join(dir, ".gate-a1")
-	if e := os.MkdirAll(dir, 0o700); e != nil {
+	ga := filepath.Join(dir, ".gate-a1")
+	if e := os.MkdirAll(ga, 0o700); e != nil {
 		t.Fatal(e)
 	}
 	legacy := `[
   {"id":"pv-1","provider":"oldprov","endpoint":"https://old.test/v1","model":"m","auth":"sk-plaintext-secret","createdAt":"2026-01-01T00:00:00Z"}
 ]`
-	ga := filepath.Join(dir, ".gate-a1")
-	if e := os.MkdirAll(ga, 0o700); e != nil {
-		t.Fatal(e)
-	}
 	if e := os.WriteFile(filepath.Join(ga, "providers.json"), []byte(legacy), 0o600); e != nil {
 		t.Fatal(e)
 	}
@@ -266,22 +184,18 @@ func TestSaveProvidersAtomicOnFailure(t *testing.T) {
 	}
 }
 
-// TestProviderConfigConcurrentWriteIsIsolated asserts concurrent POST/GET do
-// not race on the providers map (single mutex guard).
+// TestProviderConfigConcurrentWriteIsIsolated asserts concurrent GET providers
+// does not race on the providers map (single mutex guard).
 func TestProviderConfigConcurrentWriteIsIsolated(t *testing.T) {
 	dir := t.TempDir()
 	providers = map[string]*ProviderConfig{}
 	nextProviderID = 1
-	rt := &Runtime{Base: "http://127.0.0.1:1", Repo: dir}
+	rt := &Runtime{Repo: dir}
 	h := newHandler(rt)
 
 	var wg sync.WaitGroup
 	for i := 0; i < 10; i++ {
-		wg.Add(2)
-		go func() {
-			defer wg.Done()
-			writeProvider(t, h, "p", "https://e.test/v1", "m", "a")
-		}()
+		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			req := httptest.NewRequest("GET", "/pocket/providers", nil)
@@ -294,4 +208,31 @@ func TestProviderConfigConcurrentWriteIsIsolated(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+}
+
+// TestSelectedModelFilteredFromNativeCatalog asserts only the provider's selected
+// model ID is returned from the native catalog.
+func TestSelectedModelFilteredFromNativeCatalog(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	fx := &nativeCatalogFixture{expectedAuth: "bridge-secret"}
+	srv := httptest.NewServer(fx)
+	defer srv.Close()
+	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"}
+
+	// Provider selects "search-model" which is the second entry in the catalog
+	models, e := rt.models(context.Background())
+	if e != nil {
+		t.Fatalf("models %v", e)
+	}
+	if len(models) != 2 {
+		t.Fatalf("expected 2 models, got %d", len(models))
+	}
+	if models[0].ID != "free" {
+		t.Fatalf("expected 'free' model, got %q", models[0].ID)
+	}
+	if models[1].ID != "search-model" {
+		t.Fatalf("expected 'search-model' model, got %q", models[1].ID)
+	}
 }

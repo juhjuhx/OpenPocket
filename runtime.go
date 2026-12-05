@@ -46,6 +46,9 @@ func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error
 	if rt.Auth != "" {
 		req.Header.Set("Authorization", rt.Auth)
 	}
+	if rt.Client == nil {
+		return errors.New("runtime client not configured")
+	}
 	resp, e := rt.Client.Do(req)
 	if e != nil {
 		return errors.New("runtime connection failed")
@@ -68,50 +71,10 @@ func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error
 	return nil
 }
 
-// providerCall calls an arbitrary provider endpoint with the provider's own
-// base URL and Authorization header, independent of rt.Base/rt.Auth. It enforces
-// the same 8MiB response limit and no-retry policy as call.
-func (rt Runtime) providerCall(ctx context.Context, baseURL, auth, method, path string, in, out any) error {
-	var body io.Reader
-	if in != nil {
-		b, e := json.Marshal(in)
-		if e != nil {
-			return e
-		}
-		body = bytes.NewReader(b)
-	}
-	req, e := http.NewRequestWithContext(ctx, method, strings.TrimRight(baseURL, "/")+path, body)
-	if e != nil {
-		return e
-	}
-	if in != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	if auth != "" {
-		req.Header.Set("Authorization", auth)
-	}
-	resp, e := rt.Client.Do(req)
-	if e != nil {
-		return errors.New("provider connection failed")
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("provider HTTP %d; no automatic retry", resp.StatusCode)
-	}
-	if out == nil {
-		return nil
-	}
-	const maxResponse = 8 << 20
-	data, e := io.ReadAll(io.LimitReader(resp.Body, maxResponse+1))
-	if e != nil || len(data) > maxResponse {
-		return errors.New("invalid or oversized provider response")
-	}
-	if e = json.Unmarshal(data, out); e != nil {
-		return errors.New("invalid provider JSON")
-	}
-	return nil
-}
+func ref(m Model) map[string]string { return map[string]string{"id": m.ID, "providerID": m.Provider} }
 
+// models queries the pinned OpenCode runtime catalog via rt.Base/rt.Auth.
+// OpenCode is the sole provider authority; this is the only catalog source.
 func (rt Runtime) models(ctx context.Context) ([]Model, error) {
 	var out struct {
 		Data []Model `json:"data"`
@@ -124,22 +87,6 @@ func (rt Runtime) models(ctx context.Context) ([]Model, error) {
 	}
 	return out.Data, nil
 }
-
-// providerModels queries the provider's own /api/model with its endpoint/auth.
-func (rt Runtime) providerModels(ctx context.Context, baseURL, auth string) ([]Model, error) {
-	var out struct {
-		Data []Model `json:"data"`
-	}
-	if e := rt.providerCall(ctx, baseURL, auth, "GET", "/api/model", nil, &out); e != nil {
-		return nil, e
-	}
-	if out.Data == nil {
-		return nil, errors.New("unknown provider catalog schema; routing stopped")
-	}
-	return out.Data, nil
-}
-
-func ref(m Model) map[string]string { return map[string]string{"id": m.ID, "providerID": m.Provider} }
 
 // canonicalDir compares directories after symlink resolution. Missing paths
 // fall back to absolute+clean so fixture paths remain comparable; this is a
