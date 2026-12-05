@@ -1,3 +1,7 @@
+# OpenPocket — active R34 execution entry
+
+For R34 work on this branch, [R34 active work order](docs/engineering/R34_ACTIVE_WORK_ORDER.md) and [Issue #2](https://github.com/juhjuhx/OpenPocket/issues/2) govern current scope. R33 legacy remains separate under #1. The R2/R03/C1 material below is historical context; preserve applicable security/build invariants but do not resume a completed R7 goal or treat older product architecture as the current decision. This branch is documentation-only bootstrap until actual product changes are committed.
+
 # OpenPocket R2｜唯一工程執行規格
 
 ## 0. 交接入口

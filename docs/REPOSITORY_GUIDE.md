@@ -58,3 +58,5 @@ R33.7 remote source: 0c6cd3abdf5283189fd081b029dd124a69a98302, 302 blobs. [Revie
 ## Active work orders
 - [R33 Android freeze #1](https://github.com/juhjuhx/OpenPocket/issues/1): bounded defects, provenance and owner artifact.
 - [R34 Magpie-first #2](https://github.com/juhjuhx/OpenPocket/issues/2): gateway integration, Android candidate, iOS Connected path and native core spike. Do not create duplicate tracking issues or repeat completed legacy work.
+
+R34 execution entry: [R34_ACTIVE_WORK_ORDER.md](engineering/R34_ACTIVE_WORK_ORDER.md). Current branch AGENTS header distinguishes active scope from historical R2/R03/C1 material; source layout remains unchanged pending validated implementation.

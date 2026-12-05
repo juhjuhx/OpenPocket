@@ -97,3 +97,6 @@ The repository remains private. Public distribution, physical-device acceptance,
 
 ## Current engineering handoff (2026-12-05)
 The repeated R33.7 final delivery report names the same APK digest as before. No new product revision or independent APK was received. [R33 freeze](https://github.com/juhjuhx/OpenPocket/issues/1) remains a bounded evidence and repair gate; [R34 Magpie implementation](https://github.com/juhjuhx/OpenPocket/issues/2) is now tracked independently. External acceptance gates do not block isolated development. No Magpie implementation is claimed shipped.
+
+## R34 active development branch
+[`feat/openpocket-magpie-r34`](https://github.com/juhjuhx/OpenPocket/tree/feat/openpocket-magpie-r34) is a documentation-only work-order bootstrap, not a shipped Magpie integration. [Start here](docs/engineering/R34_ACTIVE_WORK_ORDER.md). See [Issue #2](https://github.com/juhjuhx/OpenPocket/issues/2) for actual implementation evidence.
