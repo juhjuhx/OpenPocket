@@ -137,7 +137,8 @@ func TestNativeCatalogUnavailableWithoutRuntime(t *testing.T) {
 }
 
 // TestLegacyAuthScrubbedOnLoad asserts loadProviders never populates in-memory
-// Auth from legacy plaintext "auth" fields on disk.
+// Auth from legacy plaintext "auth" fields on disk, and persists the scrubbed
+// state so the plaintext credential is removed from disk.
 func TestLegacyAuthScrubbedOnLoad(t *testing.T) {
 	dir := t.TempDir()
 	ga := filepath.Join(dir, ".gate-a1")
@@ -162,6 +163,22 @@ func TestLegacyAuthScrubbedOnLoad(t *testing.T) {
 	}
 	if p.Auth != "" {
 		t.Fatalf("legacy auth must be scrubbed on load, got %q", p.Auth)
+	}
+
+	// Verify the auth field is removed from disk too
+	data, e := os.ReadFile(filepath.Join(ga, "providers.json"))
+	if e != nil {
+		t.Fatalf("failed to read providers.json after scrub: %v", e)
+	}
+	var scrubbed []*ProviderConfig
+	if e := json.Unmarshal(data, &scrubbed); e != nil {
+		t.Fatalf("failed to unmarshal scrubbed providers.json: %v", e)
+	}
+	if len(scrubbed) != 1 {
+		t.Fatalf("expected 1 provider after scrub, got %d", len(scrubbed))
+	}
+	if scrubbed[0].Auth != "" {
+		t.Fatalf("legacy auth must be scrubbed from disk, got %q", scrubbed[0].Auth)
 	}
 }
 
