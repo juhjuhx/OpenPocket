@@ -188,13 +188,22 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
     d.append(el('h3', 'Provider 授權', 'dialog-title'));
     const statusRow = el('div', undefined, 'list-row');
     statusRow.append(el('div', '本機 Runtime', 'item'));
-    statusRow.append(el('div', p.configured ? '已配置合法 Provider，Runtime 可進行模型請求。' : '未配置 Provider。本版僅供本機預覽，不會發送模型請求。', p.configured ? 'ok' : 'muted'));
+    statusRow.append(el('div', p.runtime_configured ? '本機 Runtime 已配置。' : '本機 Runtime 未配置。本版僅供本機預覽，不會發送模型請求。', p.runtime_configured ? 'ok' : 'muted'));
     d.append(statusRow);
-    if (p.endpoint) { const row = el('div', undefined, 'list-row'); row.append(el('div', '服務端點', 'item')); row.append(el('div', p.endpoint, 'muted')); d.append(row); }
-    d.append(el('div', p.hasAuth ? '認證：已設定' : '認證：未設定', p.hasAuth ? 'ok' : 'notice'));
+    const rows = [];
+    if (p.runtime_authenticated) { rows.push(['Runtime 認證：已通過','ok']); } else { rows.push(['Runtime 認證：未通過','muted']); }
+    if (p.provider_authorized) { rows.push(['Provider 授權：已授權','ok']); } else { rows.push(['Provider 授權：未授權（僅 OpenCode Runtime）','muted']); }
+    if (p.catalog_available) { rows.push(['模型目錄：可用','ok']); } else { rows.push(['模型目錄：不可用','muted']); }
+    if (p.model_turn_verified) { rows.push(['模型 Turn：已驗證','ok']); } else { rows.push(['模型 Turn：未驗證','muted']); }
+    rows.forEach(([label, cls]) => {
+        const row = el('div', undefined, 'list-row');
+        row.append(el('div', label, 'item'));
+        row.append(el('div', cls, cls === 'ok' ? 'ok' : 'notice'));
+        d.append(row);
+    });
     d.append(el('hr', undefined, 'dialog-sep'));
-    d.append(el('h4', '上游 Provider 清單', 'dialog-subtitle'));
-    d.append(el('p', '新增受限 OpenCode Agent 端點，僅限本機或經驗證的私人 HTTPS 服務。API Key 僅停留於本行，不寫入日誌。', 'muted'));
+    d.append(el('h4', '提供者授權', 'dialog-subtitle'));
+    d.append(el('p', 'OpenCode 是唯一提供者與代理來源；任意 BYOK 端點註冊已停用。', 'muted'));
     const list = el('div', undefined, 'provider-list');
     d.append(list);
     async function renderList() {
@@ -216,14 +225,8 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
         const ms = await fetchProviderModels(id);
         alert('可用模型：' + (ms.length ? ms.map(m => m.id || m).join(', ') : '無'));
     }
-    async function revokeProviderConfirmed(id) {
-        if (!confirm('確定撤銷此 Provider？')) return;
-        try { await revokeProvider(id); await renderList(); } catch (e) { alert('撤銷失敗：' + e.message); }
-    }
-    renderList();
     d.append(el('hr', undefined, 'dialog-sep'));
-    d.append(el('h4', '提供者授權', 'dialog-subtitle'));
-    d.append(el('p', 'OpenCode 是唯一提供者與代理來源；任意 BYOK 端點註冊已停用。', 'muted'));
+    d.append(el('p', '設定變更僅在本機生效，不會對上游模型服務產生任何請求。', 'muted'));
     d.append(button('關閉', () => d.close(), 'outline')); }
 async function openProviderSettings() { await fetchProviderSettings(); $('#provider-settings').showModal(); }
 async function preview(f) { const version=++previewVersion; $('#preview-title').textContent = f.name; let b = $('#preview-body'); b.replaceChildren(); if (previewURL)

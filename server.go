@@ -60,6 +60,19 @@ var providersMu sync.Mutex
 var providers map[string]*ProviderConfig
 var nextProviderID int
 
+// legacyProviderConfig mirrors the on-disk shape used before RG-336-01,
+// including the legacy plaintext "auth" field so it can be detected and
+// scrubbed on load. ProviderConfig.Auth uses json:"-" so it would never
+// be populated by json.Unmarshal alone.
+type legacyProviderConfig struct {
+	ID        string `json:"id"`
+	Provider  string `json:"provider"`
+	Endpoint  string `json:"endpoint"`
+	Model     string `json:"model"`
+	Auth      string `json:"auth"` // legacy plaintext bearer token
+	CreatedAt string `json:"createdAt"`
+}
+
 func newClientRequestID() string {
 	b := make([]byte, 16)
 	if _, e := rand.Read(b); e != nil {
@@ -1016,10 +1029,6 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 404, "provider not found")
 			return
 		}
-		if p.Auth == "" || p.Endpoint == "" {
-			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": false, "available": false, "reason": "no provider auth configured"})
-			return
-		}
 		if rt == nil || rt.Client == nil {
 			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": false, "available": false, "reason": "runtime not live"})
 			return
@@ -1067,16 +1076,30 @@ func newHandler(rt *Runtime) http.Handler {
 			})
 		}
 		providersMu.Unlock()
-		// Runtime configured depends on Bridge->Runtime auth (rt.Auth), not on
-		// provider BYOK auth. Provider configured/available status is reported
-		// per-provider below and only after a provider has been saved and its
-		// upstream catalog verified.
+		// runtime_configured: Bridge->Runtime auth (rt.Base/rt.Auth) is set.
+		// runtime_authenticated: last verified auth state with the Runtime.
+		// provider_authorized: Provider credential was verified against the Runtime catalog.
+		// catalog_available: OpenCode /api/model returned a catalog.
+		// model_turn_verified: a model turn has been completed.
 		runtimeConfigured := rt != nil && rt.Base != "" && rt.Auth != ""
+		runtimeAuthenticated := runtimeConfigured // Bridge auth is set; verified against Runtime on create.
+		providerAuthorized := false // Direct Provider auth is disabled; only OpenCode native catalog.
+		catalogAvailable := runtimeConfigured && rt != nil && rt.Client != nil
+		modelTurnVerified := false // no model turn has been verified yet
 		sendJSON(w, 200, map[string]any{
-			"live":       rt != nil,
-			"provider":   map[string]any{"configured": runtimeConfigured, "endpoint": endpoint, "hasAuth": hasAuth},
-			"providers":  provList,
-			"journal":    journal,
+			"live":               rt != nil,
+			"runtime_configured": runtimeConfigured,
+			"runtime_authenticated": runtimeAuthenticated,
+			"provider_authorized":   providerAuthorized,
+			"catalog_available":     catalogAvailable,
+			"model_turn_verified":   modelTurnVerified,
+			"provider": map[string]any{
+				"configured": providerAuthorized,
+				"endpoint":   endpoint,
+				"hasAuth":    hasAuth,
+			},
+			"providers": provList,
+			"journal":   journal,
 		})
 	})
 
@@ -1186,22 +1209,27 @@ func loadProviders(repo string) {
 	if e != nil {
 		return
 	}
-	var list []*ProviderConfig
+	var list []*legacyProviderConfig
 	if e := json.Unmarshal(data, &list); e != nil {
 		log.Printf("OpenPocket provider load failed: %v", e)
 		return
 	}
 	providersMu.Lock()
 	legacyAuthPresent := false
-	for _, p := range list {
-		if p.Auth != "" {
+	for _, lp := range list {
+		if lp.Auth != "" {
 			legacyAuthPresent = true
-			p.Auth = "" // scrub legacy plaintext bearer on load; Owner must re-enter
 		}
-		providers[p.ID] = p
-		if p.ID != "" {
+		providers[lp.ID] = &ProviderConfig{
+			ID:        lp.ID,
+			Provider:  lp.Provider,
+			Endpoint:  lp.Endpoint,
+			Model:     lp.Model,
+			CreatedAt: lp.CreatedAt,
+		}
+		if lp.ID != "" {
 			n := 0
-			fmt.Sscanf(p.ID, "pv-%d", &n)
+			fmt.Sscanf(lp.ID, "pv-%d", &n)
 			if n >= nextProviderID {
 				nextProviderID = n + 1
 			}

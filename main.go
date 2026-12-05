@@ -90,9 +90,11 @@ func main() {
 	if e != nil {
 		log.Fatal("local auth misconfigured: ", e)
 	}
-	if e := checkAuthModes(localSecret, os.Getenv("POCKET_PRIVATE_ORIGIN")); e != nil {
-		log.Fatal(e)
-	}
+	// Initialize the providersMu-guarded in-memory provider store before both
+	// mode branches so private HTTPS and local HTTP share one initialized map;
+	// never assign to a nil map in private mode.
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
 	if origin := os.Getenv("POCKET_PRIVATE_ORIGIN"); origin != "" {
 		password := os.Getenv("POCKET_PRIVATE_PASSWORD")
 		cert, key := os.Getenv("POCKET_TLS_CERT"), os.Getenv("POCKET_TLS_KEY")
