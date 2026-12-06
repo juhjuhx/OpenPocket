@@ -1,0 +1,48 @@
+# R34 real Magpie gateway read-only probe 2026-12-06T02:19:00Z
+Upstream pin: 491879f1d24cc9e01bc0127cad6883a3accdc5b4 (MIT, yetone 2026)
+Gateway process: pid 29785, version 0.1.5791
+## GET /api/hello
+{"name":"magpie","version":"0.1.5791"}
+
+## GET /v1/models (ids, first 40)
+count= 205
+group/never-stuck | nvidia | chat |ctx 1049000
+auto/kimi-k3.1-pro | nvidia | chat |ctx 1048576
+auto/minimax-m3.1-flash | nvidia | chat |ctx 1000000
+auto/glm-5.3-flash | nvidia | chat |ctx 1049000
+auto/nemotron-3.5-super-vl:free | openrouter | chat |ctx 1000000
+auto/ernie-5.5-flash-preview:free | openrouter | chat |ctx 1024000
+auto/nemotron-3.5-lightning:free | openrouter | chat |ctx 1000000
+auto/nemotron-3-ultra-550b-a55b:free | openrouter | chat |ctx 1000000
+auto/nemotron-3-nano-omni-30b-a3b-reasoning:free | openrouter | chat |ctx 256000
+auto/free | openrouter | chat |ctx 256000
+auto/particle-1:free | openrouter | chat |ctx 1048576
+auto/agnes-2.0-flash | agnesai | chat |ctx 512000
+auto/agnes-3.0-flash | agnesai | chat |ctx 512000
+auto/agnes-image-2.1-flash | agnesai | chat |ctx None
+auto/mistral-large-4-1t-a52b | nvidia | chat |ctx 262144
+auto/step-5-preview | nvidia | chat |ctx 1048576
+auto/inkling-2-small | nvidia | chat |ctx 1048576
+auto/ising-calibration-1.5-31b | nvidia | chat |ctx 262144
+auto/laguna-xs-2.1 | nvidia | chat |ctx 262144
+auto/nemotron-3-ultra-550b-a55b | nvidia | chat |ctx 1000000
+auto/nemotron-3.5-super-vl-120b-a12b | nvidia | chat |ctx 1048576
+auto/nemotron-3.5-lightning-30b-a3b | nvidia | chat |ctx 262144
+auto/riva-translate-4b-instruct-v2 | nvidia | chat |ctx 8192
+auto/allam-2-7b | groq | chat |ctx 4096
+auto/Xing4.1-Preview | siliconflow | chat |ctx None
+auto/minimax-h3 | siliconflow | chat |ctx None
+auto/deepseek-v4.1-flash-1017 | siliconflow | chat |ctx 1048576
+auto/qwen3.8-27b | siliconflow | chat |ctx 262144
+auto/Kev-4B | siliconflow | chat |ctx None
+auto/hy4-preview | siliconflow | chat |ctx 983040
+auto/deepseek-v4.1-flash | siliconflow | chat |ctx 1048576
+auto/deepseek-v4-flash-vision-exp | siliconflow | chat |ctx 1000000
+auto/glm-5.3 | siliconflow | chat |ctx 1049000
+auto/deepseek-v4-pro-0813 | siliconflow | chat |ctx 1000000
+auto/qwen3.8-2.4t-a95b | siliconflow | chat |ctx 1049000
+auto/deepseek-v4-flash-0731 | siliconflow | chat |ctx 1000000
+auto/kimi-k3 | siliconflow | chat |ctx 1048576
+auto/hy3 | siliconflow | chat |ctx 192000
+auto/longcat-2.0 | siliconflow | chat |ctx 1049000
+auto/glm-5.2 | siliconflow | chat |ctx 1049000
