@@ -273,6 +273,7 @@ func newHandler(rt *Runtime) http.Handler {
 	}
 	fail := func(w http.ResponseWriter, status int, e string) { sendJSON(w, status, map[string]string{"error": e}) }
 	registerGatewayRoutes(mux, sendJSON, fail)
+	registerGatewayChatRoutes(mux, sendJSON, fail)
 
 	mux.HandleFunc("GET /pocket/status", func(w http.ResponseWriter, r *http.Request) {
 		jmode, tasks, requests := "off", 0, 0
