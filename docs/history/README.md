@@ -14,7 +14,7 @@ Moved unchanged from ce97ce6. Reference scan: 285 UTF-8 files from the prior com
 
 Additional R30/R32 moves: checked 290 UTF-8 files of the 304-file R33.3 source ZIP; no other exact-name references or relative links in the moved records. Original blobs retained. Remaining references require local migration.
 
-Return to [repository guide](../REPOSITORY_GUIDE.md) or [latest review](../review/r33/R33_5_REVIEW.md).
+Return to [repository guide](../REPOSITORY_GUIDE.md) or [latest review](../review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md).
 
 ## R33-R5 legacy-root batch (2026-12-04)
 

@@ -7,7 +7,7 @@
 
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
-> R33.7 closes the RG-336 source findings (fail-closed credential migration, observed runtime state, provider+model catalog filtering) and rebuilds APK, desktop binary, source.zip and bundle at one HEAD. Independent artifact review is pending. See [R33.7 review handoff](dist/lite-r33.7/R33_REVIEW_HANDOFF.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
+> R33.7 Android owner-test candidate: actual APK, all 18 runtime hashes, v2 signature and both independently reproduced Go binaries verified. Physical device, live model authorization and public release remain pending. See [independent artifact review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
 
 <a id="product"></a>
 ## Product / 產品
@@ -24,7 +24,7 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.7 owner candidate (versionCode 10); emulator upgrade + burn-in verified, independent review and physical acceptance pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.7 owner candidate (versionCode 10); Builder emulator upgrade + burn-in evidence received; independent artifact verification complete, physical acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
@@ -33,7 +33,7 @@ R33.7 (built at HEAD `dc8a6e7`): `OpenPocket-Lite-R33.7-ARM64-OwnerCandidate.apk
 ```text
 SHA256 e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee
 ```
-Source findings RG-336-01…06 are closed with handler-level tests; the same-signer in-place upgrade from versionCode 8 and a 30-minute emulator burn-in passed. Artifacts are in `dist/lite-r33.7/` with SHA256SUMS, BUILD_INPUTS and APK_RUNTIME_MANIFEST. Independent review and physical-device acceptance are still pending; RELEASE_READY=NO. Private test only; preserve data and allow 1–2 GB free. [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) tracks gates.
+Arbitrary BYOK registration/revocation is disabled; OpenCode owns runtime provider configuration. Builder emulator upgrade and 30-minute burn-in evidence received; independent artifact verification and Go binary reproduction complete. Local delivery directory is `dist/lite-r33.7/` (not a tracked GitHub download). Private test only, same-signer upgrade, preserve data and allow 1–2 GB free. Resource/physical/live/license/signing limitations in [review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md). RELEASE_READY=NO.
 
 <a id="quick-start"></a>
 ## Quick start / 開發
@@ -84,9 +84,12 @@ This diagram describes the architecture at the source level. Exact binary-to-sou
 | [History index](docs/history/README.md) | Archived historical records, not active build inputs |
 | [Contract](docs/engineering/CONTRACT.md) · [Decisions](docs/product/DECISIONS.md) | Source contracts and decision history |
 | [Mobile](mobile/README.md) | Android and iOS build/test boundaries |
-| [R33.7 review handoff](dist/lite-r33.7/R33_REVIEW_HANDOFF.md) · [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) | Delivered candidate and repair evidence |
+| [R33.7 independent review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md) · [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) | Delivered candidate and repair evidence |
 
 ## Security & licensing
 Single-user, local-first. Default loopback; private remote use requires authenticated TLS and a restricted network. PRoot is not a complete sandbox. Do not put credentials in URLs, logs, source or artifacts; do not auto-retry uncertain requests or fall back to paid models. See [release blockers](docs/security/RELEASE_BLOCKERS.md), [third-party notices](docs/security/THIRD_PARTY_NOTICES.md) and [upstream license status](docs/history/legacy-root/UPSTREAM_LICENSE_STATUS.md). Core licensing does not automatically authorize separate upstream mobile code, branding or bundled runtime redistribution.
 
 The repository remains private. Public distribution, physical-device acceptance, live provider acceptance and commercial signing are separate from source tests.
+
+## Branch and roadmap
+R33.7 Android freeze: `78ebef5` (product build `dc8a6e7`); later documentation commits do not alter this binary. Separate `feat/openpocket-magpie-r34` exists and contains experimental source; it is not merged or released. iOS Connected Shell / Web App and optional Magpie Gateway remain post-Android acceptance work. See [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) for freeze status.

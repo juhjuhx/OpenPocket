@@ -1,6 +1,6 @@
 # Repository guide / 專案導航
 
-[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_5_REVIEW.md)
+[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md)
 
 ## Current layout
 ```text
@@ -25,11 +25,10 @@ OpenPocket/
 │   ├── history/            Archived historical records
 │   └── evidence/           Historical test records
 ├── evidence/                Historical test records
-├── experiments/            Historical runtime probes
 ├── b0/                     Historical runtime investigation
 └── .github/workflows/       Existing CI configuration
 ```
-R33-R5 archived another 46 records in [legacy-root](history/legacy-root/); R33.5 delivery commit has 39 root files and 317 total blobs. See [move map](history/legacy-root/DOC_MOVE_MAP.json). Preserve existing archive and active source paths; R06 asset references were removed in R6; 16 experiment files still tracked and require a reference-aware local retirement gate.
+R33-R5 archived 46 historical records in [legacy-root](history/legacy-root/). R33.7 delivery `78ebef5` has 39 root files and 311 tracked blobs; retired `experiments/` no longer exists. See [move map](history/legacy-root/DOC_MOVE_MAP.json). Keep active Go source and test paths stable. Separate Magpie R34 branch is experimental and diverged; never merge into this freeze without review.
 
 ## Reading order
 | Subject | Entry |
@@ -38,7 +37,7 @@ R33-R5 archived another 46 records in [legacy-root](history/legacy-root/); R33.5
 | Engineering | [AGENTS](../AGENTS.md), [STATE](../STATE.md), [TODO](../TODO.md), [RESUME](../RESUME.md), [CONTRACT](engineering/CONTRACT.md), [DECISIONS](product/DECISIONS.md) |
 | Architecture | [ARCHITECTURE](architecture/ARCHITECTURE.md), [DEPENDENCY_GRAPH](architecture/DEPENDENCY_GRAPH.md) |
 | Platform | [mobile README](../mobile/README.md) |
-| Review | [R33 follow-up](review/r33/R33_5_REVIEW.md), [prior R33](review/r33/INDEPENDENT_REVIEW.md), [R29 historical matrix](review/r29/R29_PRODUCT_REQUIREMENTS_MATRIX.md) |
+| Review | [R33 follow-up](review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md), [prior R33](review/r33/INDEPENDENT_REVIEW.md), [R29 historical matrix](review/r29/R29_PRODUCT_REQUIREMENTS_MATRIX.md) |
 | Security | [RUNTIME_LOCK](security/RUNTIME_LOCK.json), [SBOM](security/SBOM.json), [THIRD_PARTY_NOTICES](security/THIRD_PARTY_NOTICES.md), [RELEASE_BLOCKERS](security/RELEASE_BLOCKERS.md) |
 | Legacy | [History index](history/README.md), [LEGACY_FREEZE](product/LEGACY_FREEZE.md), [CHANGELOG](CHANGELOG.md), [evidence](evidence/), [b0](../b0/) |
 
@@ -51,4 +50,4 @@ Description:
 
 Topics: `opencode`, `ai-workspace`, `ai-assistant`, `mobile-first`, `android`, `golang`, `local-first`, `webview`, `task-management`.
 
-Confirmed via GitHub readback on 2026-12-04: description and all nine topics are set; private visibility and main default unchanged. Do not reapply unnecessarily.
+Confirmed via GitHub readback on 2026-12-07: description and all nine topics are set; private visibility and main default unchanged. Do not reapply unnecessarily.
