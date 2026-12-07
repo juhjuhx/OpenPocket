@@ -42,10 +42,10 @@ type session struct {
 // ProviderConfig is the product-facing BYOK endpoint/model/credential store.
 // Bridge->Runtime auth (rt.Auth) is separate and never exposed here.
 type ProviderConfig struct {
-	ID        string `json:"id"`
-	Provider  string `json:"provider"`   // e.g. "openrouter"
-	Endpoint  string `json:"endpoint"`   // base URL, https only
-	Model     string `json:"model"`      // selected model id
+	ID       string `json:"id"`
+	Provider string `json:"provider"` // e.g. "openrouter"
+	Endpoint string `json:"endpoint"` // base URL, https only
+	Model    string `json:"model"`    // selected model id
 	// Auth is held in memory only for the current process. It is intentionally
 	// excluded from JSON persistence so bearer tokens are never written to
 	// workspace .gate-a1/providers.json in plaintext.
@@ -59,6 +59,31 @@ var validClientRequestID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 var providersMu sync.Mutex
 var providers map[string]*ProviderConfig
 var nextProviderID int
+
+// providerMigration records whether a legacy plaintext credential found on
+// disk was actually rewritten. It is never set to complete until the atomic
+// save succeeds; when it fails, provider data endpoints fail closed (503)
+// instead of pretending the migration worked.
+var providerMigrationMu sync.Mutex
+var providerMigrationStatus = "not_run" // not_run | none | complete | failed
+var providerMigrationDetail string
+
+func setProviderMigration(status, detail string) {
+	providerMigrationMu.Lock()
+	providerMigrationStatus, providerMigrationDetail = status, detail
+	providerMigrationMu.Unlock()
+}
+
+func providerMigration() (string, string) {
+	providerMigrationMu.Lock()
+	defer providerMigrationMu.Unlock()
+	return providerMigrationStatus, providerMigrationDetail
+}
+
+func providerDataUsable() bool {
+	status, _ := providerMigration()
+	return status != "failed"
+}
 
 // legacyProviderConfig mirrors the on-disk shape used before RG-336-01,
 // including the legacy plaintext "auth" field so it can be detected and
@@ -111,9 +136,13 @@ func newHandler(rt *Runtime) http.Handler {
 	creating := 0
 	const maxSessions = 128
 
-	// Persist provider BYOK configs across restarts.
+	// Persist provider configs across restarts. A failed legacy-credential
+	// rewrite is recorded, never reported as complete; provider data endpoints
+	// below fail closed while the on-disk plaintext remains.
 	if rt != nil && rt.Repo != "" {
-		loadProviders(rt.Repo)
+		if e := loadProviders(rt.Repo); e != nil {
+			log.Printf("OpenPocket provider data disabled until legacy credential migration succeeds: %v", e)
+		}
 	}
 
 	var store *JournalStore
@@ -965,6 +994,11 @@ func newHandler(rt *Runtime) http.Handler {
 	})
 
 	mux.HandleFunc("GET /pocket/providers", func(w http.ResponseWriter, r *http.Request) {
+		if !providerDataUsable() {
+			_, detail := providerMigration()
+			fail(w, 503, "provider data unavailable: "+detail)
+			return
+		}
 		providersMu.Lock()
 		out := make([]map[string]any, 0, len(providers))
 		for _, p := range providers {
@@ -994,6 +1028,11 @@ func newHandler(rt *Runtime) http.Handler {
 	})
 
 	mux.HandleFunc("GET /pocket/providers/{id}", func(w http.ResponseWriter, r *http.Request) {
+		if !providerDataUsable() {
+			_, detail := providerMigration()
+			fail(w, 503, "provider data unavailable: "+detail)
+			return
+		}
 		id := r.PathValue("id")
 		if id == "" {
 			fail(w, 400, "provider id required")
@@ -1017,6 +1056,11 @@ func newHandler(rt *Runtime) http.Handler {
 	})
 
 	mux.HandleFunc("GET /pocket/providers/{id}/models", func(w http.ResponseWriter, r *http.Request) {
+		if !providerDataUsable() {
+			_, detail := providerMigration()
+			fail(w, 503, "provider data unavailable: "+detail)
+			return
+		}
 		id := r.PathValue("id")
 		if id == "" {
 			fail(w, 400, "provider id required")
@@ -1040,18 +1084,21 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 502, "runtime catalog unavailable: "+e.Error())
 			return
 		}
+		// A legacy record is only a filter over the native catalog: both the
+		// provider ID and the model ID must match, so the same model ID served
+		// by two providers is never conflated.
 		filtered := make([]map[string]any, 0, len(models))
 		for _, m := range models {
-			if m.ID != p.Model {
+			if m.ID != p.Model || m.Provider != p.Provider {
 				continue
 			}
 			filtered = append(filtered, map[string]any{"id": m.ID, "provider": m.Provider, "name": m.Name, "enabled": m.Enabled, "status": m.Status})
 		}
 		if len(filtered) == 0 {
-			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": true, "available": false, "reason": "provider model not in runtime catalog"})
+			sendJSON(w, 200, map[string]any{"models": []any{}, "configured": true, "available": false, "catalog_count": len(models), "reason": "provider/model not in runtime catalog"})
 			return
 		}
-		sendJSON(w, 200, map[string]any{"models": filtered, "configured": true, "available": true})
+		sendJSON(w, 200, map[string]any{"models": filtered, "configured": true, "available": true, "catalog_count": len(models)})
 	})
 
 	mux.HandleFunc("GET /pocket/settings", func(w http.ResponseWriter, r *http.Request) {
@@ -1076,23 +1123,28 @@ func newHandler(rt *Runtime) http.Handler {
 			})
 		}
 		providersMu.Unlock()
-		// runtime_configured: Bridge->Runtime auth (rt.Base/rt.Auth) is set.
-		// runtime_authenticated: last verified auth state with the Runtime.
-		// provider_authorized: Provider credential was verified against the Runtime catalog.
-		// catalog_available: OpenCode /api/model returned a catalog.
-		// model_turn_verified: a model turn has been completed.
+		// These flags are observations, not configuration echoes:
+		// runtime_configured only says Bridge->Runtime settings exist.
+		// runtime_authenticated only becomes true after an authenticated
+		// /api/model read actually succeeds.
+		// catalog_available additionally requires at least one model.
 		runtimeConfigured := rt != nil && rt.Base != "" && rt.Auth != ""
-		runtimeAuthenticated := runtimeConfigured // Bridge auth is set; verified against Runtime on create.
-		providerAuthorized := false // Direct Provider auth is disabled; only OpenCode native catalog.
-		catalogAvailable := runtimeConfigured && rt != nil && rt.Client != nil
-		modelTurnVerified := false // no model turn has been verified yet
+		runtimeAuthenticated, catalogCount, runtimeDetail := probeRuntimeAuth(r.Context(), rt)
+		catalogAvailable := runtimeAuthenticated && catalogCount > 0
+		providerAuthorized := false // arbitrary BYOK registration is disabled
+		modelTurnVerified := false  // no completed model turn has been observed
+		migrationStatus, migrationDetail := providerMigration()
 		sendJSON(w, 200, map[string]any{
-			"live":               rt != nil,
-			"runtime_configured": runtimeConfigured,
-			"runtime_authenticated": runtimeAuthenticated,
-			"provider_authorized":   providerAuthorized,
-			"catalog_available":     catalogAvailable,
-			"model_turn_verified":   modelTurnVerified,
+			"live":                        rt != nil,
+			"runtime_configured":          runtimeConfigured,
+			"runtime_authenticated":       runtimeAuthenticated,
+			"runtime_status_detail":       runtimeDetail,
+			"provider_authorized":         providerAuthorized,
+			"catalog_available":           catalogAvailable,
+			"catalog_model_count":         catalogCount,
+			"model_turn_verified":         modelTurnVerified,
+			"credential_migration":        migrationStatus,
+			"credential_migration_detail": migrationDetail,
 			"provider": map[string]any{
 				"configured": providerAuthorized,
 				"endpoint":   endpoint,
@@ -1200,19 +1252,30 @@ func providersPath(repo string) string {
 	return filepath.Join(repo, ".gate-a1", "providers.json")
 }
 
-func loadProviders(repo string) {
+// loadProviders loads provider metadata and removes any legacy plaintext
+// credential from disk. It returns an error when a legacy credential was found
+// but the sanitized file could not be written: the caller must not report the
+// migration as complete in that case. In-memory Auth is never populated from
+// the legacy field, so a failed save cannot cause a credential to be used.
+func loadProviders(repo string) error {
 	if repo == "" {
-		return
+		setProviderMigration("none", "")
+		return nil
 	}
 	p := providersPath(repo)
 	data, e := os.ReadFile(p)
 	if e != nil {
-		return
+		if os.IsNotExist(e) {
+			setProviderMigration("none", "")
+			return nil
+		}
+		setProviderMigration("failed", "providers.json unreadable: "+e.Error())
+		return e
 	}
 	var list []*legacyProviderConfig
 	if e := json.Unmarshal(data, &list); e != nil {
-		log.Printf("OpenPocket provider load failed: %v", e)
-		return
+		setProviderMigration("failed", "providers.json invalid: "+e.Error())
+		return e
 	}
 	providersMu.Lock()
 	legacyAuthPresent := false
@@ -1236,12 +1299,18 @@ func loadProviders(repo string) {
 		}
 	}
 	providersMu.Unlock()
-	// Persist the scrubbed file atomically so legacy plaintext never persists on disk.
-	if legacyAuthPresent {
-		if e := saveProviders(repo); e != nil {
-			log.Printf("OpenPocket legacy credential migration save failed: %v", e)
-		}
+	if !legacyAuthPresent {
+		setProviderMigration("none", "")
+		return nil
 	}
+	// Persist the scrubbed file atomically so legacy plaintext never persists on disk.
+	if e := saveProviders(repo); e != nil {
+		setProviderMigration("failed", "legacy credential scrub not persisted: "+e.Error())
+		log.Printf("OpenPocket legacy credential migration save failed: %v", e)
+		return e
+	}
+	setProviderMigration("complete", "legacy auth field removed from providers.json")
+	return nil
 }
 
 func saveProviders(repo string) error {
@@ -1268,6 +1337,25 @@ func saveProviders(repo string) error {
 		return e
 	}
 	return os.Rename(tmp, providersPath(repo))
+}
+
+// probeRuntimeAuth verifies Bridge->OpenCode authentication by reading the
+// native catalog. A configured URL is not treated as authenticated: only a
+// successful authenticated catalog read, and a non-empty catalog, are facts.
+func probeRuntimeAuth(ctx context.Context, rt *Runtime) (authenticated bool, modelCount int, detail string) {
+	if rt == nil || rt.Base == "" || rt.Client == nil {
+		return false, 0, "runtime not configured"
+	}
+	probeCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	models, e := rt.models(probeCtx)
+	if e != nil {
+		return false, 0, e.Error()
+	}
+	if len(models) == 0 {
+		return true, 0, "runtime catalog is empty"
+	}
+	return true, len(models), ""
 }
 
 func providerHasAuth() bool {

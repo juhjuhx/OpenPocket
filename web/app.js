@@ -141,7 +141,7 @@ function renderAttachments() { let c = $('#attachments'); c.replaceChildren(); f
 async function fetchProviderSettings() {
     try {
         const j = await api('settings');
-        providerConfigured = !!(j.provider && j.provider.configured);
+        providerConfigured = !!j.runtime_configured;
         renderProviderSettings(j);
     } catch (_e) {
         providerConfigured = false;
@@ -184,17 +184,20 @@ async function fetchProviderModels(id) {
     return (j && j.models) || [];
 }
 function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) return; d.replaceChildren(); if (!j) { d.append(el('p', '無法讀取 Provider 狀態。', 'muted')); return; }
-    const p = j.provider || {};
-    d.append(el('h3', 'Provider 授權', 'dialog-title'));
+    const runtimeConfigured = !!j.runtime_configured;
+    d.append(el('h3', 'Runtime 授權', 'dialog-title'));
     const statusRow = el('div', undefined, 'list-row');
     statusRow.append(el('div', '本機 Runtime', 'item'));
-    statusRow.append(el('div', p.runtime_configured ? '本機 Runtime 已配置。' : '本機 Runtime 未配置。本版僅供本機預覽，不會發送模型請求。', p.runtime_configured ? 'ok' : 'muted'));
+    statusRow.append(el('div', runtimeConfigured ? '本機 Runtime 已配置。' : '本機 Runtime 未配置。本版僅供本機預覽，不會發送模型請求。', runtimeConfigured ? 'ok' : 'muted'));
     d.append(statusRow);
     const rows = [];
-    if (p.runtime_authenticated) { rows.push(['Runtime 認證：已通過','ok']); } else { rows.push(['Runtime 認證：未通過','muted']); }
-    if (p.provider_authorized) { rows.push(['Provider 授權：已授權','ok']); } else { rows.push(['Provider 授權：未授權（僅 OpenCode Runtime）','muted']); }
-    if (p.catalog_available) { rows.push(['模型目錄：可用','ok']); } else { rows.push(['模型目錄：不可用','muted']); }
-    if (p.model_turn_verified) { rows.push(['模型 Turn：已驗證','ok']); } else { rows.push(['模型 Turn：未驗證','muted']); }
+    if (j.runtime_authenticated) { rows.push(['Runtime 認證：已通過','ok']); } else { rows.push(['Runtime 認證：未通過','muted']); }
+    if (j.provider_authorized) { rows.push(['Provider 授權：已授權','ok']); } else { rows.push(['Provider 授權：未授權（僅 OpenCode Runtime）','muted']); }
+    if (j.catalog_available) { rows.push(['模型目錄：可用（' + (j.catalog_model_count || 0) + ' 個模型）','ok']); } else { rows.push(['模型目錄：不可用','muted']); }
+    if (j.model_turn_verified) { rows.push(['模型 Turn：已驗證','ok']); } else { rows.push(['模型 Turn：未驗證','muted']); }
+    if (j.credential_migration === 'failed') { rows.push(['舊憑證遷移：失敗（Provider 資料已停用）','muted']); } else if (j.credential_migration === 'complete') { rows.push(['舊憑證遷移：已清除','ok']); }
+    if (j.runtime_status_detail) { d.append(el('p', 'Runtime 狀態：' + j.runtime_status_detail, 'muted')); }
+    if (j.credential_migration_detail) { d.append(el('p', '遷移狀態：' + j.credential_migration_detail, 'muted')); }
     rows.forEach(([label, cls]) => {
         const row = el('div', undefined, 'list-row');
         row.append(el('div', label, 'item'));

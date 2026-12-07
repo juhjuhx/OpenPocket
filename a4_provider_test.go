@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -23,7 +24,10 @@ type nativeCatalogFixture struct {
 	expectedAuth string
 	gotAuth      string
 	callCount    int
+	body         string // optional catalog override; empty uses the default two-model catalog
 }
+
+const defaultCatalog = `{"data":[{"id":"free","providerID":"opencode","name":"free","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":true,"search":false}},{"id":"search-model","providerID":"opencode-go","name":"search-model","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":false,"search":true}}]}`
 
 func (f *nativeCatalogFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.callCount++
@@ -34,7 +38,11 @@ func (f *nativeCatalogFixture) ServeHTTP(w http.ResponseWriter, r *http.Request)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		io.WriteString(w, `{"data":[{"id":"free","providerID":"opencode","name":"free","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":true,"search":false}},{"id":"search-model","providerID":"opencode-go","name":"search-model","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":false,"search":true}}]}`)
+		if f.body != "" {
+			io.WriteString(w, f.body)
+			return
+		}
+		io.WriteString(w, defaultCatalog)
 		return
 	}
 	http.NotFound(w, r)
@@ -136,49 +144,124 @@ func TestNativeCatalogUnavailableWithoutRuntime(t *testing.T) {
 	}
 }
 
-// TestLegacyAuthScrubbedOnLoad asserts loadProviders never populates in-memory
-// Auth from legacy plaintext "auth" fields on disk, and persists the scrubbed
-// state so the plaintext credential is removed from disk.
-func TestLegacyAuthScrubbedOnLoad(t *testing.T) {
-	dir := t.TempDir()
+const legacyProvidersJSON = `[
+  {"id":"pv-1","provider":"oldprov","endpoint":"https://old.test/v1","model":"m","auth":"sk-plaintext-secret","createdAt":"2026-01-01T00:00:00Z"}
+]`
+
+func writeLegacyProviders(t *testing.T, dir string) string {
+	t.Helper()
 	ga := filepath.Join(dir, ".gate-a1")
 	if e := os.MkdirAll(ga, 0o700); e != nil {
 		t.Fatal(e)
 	}
-	legacy := `[
-  {"id":"pv-1","provider":"oldprov","endpoint":"https://old.test/v1","model":"m","auth":"sk-plaintext-secret","createdAt":"2026-01-01T00:00:00Z"}
-]`
-	if e := os.WriteFile(filepath.Join(ga, "providers.json"), []byte(legacy), 0o600); e != nil {
+	p := filepath.Join(ga, "providers.json")
+	if e := os.WriteFile(p, []byte(legacyProvidersJSON), 0o600); e != nil {
+		t.Fatal(e)
+	}
+	return p
+}
+
+// TestLegacyAuthScrubbedOnLoad proves the secret is absent from the actual
+// on-disk bytes, not merely from a struct whose Auth field has json:"-" and
+// therefore always decodes empty. RG-336-01.
+func TestLegacyAuthScrubbedOnLoad(t *testing.T) {
+	dir := t.TempDir()
+	p := writeLegacyProviders(t, dir)
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	if e := loadProviders(dir); e != nil {
+		t.Fatalf("scrub must succeed: %v", e)
+	}
+	if status, detail := providerMigration(); status != "complete" {
+		t.Fatalf("migration status must be complete, got %q (%s)", status, detail)
+	}
+
+	providersMu.Lock()
+	pc := providers["pv-1"]
+	providersMu.Unlock()
+	if pc == nil {
+		t.Fatal("legacy provider metadata not loaded")
+	}
+	if pc.Auth != "" {
+		t.Fatalf("legacy auth must not enter memory, got %q", pc.Auth)
+	}
+
+	raw, e := os.ReadFile(p)
+	if e != nil {
+		t.Fatalf("failed to read providers.json after scrub: %v", e)
+	}
+	if bytes.Contains(raw, []byte("sk-plaintext-secret")) {
+		t.Fatal("plaintext secret still present in providers.json bytes")
+	}
+	if bytes.Contains(raw, []byte(`"auth"`)) {
+		t.Fatal("legacy auth field still present in providers.json bytes")
+	}
+	var records []map[string]any
+	if e := json.Unmarshal(raw, &records); e != nil {
+		t.Fatalf("scrubbed providers.json is not valid JSON: %v", e)
+	}
+	if len(records) != 1 {
+		t.Fatalf("expected 1 provider after scrub, got %d", len(records))
+	}
+	if _, ok := records[0]["auth"]; ok {
+		t.Fatal("scrubbed JSON object still has an auth key")
+	}
+}
+
+// TestLegacyAuthScrubFailureFailsClosed asserts a write failure is reported as
+// failed, leaves no false "complete" state, disables provider data endpoints,
+// and succeeds on retry once the disk obstruction is removed. RG-336-01.
+func TestLegacyAuthScrubFailureFailsClosed(t *testing.T) {
+	dir := t.TempDir()
+	p := writeLegacyProviders(t, dir)
+	blocker := filepath.Join(dir, ".gate-a1", ".providers.json.tmp")
+	if e := os.MkdirAll(blocker, 0o700); e != nil {
 		t.Fatal(e)
 	}
 	providers = map[string]*ProviderConfig{}
 	nextProviderID = 1
-	loadProviders(dir)
+	if e := loadProviders(dir); e == nil {
+		t.Fatal("expected migration failure when the temp path is a directory")
+	}
+	if status, _ := providerMigration(); status != "failed" {
+		t.Fatalf("migration must be failed, got %q", status)
+	}
+	raw, _ := os.ReadFile(p)
+	if !bytes.Contains(raw, []byte("sk-plaintext-secret")) {
+		t.Fatal("test setup: original secret should still be on disk after failed save")
+	}
 
-	providersMu.Lock()
-	p := providers["pv-1"]
-	providersMu.Unlock()
-	if p == nil {
-		t.Fatal("legacy provider not loaded")
-	}
-	if p.Auth != "" {
-		t.Fatalf("legacy auth must be scrubbed on load, got %q", p.Auth)
+	h := newHandler(&Runtime{Repo: dir})
+	req := httptest.NewRequest("GET", "/pocket/providers", nil)
+	req.Host = "127.0.0.1"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != 503 {
+		t.Fatalf("provider data must fail closed after failed migration, got %d %s", w.Code, w.Body.String())
 	}
 
-	// Verify the auth field is removed from disk too
-	data, e := os.ReadFile(filepath.Join(ga, "providers.json"))
-	if e != nil {
-		t.Fatalf("failed to read providers.json after scrub: %v", e)
+	// Retry after the obstruction is removed (equivalent to a restart once the
+	// disk problem is fixed): migration must now complete and scrub bytes.
+	if e := os.RemoveAll(blocker); e != nil {
+		t.Fatal(e)
 	}
-	var scrubbed []*ProviderConfig
-	if e := json.Unmarshal(data, &scrubbed); e != nil {
-		t.Fatalf("failed to unmarshal scrubbed providers.json: %v", e)
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	if e := loadProviders(dir); e != nil {
+		t.Fatalf("retry must succeed: %v", e)
 	}
-	if len(scrubbed) != 1 {
-		t.Fatalf("expected 1 provider after scrub, got %d", len(scrubbed))
+	if status, detail := providerMigration(); status != "complete" {
+		t.Fatalf("retry status must be complete, got %q (%s)", status, detail)
 	}
-	if scrubbed[0].Auth != "" {
-		t.Fatalf("legacy auth must be scrubbed from disk, got %q", scrubbed[0].Auth)
+	raw, _ = os.ReadFile(p)
+	if bytes.Contains(raw, []byte("sk-plaintext-secret")) {
+		t.Fatal("plaintext secret must be gone after successful retry")
+	}
+	h = newHandler(&Runtime{Repo: dir})
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != 200 {
+		t.Fatalf("provider data must recover after successful migration, got %d %s", w.Code, w.Body.String())
 	}
 }
 
@@ -227,29 +310,196 @@ func TestProviderConfigConcurrentWriteIsIsolated(t *testing.T) {
 	wg.Wait()
 }
 
-// TestSelectedModelFilteredFromNativeCatalog asserts only the provider's selected
-// model ID is returned from the native catalog.
-func TestSelectedModelFilteredFromNativeCatalog(t *testing.T) {
+func getJSONHandler(t *testing.T, h http.Handler, path string) (int, map[string]any) {
+	t.Helper()
+	req := httptest.NewRequest("GET", path, nil)
+	req.Host = "127.0.0.1"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	var out map[string]any
+	if e := json.Unmarshal(w.Body.Bytes(), &out); e != nil {
+		t.Fatalf("%s returned non-JSON (%d): %s", path, w.Code, w.Body.String())
+	}
+	return w.Code, out
+}
+
+func seedProvider(id, provider, model string) {
+	providersMu.Lock()
+	providers[id] = &ProviderConfig{ID: id, Provider: provider, Endpoint: "https://native.test", Model: model, CreatedAt: "2026-01-01T00:00:00Z"}
+	providersMu.Unlock()
+}
+
+// TestSameModelIDFromTwoProvidersSelectsByProvider asserts the public
+// /pocket/providers/{id}/models handler filters on provider AND model, so an
+// identical model ID served by two providers is never conflated. RG-336-03.
+func TestSameModelIDFromTwoProvidersSelectsByProvider(t *testing.T) {
 	dir := t.TempDir()
 	providers = map[string]*ProviderConfig{}
 	nextProviderID = 1
+	setProviderMigration("none", "")
+	const body = `{"data":[{"id":"shared","providerID":"opencode","name":"shared","enabled":true,"status":"active"},{"id":"shared","providerID":"opencode-go","name":"shared","enabled":true,"status":"active"}]}`
+	fx := &nativeCatalogFixture{expectedAuth: "bridge-secret", body: body}
+	srv := httptest.NewServer(fx)
+	defer srv.Close()
+	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"}
+	h := newHandler(rt)
+	seedProvider("pv-1", "opencode", "shared")
+
+	code, out := getJSONHandler(t, h, "/pocket/providers/pv-1/models")
+	if code != 200 {
+		t.Fatalf("models status %d: %v", code, out)
+	}
+	models, _ := out["models"].([]any)
+	if len(models) != 1 {
+		t.Fatalf("expected exactly 1 model for provider opencode, got %d: %v", len(models), models)
+	}
+	got, _ := models[0].(map[string]any)
+	if got["provider"] != "opencode" {
+		t.Fatalf("selected model from wrong provider: %v", got)
+	}
+	if out["available"] != true || out["catalog_count"] != float64(2) {
+		t.Fatalf("unexpected availability metadata: %v", out)
+	}
+	if fx.callCount == 0 {
+		t.Fatal("handler did not use the native runtime catalog")
+	}
+}
+
+// TestModelsHandlerRequiresLegacyRecord asserts unknown provider IDs are 404:
+// the legacy record is a filter over the native catalog, never a transport.
+func TestModelsHandlerRequiresLegacyRecord(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	setProviderMigration("none", "")
 	fx := &nativeCatalogFixture{expectedAuth: "bridge-secret"}
 	srv := httptest.NewServer(fx)
 	defer srv.Close()
 	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"}
+	h := newHandler(rt)
 
-	// Provider selects "search-model" which is the second entry in the catalog
-	models, e := rt.models(context.Background())
-	if e != nil {
-		t.Fatalf("models %v", e)
+	code, out := getJSONHandler(t, h, "/pocket/providers/does-not-exist/models")
+	if code != 404 {
+		t.Fatalf("unknown provider must be 404, got %d: %v", code, out)
 	}
-	if len(models) != 2 {
-		t.Fatalf("expected 2 models, got %d", len(models))
+}
+
+// TestModelsHandlerEmptyCatalog asserts an authenticated but empty native
+// catalog reports available=false with a reason, not a 500 or fake model.
+func TestModelsHandlerEmptyCatalog(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	setProviderMigration("none", "")
+	fx := &nativeCatalogFixture{expectedAuth: "bridge-secret", body: `{"data":[]}`}
+	srv := httptest.NewServer(fx)
+	defer srv.Close()
+	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"}
+	h := newHandler(rt)
+	seedProvider("pv-1", "opencode", "free")
+
+	code, out := getJSONHandler(t, h, "/pocket/providers/pv-1/models")
+	if code != 200 {
+		t.Fatalf("empty catalog status %d: %v", code, out)
 	}
-	if models[0].ID != "free" {
-		t.Fatalf("expected 'free' model, got %q", models[0].ID)
+	if out["available"] != false || out["catalog_count"] != float64(0) {
+		t.Fatalf("empty catalog must not be available: %v", out)
 	}
-	if models[1].ID != "search-model" {
-		t.Fatalf("expected 'search-model' model, got %q", models[1].ID)
+	if r, _ := out["reason"].(string); r == "" {
+		t.Fatalf("empty catalog must state a reason: %v", out)
 	}
+}
+
+// TestModelsHandlerCatalogError asserts an unusable native catalog is a 502,
+// never an empty 200 that could be mistaken for a valid selection.
+func TestModelsHandlerCatalogError(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	setProviderMigration("none", "")
+	fx := &nativeCatalogFixture{expectedAuth: "bridge-secret", body: `not-json`}
+	srv := httptest.NewServer(fx)
+	defer srv.Close()
+	rt := &Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"}
+	h := newHandler(rt)
+	seedProvider("pv-1", "opencode", "free")
+
+	code, _ := getJSONHandler(t, h, "/pocket/providers/pv-1/models")
+	if code != 502 {
+		t.Fatalf("unusable native catalog must be 502, got %d", code)
+	}
+}
+
+// TestSettingsReportsObservedRuntimeState asserts /pocket/settings reports
+// authenticated only after a real authenticated /api/model read succeeds.
+// RG-336-04.
+func TestSettingsReportsObservedRuntimeState(t *testing.T) {
+	dir := t.TempDir()
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
+	setProviderMigration("none", "")
+
+	t.Run("authenticated catalog", func(t *testing.T) {
+		fx := &nativeCatalogFixture{expectedAuth: "bridge-secret"}
+		srv := httptest.NewServer(fx)
+		defer srv.Close()
+		h := newHandler(&Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"})
+		code, out := getJSONHandler(t, h, "/pocket/settings")
+		if code != 200 {
+			t.Fatalf("settings status %d", code)
+		}
+		if out["runtime_configured"] != true || out["runtime_authenticated"] != true {
+			t.Fatalf("authenticated runtime misreported: %v", out)
+		}
+		if out["catalog_available"] != true || out["catalog_model_count"] != float64(2) {
+			t.Fatalf("catalog availability misreported: %v", out)
+		}
+	})
+
+	t.Run("wrong credential", func(t *testing.T) {
+		fx := &nativeCatalogFixture{expectedAuth: "different-secret"}
+		srv := httptest.NewServer(fx)
+		defer srv.Close()
+		h := newHandler(&Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"})
+		code, out := getJSONHandler(t, h, "/pocket/settings")
+		if code != 200 {
+			t.Fatalf("settings status %d", code)
+		}
+		if out["runtime_configured"] != true {
+			t.Fatalf("configured must reflect bridge settings: %v", out)
+		}
+		if out["runtime_authenticated"] != false || out["catalog_available"] != false {
+			t.Fatalf("unauthenticated runtime must not be reported as usable: %v", out)
+		}
+		if d, _ := out["runtime_status_detail"].(string); d == "" {
+			t.Fatalf("negative auth must report a detail: %v", out)
+		}
+	})
+
+	t.Run("empty catalog", func(t *testing.T) {
+		fx := &nativeCatalogFixture{expectedAuth: "bridge-secret", body: `{"data":[]}`}
+		srv := httptest.NewServer(fx)
+		defer srv.Close()
+		h := newHandler(&Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"})
+		_, out := getJSONHandler(t, h, "/pocket/settings")
+		if out["runtime_authenticated"] != true || out["catalog_available"] != false {
+			t.Fatalf("empty catalog must be authenticated but unavailable: %v", out)
+		}
+		if out["catalog_model_count"] != float64(0) {
+			t.Fatalf("empty catalog count must be 0: %v", out)
+		}
+	})
+
+	t.Run("runtime offline", func(t *testing.T) {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+		srv.Close() // closed listener: connection refused
+		h := newHandler(&Runtime{Base: srv.URL, Client: srv.Client(), Repo: dir, Auth: "bridge-secret"})
+		_, out := getJSONHandler(t, h, "/pocket/settings")
+		if out["runtime_authenticated"] != false || out["catalog_available"] != false {
+			t.Fatalf("offline runtime must not be reported as usable: %v", out)
+		}
+		if d, _ := out["runtime_status_detail"].(string); d == "" {
+			t.Fatalf("offline runtime must report a detail: %v", out)
+		}
+	})
 }
