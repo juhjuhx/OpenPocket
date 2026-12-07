@@ -1,3 +1,23 @@
+# R33.7 Owner Candidate — Task Board (2026-12-07)
+
+Goal: finish R33-R7 and deliver an Owner-evaluable Android APK. **R34 not started.**
+
+- [x] R7-08 RG-336-01 fail-closed legacy credential migration (raw-byte proof, write-failure 503, retry) — commit dc8a6e7, tests in a4_provider_test.go
+- [x] R7-09 RG-336-02 remove duplicate providers reset; single init before both modes — main.go, TestProviderMapUsesSingleMutex
+- [x] R7-10 RG-336-03 provider+model catalog filter with handler tests (duplicate model ID, no legacy record, empty catalog, 401/offline) — server.go
+- [x] R7-11 RG-336-04 honest runtime observations (configured vs authenticated vs catalog) — server.go + web/app.js
+- [x] R7-12 RG-336-05 single-HEAD provenance: APK + desktop + source.zip + bundle at dc8a6e7 — BUILD_INPUTS.json
+- [x] R7-13 RG-336-06 handler-level regression coverage — a4_provider_test.go
+- [x] R7-14 fresh regression: 113 Go tests, vet, build, node check — PASS
+- [x] R7-15 Android release build versionCode 10 (183,846,342 B) — dist/lite-r33.7
+- [x] R7-16 in-place upgrade v8→v10 same signer, data preserved — docs/evidence/r33.7/upgrade-inplace-v10.log
+- [x] R7-17 30-minute emulator burn-in — docs/evidence/r33.7/burnin-r337-v10.log
+- [x] R7-18 delivery manifests: SHA256SUMS, BUILD_INPUTS, APK_RUNTIME_MANIFEST, SBOM, acceptance, gate matrix, storage report, review ZIP
+- [x] R7-19 disk cleanup 1.35 GiB, GOCACHE/toolchains preserved — R33_STORAGE_REPORT.md
+- [ ] R7-20 push feature branch + update Issue #1 and read back — pending
+- [ ] Independent review of R33.7 artifacts (ChatGPT) — pending
+- [!] Live model turn BLOCKED (zero budget / no credential); physical device BLOCKED; iOS deferred; third-party redistribution and production signing pending Owner
+
 [R30-12 STATUS: SUPERSEDED — OpenPocket Lite (R30) now active. This R2 Canonical TODO retained as historical evidence. Do not treat R07-R18 items as current dispatch instructions. Current goal: OPENPOCKET-R30-LITE-CANONICAL-REFACTOR-AND-LEGACY-PURGE. R30 tasks begin at R30-01.]
 
 # OpenPocket R2｜Canonical TODO

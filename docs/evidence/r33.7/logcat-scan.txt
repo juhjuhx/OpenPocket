@@ -1,0 +1,7 @@
+# logcat scan (last 4000 lines)
+time_utc=2026-12-07T13:00:52Z
+## app process FATAL/ANR
+NONE
+## any UiAutomation tooling crash (not product)
+1
+## app_process/uiautomator pid 12509 started 20:50:40 by adb uiautomator dump

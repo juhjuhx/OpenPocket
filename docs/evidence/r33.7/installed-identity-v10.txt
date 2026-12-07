@@ -1,0 +1,7 @@
+# R33.7 v10 installed identity (emulator-5554)
+    versionCode=10 minSdk=26 targetSdk=35
+    versionName=r33.7-owner-candidate
+    lastUpdateTime=2026-12-07 20:38:52
+      firstInstallTime=2026-12-05 18:23:43
+installed_sha256=e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee
+delivered_sha256=e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee

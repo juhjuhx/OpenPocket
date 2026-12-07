@@ -1,0 +1,28 @@
+# R33.7 v10 in-place upgrade evidence
+
+Device: emulator-5554 (`OpenPocket_R33_6`, Android 15 / API 35, arm64-v8a)
+Signer: CN=OpenPocket Debug, cert SHA256 7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92 (same as R33.6 v8)
+
+## Observed package timestamps after installing v10 over v8 (no uninstall)
+
+```
+    versionCode=10 minSdk=26 targetSdk=35
+    versionName=r33.7-owner-candidate
+    lastUpdateTime=2026-12-07 20:38:52
+      firstInstallTime=2026-12-05 18:23:43
+```
+
+firstInstallTime predates this build: the package was originally installed as R33.6 (versionCode 8) on 2026-12-05 and was updated in place on 2026-12-07. An uninstall/reinstall would reset firstInstallTime; it did not reset.
+
+## Installed binary identity
+
+```
+installed_sha256=e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee
+delivered_sha256=e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee
+```
+
+The APK pulled from `pm path app.openpocket.client` is byte-identical to the delivered owner candidate (see `installed-identity-v10.txt`).
+
+## Post-upgrade runtime
+
+The updated app launched, started the local OpenCode runtime, passed authenticated UI load and exposed the native catalog (10 models) plus honest provider state. See `workbench-r337-v10.png`, `settings-r337-v10.png`, `provider-settings-r337-v10.png`.
