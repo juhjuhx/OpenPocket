@@ -1,3 +1,21 @@
+# R33.8 Physical-UAT Runtime Hotfix — Task Board (2026-12-08)
+
+Goal: fix real physical-device send failure and deliver working signed APK. R34 NOT started.
+
+- [x] P0-01 recovery: isolated branch `fix/openpocket-r33-runtime-uat` from 5f8ef8b; R33.7 artifacts/keystore/stash/R34 preserved
+- [x] P0-02 reproduce + root cause: 502/404 LocationNotFoundError, controlled A/B proved path-form failure — `docs/evidence/r33.8/ROOT_CAUSE_LOCATION_404.md`
+- [x] P0-03 processes/ports ownership observed (PRoot/OpenCode 4096 / bridge 8787, loopback only)
+- [x] P0-04 observed layered health in /pocket/status (RED/GREEN `status_health_test.go`), commit 3d0cecb
+- [x] P0-05 APILocation fix + canonicalDir Android alias (RED/GREEN `uat_location_test.go`), commit 3467190
+- [x] P0-06 APK versionCode 11 rebuilt at 3d0cecb, signer verified, embedded bridge hash matched, delivered to Owner, branch pushed, Issue #1 readback
+- [ ] P0-08/09/10 diagnostics center + structured logs + SAF ZIP export — schema in dist/lite-r33.8 only, NOT shipped
+- [ ] P1-11 WindowInsets status-bar overlap — not touched
+- [ ] P0-07 WebView real OpenCode fixture E2E — emulator degraded (system_server ANR, host load ~30), retry when host recovers
+
+---
+
+(historical R33.7 task board below)
+
 # Terminal controller checkpoint — 2026-12-08
 R33 engineering terminal closure accepted with limitations. Auth restored and Builder sync verified remotely; independent supplement 24/24 and source/bundle 311/311. See [terminal delta](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). No new build, repeated cleanup, sync loop or R34 activation. Owner physical test next.
 

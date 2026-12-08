@@ -1,3 +1,9 @@
+# OpenPocket — R33.8 Physical-UAT Runtime Hotfix State
+
+> **2026-12-08 17:14 +08:00 (authoritative)**: Owner physical-UAT P0 (send yields no response) ROOT-CAUSED and FIXED. Branch `fix/openpocket-r33-runtime-uat` @ `87de9cb` (pushed). Delivered APK versionCode 11 `r33.8-owner-candidate`, SHA256 `861803b270d1ee4c1034bd4368ec3e0cf8429a92186d7fa1c45fd3ef1f080f78`, same signer `7780da26...bb92` (in-place upgrade, no uninstall). Root cause: Go `filepath.EvalSymlinks` rewrote `/data/user/0/.../workspace` -> `/data/data/.../workspace` sent to OpenCode 2.4.2 session API; `POST /prompt` -> 404 `LocationNotFoundError` -> 502 state:unknown. Fix: `Runtime.APILocation` carries operator path form; canonicalDir normalizes Android aliases; observed layered health in `/pocket/status`. RED/GREEN + full regression PASS. Issue #1 comments 7511669439 + amendment 7512017542 read back. See `docs/evidence/r33.8/ROOT_CAUSE_LOCATION_404.md`, `dist/lite-r33.8/`. PHYSICAL_DEVICE_ACCEPTANCE_PENDING (vivo X200 Pro), LIVE_PROVIDER_VERIFIED=NO, RELEASE_READY=NO. R34 untouched.
+
+---
+
 # OpenPocket — R33.7 Owner Candidate State
 
 > **2026-12-08 terminal sync (authoritative)**: GitHub auth restored; `feat/openpocket-lite-r30` ff-synced from `8cca98d8` to controller docs-only HEAD `9a6fdb7` (local/remote 0 0). [R33_PTC_FINAL_RECONCILIATION.md](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md) read; terminal readback posted and verified on [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7503469261). Builder reports 26/26 local checksums; independent review confirms 24/24 actual delivered manifest, 311/311 source/bundle and 18/18 runtime assets. Corrected 14 REQ/G01–G16 counts; historical artifacts and stash retained. Do not reopen product build, repeat cleanup or start R34.
