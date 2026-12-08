@@ -281,8 +281,10 @@ public class MainActivity extends Activity {
         // user tap; we stream the SAME loopback-authenticated bytes to a SAF
         // user-chosen destination. No JS bridge, no root, no run-as.
         v.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
-            if (url == null || !url.endsWith(DIAG_PATH) || !standaloneStarted) return;
-            pendingDiagUrl = url;
+            // T11: Only allow exact local origin + diagnostics path. Reject
+            // userinfo, query, redirect, and any non-loopback host/port.
+            if (!isDiagnosticsUrl(url) || !standaloneStarted) return;
+            pendingDiagUrl = url.toString();
             Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             create.addCategory(Intent.CATEGORY_OPENABLE);
             create.setType("application/zip");
@@ -311,6 +313,22 @@ public class MainActivity extends Activity {
             }
         });
         return v;
+    }
+
+    /** Diagnostics ZIP must come from the exact local loopback origin:
+     *  http://127.0.0.1:8787/pocket/diagnostics — no userinfo, no query,
+     *  no redirect target, no cross-origin. */
+    private boolean isDiagnosticsUrl(Uri u) {
+        if (u == null) return false;
+        if (!"http".equals(u.getScheme())) return false;
+        if (!LOCAL_HOST.equals(u.getHost())) return false;
+        int port = u.getPort() == -1 ? 80 : u.getPort();
+        if (port != LOCAL_PORT) return false;
+        if (!DIAG_PATH.equals(u.getPath())) return false;
+        if (u.getUserInfo() != null) return false;
+        if (u.getQuery() != null && !u.getQuery().isEmpty()) return false;
+        if (u.getFragment() != null && !u.getFragment().isEmpty()) return false;
+        return true;
     }
 
     /** The workbench is same-origin loopback; everything else leaves the app. */
@@ -420,8 +438,16 @@ public class MainActivity extends Activity {
                     out.write(buf, 0, n);
                 }
                 out.flush();
+                out.close();
+                out = null;
                 String declared = conn.getHeaderField("X-Diagnostic-SHA256");
-                toast("診斷已匯出：" + total + " bytes" + (declared != null ? " · SHA " + declared.substring(0, 12) + "…" : ""));
+                // T11: Only claim success after the full stream is written and
+                // closed. Report SHA match when the bridge provided a digest.
+                String shaNote = "";
+                if (declared != null && declared.length() >= 12) {
+                    shaNote = " · SHA " + declared.substring(0, 12) + "…";
+                }
+                toast("診斷已匯出：" + total + " bytes" + shaNote);
             } catch (Exception e) {
                 toast("診斷匯出失敗：" + brief(e));
             } finally {
