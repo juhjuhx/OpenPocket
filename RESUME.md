@@ -24,3 +24,18 @@
 - Compression service repeatedly FAILED (budget exhausted) — do not retry unchanged.
 - Go: `.toolchain/go/bin/go`; Java `/opt/homebrew/opt/openjdk@17`; Gradle 8.9 needs `GRADLE_USER_HOME=.toolchain/gradle-home-r338 --no-watch-fs` (global daemon VFS hang).
 - R34 (issue #2) untouched; START_R34=FALSE. LIVE_PROVIDER_VERIFIED=NO; MAX_LIVE_INFERENCE_REQUESTS=0; RELEASE_READY=NO.
+
+
+## 2026-12-08 17:32 FINAL DELIVERY CHECKPOINT (authoritative)
+- FINAL branch tip `86ae6b7` (pushed to origin/fix/openpocket-r33-runtime-uat).
+- FINAL APK `dist/lite-r33.8/OpenPocket-Lite-R33.8-ARM64-OwnerCandidate.apk` SHA256 `cb547c3b954b1e77b231419ef4c998e88dabdad279c3eb034a4e607cd0a3836d` (versionCode 11, same signer 7780da26...bb92). Supersedes 490b24b0 and 861803b2 — they are stale. Issue #1 final comment 7512443910 read back.
+- Commits after 3467190: 3d0cecb (observed layered health in /pocket/status, RED/GREEN status_health_test.go), 86ae6b7 (P1-11 opt-out edge-to-edge via styles.xml windowOptOutEdgeToEdgeEnforcement=true), plus docs commits (919ad29, 87de9cb, 80096e0).
+- Delivery dir `dist/lite-r33.8/` now also has: APK_RUNTIME_MANIFEST.json, SBOM.json, R33_8_ACCEPTANCE.md, R33_GATE_MATRIX.md, INSTALL-ANDROID-zh-TW.md, OWNER-UAT-zh-TW.md; review ZIP `077ceb5a...fd8b`; SHA256SUMS verified OK at final HEAD.
+- Full regression after each slice: go test/vet/build + node --check PASS. APK rebuilt at final HEAD so source/artifact identity consistent.
+- APK presented to Owner via file card (final hash), RELEASE.txt + OWNER-UAT guide + review ZIP also presented.
+
+## REMAINING (goal STILL ACTIVE — do not mark complete until done)
+- P0-08/09/10: diagnostics center in settings, structured JSONL logs, SAF ZIP export — schema only, NOT shipped. DIAGNOSTICS_EXPORT_VERIFIED is a stop condition.
+- P0-07: WebView→real OpenCode fixture E2E (test-only deterministic upstream) — API-level A/B done, full WebView E2E not completed (emulator host ANR loop). RUNTIME_E2E_FIXTURE_VERIFIED stop condition.
+- Emulator-5554 degraded: system_server repeated ANR, host load ~30; app 90s health window exceeded. Consider a fresh AVD or wait for host recovery; do not claim vivo physical pass.
+- If any further source change lands, MUST rebuild APK and refresh all hashes + Issue #1 (artifact/source identity invariant).
