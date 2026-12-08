@@ -1,3 +1,6 @@
+# R34 active instructions
+[Execution contract](docs/engineering/R34_ACTIVE_WORK_ORDER.md) and [Issue #2](https://github.com/juhjuhx/OpenPocket/issues/2) supersede conflicting historical task directives below. R33 frozen; DSH sole Builder; OpenCode sole agent loop. Do not restart R33 or C1. Old material below is retained for reference.
+
 # OpenPocket R2｜唯一工程執行規格
 
 ## 0. 交接入口
