@@ -283,7 +283,7 @@ public class MainActivity extends Activity {
         v.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
             // T11: Only allow exact local origin + diagnostics path. Reject
             // userinfo, query, redirect, and any non-loopback host/port.
-            if (!isDiagnosticsUrl(url) || !standaloneStarted) return;
+            if (!isDiagnosticsUrl(Uri.parse(url)) || !standaloneStarted) return;
             pendingDiagUrl = url.toString();
             Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             create.addCategory(Intent.CATEGORY_OPENABLE);
