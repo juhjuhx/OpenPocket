@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
-	"strings"
 	"testing"
 )
 
@@ -30,12 +29,12 @@ func TestStatusLayeredHealthNoRuntime(t *testing.T) {
 	if s["live"] != false {
 		t.Fatalf("live=%v want false", s["live"])
 	}
-	for _, k := range []string{"runtime_present", "runtime_process_alive", "runtime_port_reachable", "runtime_authenticated", "catalog_available", "ready_for_submission", "last_probe_at"} {
+	for _, k := range []string{"live", "runtime_process_state", "runtime_port_state", "runtime_auth_state", "catalog_state", "ready_for_submission", "last_probe_at", "snapshot_generation", "journal_state"} {
 		if _, ok := s[k]; !ok {
 			t.Fatalf("missing observed health field %q in %v", k, s)
 		}
 	}
-	if s["runtime_authenticated"] != false || s["catalog_available"] != false || s["ready_for_submission"] != false {
+	if s["runtime_auth_state"] != "unknown" || s["catalog_state"] != "not_probed" || s["ready_for_submission"] != false {
 		t.Fatalf("no-runtime falsely reports readiness: %v", s)
 	}
 	// Backward compatibility: live still exists and mirrors runtime presence.
@@ -51,16 +50,16 @@ func TestStatusLayeredHealthAuthenticatedCatalog(t *testing.T) {
 	dir := t.TempDir()
 	rt := &Runtime{Base: srv.URL, Auth: "Basic test", Agent: "plan", Client: srv.Client(), Repo: dir, Journal: filepath.Join(dir, "journal.json")}
 	s := fetchStatus(t, newHandler(rt))
-	if s["live"] != true || s["runtime_authenticated"] != true {
+	if s["live"] != true || s["runtime_auth_state"] != "reachable" {
 		t.Fatalf("authenticated runtime not observed: %v", s)
 	}
 	if s["catalog_model_count"] != float64(2) {
 		t.Fatalf("catalog_model_count=%v want 2", s["catalog_model_count"])
 	}
-	if s["catalog_available"] != true || s["ready_for_submission"] != true {
+	if s["catalog_state"] != "available" || s["ready_for_submission"] != true {
 		t.Fatalf("ready runtime not reported: %v", s)
 	}
-	if detail, _ := s["runtime_status_detail"].(string); detail != "" {
+	if detail, _ := s["last_error_stage"].(string); detail != "" {
 		t.Fatalf("unexpected detail %q", detail)
 	}
 	if stamp, _ := s["last_probe_at"].(string); stamp == "" {
@@ -74,10 +73,10 @@ func TestStatusLayeredHealthAuthRejected(t *testing.T) {
 	defer srv.Close()
 	rt := &Runtime{Base: srv.URL, Auth: "Basic wrong", Agent: "plan", Client: srv.Client()}
 	s := fetchStatus(t, newHandler(rt))
-	if s["runtime_authenticated"] != false || s["catalog_available"] != false || s["ready_for_submission"] != false {
+	if s["runtime_auth_state"] != "rejected" || s["catalog_state"] != "not_probed" || s["ready_for_submission"] != false {
 		t.Fatalf("rejected auth falsely healthy: %v", s)
 	}
-	if detail, _ := s["runtime_status_detail"].(string); !strings.Contains(detail, "401") {
+	if detail, _ := s["last_error_stage"].(string); detail != "runtime_auth" {
 		t.Fatalf("detail=%q want auth failure", detail)
 	}
 }
@@ -88,7 +87,7 @@ func TestStatusLayeredHealthEmptyCatalog(t *testing.T) {
 	defer srv.Close()
 	rt := &Runtime{Base: srv.URL, Auth: "Basic ok", Agent: "plan", Client: srv.Client()}
 	s := fetchStatus(t, newHandler(rt))
-	if s["runtime_authenticated"] != true || s["catalog_available"] != false || s["ready_for_submission"] != false {
+	if s["runtime_auth_state"] != "reachable" || s["catalog_state"] != "empty" || s["ready_for_submission"] != false {
 		t.Fatalf("empty catalog falsely ready: %v", s)
 	}
 }
