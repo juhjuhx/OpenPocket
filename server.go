@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -352,6 +353,37 @@ func newHandler(rt *Runtime) http.Handler {
 			"last_probe_at":           time.Now().UTC().Format(time.RFC3339Nano),
 			"last_error_stage":        map[bool]string{true: "", false: "runtime_auth"}[authenticated],
 		})
+	})
+
+	// R33.8 P0-10: redacted diagnostic bundle export. The Android host reads
+	// this loopback-authenticated endpoint and shares the resulting bytes via
+	// SAF to a user-chosen location. Content is identity/error-codes only.
+	mux.HandleFunc("GET /pocket/diagnostics", func(w http.ResponseWriter, r *http.Request) {
+		authenticated, catalogCount, detail := probeRuntimeAuth(r.Context(), rt)
+		catalogAvailable := authenticated && catalogCount > 0
+		health := map[string]any{
+			"live":                   rt != nil,
+			"runtime_authenticated":  authenticated,
+			"catalog_model_count":    catalogCount,
+			"catalog_available":      catalogAvailable,
+			"runtime_status_detail":  redactDetail(detail),
+			"last_probe_at":          time.Now().UTC().Format(time.RFC3339Nano),
+			"provider_authorized":    false,
+			"model_turn_verified":    false,
+		}
+		files := buildDiagnosticBundle(rt, health, store)
+		var buf bytes.Buffer
+		sha, e := writeDiagnosticZip(&buf, files)
+		if e != nil {
+			fail(w, 500, "diagnostic bundle failed: "+e.Error())
+			return
+		}
+		name := "OpenPocket-Diagnostics-" + time.Now().UTC().Format("20060102-150405") + ".zip"
+		w.Header().Set("Content-Type", "application/zip")
+		w.Header().Set("Content-Disposition", "attachment; filename="+name)
+		w.Header().Set("X-Diagnostic-SHA256", sha)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(buf.Bytes())
 	})
 
 	mux.HandleFunc("GET /pocket/debug", func(w http.ResponseWriter, r *http.Request) {
