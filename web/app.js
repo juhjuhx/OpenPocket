@@ -122,6 +122,39 @@ else {
     title(c, 'PREFERENCES', '設定', '日常操作不需要理解模型與 API。');
     row(c, '外觀', '原生字體 · 低動效 · 深淺模式', button('切換', theme, 'outline'));
     row(c, 'AI 路由', live ? 'Runtime 目錄中零價格模型，預設自動選擇' : '尚未連接 Runtime', el('span', '自動', 'pill'));
+    if (live) {
+        row(c, 'Runtime 版本', j.binary_version_observed || '未觀測', el('span', j.binary_version_observed ? 'observed' : 'not_measured', 'pill'));
+        row(c, 'Bridge 程序', el('span', j.bridge_process_state, j.bridge_process_state === 'reachable' ? 'ok' : 'muted'));
+        row(c, 'Bridge 端口', el('span', j.bridge_port_state, j.bridge_port_state === 'reachable' ? 'ok' : 'muted'));
+        row(c, 'Bridge 認證', el('span', j.bridge_auth_state, j.bridge_auth_state === 'reachable' ? 'ok' : 'muted'));
+        row(c, 'Runtime 程序', el('span', j.runtime_process_state, j.runtime_process_state === 'reachable' ? 'ok' : (j.runtime_process_state === 'rejected' ? 'notice' : 'muted')));
+        row(c, 'Runtime 端口', el('span', j.runtime_port_state, j.runtime_port_state === 'reachable' ? 'ok' : (j.runtime_port_state === 'rejected' ? 'notice' : 'muted')));
+        row(c, 'Runtime 認證', el('span', j.runtime_auth_state, j.runtime_auth_state === 'reachable' ? 'ok' : (j.runtime_auth_state === 'rejected' ? 'notice' : 'muted')));
+        row(c, 'Journal', el('span', j.journal_state, j.journal_state === 'ok' ? 'ok' : 'muted'));
+        row(c, 'Catalog', el('span', j.catalog_state, j.catalog_state === 'available' ? 'ok' : 'muted'));
+        row(c, '合規模型', String(j.eligible_model_count) + ' 個', el('span', j.eligible_model_count > 0 ? 'ok' : 'muted'));
+        row(c, '可提交', el('span', j.ready_for_submission ? '是' : '否', j.ready_for_submission ? 'ok' : 'notice'));
+        if (j.last_error_code) row(c, '最後錯誤', j.last_error_code + ' · ' + j.last_error_stage, el('span', 'error', 'notice'));
+        if (j.last_probe_at) row(c, '最後探測', j.last_probe_at, el('span', 'muted'));
+        row(c, '診斷匯出', '下載脫敏 ZIP (建置身分、catalog、health、request trace)', button('匯出 ZIP', () => { window.location.href = '/pocket/diagnostics'; }, 'outline'));
+        row(c, '複製摘要', '複製脫敏後的診斷摘要到剪貼簿', button('複製', async () => {
+            const summary = 'OpenPocket 診斷摘要\n' +
+                'Catalog: ' + j.catalog_state + ' (' + j.catalog_model_count + ' 個模型, 合規 ' + j.eligible_model_count + ' 個)\n' +
+                'Runtime: ' + j.runtime_auth_state + ' / ' + j.runtime_port_state + '\n' +
+                'Bridge: ' + j.bridge_process_state + ' / ' + j.bridge_port_state + '\n' +
+                'Journal: ' + j.journal_state + '\n' +
+                '可提交: ' + j.ready_for_submission + '\n' +
+                '最後錯誤: ' + (j.last_error_code || '-') + ' · ' + (j.last_error_stage || '-') + '\n' +
+                '最後探測: ' + (j.last_probe_at || '-');
+            try {
+                await navigator.clipboard.writeText(summary);
+                alert('診斷摘要已複製到剪貼簿');
+            } catch (e) {
+                alert('複製失敗: ' + e.message);
+            }
+        }, 'outline'));
+    }
+
     row(c, 'Provider 授權', providerConfigured ? '已配置 · 見下方詳情' : '未配置 · 僅本機預覽', button('設定', openProviderSettings, 'outline'));
     row(c, '資料儲存', live ? '任務與受理身分保存於本機 durable journal；附件只存在記憶體' : '預覽對話保存在此瀏覽器；附件只存在記憶體');
     if (live) row(c, 'Runtime 診斷', '本機自檢脫敏檔：程序、端口、catalog、Request Trace', button('匯出 ZIP', () => {
