@@ -2,12 +2,15 @@
 
 [README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md)
 
+## Current R33.8 review
+[Independent review](review/r33/R33_8_INDEPENDENT_REVIEW.md). Active hotfix branch `fix/openpocket-r33-runtime-uat`; frozen product build `ef4e88b`, 339 tracked source files. Root Go files remain intentionally colocated. Current delivery directory `dist/lite-r33.8/` is local/gitignored. Preserve R33.7 rollback and R34 branches. Historical root SHA256SUMS is not current delivery manifest.
+
 ## Current layout
 ```text
 OpenPocket/
 ├── README.md
 ├── AGENTS.md / STATE.md / TODO.md / RESUME.md
-├── main.go / server.go / runtime.go / router.go
+├── main.go / server.go / runtime.go / router.go / diagnostics.go
 ├── journal.go / recovery.go / policy*.go
 ├── go.mod / *_test.go
 ├── web/                    Shared interface

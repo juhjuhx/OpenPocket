@@ -5,6 +5,8 @@
 
 [Product / 產品](#product) · [Platforms / 平台](#platforms) · [Quick start](#quick-start) · [Architecture](#architecture) · [Repository guide](docs/REPOSITORY_GUIDE.md) · [R33 progress](https://github.com/juhjuhx/OpenPocket/issues/1)
 
+> **Current Android: R33.8 private diagnostic candidate (v11), REQUEST_CHANGES.** Build `ef4e88b`, APK SHA256 `08bd45e82d440df8c2a4e0d46d13c9ea6e7caabe04b9b59b6d31709d528c46cb`. Same test signer; 20/20 supplied checksums, 339/339 source files, v2 signature and 155 independent Go test/subtest passes verified. Emulator A/B admission evidence supports the workspace-path fix; full real Runtime E2E, device SAF export, physical UI and live provider acceptance remain unverified. [R33.8 independent review](docs/review/r33/R33_8_INDEPENDENT_REVIEW.md). R33.7 below is the historical rollback baseline; R34 is isolated. RELEASE_READY=NO.
+
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
 > R33.7 Android owner-test candidate: actual APK, all 18 runtime hashes, v2 signature and both independently reproduced Go binaries verified. PTC terminal sync restored and verified on GitHub. Independent supplement reconciliation: 24/24 actual supplied manifest rows matched, source/bundle 311/311; Builder reports 26/26 for a different local manifest. See [terminal reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). Physical device, live model authorization and public release remain pending. See [independent artifact review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
@@ -24,11 +26,13 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.7 owner candidate (versionCode 10); Builder emulator upgrade + burn-in evidence received; independent artifact verification complete, physical acceptance pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.8 diagnostic candidate (versionCode 11); R33.7 rollback (versionCode 10); Builder emulator upgrade + burn-in evidence received; independent artifact verification complete, physical acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
 ### Android owner test
+Current R33.8 candidate: `OpenPocket-Lite-R33.8-ARM64-OwnerCandidate.apk`, 183,899,802 bytes, versionCode 11; same signer, upgrade without uninstall. Settings → Runtime 診斷 → 匯出 ZIP (device validation pending). See current review above. Historical R33.7 identity follows.
+
 R33.7 (built at HEAD `dc8a6e7`): `OpenPocket-Lite-R33.7-ARM64-OwnerCandidate.apk`, 183,846,342 bytes, versionCode 10, versionName `r33.7-owner-candidate`, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
 ```text
 SHA256 e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee
@@ -40,7 +44,7 @@ Arbitrary BYOK registration/revocation is disabled; OpenCode owns runtime provid
 Git, Go 1.22+ ([go.mod](go.mod)), Node for syntax checks. Optional Python/Playwright for browser fixtures.
 
 ```sh
-git clone --branch feat/openpocket-lite-r30 https://github.com/juhjuhx/OpenPocket.git
+git clone --branch fix/openpocket-r33-runtime-uat https://github.com/juhjuhx/OpenPocket.git
 cd OpenPocket
 go run .
 ```

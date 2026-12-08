@@ -2,6 +2,9 @@
 
 [Product README](../README.md) · [Runtime lock](../docs/security/RUNTIME_LOCK.json) · [Latest R33 review](../docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md)
 
+## Current R33.8 candidate
+[Independent review](../docs/review/r33/R33_8_INDEPENDENT_REVIEW.md). ARM64 v11 same private signer. Workspace API path fix, health fields, diagnostic ZIP endpoint and SAF wiring present. Full real OpenCode turn, physical export, insets and resource checks pending. R33.7 below is historical rollback evidence.
+
 ## Android standalone
 - Source: [android/](android/), Java WebView and managed local runtime.
 - Package app.openpocket.client, arm64-v8a, minSdk 26, targetSdk 35.
