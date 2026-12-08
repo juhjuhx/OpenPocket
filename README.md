@@ -7,7 +7,7 @@
 
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
-> R33.7 Android owner-test candidate: actual APK, all 18 runtime hashes, v2 signature and both independently reproduced Go binaries verified. PTC closure received; independent checksum coverage is 15/24, with evidence-only gaps. Physical device, live model authorization and public release remain pending. See [independent artifact review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
+> R33.7 Android owner-test candidate: actual APK, all 18 runtime hashes, v2 signature and both independently reproduced Go binaries verified. PTC terminal closure reported by Builder; 26/26 local checksum claimed, prior independent coverage 15/24 of the earlier manifest. Controller remote reporting and local Builder authentication are separate. Physical device, live model authorization and public release remain pending. See [independent artifact review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
 
 <a id="product"></a>
 ## Product / 產品
@@ -92,7 +92,7 @@ Single-user, local-first. Default loopback; private remote use requires authenti
 The repository remains private. Public distribution, physical-device acceptance, live provider acceptance and commercial signing are separate from source tests.
 
 ## PTC final closure
-See [2026-12-08 reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md) for the frozen APK, remaining evidence and owner-only gates. No new R33 build unless a material defect is reproduced.
+See [2026-12-08 reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md) for the frozen APK, remaining evidence and owner-only gates. No new R33 build unless a material defect is reproduced. Latest terminal delta and local authentication blocker are recorded in the reconciliation and Issue #1.
 
 ## Branch and roadmap
 R33.7 Android freeze: `78ebef5` (product build `dc8a6e7`); later documentation commits do not alter this binary. Separate `feat/openpocket-magpie-r34` exists and contains experimental source; it is not merged or released. iOS Connected Shell / Web App and optional Magpie Gateway remain post-Android acceptance work. See [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) for freeze status.

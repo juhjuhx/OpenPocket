@@ -1,6 +1,8 @@
 # OpenPocket — R33.7 Owner Candidate State
 
-> **2026-12-08 controller checkpoint (authoritative)**: ANDROID_BINARY_FREEZE=R33.7; OWNER_TEST_CANDIDATE_READY_WITH_LIMITATIONS; RELEASE_READY=NO. Independent artifact review complete; current PTC evidence-only gaps in [final reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). No rebuild unless material reproducible defect. Source ZIP and bundle delivery snapshot is `78ebef5`, binary build `dc8a6e7`. R34 has separate experimental source, not activated in this R33 goal. Earlier Builder status below is historical.
+> **2026-12-08 terminal update (authoritative)**: Builder reports 26/26 local checksums, corrected 14 REQs and no remaining safe duplicates. Exact terminal supplement not independently received. Local GitHub authentication blocked; Controller handles remote reporting. Read [reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md); do not reopen product build or repeat cleanup.
+
+> **2026-12-08 prior controller checkpoint**: ANDROID_BINARY_FREEZE=R33.7; OWNER_TEST_CANDIDATE_READY_WITH_LIMITATIONS; RELEASE_READY=NO. Independent artifact review complete; current PTC evidence-only gaps in [final reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). No rebuild unless material reproducible defect. Source ZIP and bundle delivery snapshot is `78ebef5`, binary build `dc8a6e7`. R34 has separate experimental source, not activated in this R33 goal. Earlier Builder status below is historical.
 
 ## Identity
 - PROJECT: OpenPocket Lite
