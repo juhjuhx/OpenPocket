@@ -124,6 +124,9 @@ else {
     row(c, 'AI 路由', live ? 'Runtime 目錄中零價格模型，預設自動選擇' : '尚未連接 Runtime', el('span', '自動', 'pill'));
     row(c, 'Provider 授權', providerConfigured ? '已配置 · 見下方詳情' : '未配置 · 僅本機預覽', button('設定', openProviderSettings, 'outline'));
     row(c, '資料儲存', live ? '任務與受理身分保存於本機 durable journal；附件只存在記憶體' : '預覽對話保存在此瀏覽器；附件只存在記憶體');
+    if (live) row(c, 'Runtime 診斷', '本機自檢脫敏檔：程序、端口、catalog、Request Trace', button('匯出 ZIP', () => {
+        window.location.href = '/pocket/diagnostics';
+    }, 'outline'));
     notice(c, '本版僅限本機或經驗證的私人 HTTPS 服務、不儲存 API Key。正式使用需由操作者配置受限 OpenCode Agent。');
     const dlg = document.createElement('dialog'); dlg.id = 'provider-settings'; c.append(dlg);
     c.append(button('清除本機預覽紀錄', () => { if (!live && confirm('清除本機預覽對話？')) {

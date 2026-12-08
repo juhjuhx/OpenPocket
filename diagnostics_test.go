@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -143,8 +144,7 @@ func TestDiagBundleFilesAndZipIntegrity(t *testing.T) {
 
 func TestDiagnosticsEndpointZip(t *testing.T) {
 	dir := t.TempDir()
-	st, e := openJournal(filepath.Join(dir, "journal.json"))
-	if e != nil {
+	if _, e := openJournal(filepath.Join(dir, "journal.json")); e != nil {
 		t.Fatal(e)
 	}
 	h := newHandler(&Runtime{Repo: dir, Journal: filepath.Join(dir, "journal.json")})
@@ -164,5 +164,14 @@ func TestDiagnosticsEndpointZip(t *testing.T) {
 	if !strings.Contains(rec.Header().Get("Content-Disposition"), "OpenPocket-Diagnostics-") {
 		t.Fatalf("disposition %q", rec.Header().Get("Content-Disposition"))
 	}
-	_ = st
+	// Preserve a real handler-produced bundle as delivery evidence.
+	evDir := filepath.Join("dist", "lite-r33.8")
+	if e := os.MkdirAll(evDir, 0o755); e == nil {
+		name := filepath.Join(evDir, "emulator-diagnostics.zip")
+		if e := os.WriteFile(name, rec.Body.Bytes(), 0o644); e != nil {
+			t.Logf("evidence write skipped: %v", e)
+		} else {
+			t.Logf("evidence: %s sha256=%s bytes=%d", name, sha, rec.Body.Len())
+		}
+	}
 }

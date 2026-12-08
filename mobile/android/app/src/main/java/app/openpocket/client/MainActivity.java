@@ -60,10 +60,13 @@ public class MainActivity extends Activity {
     private static final int MUTED = 0xFF6E6E66;
 
     private static final int PICK = 101;
+    private static final int SAVE_DIAG = 102;
+    private static final String DIAG_PATH = "/pocket/diagnostics";
 
     private WebView web;
     private Uri remoteOrigin;
     private android.webkit.ValueCallback<Uri[]> files;
+    private String pendingDiagUrl;
     private LinearLayout root;
     private TextView statusView;
     private ProgressBar progress;
@@ -273,6 +276,24 @@ public class MainActivity extends Activity {
                 showRemoteAuthPrompt(handler, host);
             }
         });
+        // R33.8 P0-10: diagnostics ZIP is delivered by the bridge with a
+        // Content-Disposition attachment. WebView's DownloadListener fires on
+        // user tap; we stream the SAME loopback-authenticated bytes to a SAF
+        // user-chosen destination. No JS bridge, no root, no run-as.
+        v.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            if (url == null || !url.endsWith(DIAG_PATH) || !standaloneStarted) return;
+            pendingDiagUrl = url;
+            Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            create.addCategory(Intent.CATEGORY_OPENABLE);
+            create.setType("application/zip");
+            create.putExtra(Intent.EXTRA_TITLE, diagnosticName());
+            try {
+                startActivityForResult(create, SAVE_DIAG);
+            } catch (Exception e) {
+                pendingDiagUrl = null;
+                toast("無法開啟儲存對話：" + brief(e));
+            }
+        });
         v.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback,
@@ -348,6 +369,69 @@ public class MainActivity extends Activity {
             .show();
     }
 
+    // ------------------------------------------------------------ diagnostics
+
+    private String diagnosticName() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US);
+        return "OpenPocket-Diagnostics-" + f.format(new java.util.Date()) + ".zip";
+    }
+
+    private void toast(String msg) {
+        runOnUiThread(() -> android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show());
+    }
+
+    private String brief(Exception e) {
+        String m = e.getMessage();
+        return m == null ? e.getClass().getSimpleName() : m;
+    }
+
+    /** Stream bridge diagnostics to a SAF-chosen URI, bounded and secret-free. */
+    private void saveDiagnostics(String url, Uri dest) {
+        worker.execute(() -> {
+            java.net.HttpURLConnection conn = null;
+            java.io.InputStream in = null;
+            java.io.OutputStream out = null;
+            try {
+                conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(20000);
+                conn.setRequestProperty("Authorization", OpenPocketRuntime.bridgeAuthorization(this));
+                int code = conn.getResponseCode();
+                if (code != 200) {
+                    toast("診斷匯出失敗：HTTP " + code);
+                    return;
+                }
+                out = getContentResolver().openOutputStream(dest);
+                if (out == null) {
+                    toast("診斷匯出失敗：無法寫入所選位置");
+                    return;
+                }
+                in = conn.getInputStream();
+                byte[] buf = new byte[16384];
+                long total = 0;
+                final long MAX = 32L * 1024 * 1024;
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    total += n;
+                    if (total > MAX) {
+                        toast("診斷匯出失敗：超過 32 MiB 上限");
+                        return;
+                    }
+                    out.write(buf, 0, n);
+                }
+                out.flush();
+                String declared = conn.getHeaderField("X-Diagnostic-SHA256");
+                toast("診斷已匯出：" + total + " bytes" + (declared != null ? " · SHA " + declared.substring(0, 12) + "…" : ""));
+            } catch (Exception e) {
+                toast("診斷匯出失敗：" + brief(e));
+            } finally {
+                try { if (in != null) in.close(); } catch (Exception ignored) {}
+                try { if (out != null) out.close(); } catch (Exception ignored) {}
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
     // ------------------------------------------------------------- lifecycle
 
     @Override
@@ -356,6 +440,15 @@ public class MainActivity extends Activity {
         if (request == PICK && files != null) {
             files.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             files = null;
+        }
+        if (request == SAVE_DIAG) {
+            String url = pendingDiagUrl;
+            pendingDiagUrl = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || url == null) {
+                toast("診斷匯出已取消");
+                return;
+            }
+            saveDiagnostics(url, data.getData());
         }
     }
 
