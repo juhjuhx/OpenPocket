@@ -15,8 +15,13 @@ import (
 
 type Runtime struct {
 	Base, Auth, Agent, Location string
-	Repo, Journal               string // canonical repo root and durable journal path (live only)
-	Client                      *http.Client
+	// APILocation is the operator-supplied workspace path in the exact form
+	// OpenCode was configured with (e.g. /data/user/0 on Android). Location
+	// stays canonical for containment checks; only APILocation is sent to the
+	// runtime session API, which keys projects on the raw path string.
+	APILocation           string
+	Repo, Journal         string // canonical repo root and durable journal path (live only)
+	Client                *http.Client
 }
 
 var validSession = regexp.MustCompile(`^ses[a-zA-Z0-9_-]{1,200}$`)
@@ -92,6 +97,15 @@ func (rt Runtime) models(ctx context.Context) ([]Model, error) {
 // fall back to absolute+clean so fixture paths remain comparable; this is a
 // path boundary check, not an OS sandbox claim.
 func canonicalDir(p string) string {
+	// Android exposes app-private storage as both /data/user/<N>/<pkg> and
+	// /data/data/<pkg>. Which form filepath.EvalSymlinks returns is device-
+	// dependent; normalize both to one form before containment comparisons.
+	const userPrefix = "/data/user/"
+	if strings.HasPrefix(p, userPrefix) {
+		if i := strings.IndexByte(p[len(userPrefix):], '/'); i > 0 {
+			p = "/data/data/" + p[len(userPrefix)+i+1:]
+		}
+	}
 	real, e := filepath.EvalSymlinks(p)
 	if e != nil {
 		abs, ae := filepath.Abs(p)
@@ -118,7 +132,11 @@ func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
 	}
 	in := map[string]any{}
 	if rt.Location != "" {
-		in["location"] = map[string]string{"directory": rt.Location}
+		apiLocation := rt.APILocation
+		if apiLocation == "" {
+			apiLocation = rt.Location
+		}
+		in["location"] = map[string]string{"directory": apiLocation}
 	}
 	if len(ms) > 0 {
 		in["model"] = ref(ms[0])
