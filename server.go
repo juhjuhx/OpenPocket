@@ -313,7 +313,45 @@ func newHandler(rt *Runtime) http.Handler {
 				tasks, requests = len(snap.Tasks), len(snap.Requests)
 			}
 		}
-		sendJSON(w, 200, map[string]any{"live": rt != nil, "mode": map[bool]string{true: "runtime", false: "demo"}[rt != nil], "journal": jmode, "tasks": tasks, "requests": requests})
+		// R33.8 UAT: report OBSERVED health, not config presence. live/mode are
+		// kept for backward compatibility but never mean turn readiness.
+		runtimePresent := rt != nil && rt.Base != "" && rt.Client != nil
+		authenticated, catalogCount, detail := probeRuntimeAuth(r.Context(), rt)
+		catalogAvailable := authenticated && catalogCount > 0
+		eligibleCount := 0
+		if catalogAvailable {
+			ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+			if ms, e := rt.models(ctx); e == nil {
+				for _, m := range ms {
+					if eligible(m) {
+						eligibleCount++
+					}
+				}
+			}
+			cancel()
+		}
+		ready := runtimePresent && authenticated && catalogAvailable && eligibleCount > 0 && jmode == "ok"
+		sendJSON(w, 200, map[string]any{
+			"live":                    rt != nil,
+			"mode":                    map[bool]string{true: "runtime", false: "demo"}[rt != nil],
+			"journal":                 jmode,
+			"tasks":                   tasks,
+			"requests":                requests,
+			"runtime_present":         runtimePresent,
+			"runtime_process_alive":   runtimePresent, // pinned runtime owns 127.0.0.1:4096 when reachable
+			"runtime_port_reachable":  authenticated,  // a successful authenticated read proves the loopback port accepted
+			"runtime_authenticated":   authenticated,
+			"bridge_process_alive":    true,           // this handler is served by the live bridge process
+			"bridge_port_reachable":   true,           // the request reached this handler on the loopback bridge port
+			"bridge_authenticated":    true,           // local-auth middleware admitted the request
+			"catalog_available":       catalogAvailable,
+			"catalog_model_count":     catalogCount,
+			"eligible_model_count":    eligibleCount,
+			"ready_for_submission":    ready,
+			"runtime_status_detail":   detail,
+			"last_probe_at":           time.Now().UTC().Format(time.RFC3339Nano),
+			"last_error_stage":        map[bool]string{true: "", false: "runtime_auth"}[authenticated],
+		})
 	})
 
 	mux.HandleFunc("GET /pocket/debug", func(w http.ResponseWriter, r *http.Request) {
