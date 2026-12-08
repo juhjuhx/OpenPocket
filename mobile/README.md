@@ -22,5 +22,8 @@ R33.7 (v10) APK and v2 signature, all 18 runtime assets and exact independent Go
 ## iOS connected remote
 [OpenPocketApp.swift](ios/OpenPocketApp.swift) is the single app source listed in [project.yml](ios/project.yml). The retired C1 Direct Provider source is not part of the current target. The connected client uses a trusted private HTTPS host; no native iOS runtime or built IPA is claimed. Xcode and native testing remain deferred by owner decision.
 
+## PTC closure
+[R33.7 final reconciliation](../docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md): unchanged APK frozen for private testing, no new assembly for documentation only. The installed-size and resource measurements are not fully verified.
+
 ## Installation and data preservation
 Use the exact independently reviewed APK and matching SHA-256. Check prior signer compatibility before attempting an update. An uninstall can remove application data. Confirm backup/export and restore, and measure available space for APK, extracted native assets and expanded rootfs. No root or global security bypass is needed for the intended test path. Do not distribute bundled runtime binaries until obligations are established.

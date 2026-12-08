@@ -1,4 +1,6 @@
-# OpenPocket — R33.7 Owner Candidate State (DSH Builder)
+# OpenPocket — R33.7 Owner Candidate State
+
+> **2026-12-08 controller checkpoint (authoritative)**: ANDROID_BINARY_FREEZE=R33.7; OWNER_TEST_CANDIDATE_READY_WITH_LIMITATIONS; RELEASE_READY=NO. Independent artifact review complete; current PTC evidence-only gaps in [final reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). No rebuild unless material reproducible defect. Source ZIP and bundle delivery snapshot is `78ebef5`, binary build `dc8a6e7`. R34 has separate experimental source, not activated in this R33 goal. Earlier Builder status below is historical.
 
 ## Identity
 - PROJECT: OpenPocket Lite
@@ -7,11 +9,11 @@
 - BUILD HEAD: `dc8a6e7` (R7-11 RG-336 closure; tree `9255688e`)
 - SOLE BUILDER: DSH · CONTROLLER/REVIEWER: ChatGPT
 - RUNTIME: OpenCode 2.4.2 (embedded, ARM64) · MODE: RESUME_EXISTING
-- R34 NOT STARTED (separate worktree untouched)
+- R34 not activated by this goal; separate experimental branch exists (untouched)
 
 ## Phase
 - **R33.7 owner candidate rebuilt and delivered.** Source review findings RG-336-01…06 closed; provenance failure (APK vs dist source mismatch) repaired by rebuilding APK, desktop binary, source.zip and bundle at one HEAD.
-- Status: `R33_7_OWNER_CANDIDATE_READY` / `INDEPENDENT_REVIEW_PENDING` / `RELEASE_READY=NO`.
+- Status: `R33_7_OWNER_CANDIDATE_READY` / `INDEPENDENT_ARTIFACT_REVIEW_COMPLETE_WITH_LIMITATIONS` / `RELEASE_READY=NO`.
 
 ## Product artifact (dist/lite-r33.7/)
 - `OpenPocket-Lite-R33.7-ARM64-OwnerCandidate.apk` — SHA256 `e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee`, 183,846,342 B, versionCode **10**, versionName `r33.7-owner-candidate`, minSdk 26 / targetSdk 35, arm64-v8a, debuggable=false, INTERNET only, apksigner v2, signer cert SHA256 `7780da26…4bb92`.

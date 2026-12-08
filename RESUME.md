@@ -1,26 +1,5 @@
-# RESUME — OpenPocket R33.7
+# RESUME — OpenPocket R33.7 binary freeze
 
-> Supersedes all R31–R33.6 text below. Historical records live in `docs/history/`.
+2026-12-08 controller checkpoint. Read [final reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1). Use existing workspace, fetch feature ref, fast-forward only if safe. Do not reopen R7 or regenerate same APK. Build dc8a6e7; original delivery 78ebef5. APK v10 SHA e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee.
 
-## Objective
-Finish R33-R7 Android closure and deliver an Owner-evaluable APK. **DO NOT START R34.**
-
-## Current state (2026-12-07, Asia/Taipei)
-- cwd `~/Desktop/OpenPocket`; branch `feat/openpocket-lite-r30`.
-- Build HEAD `dc8a6e7` (R7-11); product sources clean; APK/source.zip/bundle all generated from this HEAD.
-- APK: `dist/lite-r33.7/OpenPocket-Lite-R33.7-ARM64-OwnerCandidate.apk`, SHA `e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee`, versionCode 10, 183,846,342 B.
-- Regression: 113 Go tests PASS, vet/build/node clean.
-- Emulator: in-place upgrade PASS; 30-min burn-in running/completed (log `docs/evidence/r33.7/burnin-r337-v10.log`).
-- Delivery: `dist/lite-r33.7/` (SHA256SUMS, BUILD_INPUTS, APK_RUNTIME_MANIFEST, SBOM, acceptance, gate matrix, storage report, review handoff, review ZIP).
-
-## Constraints
-MAX_TEST_COST_USD=0; MAX_LIVE_INFERENCE_REQUESTS=0; no Xcode; no physical device; no main push/force push/public release/Actions dispatch; debug signer only.
-
-## Blocked (external, do not self-unlock)
-PROVIDER_BLOCKED / DEVICE_BLOCKED / IOS_BUILD_DEFERRED_BY_OWNER / THIRD_PARTY_REDISTRIBUTION_BLOCKED / production signing. RELEASE_READY=NO.
-
-## Exact next actions
-1. Read `STATE.md`, `dist/lite-r33.7/R33_REVIEW_HANDOFF.md`, latest Issue #1 comments.
-2. Wait for independent review; if findings, fix root cause, rerun full regression and rebuild artifacts at a new single HEAD.
-3. Owner-only external gates: credential authorization → physical device → redistribution decision → production signing.
-4. Do not start R34.
+Next: only one bounded PTC evidence delta (24-entry manifest, nine missing exact files, 14-REQ count, new cleanup df if available). Owner private install allowed; G11 resource partial, G14 rights/bundle partial, physical/live/iOS/production signature pending. No paid/live requests, no new toolchain, no main/force/merge/Actions/public release. Preserve isolated R34 branch; separate authorization for new development. Stop when evidence is delivered or precise gaps recorded. RELEASE_READY=NO.

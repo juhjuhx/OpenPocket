@@ -30,6 +30,8 @@ OpenPocket/
 ```
 R33-R5 archived 46 historical records in [legacy-root](history/legacy-root/). R33.7 delivery `78ebef5` has 39 root files and 311 tracked blobs; retired `experiments/` no longer exists. See [move map](history/legacy-root/DOC_MOVE_MAP.json). Keep active Go source and test paths stable. Separate Magpie R34 branch is experimental and diverged; never merge into this freeze without review.
 
+The current delivery checksum lives in `dist/lite-r33.7/`; the root `SHA256SUMS` is historical source evidence, not the current APK manifest. [PTC reconciliation](review/r33/R33_PTC_FINAL_RECONCILIATION.md) records current verified coverage and remaining gaps. No tracked experiments/ remain; preserve existing source layout.
+
 ## Reading order
 | Subject | Entry |
 | --- | --- |
@@ -50,4 +52,4 @@ Description:
 
 Topics: `opencode`, `ai-workspace`, `ai-assistant`, `mobile-first`, `android`, `golang`, `local-first`, `webview`, `task-management`.
 
-Confirmed via GitHub readback on 2026-12-07: description and all nine topics are set; private visibility and main default unchanged. Do not reapply unnecessarily.
+Confirmed via GitHub readback on 2026-12-08: description and all nine topics are set; private visibility and main default unchanged. Do not reapply unnecessarily.

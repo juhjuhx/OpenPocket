@@ -1,3 +1,6 @@
+# Current controller checkpoint — 2026-12-08
+R33.7 product binary frozen. Only outstanding evidence delta: [PTC reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). Do not re-execute historical R7 checklist. Owner gates remain pending. No R34 activation in this goal.
+
 # R33.7 Owner Candidate — Task Board (2026-12-07)
 
 Goal: finish R33-R7 and deliver an Owner-evaluable Android APK. **R34 not started.**
