@@ -26,3 +26,6 @@ __pycache__/
 *.test
 mobile/ios/build/
 mobile/ios/DerivedData/
+
+# Machine-specific root Gradle configuration (do not track)
+/local.properties

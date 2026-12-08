@@ -1,8 +1,11 @@
 # Repository guide / 專案導航
 
-[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md)
+[README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md)
 
-## Current R33.8 review
+## Current R33.9 review
+[Independent source review](review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md). Active hotfix branch `fix/openpocket-r33-runtime-uat`, reviewed Builder HEAD `01964f6`, 347 tracked blobs before cleanup. Reported delivery directory `dist/lite-r33.9/` remains gitignored. Health/event/native log helpers exist but integration is incomplete. Root local.properties is machine-local and must be generated from the actual SDK, not tracked. Preserve active Go files and tests, rollback artifacts and isolated R34 refs.
+
+## Historical R33.8 review
 [Independent review](review/r33/R33_8_INDEPENDENT_REVIEW.md). Active hotfix branch `fix/openpocket-r33-runtime-uat`; frozen product build `ef4e88b`, 339 tracked source files. Root Go files remain intentionally colocated. Current delivery directory `dist/lite-r33.8/` is local/gitignored. Preserve R33.7 rollback and R34 branches. Historical root SHA256SUMS is not current delivery manifest.
 
 ## Current layout
@@ -11,6 +14,7 @@ OpenPocket/
 ├── README.md
 ├── AGENTS.md / STATE.md / TODO.md / RESUME.md
 ├── main.go / server.go / runtime.go / router.go / diagnostics.go
+├── health.go / event_chain.go / native_log.go (integration pending)
 ├── journal.go / recovery.go / policy*.go
 ├── go.mod / *_test.go
 ├── web/                    Shared interface

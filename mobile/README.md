@@ -1,8 +1,11 @@
 # OpenPocket Lite — Mobile platforms
 
-[Product README](../README.md) · [Runtime lock](../docs/security/RUNTIME_LOCK.json) · [Latest R33 review](../docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md)
+[Product README](../README.md) · [Runtime lock](../docs/security/RUNTIME_LOCK.json) · [Latest R33 review](../docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md)
 
-## Current R33.8 candidate
+## Current R33.9 candidate
+Builder reports ARM64 v12, same private signer; source reviewed at `01964f6`. Actual R33.9 APK and raw logs not independently obtained. UI settings/submit, real fixture turn, offline diagnostics, SAF and resource/upgrade gates remain open. [Review](../docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md). Keep local SDK config untracked; use actual SDK location.
+
+## Historical R33.8 candidate
 [Independent review](../docs/review/r33/R33_8_INDEPENDENT_REVIEW.md). ARM64 v11 same private signer. Workspace API path fix, health fields, diagnostic ZIP endpoint and SAF wiring present. Full real OpenCode turn, physical export, insets and resource checks pending. R33.7 below is historical rollback evidence.
 
 ## Android standalone

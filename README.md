@@ -5,7 +5,9 @@
 
 [Product / 產品](#product) · [Platforms / 平台](#platforms) · [Quick start](#quick-start) · [Architecture](#architecture) · [Repository guide](docs/REPOSITORY_GUIDE.md) · [R33 progress](https://github.com/juhjuhx/OpenPocket/issues/1)
 
-> **Current Android: R33.8 private diagnostic candidate (v11), REQUEST_CHANGES.** Build `ef4e88b`, APK SHA256 `08bd45e82d440df8c2a4e0d46d13c9ea6e7caabe04b9b59b6d31709d528c46cb`. Same test signer; 20/20 supplied checksums, 339/339 source files, v2 signature and 155 independent Go test/subtest passes verified. Emulator A/B admission evidence supports the workspace-path fix; full real Runtime E2E, device SAF export, physical UI and live provider acceptance remain unverified. [R33.8 independent review](docs/review/r33/R33_8_INDEPENDENT_REVIEW.md). R33.7 below is the historical rollback baseline; R34 is isolated. RELEASE_READY=NO.
+> **Current Android: R33.9 private owner diagnostic candidate (v12), REQUEST_CHANGES.** Builder reports APK SHA256 `701b69d66c053689bcd754aa8e3c7162852da6e9fce1c5bfd35c8687ec772f50`, 183,900,034 bytes, same private signer. Remote source at `01964f6` independently reviewed; binary bytes, fresh tests, physical device, live provider, and complete fixture E2E not independently verified. [R33.9 source review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md) identifies UI readiness/settings blockers, unwired event/log helpers and incomplete SAF export. RELEASE_READY=NO. R33.8 and R33.7 below are historical candidates.
+
+> **Historical Android: R33.8 private diagnostic candidate (v11), REQUEST_CHANGES.** Build `ef4e88b`, APK SHA256 `08bd45e82d440df8c2a4e0d46d13c9ea6e7caabe04b9b59b6d31709d528c46cb`. Same test signer; 20/20 supplied checksums, 339/339 source files, v2 signature and 155 independent Go test/subtest passes verified. Emulator A/B admission evidence supports the workspace-path fix; full real Runtime E2E, device SAF export, physical UI and live provider acceptance remain unverified. [R33.8 independent review](docs/review/r33/R33_8_INDEPENDENT_REVIEW.md). R33.7 below is the historical rollback baseline; R34 is isolated. RELEASE_READY=NO.
 
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
@@ -26,12 +28,14 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.8 diagnostic candidate (versionCode 11); R33.7 rollback (versionCode 10); Builder emulator upgrade + burn-in evidence received; independent artifact verification complete, physical acceptance pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.9 reported diagnostic candidate (v12); R33.8/v11 and R33.7/v10 rollback baselines; Builder emulator upgrade + burn-in evidence received; independent artifact verification complete, physical acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
 ### Android owner test
-Current R33.8 candidate: `OpenPocket-Lite-R33.8-ARM64-OwnerCandidate.apk`, 183,899,802 bytes, versionCode 11; same signer, upgrade without uninstall. Settings → Runtime 診斷 → 匯出 ZIP (device validation pending). See current review above. Historical R33.7 identity follows.
+R33.9 v12 is Builder-reported only. Obtain APK from the Builder's file delivery, not from a tracked GitHub path. Same-signer upgrade is expected; do not uninstall. Current source review above supersedes earlier acceptance. Settings and submit are still blocked in reviewed source. No public distribution.
+
+Historical R33.8 candidate: `OpenPocket-Lite-R33.8-ARM64-OwnerCandidate.apk`, 183,899,802 bytes, versionCode 11; same signer, upgrade without uninstall. Settings → Runtime 診斷 → 匯出 ZIP (device validation pending). See current review above. Historical R33.7 identity follows.
 
 R33.7 (built at HEAD `dc8a6e7`): `OpenPocket-Lite-R33.7-ARM64-OwnerCandidate.apk`, 183,846,342 bytes, versionCode 10, versionName `r33.7-owner-candidate`, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
 ```text
