@@ -100,11 +100,12 @@ func canonicalDir(p string) string {
 	// Android exposes app-private storage as both /data/user/<N>/<pkg> and
 	// /data/data/<pkg>. Which form filepath.EvalSymlinks returns is device-
 	// dependent; normalize both to one form before containment comparisons.
-	const userPrefix = "/data/user/"
-	if strings.HasPrefix(p, userPrefix) {
-		if i := strings.IndexByte(p[len(userPrefix):], '/'); i > 0 {
-			p = "/data/data/" + p[len(userPrefix)+i+1:]
-		}
+	// Only the primary Android user (user 0) aliases /data/user/0 to
+	// /data/data. Other users keep their /data/user/<N>/ path; collapsing
+	// them would conflate distinct workspaces.
+	const user0Prefix = "/data/user/0/"
+	if strings.HasPrefix(p, user0Prefix) {
+		p = "/data/data/" + p[len(user0Prefix):]
 	}
 	real, e := filepath.EvalSymlinks(p)
 	if e != nil {
