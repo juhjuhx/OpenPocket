@@ -1,5 +1,5 @@
 # Terminal controller checkpoint — 2026-12-08
-Builder reports local terminal closure. Only existing evidence transfer and local GitHub authentication/safe sync remain. See [terminal delta](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). No new build, cleanup scan, or R34 activation. Stop on auth blocker; Owner private test independent of GitHub.
+R33 engineering terminal closure accepted with limitations. Auth restored and Builder sync verified remotely; independent supplement 24/24 and source/bundle 311/311. See [terminal delta](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). No new build, repeated cleanup, sync loop or R34 activation. Owner physical test next.
 
 # Current controller checkpoint — 2026-12-08
 R33.7 product binary frozen. Only outstanding evidence delta: [PTC reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). Do not re-execute historical R7 checklist. Owner gates remain pending. No R34 activation in this goal.

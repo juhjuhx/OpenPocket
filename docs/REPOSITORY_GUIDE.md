@@ -32,7 +32,7 @@ R33-R5 archived 46 historical records in [legacy-root](history/legacy-root/). R3
 
 The current delivery checksum lives in `dist/lite-r33.7/`; the root `SHA256SUMS` is historical source evidence, not the current APK manifest. [PTC reconciliation](review/r33/R33_PTC_FINAL_RECONCILIATION.md) records current verified coverage and remaining gaps. No tracked experiments/ remain; preserve existing source layout.
 
-Terminal closure: Builder reports no safe duplicates remain; no new layout migration required. Controller remote receipt and Builder local authentication are tracked separately in [reconciliation](review/r33/R33_PTC_FINAL_RECONCILIATION.md) and Issue #1.
+Terminal closure: Builder reports no safe duplicates remain; no new layout migration required. Controller remote receipt and restored Builder authentication are tracked separately in [reconciliation](review/r33/R33_PTC_FINAL_RECONCILIATION.md) and Issue #1.
 
 ## Reading order
 | Subject | Entry |

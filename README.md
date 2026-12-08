@@ -7,7 +7,7 @@
 
 > **Private development · Owner test candidate · RELEASE_READY=NO**
 >
-> R33.7 Android owner-test candidate: actual APK, all 18 runtime hashes, v2 signature and both independently reproduced Go binaries verified. PTC terminal closure reported by Builder; 26/26 local checksum claimed, prior independent coverage 15/24 of the earlier manifest. Controller remote reporting and local Builder authentication are separate. Physical device, live model authorization and public release remain pending. See [independent artifact review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
+> R33.7 Android owner-test candidate: actual APK, all 18 runtime hashes, v2 signature and both independently reproduced Go binaries verified. PTC terminal sync restored and verified on GitHub. Independent supplement reconciliation: 24/24 actual supplied manifest rows matched, source/bundle 311/311; Builder reports 26/26 for a different local manifest. See [terminal reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md). Physical device, live model authorization and public release remain pending. See [independent artifact review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md) and [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1).
 
 <a id="product"></a>
 ## Product / 產品
