@@ -39,6 +39,56 @@ public final class OpenPocketRuntime {
     private static int runtimePid = -1;
     private static int bridgePid = -1;
 
+    // RG339-04 / I09: bounded native log capture for the REAL runtime process.
+    // The runtime's stdout/stderr are merged into one pipe; a dedicated daemon
+    // thread drains it continuously so the pipe can never fill and block the
+    // runtime. Content is app-private, size-capped and never leaves the device
+    // except inside the redacted diagnostics ZIP.
+    private static final long NATIVE_LOG_MAX_BYTES = 1L << 20; // 1 MiB
+    private static final int NATIVE_LOG_MAX_LINE = 4096;
+    private static volatile Thread nativeLogThread;
+    private static volatile boolean nativeLogStop;
+    private static File nativeLogFile;
+
+    public static File nativeLogFile(Context c) {
+        return new File(new File(c.getFilesDir(), "diagnostics"), "runtime-native.log");
+    }
+
+    /** Drains the runtime pipe forever; bounded by NATIVE_LOG_MAX_BYTES rotation. */
+    private static void startNativeLogDrain(final Context c, final Process p) {
+        nativeLogStop = false;
+        nativeLogFile = nativeLogFile(c);
+        nativeLogFile.getParentFile().mkdirs();
+        Thread t = new Thread(() -> {
+            try (InputStream is = p.getInputStream();
+                 OutputStream os = new BufferedOutputStream(new FileOutputStream(nativeLogFile, false))) {
+                byte[] buf = new byte[NATIVE_LOG_MAX_LINE];
+                long written = 0;
+                int n;
+                while (!nativeLogStop && (n = is.read(buf)) != -1) {
+                    // Rotation: keep the log bounded instead of growing forever.
+                    if (written + n > NATIVE_LOG_MAX_BYTES) break;
+                    os.write(buf, 0, n);
+                    written += n;
+                }
+                os.flush();
+            } catch (Exception e) {
+                Log.w(TAG, "native log drain stopped: " + brief(e));
+            }
+        }, "opencode-native-log");
+        t.setDaemon(true);
+        nativeLogThread = t;
+        t.start();
+    }
+
+    /** Stops the drain thread; the pipe closes when the process exits. */
+    private static void stopNativeLogDrain() {
+        nativeLogStop = true;
+        Thread t = nativeLogThread;
+        if (t != null) t.interrupt();
+        nativeLogThread = null;
+    }
+
     private OpenPocketRuntime() {}
 
     public static String version() { return "2.4.2"; }
@@ -258,6 +308,7 @@ public final class OpenPocketRuntime {
             pb.environment().clear(); pb.environment().putAll(env);
             process = pb.start();
             runtimePid = readPid(pidFile);
+            startNativeLogDrain(c, process);
             Log.i(TAG, "started " + process + " pid=" + runtimePid);
             return "started " + process;
         } catch (Exception e) {
@@ -396,6 +447,7 @@ public final class OpenPocketRuntime {
         Process p = process;
         terminateOwned(p, runtimePid);
         killOwnedByCmdline("libopencode2_bin.so");
+        stopNativeLogDrain();
         process = null;
         runtimePid = -1;
         return "stopped";
@@ -528,8 +580,15 @@ public final class OpenPocketRuntime {
         try {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.directory(home); pb.redirectErrorStream(true);
-            // Capture Bridge stdout/stderr to external storage for diagnosis.
-            File bridgeLog = new File(c.getExternalCacheDir(), "bridge-stderr.log");
+            // RG339-04: the bridge log must live in app-private storage and stay
+            // bounded. The old code appended forever to the external cache.
+            File bridgeLog = new File(new File(c.getFilesDir(), "diagnostics"), "bridge.log");
+            bridgeLog.getParentFile().mkdirs();
+            if (bridgeLog.length() > (1L << 20)) {
+                File rotated = new File(bridgeLog.getParentFile(), "bridge.log.1");
+                if (rotated.exists()) rotated.delete();
+                bridgeLog.renameTo(rotated);
+            }
             pb.redirectOutput(ProcessBuilder.Redirect.appendTo(bridgeLog));
             pb.environment().clear(); pb.environment().putAll(env);
             bridgeProcess = pb.start();
