@@ -12,7 +12,7 @@ catch (_e) {
 catch (_e) { } };
 const tasks = [['✎', '寫作與整理', '摘要、改寫、翻譯與文稿', '幫我整理以下內容：', 'write'], ['▤', '閱讀文件', '選取本機資料，整理成可交付內容', '幫我整理以下文件：', 'document'], ['⌘', '完成一項工作', '將想法變成可執行的任務', '幫我規劃並完成這項工作：', 'work'], ['⌕', '研究與分析', '建立問題、證據與行動方案', '幫我研究以下主題：', 'research']];
 const skills = [['Brief', '寫作與摘要', '候選技能 · 尚未啟用'], ['Document', '文件整理', '候選技能 · 尚未啟用'], ['Research Mesh', '研究、來源與反證', '未移植 · 需 Runtime 工具'], ['RepoGuard', '工程審查', '未移植 · 需 GitHub 授權']];
-let page = 'chat', intent = 'chat', live = false, busy = false, ready = false, readyForSubmission = false, readinessReason = '', pollFailures = 0, session = '', files = [], active = 0, convs = read('pocket-r1-conversations', []), previewURL, previewVersion = 0, providerConfigured = false;
+let page = 'chat', intent = 'chat', live = false, busy = false, ready = false, readyForSubmission = false, readinessReason = '', pollFailures = 0, session = '', files = [], active = 0, convs = read('pocket-r1-conversations', []), previewURL, previewVersion = 0, providerConfigured = false, settingsState = null;
 if (!Array.isArray(convs) || !convs.length)
     convs = [{ title: '新任務', messages: [] }];
 convs = convs.filter(c => c && typeof c.title === 'string' && Array.isArray(c.messages)).slice(0, 50);
@@ -119,6 +119,9 @@ else if (page === 'tools') {
     notice(c, '技能目錄為候選設計。ChatGPT 專有工具與私人插件不會直接被封裝。');
 }
 else {
+    // RG339-02: render() has no `j` parameter. The settings view binds the
+    // last fetched settings snapshot explicitly so it can never ReferenceError.
+    const j = settingsState || {};
     title(c, 'PREFERENCES', '設定', '日常操作不需要理解模型與 API。');
     row(c, '外觀', '原生字體 · 低動效 · 深淺模式', button('切換', theme, 'outline'));
     row(c, 'AI 路由', live ? 'Runtime 目錄中零價格模型，預設自動選擇' : '尚未連接 Runtime', el('span', '自動', 'pill'));
@@ -177,10 +180,17 @@ function renderAttachments() { let c = $('#attachments'); c.replaceChildren(); f
 async function fetchProviderSettings() {
     try {
         const j = await api('settings');
+        settingsState = j;
         providerConfigured = j.runtime_auth_state === 'reachable'; readyForSubmission = !!j.ready_for_submission; readinessReason = j.ready_for_submission ? '' : (j.catalog_state === 'not_probed' ? 'Runtime 未連接或未認證' : j.catalog_state === 'empty' ? '無合規模型可用' : j.eligible_model_count === 0 ? '無合規模型可發送' : j.runtime_auth_state === 'rejected' ? 'Runtime 認證被拒絕' : 'Runtime 尚未就緒');
         renderProviderSettings(j);
+        syncSendState();
+        if (page === 'settings') render();
     } catch (_e) {
+        // Health fetch failed: never keep a stale "ready" state.
         providerConfigured = false;
+        readyForSubmission = false;
+        readinessReason = '無法讀取 Runtime 健康狀態';
+        syncSendState();
     }
 }
 async function apiPostForm(path, body) {
@@ -305,8 +315,23 @@ async function api(path, body) { const controller = new AbortController(); const
 finally {
     clearTimeout(timer);
 } }
+// RG339-01: the send gate must be recomputed from the CURRENT readiness
+// snapshot, not only when busy flips. fetchProviderSettings calls this after
+// every health refresh so a ready runtime actually enables #send.
+function syncSendState() {
+    const blocked = !readyForSubmission;
+    $('#send').disabled = busy || blocked || current().state === 'unknown';
+    $('#send').title = blocked && !busy ? (readinessReason || 'Runtime 尚未就緒') : '';
+    $('#new').disabled = busy || !ready;
+    $('#stop').hidden = !busy || !live;
+    $('#footnote').textContent = live
+        ? (busy ? 'Runtime 工作中 · 不自動重送'
+            : (readyForSubmission ? 'OpenCode Runtime · 自動路由 · 可提交'
+                : 'OpenCode Runtime · 不可提交：' + readinessReason))
+        : '預覽模式 · 尚未連接 AI Runtime';
+}
 function setBusy(v) { busy = v; if (!v)
-    $('#resume').hidden = true; $('#send').disabled = v || !readyForSubmission || current().state === 'unknown'; $('#send').title = !readyForSubmission && !v ? (readinessReason || 'Runtime 尚未就緒') : ''; $('#new').disabled = v || !ready; $('#stop').hidden = !v || !live; $('#footnote').textContent = live ? (v ? 'Runtime 工作中 · 不自動重送' : (readyForSubmission ? 'OpenCode Runtime · 自動路由 · 可提交' : 'OpenCode Runtime · 不可提交：' + readinessReason)) : '預覽模式 · 尚未連接 AI Runtime'; }
+    $('#resume').hidden = true; syncSendState(); }
 function applyState(cv, j) { const t = j.task || {}; let s = t.state || ''; if (s === 'succeeded') s = 'done'; if (!s || s === 'prepared' || s === 'submitting' || s === 'admitted') s = j.pending ? 'running' : (s || 'unknown'); cv.state = s; cv.outcome = j.outcome || t.outcome || ''; cv.taskID = t.taskID || cv.taskID; cv.requestID = t.requestID || cv.requestID; cv.turn = t.turn || cv.turn || 1; cv.turns = Math.max(cv.turns || 0, cv.turn); cv.awaitingPermission = s === 'awaiting_permission'; }
 async function resumeTask(cv) { if (!cv.session) return cv; try {
     const r = await api('resume', { session: cv.session, taskID: cv.taskID, requestID: cv.requestID });

@@ -1,5 +1,5 @@
-// health.go — R33.9 T05: single health snapshot SSOT for /pocket/status,
-// /pocket/settings and /pocket/diagnostics.
+// health.go — R33.9 T05 / R33.9 I04: single health snapshot SSOT for
+// /pocket/status, /pocket/settings and /pocket/diagnostics.
 //
 // All fields are OBSERVED facts, not config presence. live/mode are kept
 // for backward compatibility but never mean turn readiness.
@@ -7,11 +7,15 @@
 // Each field permits UNKNOWN / NOT_MEASURED when the underlying observation
 // could not be performed. The Go Bridge never guesses Android child-process
 // liveness; the Android host owns its process observation.
+//
+// Network failure and auth rejection are distinct:
+//   - 401/403 HTTP response  => port reachable, auth rejected
+//   - connection refused/timeout => port reachability unknown, auth unknown
 package main
 
 import (
-	"context"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -88,8 +92,13 @@ func buildHealthSnapshot(r *http.Request, rt *Runtime, store *JournalStore) Heal
 		}
 	}
 
-	// Probe runtime auth + catalog once, reused by all consumers.
-	authenticated, catalogCount, detail := probeRuntimeAuth(r.Context(), rt)
+	// Probe runtime auth + catalog ONCE, reused by all consumers (RG339-05:
+	// the previous version probed twice — once here and again for eligibility).
+	// Network failure and auth rejection are distinct states:
+	//   HTTP 401/403 response   => port reachable, auth rejected
+	//   connection refused/timeout => port reachability unknown, auth unknown
+	authenticated, probedModels, detail := probeRuntimeAuth(r.Context(), rt)
+	catalogCount := len(probedModels)
 	h.RuntimeAuthState = HealthUnknown
 	h.RuntimePortState = HealthUnknown
 	if rt != nil && rt.Base != "" {
@@ -97,10 +106,18 @@ func buildHealthSnapshot(r *http.Request, rt *Runtime, store *JournalStore) Heal
 			h.RuntimeAuthState = HealthReachable
 			h.RuntimePortState = HealthReachable
 		} else {
-			h.RuntimeAuthState = HealthRejected
-			// 401 means port is reachable but auth rejected; never "unreachable"
-			if detail != "" {
+			// We got an HTTP response (detail non-empty means the server replied).
+			// HTTP 401/403 = auth rejected; anything else = port reachable but auth failed.
+			if detail != "" && strings.Contains(detail, "HTTP ") {
+				h.RuntimePortState = HealthReachable // we got an HTTP response => port reachable
+				h.RuntimeAuthState = HealthRejected
 				h.LastErrorStage = "runtime_auth"
+				h.LastErrorCode = detail
+			} else {
+				// No HTTP response => port reachability unknown (connection refused/timeout)
+				h.RuntimePortState = HealthUnknown
+				h.RuntimeAuthState = HealthUnknown
+				h.LastErrorStage = "network"
 				h.LastErrorCode = detail
 			}
 		}
@@ -115,17 +132,13 @@ func buildHealthSnapshot(r *http.Request, rt *Runtime, store *JournalStore) Heal
 		h.CatalogState = "not_probed"
 	}
 
+	// Eligibility is computed from the SAME single probe result — no second
+	// catalog read, no context to leak.
 	eligibleCount := 0
-	if h.CatalogState == "available" {
-		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
-		if ms, e := rt.models(ctx); e == nil {
-			for _, m := range ms {
-				if eligible(m) {
-					eligibleCount++
-				}
-			}
+	for _, m := range probedModels {
+		if eligible(m) {
+			eligibleCount++
 		}
-		cancel()
 	}
 	h.EligibleModelCount = eligibleCount
 

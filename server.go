@@ -316,6 +316,8 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		// R33.8 UAT: report OBSERVED health, not config presence. live/mode are
 		// kept for backward compatibility but never mean turn readiness.
+
+
 		h := buildHealthSnapshot(r, rt, store)
 		sendJSON(w, 200, map[string]any{
 		"live":                          rt != nil,
@@ -350,7 +352,8 @@ func newHandler(rt *Runtime) http.Handler {
 	// this loopback-authenticated endpoint and shares the resulting bytes via
 	// SAF to a user-chosen location. Content is identity/error-codes only.
 	mux.HandleFunc("GET /pocket/diagnostics", func(w http.ResponseWriter, r *http.Request) {
-		authenticated, catalogCount, detail := probeRuntimeAuth(r.Context(), rt)
+		authenticated, probedModels, detail := probeRuntimeAuth(r.Context(), rt)
+		catalogCount := len(probedModels)
 		catalogAvailable := authenticated && catalogCount > 0
 		health := map[string]any{
 			"live":                   rt != nil,
@@ -1190,24 +1193,26 @@ func newHandler(rt *Runtime) http.Handler {
 		// /api/model read actually succeeds.
 		// catalog_available additionally requires at least one model.
 		runtimeConfigured := rt != nil && rt.Base != "" && rt.Auth != ""
-		runtimeAuthenticated, catalogCount, runtimeDetail := probeRuntimeAuth(r.Context(), rt)
-		catalogAvailable := runtimeAuthenticated && catalogCount > 0
-		providerAuthorized := false // arbitrary BYOK registration is disabled
-		modelTurnVerified := false  // no completed model turn has been observed
+		h := buildHealthSnapshot(r, rt, store)
 		migrationStatus, migrationDetail := providerMigration()
 		sendJSON(w, 200, map[string]any{
 			"live":                        rt != nil,
 			"runtime_configured":          runtimeConfigured,
-			"runtime_authenticated":       runtimeAuthenticated,
-			"runtime_status_detail":       runtimeDetail,
-			"provider_authorized":         providerAuthorized,
-			"catalog_available":           catalogAvailable,
-			"catalog_model_count":         catalogCount,
-			"model_turn_verified":         modelTurnVerified,
+			"runtime_auth_state":          string(h.RuntimeAuthState),
+			"runtime_port_state":          string(h.RuntimePortState),
+			"runtime_authenticated":       h.RuntimeAuthState == HealthReachable,
+			"runtime_status_detail":       h.LastErrorCode,
+			"provider_authorized":         string(h.ProviderAuthorizationState),
+			"catalog_state":               h.CatalogState,
+			"catalog_available":           h.CatalogState == "available",
+			"catalog_model_count":         h.CatalogModelCount,
+			"eligible_model_count":        h.EligibleModelCount,
+			"model_turn_verified":         false,
+			"ready_for_submission":        h.ReadyForSubmission,
 			"credential_migration":        migrationStatus,
 			"credential_migration_detail": migrationDetail,
 			"provider": map[string]any{
-				"configured": providerAuthorized,
+				"configured":         string(h.ProviderAuthorizationState),
 				"endpoint":   endpoint,
 				"hasAuth":    hasAuth,
 			},
@@ -1403,20 +1408,22 @@ func saveProviders(repo string) error {
 // probeRuntimeAuth verifies Bridge->OpenCode authentication by reading the
 // native catalog. A configured URL is not treated as authenticated: only a
 // successful authenticated catalog read, and a non-empty catalog, are facts.
-func probeRuntimeAuth(ctx context.Context, rt *Runtime) (authenticated bool, modelCount int, detail string) {
+// probeRuntimeAuth performs ONE bounded authenticated catalog read and returns
+// the models it observed so callers do not re-probe (RG339-05).
+func probeRuntimeAuth(ctx context.Context, rt *Runtime) (authenticated bool, models []Model, detail string) {
 	if rt == nil || rt.Base == "" || rt.Client == nil {
-		return false, 0, "runtime not configured"
+		return false, nil, "runtime not configured"
 	}
 	probeCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
-	models, e := rt.models(probeCtx)
+	ms, e := rt.models(probeCtx)
 	if e != nil {
-		return false, 0, e.Error()
+		return false, nil, e.Error()
 	}
-	if len(models) == 0 {
-		return true, 0, "runtime catalog is empty"
+	if len(ms) == 0 {
+		return true, nil, "runtime catalog is empty"
 	}
-	return true, len(models), ""
+	return true, ms, ""
 }
 
 func providerHasAuth() bool {
