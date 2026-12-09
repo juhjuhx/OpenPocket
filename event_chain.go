@@ -56,17 +56,26 @@ var eventChain *EventChain
 
 const maxEventChainEvents = 4096
 
-// initEventChain initializes the global event chain.
+// ensureEventChainLocked initialises the global chain. The CALLER MUST hold
+// eventChainMu. RG339-03: the previous initEventChain() re-acquired the mutex
+// that Record() already held, which deadlocked on the very first event of a
+// cold process. Keeping the helper lock-free removes that nested acquisition.
+func ensureEventChainLocked() {
+	if eventChain == nil {
+		eventChain = &EventChain{
+			events: make([]RequestEvent, 0, maxEventChainEvents),
+			cap:    maxEventChainEvents,
+			start:  time.Now(),
+		}
+	}
+}
+
+// initEventChain initialises the chain for callers that do not already hold
+// the mutex (e.g. main at start-up).
 func initEventChain() {
 	eventChainMu.Lock()
 	defer eventChainMu.Unlock()
-	if eventChain == nil {
-		eventChain = &EventChain{
-			events:   make([]RequestEvent, 0, maxEventChainEvents),
-			cap:      maxEventChainEvents,
-			start:    time.Now(),
-		}
-	}
+	ensureEventChainLocked()
 }
 
 // Record appends one event to the chain. Caps at maxEventChainEvents;
@@ -74,9 +83,7 @@ func initEventChain() {
 func Record(stage EventStage, reqID, taskID, sessionID string, turn, attempt int, httpStatus int, errorCode, source, safeDetail string) {
 	eventChainMu.Lock()
 	defer eventChainMu.Unlock()
-	if eventChain == nil {
-		initEventChain()
-	}
+	ensureEventChainLocked()
 	now := time.Now()
 	ev := RequestEvent{
 		Timestamp:   now.UTC().Format(time.RFC3339Nano),

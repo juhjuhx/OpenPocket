@@ -466,6 +466,7 @@ func newHandler(rt *Runtime) http.Handler {
 				turn = 1
 			}
 		}
+		Record(EventBridgeReceived, reqID, taskID, in.Session, turn, 1, 0, "", "BRIDGE", "send accepted for routing")
 		hash := payloadHash(reqID, in.Text, in.Intent, workspace, taskID, in.Session, turn)
 		expected := "msg_a3_" + hash[:32]
 
@@ -563,6 +564,7 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		ms, e := rt.models(ctx)
 		if e != nil {
+			Record(EventRouterRejected, reqID, taskID, in.Session, turn, 1, 0, "catalog_unavailable", "ROUTER", "runtime catalog read failed")
 			if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
 				fail(w, 502, "state not persisted: "+se.Error())
 				return
@@ -576,6 +578,7 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		m := chooseTask(ms, sticky, in.Text, in.Intent)
 		if m == nil {
+			Record(EventRouterRejected, reqID, taskID, in.Session, turn, 1, 0, "no_eligible_model", "ROUTER", "no verified zero-price model in catalog")
 			if se := setTaskState(reqID, TaskFailed, "", "", "no verified zero-price model"); se != nil {
 				fail(w, 502, "state not persisted: "+se.Error())
 				return
@@ -583,6 +586,7 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 503, "no verified zero-price OpenCode model in runtime catalog")
 			return
 		}
+		Record(EventRouterAccepted, reqID, taskID, in.Session, turn, 1, 0, "", "ROUTER", "selected "+m.Provider+"/"+m.ID)
 		id := in.Session
 		if st == nil {
 			id, e = rt.create(ctx, *m)
@@ -594,6 +598,7 @@ func newHandler(rt *Runtime) http.Handler {
 				fail(w, 502, e.Error())
 				return
 			}
+			Record(EventSessionCreated, reqID, taskID, id, turn, 1, 0, "", "RUNTIME", "session created")
 			st = &session{model: m.key(), taskID: taskID, requestID: reqID, turn: turn}
 			st.mu.Lock()
 			defer st.mu.Unlock()
@@ -656,8 +661,10 @@ func newHandler(rt *Runtime) http.Handler {
 			st.before = prev[len(prev)-1].ID
 		}
 		st.pending = true
+		Record(EventTurnSubmitted, reqID, taskID, id, turn, 1, 0, "", "RUNTIME", "prompt submitted")
 		admission, e := rt.promptWithID(ctx, id, in.Text, expected)
 		if e != nil {
+			Record(EventRuntimeFailure, reqID, taskID, id, turn, 1, 0, "admission_failed", "RUNTIME", redactDetail(e.Error()))
 			if se := setTaskState(reqID, TaskUnknown, "", "", e.Error()); se != nil {
 				fail(w, 502, "admission result unknown and journal write failed: "+se.Error())
 			} else {
@@ -695,6 +702,8 @@ func newHandler(rt *Runtime) http.Handler {
 			sendJSON(w, 502, map[string]string{"error": "admitted but not persisted: " + e.Error(), "session": id, "admission": admission.ID, "state": TaskUnknown})
 			return
 		}
+		Record(EventRuntimeAdmission, reqID, taskID, id, turn, 1, 200, "", "RUNTIME", "admission "+admission.ID)
+		Record(EventJournalUpdated, reqID, taskID, id, turn, 1, 0, "", "JOURNAL", "task admitted and persisted")
 		sendJSON(w, 200, map[string]any{"taskID": taskID, "requestID": reqID, "session": id, "turn": turn, "admission": admission.ID, "delivery": admission.Delivery, "state": TaskAdmitted})
 	})
 

@@ -135,6 +135,23 @@ func summaryOnly(s string) string {
 	return s
 }
 
+func jsonlAny(lines any) []byte {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(true)
+	switch v := lines.(type) {
+	case []diagEvent:
+		for _, ev := range v {
+			_ = enc.Encode(ev)
+		}
+	case []RequestEvent:
+		for _, ev := range v {
+			_ = enc.Encode(ev)
+		}
+	}
+	return b.Bytes()
+}
+
 func jsonl(lines []diagEvent) []byte {
 	var b bytes.Buffer
 	enc := json.NewEncoder(&b)
@@ -149,7 +166,9 @@ func jsonl(lines []diagEvent) []byte {
 // rt is reserved for future build-identity extension; never place its Auth,
 // Base credentials, APILocation or any secret into the bundle.
 func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalStore) map[string][]byte {
-	trace := buildRequestTrace(store)
+	// RG339-03/I11: the trace is the REAL production event chain, not a
+	// reconstruction of the journal's last state.
+	trace := RequestEventJSON()
 	healthJSON, _ := json.MarshalIndent(health, "", "  ")
 	identity := map[string]any{
 		"product":       "OpenPocket Lite",
@@ -170,7 +189,7 @@ func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalSto
 		"request-trace.jsonl carries identity + error codes only.\n" +
 		"runtime-health.json is a point-in-time observation, not a turn-readiness guarantee.\n"
 	files := map[string][]byte{
-		"request-trace.jsonl":     jsonl(trace),
+		"request-trace.jsonl":     jsonlAny(trace),
 		"runtime-health.json":     healthJSON,
 		"build-identity.json":     identityJSON,
 		"resource-snapshot.json":  resJSON,

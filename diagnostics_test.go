@@ -175,3 +175,48 @@ func TestDiagnosticsEndpointZip(t *testing.T) {
 		}
 	}
 }
+
+// RG339-03/I11: the exported bundle must carry the REAL event chain, not a
+// journal reconstruction. A real /pocket/send is executed first, then the
+// diagnostics ZIP is inspected for those stages.
+func TestDiagnosticsContainsRealEventChain(t *testing.T) {
+	eventChainMu.Lock()
+	eventChain = nil
+	eventChainMu.Unlock()
+
+	f := &a3Fixture{admID: "msg_adm", msgs: `{"data":[]}`}
+	s := a3Upstream(f)
+	defer s.Close()
+	h := testHandler(t, a3Runtime(s, ""))
+	if w := a3Send(t, h, `{"text":"trace me","clientRequestID":"req_trace_1"}`); w.Code != 200 {
+		t.Fatalf("send %d: %s", w.Code, w.Body.String())
+	}
+
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "http://127.0.0.1:8787/pocket/diagnostics", nil)
+	h.ServeHTTP(rec, req)
+	if rec.Code != 200 {
+		t.Fatalf("diagnostics %d: %s", rec.Code, rec.Body.String())
+	}
+	zr, err := zip.NewReader(bytes.NewReader(rec.Body.Bytes()), int64(rec.Body.Len()))
+	if err != nil {
+		t.Fatalf("open zip: %v", err)
+	}
+	var trace string
+	for _, zf := range zr.File {
+		if zf.Name == "request-trace.jsonl" {
+			rc, _ := zf.Open()
+			b, _ := io.ReadAll(rc)
+			rc.Close()
+			trace = string(b)
+		}
+	}
+	if trace == "" {
+		t.Fatal("request-trace.jsonl missing or empty — diagnostics did not consume the real event chain")
+	}
+	for _, want := range []string{"BRIDGE_RECEIVED", "ROUTER_ACCEPTED", "RUNTIME_ADMISSION", "req_trace_1"} {
+		if !strings.Contains(trace, want) {
+			t.Fatalf("trace missing %q; trace=%s", want, trace)
+		}
+	}
+}
