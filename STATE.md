@@ -10,3 +10,7 @@ Owner screenshot later 2026-12-10: old DSH goal paused, repeated compress same c
 2026-12-10 D02 ANDROID DEBUG-BUILD ATTEMPT: built app-debug.apk, extracted bridge secret via run-as; auth verified (401 -> authed status reachable). Runtime process starts but bridge 8787 boot not observed under heavy host load (emulator 85% CPU, 8GB host); repeated System-UI ANRs. Android full-turn gate BLOCKED-ON-ENV (quieter host or physical device needed). Desktop pinned-2.4.2 fixture turns remain the D02 real proof. No mock substitution. Next session: retry on quiet host or device; then D03.
 
 2026-12-10 Owner reports ENOSPC write during D02 Android send investigation after push. Remote Builder ddd278b8215b4da5fb14420bd40e69a3eeeca748 (7 commits since 0786638; tracked changes evidence/docs only). D03 evidence reports compile/go checks but native-log Java draft uncommitted and rotation not observed. M00 mandatory external-volume migration before build/AVD; exact volume/free space/local draft unknown. No new APK or local migration claimed. [M00](docs/engineering/R33_10_EXTERNAL_VOLUME_RECOVERY.md).
+## 2026-12-11 M00 EXTERNAL VOLUME MIGRATION PASS
+- Internal SSD 16.1→31.8 GiB free (~15.7 GiB freed); external /Volumes/B003/OpenPocket-Dev verified (write/symlink/bigfile/toolchains/go test PASS).
+- Repo migrated at HEAD ddd278b; draft + stash + v14 APK hash verified; core.filemode=false for exFAT.
+- NEW_ROOT=/Volumes/B003/OpenPocket-Dev/OpenPocket is canonical for future builds. Receipt: external evidence/MIGRATION_RECEIPT.md, STORAGE_REPORT.md.
