@@ -2,6 +2,12 @@
 
 [README](../README.md) · [R33 Issue](https://github.com/juhjuhx/OpenPocket/issues/1) · [Latest review](review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md)
 
+## Low-context Builder entrypoint
+[Bounded execution contract](engineering/R33_10_BOUNDED_BUILDER.md) contains the active task cards, context budget, skill routing, build and acceptance rules. Root AGENTS/STATE/TODO are compact; previous versions are byte-identical snapshots under [history/r33](history/r33/). Do not load historical files unless a specific question requires them.
+
+## Active entrypoint
+[RESUME](../RESUME.md) → [STATE](../STATE.md) → [TODO](../TODO.md) → latest independent review. [R33.8 frozen resume](history/r33/R33_8_RESUME.md) is historical. Do not use it to launch an old goal. No new R33.10 source observed at reconciliation.
+
 ## Current R33.9 review
 [Independent source review](review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md). Active hotfix branch `fix/openpocket-r33-runtime-uat`, reviewed Builder HEAD `01964f6`, 347 tracked blobs before cleanup. Reported delivery directory `dist/lite-r33.9/` remains gitignored. Health/event/native log helpers exist but integration is incomplete. Root local.properties is machine-local and must be generated from the actual SDK, not tracked. Preserve active Go files and tests, rollback artifacts and isolated R34 refs.
 
