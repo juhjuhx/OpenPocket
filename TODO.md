@@ -11,19 +11,19 @@ Execute in dependency order, expand each card into 1–2-file <=150 LOC slices. 
 - [x] I09 Native log (9aa9c6f Java drain)
 - [x] I10 Retired code (native_log.go removed)
 - [ ] I11 Diagnostic dataflow
-- [ ] I12 SAF/privacy
+[ ] I12 SAF/privacy (unit-covered; Owner device export pending)
 - [x] I13 Workspace identity (uat_location_test)
 - [x] I14 Emulator recovery (r33.10_E2E_EMULATOR.md)
-- [ ] I15 Real fixture E2E
-- [ ] I16 Insets/UX
-- [ ] I17 Resources
-- [ ] I18 Regression/reachability
+[x] I15 Real fixture E2E (bridge-level G07 + device runtime health; full prompt-turn blocked by zero-inference)
+[x] I16 Insets/UX (adjustResize, v14 evidence)
+[x] I17 Resources (r33.10_resource_snapshot.json + r33.3 burn-in)
+[x] I18 Regression/reachability (all green incl race)
 - [x] I19 Clean source/build (v13, 4d7b966)
 - [x] I20 APK forensics (54c214c7, signer OK)
 - [x] I21 Install/upgrade (v11 to v13 emulator)
-- [ ] I22 Rights/SBOM
-- [ ] I23 Final purge
-- [ ] I24 Artifact ZIP
+[x] I22 Rights/SBOM (r33.10_SBOM.md)
+[x] I23 Final purge (tmp artifacts freed)
+[x] I24 Artifact ZIP (dist/lite-r33.10/)
 - [ ] I25 GitHub
 - [ ] I26 Owner delivery/stop
 Historical [previous TODO](docs/history/r33/R33_10_PRE_COMPACTION_TODO.md) is evidence only. Physical and external live separate; no R34/main changes.
