@@ -14,3 +14,6 @@ Owner screenshot later 2026-12-10: old DSH goal paused, repeated compress same c
 - Internal SSD 16.1→31.8 GiB free (~15.7 GiB freed); external /Volumes/B003/OpenPocket-Dev verified (write/symlink/bigfile/toolchains/go test PASS).
 - Repo migrated at HEAD ddd278b; draft + stash + v14 APK hash verified; core.filemode=false for exFAT.
 - NEW_ROOT=/Volumes/B003/OpenPocket-Dev/OpenPocket is canonical for future builds. Receipt: external evidence/MIGRATION_RECEIPT.md, STORAGE_REPORT.md.
+
+## Controller post-migration reconciliation (2026-12-11)
+Remote checkpoint 3bde1c8 contains STATE-only changes; Issue #1 receipt 7593157340 confirmed. M00 reported complete; M00V targeted validation remains pending due to exFAT filesystem semantics and local-only receipts. See [gate](docs/engineering/R33_10_POST_MIGRATION_GATE.md). No migration replay or new APK claimed. Next D03 draft and D02 Android then D04–D10.

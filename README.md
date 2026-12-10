@@ -5,7 +5,7 @@
 
 [Product / 產品](#product) · [Platforms / 平台](#platforms) · [Quick start](#quick-start) · [Architecture](#architecture) · [Repository guide](docs/REPOSITORY_GUIDE.md) · [R33 progress](https://github.com/juhjuhx/OpenPocket/issues/1)
 
-> **Storage recovery (ENOSPC):** [External-volume migration gate](docs/engineering/R33_10_EXTERNAL_VOLUME_RECOVERY.md) is required before further builds or emulator runs. Desktop pinned OpenCode 2.4.2 fixture turns reported; Android full turn remains unproven.
+> **Storage recovery:** Builder reports external migration complete and +15.7 GiB internal free. [Post-migration validation](docs/engineering/R33_10_POST_MIGRATION_GATE.md) is required before heavy builds because exFAT semantics and local receipts are not independently verified. Desktop pinned OpenCode 2.4.2 fixture turns reported; Android full turn remains unproven.
 
 > **Low-context Builder recovery:** [Fresh-session resume](RESUME.md) · [Bounded execution contract](docs/engineering/R33_10_BOUNDED_BUILDER.md). DSH/Magpie is the development transport, not the Android product Runtime. Do not import old conversation/attachments into a new Builder session.
 

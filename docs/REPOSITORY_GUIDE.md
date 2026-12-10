@@ -1,7 +1,7 @@
 # Repository guide / 專案導航
 [README](../README.md) · [R33 Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) · [Current v14 review](review/r33/R33_10_V14_INDEPENDENT_REVIEW.md) · [Final delta](engineering/R33_10_FINAL_DELTA.md).
 ## Active entrypoint
-After ENOSPC, execute [M00 external-volume recovery](engineering/R33_10_EXTERNAL_VOLUME_RECOVERY.md) before building or booting AVD; canonical local workspace is the verified external directory, not a hardcoded Desktop path.
+Builder reports M00 external migration complete; execute [M00V post-migration validation](engineering/R33_10_POST_MIGRATION_GATE.md) before heavy builds. The verified external workspace is canonical; no Desktop fallback. Original [M00 contract](engineering/R33_10_EXTERNAL_VOLUME_RECOVERY.md) remains historical recovery guidance.
 [RESUME](../RESUME.md) → [STATE](../STATE.md) → [TODO](../TODO.md) → current delta only. [Bounded execution contract](engineering/R33_10_BOUNDED_BUILDER.md) defines full lifecycle, skill routing and context budgets. No historical transcript replay.
 ## Current source layout
 ```text
@@ -34,4 +34,4 @@ Removed active root R29 binary archive (32684579 B), one-shot patch scripts, and
 Product [PRODUCT_LITE](product/PRODUCT_LITE.md), [capabilities](product/PRODUCT_CAPABILITY_MATRIX.md); engineering [contract](engineering/CONTRACT.md), [decisions](product/DECISIONS.md); [architecture](architecture/ARCHITECTURE.md), [dependency graph](architecture/DEPENDENCY_GRAPH.md); [mobile](../mobile/README.md); [runtime lock](security/RUNTIME_LOCK.json), [SBOM](security/SBOM.json), [notices](security/THIRD_PARTY_NOTICES.md), [release blockers](security/RELEASE_BLOCKERS.md); [history](history/README.md).
 ## GitHub About
 Mobile-first personal AI workspace powered by OpenCode: a lightweight Go bridge, Android on-device runtime, and a shared task-focused interface.
-Topics: ai-assistant, ai-workspace, android, golang, local-first, mobile-first, opencode, task-management, webview. Confirmed 2026-12-10; existing values retained. Private repo; main unchanged. 
+Topics: ai-assistant, ai-workspace, android, golang, local-first, mobile-first, opencode, task-management, webview. Confirmed 2026-12-11; existing values retained. Private repo; main unchanged. 
