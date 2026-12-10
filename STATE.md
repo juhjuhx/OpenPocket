@@ -1,3 +1,11 @@
+# Current controller reconciliation (2026-12-10)
+
+**REQUEST_CHANGES / READY_FOR_AGENT_PICKUP.** Remote at inspection: `1a71c44dd3877b340225ca5163520f6b65864289`; no R33.10 commits observed. R33.8 receipt is historical. R33.9 Builder reported v12, not independently verified. The nine RG339 findings remain open; prior Builder checkmarks below are historical claims, not current acceptance. [Canonical resume](RESUME.md) · [Independent review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md) · [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1). Do not restart R33.8. No physical device or external live gate has passed.
+
+---
+
+## Historical Builder checkpoint (preserved)
+
 # OpenPocket — R33.9 Runtime Observability State (IN PROGRESS)
 
 > **2026-12-08 21:57 +08:00 (authoritative)**: R33.9 executing per goal OPENPOCKET-R33.9-RUNTIME-OBSERVABILITY-PRODUCTION-CLOSURE. Branch `fix/openpocket-r33-runtime-uat` @ `b4ab15c` (committed, NOT yet pushed). Base R33.8 @ `ef4e88b` delivered to Owner (APK SHA256 `08bd45e82d440df8c2a4e0d46d13c9ea6e7caabe04b9b59b6d31709d528c46cb`, signer `7780da26...bb92`).

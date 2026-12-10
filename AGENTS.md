@@ -1,3 +1,8 @@
+# Current resume precedence (2026-12-10)
+Read [RESUME.md](RESUME.md) first and resolve actual remote/local identity. Its current queue and latest independent review supersede historical phase descriptions below. Old R33.8 goal receipts cannot reopen a completed checkpoint or downgrade source/artifacts. Current Android hotfix only; R34 separate, iOS Connected-only in this scope. Use [repository guide](docs/REPOSITORY_GUIDE.md) for actual paths and [current contract](docs/engineering/CONTRACT.md). Historical root SHA256SUMS is not a current release manifest. Preserve local unique work and test evidence.
+
+---
+
 # OpenPocket R2｜唯一工程執行規格
 
 ## 0. 交接入口

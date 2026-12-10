@@ -1,3 +1,23 @@
+# R33.10 — active integration closure queue
+
+Controller reconciliation, 2026-12-10. No R33.10 implementation observed remotely. [Resume](RESUME.md) and [RG339 review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md) control; prior Builder checkmarks below are historical only.
+
+- [ ] I01 reconcile actual DSH goal/worktree/ref; preserve unpushed work, no downgrade
+- [ ] I02 actual storage baseline, safe early purge, preserve rollback/evidence
+- [ ] I03 RED reproduce current readiness/settings and cold-start failures
+- [ ] I04–I07 shared health schema, actual UI state and production model policy
+- [ ] I08–I12 production event/native log wiring, bounded redacted diagnostics and SAF
+- [ ] I13–I16 raw API path/containment, fresh emulator recovery, real pinned OpenCode local fixture and Insets
+- [ ] I17–I18 five resource classes, 30-min burn-in/20 cycles, fresh regression and production reachability
+- [ ] I19–I22 clean final build v13+ if product changed, APK forensics, upgrade, rights
+- [ ] I23–I26 final purge, complete artifact ZIP, GitHub readback and actual APK delivery
+
+Physical device and external live inference separate; no main/R34 changes. Do not mark these passed without fresh evidence. Builder expands grouped entries into atomic Do/Run/Verify slices.
+
+---
+
+## Historical R33.9 Builder task board (preserved)
+
 # R33.9 Runtime Observability Production Closure — Task Board (2026-12-08)
 
 Branch: fix/openpocket-r33-runtime-uat @ 4b91d22 (committed, NOT yet pushed)

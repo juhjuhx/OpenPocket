@@ -5,6 +5,8 @@
 
 [Product / 產品](#product) · [Platforms / 平台](#platforms) · [Quick start](#quick-start) · [Architecture](#architecture) · [Repository guide](docs/REPOSITORY_GUIDE.md) · [R33 progress](https://github.com/juhjuhx/OpenPocket/issues/1)
 
+> **Engineering continuation:** [Canonical resume](RESUME.md) · [Active queue](TODO.md). R33.8 receipts are historical; continue R33.10 integration from the actual current hotfix ref. No R33.10 APK has been verified or announced by this controller.
+
 > **Current Android: R33.9 private owner diagnostic candidate (v12), REQUEST_CHANGES.** Builder reports APK SHA256 `701b69d66c053689bcd754aa8e3c7162852da6e9fce1c5bfd35c8687ec772f50`, 183,900,034 bytes, same private signer. Remote source at `01964f6` independently reviewed; binary bytes, fresh tests, physical device, live provider, and complete fixture E2E not independently verified. [R33.9 source review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md) identifies UI readiness/settings blockers, unwired event/log helpers and incomplete SAF export. RELEASE_READY=NO. R33.8 and R33.7 below are historical candidates.
 
 > **Historical Android: R33.8 private diagnostic candidate (v11), REQUEST_CHANGES.** Build `ef4e88b`, APK SHA256 `08bd45e82d440df8c2a4e0d46d13c9ea6e7caabe04b9b59b6d31709d528c46cb`. Same test signer; 20/20 supplied checksums, 339/339 source files, v2 signature and 155 independent Go test/subtest passes verified. Emulator A/B admission evidence supports the workspace-path fix; full real Runtime E2E, device SAF export, physical UI and live provider acceptance remain unverified. [R33.8 independent review](docs/review/r33/R33_8_INDEPENDENT_REVIEW.md). R33.7 below is the historical rollback baseline; R34 is isolated. RELEASE_READY=NO.
