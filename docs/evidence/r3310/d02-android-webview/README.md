@@ -14,3 +14,8 @@ Installed v14 release build (versionCode 14, non-debuggable) on headless emulato
 
 ## Artifacts
 - webview-after-start.png, webview-after-send.png, webview-after-reply.png, webview-after-send2.png, webview-after-submit3.png, webview-after-send4.png, status-pill.png, webview-final-turn.png, webview-final-turn2.png
+
+
+## Update 2026-12-10 22:15 (debuggable build attempt)
+- Built app-debug.apk (193MB) to gain run-as access; bridge secret extracted from shared_prefs/runtime.xml.
+- Fresh workbench cycles in debug build: opencode runtime process starts (OpenPocketRuntime started pid=5906), port 4096 LISTEN observed once, but bridge 8787 did not come up before heavy host load caused System UI ANRs (8GB host, emulator 85% CPU). Repeated send attempts cannot complete under this load; no mock substitution. Android full-turn gate remains BLOCKED-ON-ENV: needs a quieter host or physical device session. Desktop pinned-2.4.2 fixture turn remains the D02 real-turn proof.
