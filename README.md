@@ -7,9 +7,9 @@
 
 > **Low-context Builder recovery:** [Fresh-session resume](RESUME.md) · [Bounded execution contract](docs/engineering/R33_10_BOUNDED_BUILDER.md). DSH/Magpie is the development transport, not the Android product Runtime. Do not import old conversation/attachments into a new Builder session.
 
-> **Engineering continuation:** [Canonical resume](RESUME.md) · [Active queue](TODO.md). R33.8 receipts are historical; continue R33.10 integration from the actual current hotfix ref. No R33.10 APK has been verified or announced by this controller.
+> **Current Android: R33.10 v14 private Owner test candidate, REQUEST_CHANGES.** 183,903,870 bytes, APK SHA256 `4ec2781cba2a0ff6f71920c4e6c89b3566ed5557621fdae9bbecea01d8970a43`. Independent 6/6 supplied checksums, source tree, v2 signature, embedded web and 179 Go tests/subtests plus race/vet/build/node pass. Real Runtime turn, native SAF and current burn-in remain open; [independent review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md) · [final delta](docs/engineering/R33_10_FINAL_DELTA.md) · [active queue](TODO.md). RELEASE_READY=NO.
 
-> **Current Android: R33.9 private owner diagnostic candidate (v12), REQUEST_CHANGES.** Builder reports APK SHA256 `701b69d66c053689bcd754aa8e3c7162852da6e9fce1c5bfd35c8687ec772f50`, 183,900,034 bytes, same private signer. Remote source at `01964f6` independently reviewed; binary bytes, fresh tests, physical device, live provider, and complete fixture E2E not independently verified. [R33.9 source review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md) identifies UI readiness/settings blockers, unwired event/log helpers and incomplete SAF export. RELEASE_READY=NO. R33.8 and R33.7 below are historical candidates.
+> R33.9 v12 is historical. [R33.9 review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md).
 
 > **Historical Android: R33.8 private diagnostic candidate (v11), REQUEST_CHANGES.** Build `ef4e88b`, APK SHA256 `08bd45e82d440df8c2a4e0d46d13c9ea6e7caabe04b9b59b6d31709d528c46cb`. Same test signer; 20/20 supplied checksums, 339/339 source files, v2 signature and 155 independent Go test/subtest passes verified. Emulator A/B admission evidence supports the workspace-path fix; full real Runtime E2E, device SAF export, physical UI and live provider acceptance remain unverified. [R33.8 independent review](docs/review/r33/R33_8_INDEPENDENT_REVIEW.md). R33.7 below is the historical rollback baseline; R34 is isolated. RELEASE_READY=NO.
 
@@ -32,20 +32,12 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.9 reported diagnostic candidate (v12); R33.8/v11 and R33.7/v10 rollback baselines; Builder emulator upgrade + burn-in evidence received; independent artifact verification complete, physical acceptance pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.10 v14 independently verified APK/source; real Runtime E2E and native SAF pending; historical v11/v10 rollback; physical/live acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
 ### Android owner test
-R33.9 v12 is Builder-reported only. Obtain APK from the Builder's file delivery, not from a tracked GitHub path. Same-signer upgrade is expected; do not uninstall. Current source review above supersedes earlier acceptance. Settings and submit are still blocked in reviewed source. No public distribution.
-
-Historical R33.8 candidate: `OpenPocket-Lite-R33.8-ARM64-OwnerCandidate.apk`, 183,899,802 bytes, versionCode 11; same signer, upgrade without uninstall. Settings → Runtime 診斷 → 匯出 ZIP (device validation pending). See current review above. Historical R33.7 identity follows.
-
-R33.7 (built at HEAD `dc8a6e7`): `OpenPocket-Lite-R33.7-ARM64-OwnerCandidate.apk`, 183,846,342 bytes, versionCode 10, versionName `r33.7-owner-candidate`, ARM64, Android 8.0+ (API 26), targetSdk 35, private test signer.
-```text
-SHA256 e13f2f8ab04d0cfbb85f9ad00885a8a23577990ee0ee6cc3dd8cb4c57cddd6ee
-```
-Arbitrary BYOK registration/revocation is disabled; OpenCode owns runtime provider configuration. Builder emulator upgrade and 30-minute burn-in evidence received; independent artifact verification and Go binary reproduction complete. Local delivery directory is `dist/lite-r33.7/` (not a tracked GitHub download). Private test only, same-signer upgrade, preserve data and allow 1–2 GB free. Resource/physical/live/license/signing limitations in [review](docs/review/r33/R33_7_INDEPENDENT_ARTIFACT_REVIEW.md). RELEASE_READY=NO.
+R33.10 v14: `OpenPocket-Lite-R33.10-ARM64-OwnerCandidate.apk`. Obtain actual APK via private Builder/Owner delivery, not a tracked GitHub path. Android 8.0+ ARM64, same Owner test certificate, use `adb install -r` and preserve data. Allow 1–2GB free. UI readiness is not proof of a completed turn. Tests made zero external model requests; the on-device OpenCode runtime may use explicitly authorized external model services during real use. Do not enter sensitive prompts/credentials before privacy and live acceptance. Export and physical keyboard/cutout remain UAT gates. [Current review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md). Historical R33.7/v10, R33.8/v11, R33.9/v12 are not current release candidates.
 
 <a id="quick-start"></a>
 ## Quick start / 開發
@@ -104,7 +96,7 @@ Single-user, local-first. Default loopback; private remote use requires authenti
 The repository remains private. Public distribution, physical-device acceptance, live provider acceptance and commercial signing are separate from source tests.
 
 ## PTC final closure
-See [2026-12-08 reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md) for the frozen APK, remaining evidence and owner-only gates. No new R33 build unless a material defect is reproduced. Latest terminal delta and local authentication blocker are recorded in the reconciliation and Issue #1.
+See [current v14 review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md) and [final delta](docs/engineering/R33_10_FINAL_DELTA.md). Historical [2026-12-08 reconciliation](docs/review/r33/R33_PTC_FINAL_RECONCILIATION.md) retained; no rebuild solely for documentation or sync. R34 remains separate.
 
 ## Branch and roadmap
 R33.7 Android freeze: `78ebef5` (product build `dc8a6e7`); later documentation commits do not alter this binary. Separate `feat/openpocket-magpie-r34` exists and contains experimental source; it is not merged or released. iOS Connected Shell / Web App and optional Magpie Gateway remain post-Android acceptance work. See [Issue #1](https://github.com/juhjuhx/OpenPocket/issues/1) for freeze status.

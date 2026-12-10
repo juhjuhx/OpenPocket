@@ -68,3 +68,12 @@ Moved unchanged via `git mv` from the repository root into `docs/history/legacy-
 | PROMPT.md | [legacy-root/PROMPT.md](legacy-root/PROMPT.md) | `235c5942e59c7c15a68c4dcd7dff44f479c5bff3` |
 | UPSTREAM_LICENSE_STATUS.md | [legacy-root/UPSTREAM_LICENSE_STATUS.md](legacy-root/UPSTREAM_LICENSE_STATUS.md) | `9a4fa1fa1314b3ea21450fe45b6f87e67e77a4cc` |
 | UPSTREAM_MOBILE_LOCK.json | [legacy-root/UPSTREAM_MOBILE_LOCK.json](legacy-root/UPSTREAM_MOBILE_LOCK.json) | `67b9b9aaca53286ad6d208c08dd16d3706dca1c2` |
+
+## R33.10 v14 reconciliation (2026-12-10)
+Two historical root records moved without content changes:
+- ARCHIVE_INDEX.md → [R33_7_ARCHIVE_INDEX.md](r33/R33_7_ARCHIVE_INDEX.md) (blob `0da137dcd15e9eee85470e7b30447a254f63aab3`)
+- architecture.md → [R33_7_ARCHITECTURE_SNAPSHOT.md](r33/R33_7_ARCHITECTURE_SNAPSHOT.md) (blob `bd21089bf37009b251e35747ccfc6e0e39558426`)
+Prior Builder STATE/TODO frozen byte-identically:
+- [R33_10_BUILDER_V14_STATE.md](r33/R33_10_BUILDER_V14_STATE.md) (blob `9bfd19bc6eea6daf07f615a9c7418831222a62c0`)
+- [R33_10_BUILDER_V14_TODO.md](r33/R33_10_BUILDER_V14_TODO.md) (blob `8616366568c847d873beb645fff47206031857f2`)
+Removed root binary archive and retired one-shot patch scripts from active tree; recover from immutable Builder ref 70c2347df4e569ff325d1bccc419fabb2a0432fa. Archive SHA256 ec9dc96f33ff99e6c4af66a1fd22512267238dc7bb36eee12f7743f3ef884514, 32684579 B; [original archive](https://github.com/juhjuhx/OpenPocket/blob/70c2347df4e569ff325d1bccc419fabb2a0432fa/OpenPocket-R29-Final-Report-2026-12-03.zip). One-shot patch scripts `replace_status.py` and `update_app.js` retained in Git history only; do not rerun. Machine-local GH state removed from active tree, not reproduced here. No history rewrite; do not count Git tree cleanup as Mac free space.
