@@ -6,36 +6,6 @@ import (
 
 // T07 MODEL_AND_PROVIDER_GATE: refusal reason classification for each model.
 // Classifies why a model from the pinned OpenCode 2.4.2 catalog cannot be routed.
-func modelRefusalReason(m Model) string {
-	if m.ID == "" {
-		return "model id empty"
-	}
-	if !m.Enabled {
-		return "provider not supported"
-	}
-	if m.Provider != "opencode" && m.Provider != "opencode-go" {
-		return "provider not supported"
-	}
-	if m.Status != "active" && m.Status != "alpha" && m.Status != "beta" {
-		return "unknown status"
-	}
-	if len(m.Cost) == 0 {
-		return "input/output unknown"
-	}
-	for _, c := range m.Cost {
-		if c.Input == nil || c.Output == nil {
-			return "input/output unknown"
-		}
-		if *c.Input != 0 || *c.Output != 0 {
-			return "input/output non-zero"
-		}
-		if !zeroCache(c.Cache) {
-			return "cache unknown or non-zero"
-		}
-	}
-	return ""
-}
-
 func TestModelRefusalReasonEligible(t *testing.T) {
 	m := Model{ID: "free", Provider: "opencode", Name: "Free", Enabled: true, Status: "active", Cost: []Cost{{Input: new(float64), Output: new(float64), Cache: map[string]any{"read": float64(0), "write": float64(0)}}}}
 	if got := modelRefusalReason(m); got != "" {

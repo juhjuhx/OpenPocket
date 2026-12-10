@@ -141,3 +141,36 @@ func chooseTask(models []Model, sticky, text, intent string) *Model {
 		return nil
 	}
 }
+
+// modelRefusalReason classifies why a catalog model cannot be routed (RG339-05).
+// Shared production classifier: used by health/settings diagnostics; router
+// gating itself remains eligible() so behavior is unchanged.
+func modelRefusalReason(m Model) string {
+	if m.ID == "" {
+		return "model id empty"
+	}
+	if !m.Enabled {
+		return "provider not supported"
+	}
+	if m.Provider != "opencode" && m.Provider != "opencode-go" {
+		return "provider not supported"
+	}
+	if m.Status != "active" && m.Status != "alpha" && m.Status != "beta" {
+		return "unknown status"
+	}
+	if len(m.Cost) == 0 {
+		return "input/output unknown"
+	}
+	for _, c := range m.Cost {
+		if c.Input == nil || c.Output == nil {
+			return "input/output unknown"
+		}
+		if *c.Input != 0 || *c.Output != 0 {
+			return "input/output non-zero"
+		}
+		if !zeroCache(c.Cache) {
+			return "cache unknown or non-zero"
+		}
+	}
+	return ""
+}

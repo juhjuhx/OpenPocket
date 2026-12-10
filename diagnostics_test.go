@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/json"
+	"hash/crc32"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -18,10 +19,10 @@ import (
 
 func TestDiagRedactSecrets(t *testing.T) {
 	cases := []struct {
-		name    string
-		in      string
-		forbid  []string
-		keep    string
+		name   string
+		in     string
+		forbid []string
+		keep   string
 	}{
 		{"bearer", "GET /api/model failed Authorization: Bearer abc123SECRETtoken", []string{"abc123SECRETtoken", "Bearer abc"}, "GET /api/model failed"},
 		{"basic", "auth Authorization: Basic pocket:s3cr3tValue", []string{"s3cr3tValue", "Basic pocket"}, "auth"},
@@ -118,6 +119,9 @@ func TestDiagBundleFilesAndZipIntegrity(t *testing.T) {
 		rc.Close()
 		if err != nil {
 			t.Fatal(err)
+		}
+		if f.CRC32 != crc32.ChecksumIEEE(b) {
+			t.Fatalf("zip CRC32 mismatch for %s", f.Name)
 		}
 		got[f.Name] = b
 	}
