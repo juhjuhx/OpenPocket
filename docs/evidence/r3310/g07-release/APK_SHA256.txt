@@ -1,0 +1,1 @@
+5ebe5cd446496a93262d955d97d4b06894ffc2dbac17f9c2b9b7e3616556ea61  mobile/android/app/build/outputs/apk/release/app-release.apk
