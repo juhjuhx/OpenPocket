@@ -1,0 +1,2 @@
+server listening on http://127.0.0.1:4690
+server password iwKYtXJvzX6kpvp0qbXsUCDHx7l3cDYsRAdQNoy977U
