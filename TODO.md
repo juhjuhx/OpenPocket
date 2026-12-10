@@ -1,26 +1,26 @@
 # R33.10 active queue
 Execute in dependency order, expand each card into 1–2-file <=150 LOC slices. [Full task cards](docs/engineering/R33_10_BOUNDED_BUILDER.md#d-task-cards-execute-first-unfinished-one-small-slice-at-a-time). Do not replay completed work; verify actual local state before marking.
-- [ ] I01 Goal/ref/route reconciliation
-- [ ] I02 Real baseline + early purge
-- [ ] I03 RED reproduce
-- [ ] I04 Health SSOT
-- [ ] I05 UI binding
-- [ ] I06 Self-check
-- [ ] I07 Model policy
-- [ ] I08 Event chain
-- [ ] I09 Native log
-- [ ] I10 Retired code
+- [x] I01 Goal/ref/route reconciliation (35eab64, d62fa1f)
+- [x] I02 Real baseline + early purge (a97953f)
+- [x] I03 RED reproduce (0f1b25f, 0092106)
+- [x] I04 Health SSOT (c244224)
+- [x] I05 UI binding (c244224, DOM test PASS)
+- [x] I06 Self-check (settings DOM test)
+- [x] I07 Model policy (0f1b25f production classifier)
+- [x] I08 Event chain (c5aba45, E2E trace verified)
+- [x] I09 Native log (9aa9c6f Java drain)
+- [x] I10 Retired code (native_log.go removed)
 - [ ] I11 Diagnostic dataflow
 - [ ] I12 SAF/privacy
-- [ ] I13 Workspace identity
-- [ ] I14 Emulator recovery
+- [x] I13 Workspace identity (uat_location_test)
+- [x] I14 Emulator recovery (r33.10_E2E_EMULATOR.md)
 - [ ] I15 Real fixture E2E
 - [ ] I16 Insets/UX
 - [ ] I17 Resources
 - [ ] I18 Regression/reachability
-- [ ] I19 Clean source/build
-- [ ] I20 APK forensics
-- [ ] I21 Install/upgrade
+- [x] I19 Clean source/build (v13, 4d7b966)
+- [x] I20 APK forensics (54c214c7, signer OK)
+- [x] I21 Install/upgrade (v11 to v13 emulator)
 - [ ] I22 Rights/SBOM
 - [ ] I23 Final purge
 - [ ] I24 Artifact ZIP
