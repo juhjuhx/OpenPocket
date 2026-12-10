@@ -60,18 +60,29 @@ public final class OpenPocketRuntime {
         nativeLogFile = nativeLogFile(c);
         nativeLogFile.getParentFile().mkdirs();
         Thread t = new Thread(() -> {
-            try (InputStream is = p.getInputStream();
-                 OutputStream os = new BufferedOutputStream(new FileOutputStream(nativeLogFile, false))) {
+            try (InputStream is = p.getInputStream()) {
+                OutputStream os = new BufferedOutputStream(new FileOutputStream(nativeLogFile, false));
                 byte[] buf = new byte[NATIVE_LOG_MAX_LINE];
-                long written = 0;
+                long written = 0; long dropped = 0;
                 int n;
                 while (!nativeLogStop && (n = is.read(buf)) != -1) {
                     // Rotation: keep the log bounded instead of growing forever.
-                    if (written + n > NATIVE_LOG_MAX_BYTES) break;
+                    if (written + n > NATIVE_LOG_MAX_BYTES) {
+                        // RG3310-02: rotate by truncation - reopen the file and keep
+                        // the pipe open so the runtime never blocks on a full pipe.
+                        os.flush();
+                        os.close();
+                        if (nativeLogStop) break;
+                        os = new BufferedOutputStream(new FileOutputStream(nativeLogFile, false));
+                        written = 0;
+                        dropped += n;
+                        continue;
+                    }
                     os.write(buf, 0, n);
                     written += n;
                 }
                 os.flush();
+                if (dropped > 0) Log.i(TAG, "native log rotated; excess bytes: " + dropped);
             } catch (Exception e) {
                 Log.w(TAG, "native log drain stopped: " + brief(e));
             }
