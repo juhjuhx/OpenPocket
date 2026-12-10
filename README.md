@@ -5,6 +5,8 @@
 
 [Product / 產品](#product) · [Platforms / 平台](#platforms) · [Quick start](#quick-start) · [Architecture](#architecture) · [Repository guide](docs/REPOSITORY_GUIDE.md) · [R33 progress](https://github.com/juhjuhx/OpenPocket/issues/1)
 
+> **Storage recovery (ENOSPC):** [External-volume migration gate](docs/engineering/R33_10_EXTERNAL_VOLUME_RECOVERY.md) is required before further builds or emulator runs. Desktop pinned OpenCode 2.4.2 fixture turns reported; Android full turn remains unproven.
+
 > **Low-context Builder recovery:** [Fresh-session resume](RESUME.md) · [Bounded execution contract](docs/engineering/R33_10_BOUNDED_BUILDER.md). DSH/Magpie is the development transport, not the Android product Runtime. Do not import old conversation/attachments into a new Builder session.
 
 > **Current Android: R33.10 v14 private Owner test candidate, REQUEST_CHANGES.** 183,903,870 bytes, APK SHA256 `4ec2781cba2a0ff6f71920c4e6c89b3566ed5557621fdae9bbecea01d8970a43`. Independent 6/6 supplied checksums, source tree, v2 signature, embedded web and 179 Go tests/subtests plus race/vet/build/node pass. Real Runtime turn, native SAF and current burn-in remain open; [independent review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md) · [final delta](docs/engineering/R33_10_FINAL_DELTA.md) · [active queue](TODO.md). RELEASE_READY=NO.
