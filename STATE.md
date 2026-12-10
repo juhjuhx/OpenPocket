@@ -17,3 +17,8 @@ Owner screenshot later 2026-12-10: old DSH goal paused, repeated compress same c
 
 ## Controller post-migration reconciliation (2026-12-11)
 Remote checkpoint 3bde1c8 contains STATE-only changes; Issue #1 receipt 7593157340 confirmed. M00 reported complete; M00V targeted validation remains pending due to exFAT filesystem semantics and local-only receipts. See [gate](docs/engineering/R33_10_POST_MIGRATION_GATE.md). No migration replay or new APK claimed. Next D03 draft and D02 Android then D04–D10.
+
+## 2026-12-11 T02 finding: exFAT hard-link limitation BLOCKS Android emulator
+- qemu filelock_create_timeout spins on link()/lstat() — exFAT cannot hard-link (verified Cross-device link).
+- AVD on external exFAT = BLOCKED (S03/G02 partial); snapshot.lock.tmp-* accumulation explained.
+- Remediation needs owner choice (APFS volume / APFS disk / partial internal re-migration). Receipt: external evidence/EXFAT_LIMITATION.md.
