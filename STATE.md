@@ -22,3 +22,9 @@ Remote checkpoint 3bde1c8 contains STATE-only changes; Issue #1 receipt 75931573
 - qemu filelock_create_timeout spins on link()/lstat() — exFAT cannot hard-link (verified Cross-device link).
 - AVD on external exFAT = BLOCKED (S03/G02 partial); snapshot.lock.tmp-* accumulation explained.
 - Remediation needs owner choice (APFS volume / APFS disk / partial internal re-migration). Receipt: external evidence/EXFAT_LIMITATION.md.
+
+## 2026-12-11 closure progress round 2
+- Gates: D03 PASS (code+sim), D05 PASS (SSOT tests), D06 PASS (fresh -count=1 regression), G07 signed release from NEW_ROOT, D08 evidence manifests regenerated (ad7fb0e).
+- D09 net df: internal 33GiB free (85%), external 67GiB free; old Desktop root reduced to 931M (source+evidence only).
+- BLOCKED: G02 Android WebView full turn + device-side D03 burn-in — exFAT cannot hard-link (qemu filelock spins). Needs APFS volume or owner-installed physical device (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE).
+- Next buildable: D04 SAF on-device path (needs device), G08/G09/G10 packaging steps buildable when gates close.
