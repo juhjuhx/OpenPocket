@@ -5,6 +5,8 @@
 
 [Product / 產品](#product) · [Platforms / 平台](#platforms) · [Quick start](#quick-start) · [Architecture](#architecture) · [Repository guide](docs/REPOSITORY_GUIDE.md) · [R33 progress](https://github.com/juhjuhx/OpenPocket/issues/1)
 
+> **Low-context Builder recovery:** [Fresh-session resume](RESUME.md) · [Bounded execution contract](docs/engineering/R33_10_BOUNDED_BUILDER.md). DSH/Magpie is the development transport, not the Android product Runtime. Do not import old conversation/attachments into a new Builder session.
+
 > **Engineering continuation:** [Canonical resume](RESUME.md) · [Active queue](TODO.md). R33.8 receipts are historical; continue R33.10 integration from the actual current hotfix ref. No R33.10 APK has been verified or announced by this controller.
 
 > **Current Android: R33.9 private owner diagnostic candidate (v12), REQUEST_CHANGES.** Builder reports APK SHA256 `701b69d66c053689bcd754aa8e3c7162852da6e9fce1c5bfd35c8687ec772f50`, 183,900,034 bytes, same private signer. Remote source at `01964f6` independently reviewed; binary bytes, fresh tests, physical device, live provider, and complete fixture E2E not independently verified. [R33.9 source review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md) identifies UI readiness/settings blockers, unwired event/log helpers and incomplete SAF export. RELEASE_READY=NO. R33.8 and R33.7 below are historical candidates.
