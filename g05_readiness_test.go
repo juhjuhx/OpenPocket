@@ -12,7 +12,9 @@ import (
 )
 
 // G05 helper: local-protected handler with a known secret.
-func g05Handler(t *testing.T, secret string) http.Handler { return protectLocal(newHandler(&Runtime{Journal: filepath.Join(t.TempDir(), "journal.json")}), secret) }
+func g05Handler(t *testing.T, secret string) http.Handler {
+	return protectLocal(newHandler(&Runtime{Journal: filepath.Join(t.TempDir(), "journal.json")}), secret)
+}
 
 // G05: /pocket/status is the SSOT for readiness. ready_for_submission must be
 // true only when the bridge is reachable AND the catalog has eligible models.
@@ -35,10 +37,26 @@ func TestG05StatusShapeIsSSOT(t *testing.T) {
 			t.Fatalf("missing SSOT key %s", k)
 		}
 	}
-	if rfs, ok := j["ready_for_submission"].(bool); ok && rfs {
-		if n, _ := j["eligible_model_count"].(float64); n == 0 {
+	// Strict boolean: a client that gates its send button on this field must not
+	// have to guess what a string, a number or a null means. "true" as a string
+	// and 1 as a number are both refused here, because either would make the
+	// web layer's readiness check silently wrong.
+	rfs, ok := j["ready_for_submission"].(bool)
+	if !ok {
+		t.Fatalf("ready_for_submission must be a JSON boolean, got %T (%v)", j["ready_for_submission"], j["ready_for_submission"])
+	}
+	if rfs {
+		n, ok := j["eligible_model_count"].(float64)
+		if !ok {
+			t.Fatalf("eligible_model_count must be a number, got %T", j["eligible_model_count"])
+		}
+		if n == 0 {
 			t.Fatalf("ready_for_submission=true but eligible_model_count=0 - masquerading success")
 		}
+	}
+	// The refusal side must also be a boolean, not a string "false".
+	if !rfs && j["ready_for_submission"] != false {
+		t.Fatalf("ready_for_submission=false must be the boolean false")
 	}
 }
 
@@ -97,6 +115,60 @@ func TestG05SendRefusedWhenNotReady(t *testing.T) {
 	}
 	if rejected.ErrorCode != "catalog_unavailable" {
 		t.Fatalf("unexpected rejection code %q", rejected.ErrorCode)
+	}
+
+	// Expected journal result: the refusal IS recorded, as a failed task. The
+	// point is not that nothing is written - a refusal the journal forgets is a
+	// refusal nobody can audit - but that what is written says failed and never
+	// claims an accepted turn.
+	tasksReq := httptest.NewRequest("GET", "http://127.0.0.1:8787/pocket/tasks", nil)
+	tasksReq.SetBasicAuth("pocket", secret)
+	tasksRec := httptest.NewRecorder()
+	h.ServeHTTP(tasksRec, tasksReq)
+	if tasksRec.Code != 200 {
+		t.Fatalf("tasks read after refusal: %d %s", tasksRec.Code, tasksRec.Body.String())
+	}
+	var tl struct {
+		Tasks []struct {
+			RequestID string `json:"requestID"`
+			State     string `json:"state"`
+			Session   string `json:"session"`
+		} `json:"tasks"`
+	}
+	if e := json.Unmarshal(tasksRec.Body.Bytes(), &tl); e != nil {
+		t.Fatalf("tasks body is not JSON: %v %s", e, tasksRec.Body.String())
+	}
+	var recorded *struct {
+		RequestID string `json:"requestID"`
+		State     string `json:"state"`
+		Session   string `json:"session"`
+	}
+	for i := range tl.Tasks {
+		if tl.Tasks[i].RequestID == "g05-notready" {
+			recorded = &tl.Tasks[i]
+		}
+	}
+	if recorded == nil {
+		t.Fatalf("refused send left no journal record at all - the refusal must be auditable")
+	}
+	if recorded.State != "failed" {
+		t.Fatalf("refused send recorded state %q, want failed", recorded.State)
+	}
+	if recorded.Session != "" {
+		t.Fatalf("refused send recorded a session %q - it never had one", recorded.Session)
+	}
+
+	// And the journal must record the rejection rather than an admitted turn:
+	// a journal that shows a turn for a refused request is the fake-success
+	// failure this whole test exists to prevent.
+	for _, ev := range RequestEventJSON() {
+		if ev.RequestID != "g05-notready" {
+			continue
+		}
+		switch ev.Stage {
+		case EventRouterAccepted, EventSessionCreated, EventTurnSubmitted:
+			t.Fatalf("refused send reached %s in the event chain", ev.Stage)
+		}
 	}
 }
 

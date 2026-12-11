@@ -163,12 +163,23 @@ tasks.register('verifyPackagedApk') {
                 if (nativeEntries.size() != lock.native_inventory.size()) {
                     bad << "${apk.name}: ${nativeEntries.size()} native entries, inventory lists ${lock.native_inventory.size()}"
                 }
+                // Every inventory entry is hashed, not just the six required
+                // assets. Comparing only sizes would let a same-length
+                // substitution through: a rebuilt lib of identical byte count
+                // but different contents is exactly the drift this gate exists
+                // to catch.
                 lock.native_inventory.each { rel, spec ->
                     def entryName = packaged(rel)
                     def ze = entries[entryName]
                     if (ze == null) { bad << "${apk.name}: inventory entry missing ${entryName}"; return }
                     if (spec.bytes != null && ze.size != spec.bytes) {
                         bad << "${apk.name}: ${entryName} is ${ze.size} bytes, inventory says ${spec.bytes}"
+                    }
+                    if (spec.sha256 != null) {
+                        def got = digestOf(ze)
+                        if (got != spec.sha256) {
+                            bad << "${apk.name}: ${entryName} sha256 ${got}, inventory says ${spec.sha256}"
+                        }
                     }
                 }
             } finally { zf.close() }
