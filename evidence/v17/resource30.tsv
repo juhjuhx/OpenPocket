@@ -1,0 +1,3 @@
+t_s	vmsize_kb	rss_kb	cpu_pct	fds	threads	native_children	rx_kb	tx_kb	turns	load
+60	33827412	204584	0.0	242	51	3	1301	12525	0	4.79 6.13 7.60
+120	33827412	204320	0.0	242	51	3	1301	12526	0	4.25 5.73 7.34
