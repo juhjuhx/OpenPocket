@@ -41,5 +41,10 @@ Head 51fdbf5 (pushed, remote read-back confirmed 51fdbf572e083ebc7416a70da7024aa
 - **Local gates**: Go vet/test/race/build all exit 0; Java compile 0; gradle assembleRelease BUILD SUCCESSFUL. Catalog 84 models / 11 eligible zero-price; `ready_for_submission=true`. Diagnostics ZIP: 5 files, all SHA256 match, CRC clean, redaction confirmed.
 - **D06 burn-in PASSED on the final v15 APK** after the host load dropped below 3: 20/20 lifecycle cycles (startup 10–34 s, mean 12.5 s, 0 leftover processes) and a 30-minute resource window of 31 one-minute samples (RSS 208,800–209,168 KB, delta 368 KB; FDs 241–242; threads 50–51; 3 native children constant; 6 real fixture turns exercised; host load max 2.67). An earlier attempt under load average 13–20 was invalidated by emulator system ANRs and discarded, not reported.
 - **D09 purge**: dist/lite-r33.7|8|9 removed, 212,992 KiB freed on /Volumes/B003. v14 rollback, toolchain, signers, Go cache, stash and evidence preserved.
-- Delivery set `dist/lite-r33.10-final/`: APK, BUILD_INPUTS, APK_RUNTIME_MANIFEST, SBOM, SHA256SUMS, source.zip, lite.bundle (verified complete history), lite-review-delivery.zip, PURGE_RECEIPT, install + UAT guides.
+- Delivery set `dist/lite-r33.10-final/` (SHA256SUMS 29/29 verified at HEAD 8cc4439):
+  - `OpenPocket-Lite-R33.10-ARM64-Final.apk` `ba9b657d4cc33fda2b3a4443993a589bf887ecc05e6b3ea6b00b099fb65f0194`
+  - `source.zip` `592f9208074f81ccd661d6655b8d84d82f42875778a6d97ebce936789d15f83c`
+  - `lite.bundle` `02435af41cf87fac79051f5f2c436e23365c8b5c9ffa3001316fa9a80ff4e1fa` (complete history verified)
+  - `lite-review-delivery.zip` `215a7e440e202e6401fad8f3396e1f1fd43afa7c73406fcb65e4562f196b04a6`
+  - plus BUILD_INPUTS, APK_RUNTIME_MANIFEST, SBOM, PURGE_RECEIPT, install + UAT guides, evidence-d06, evidence-v15
 - **OWNER_TEST_CANDIDATE_READY on local gates only.** PHYSICAL_DEVICE_ACCEPTANCE_PENDING, LIVE_PROVIDER_VERIFIED=NO, RELEASE_READY=NO. Open: on-device SAF share UI (Owner action), Owner physical install, live provider acceptance.
