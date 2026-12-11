@@ -1,7 +1,7 @@
 # R33.10 final delta queue
 [Review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md) · [Do/Run/Verify](docs/engineering/R33_10_FINAL_DELTA.md) · [Prior Builder checklist](docs/history/r33/R33_10_BUILDER_V14_TODO.md). Keep verified v14 gates; do not rerun historical goal wholesale.
 - [x] M00 external-volume migration (Builder reported, remote receipt confirmed; [receipt](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7593157340))
-- [~] M00V exFAT verified incomplete; [APFS AVD recovery and artifact gate](docs/engineering/R33_10_APFS_FINAL_GATE.md) mandatory
+- [x] M00V exFAT hard-link limitation confirmed as the emulator boot cause; the external APFS sparse bundle is damaged and left untouched; the working AVD is the local APFS copy at `/Users/huang/opocket-avd` (`ANDROID_AVD_HOME`). No further migration without authorization.
 - [x] D01 reconcile/freeze/space (0786638, worktrees pruned, 538MB freed)
 - [x] D02 desktop pinned-2.4.2 REAL turns PASS; Android full turn PASS on emulator (bridge -> pinned OpenCode 2.4.2 -> loopback fixture -> assistant reply)
 - [x] D03 native-log sink-failure defect fixed (pipe never closed on ENOSPC/rotation/restart), Java compile + Go suite PASS
@@ -75,18 +75,57 @@ TASK B — evidence correction:
       the APK digest. It caught a real failure the old script would have counted:
       `cr-b18-B18-15` `failed` with `runtime connection failed`.
 - [x] The first 30-minute run was interrupted by an emulated-system restart, not
-      by the product. It is preserved as `resource30-interrupted.tsv` with
-      `resource30-interruption.txt`; a replacement run is in progress.
+      by the product: preserved as `resource30-interrupted.tsv` with
+      `resource30-interruption.txt`. A second run was invalidated by a defect in
+      the script itself (reused request IDs replayed an earlier recorded
+      failure): preserved as `resource30-replay-collision.tsv`.
+- [x] Final accepted 30-minute window on v18: 31 samples t=60..1860 s, app RSS
+      217880-219288 KB (delta 1408), process tree 229828-232592 KB (delta 2764),
+      native 274704-291844 KB (delta 17140), FDs 239 / threads 50 / native
+      children 3 constant, 6 turns succeeded and 0 failed. The native figure
+      rose 17 MB and stayed up; that is recorded, not explained away, and RSS
+      alone is not treated as proof of a leak.
 - [x] ALPHA/BETA are recorded as v16 evidence; v18 has its own turn records.
 
 TASK C — packaging:
 - [x] `dist/lite-r33.10-v18/`: APK, `BUILD_INPUTS.json`, `APK_RUNTIME_MANIFEST.json`
       (24 entries, 17 native, per-entry SHA-256), `SBOM.json`, `RELEASE.txt`,
       guides, `evidence/`.
-- [ ] source.zip / lite.bundle / lite-review-delivery.zip / SHA256SUMS / detached
-      archive digest.
-- [ ] STATE/RESUME reconciliation, push `fix/openpocket-r33-runtime-uat`, remote
-      read-back, Issue #1 update.
+- [x] source.zip (490 files, exactly the tree) / lite.bundle (complete history) /
+      lite-review-delivery.zip (28 entries, 10/10 members verified inside) /
+      nonrecursive SHA256SUMS (10 files) / detached DELIVERY.sha256.
+- [x] STATE/RESUME reconciliation, push `fix/openpocket-r33-runtime-uat` at
+      `eeb2674`, remote read-back matched, Issue #1 updated
+      ([comment](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7623771879)).
 
 - [ ] Owner physical-device acceptance (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE)
 - [ ] Live provider verification (LIVE_PROVIDER_VERIFIED=NO)
+
+## 2026-12-11 Controller OWNER-UAT-FREEZE — bounded pre-release queue (v18 frozen)
+
+v18 is frozen for private Owner UAT. Decision:
+[issuecomment-7624091462](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7624091462).
+RELEASE_READY=NO. No APK version increment for test or documentation changes
+alone; the items below are taken up at the next necessary product build.
+
+At that build:
+- [ ] `MainActivity` SAF cleanup must respect both the `deleteDocument` boolean
+      return and the `ContentResolver.delete` row count. Test the three cases:
+      false, zero, and thrown exception. The current code treats a non-throwing
+      call as success, which is not the same thing.
+- [ ] Verify API 26–32 compatibility for the diagnostics path.
+- [ ] Surface `NativeLogDrain.closeErrors()` through the existing diagnostics
+      bundle, so a short log tail is visible without reading code.
+
+Test/build-only (no product behaviour change):
+- [ ] G05 strict-boolean and explicit negative side-effect/journal assertions.
+- [ ] `verifyPackagedApk` must hash every entry in `native_inventory`, not only
+      the six required assets.
+- [ ] Bind the verification to the actual new build output rather than a
+      previously produced APK.
+
+Resource (P2, not a reason to rewrite the Runtime):
+- [ ] If a longer characterisation is wanted, run a 2–4 hour fixed workload with
+      recursive PID ownership, PSS / private dirty, real timestamps, an idle
+      period, and per-turn terminal evidence. Rejected runs stay on disk. No
+      claim of a leak from RSS alone.

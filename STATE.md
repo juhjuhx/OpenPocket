@@ -198,3 +198,41 @@ DELIVERY.sha256 detached outside the archive.
 Still open and not implied by any gate above: Owner physical-device acceptance
 (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE) and live provider verification
 (LIVE_PROVIDER_VERIFIED=NO).
+
+### FREEZE_V18_FOR_PRIVATE_OWNER_UAT (2026-12-11)
+
+Controller independently verified v18 and froze it:
+[issuecomment-7624091462](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7624091462).
+
+Verified independently by the Controller: APK SHA256 `8ab722b3…b3a6`, v2
+signature and content digest, same test signer, 24 unique entries with clean
+CRC, all 17 native assets and the rootfs exact hash match, SAF ZIP CRC and 5/5
+internal SHA256SUMS, three distinct request IDs across 18/18 trace stages,
+three successful fixture response JSONs, product source and delivery SHA
+reconciled, CI success.
+
+    FREEZE_V18_FOR_PRIVATE_OWNER_UAT
+    RELEASE_READY = NO
+
+Identity to quote from here on:
+
+    product source  f8e9c8cabb8230e14303bee808adf3d537c1a0e9
+    product tree    b52597f7dd296a658d4cb032305565acd7a2a9d4
+    delivery HEAD   eeb2674f4b6862875ddcb9fb82f20bc36a189c05
+    APK             8ab722b3f8b60c091dcdd6ed809327e89e883916e7778e62fef775d27fc6b3a6
+                    183,909,926 B, versionCode 18, signer 7780da26…bb92 (v2)
+
+Frozen, do not replay: F07/F08/F09/F11 repairs, the 23-test JVM suite, the
+three-turn E2E, the SAF export, the 20/20 lifecycle run and the accepted
+30-minute resource window. Re-running them produces no new information.
+
+Remaining work is the bounded pre-release queue in [TODO](TODO.md) and is taken
+up at the next necessary product build, not now: SAF cleanup must honour the
+`deleteDocument` boolean and the `delete` row count, API 26–32 compatibility,
+`closeErrors()` surfaced in diagnostics, G05 strict-boolean and negative
+side-effect assertions, `verifyPackagedApk` hashing every inventory entry, and
+an optional 2–4 hour resource characterisation.
+
+Owner physical UAT and live provider approval remain separate and are not
+implied by this freeze. No main merge, no formal release, no R34, no
+force-push, no further Actions dispatch.

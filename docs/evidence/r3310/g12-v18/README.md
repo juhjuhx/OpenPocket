@@ -139,3 +139,41 @@ run's recorded `failed` outcome instead of being tested. The fix is that request
 IDs now carry a per-run stamp and the wait loop refuses `admitted` as terminal.
 Both files stay so the series that was rejected is visible next to the one that
 was kept.
+
+## Freeze
+
+Controller independently verified v18 and froze it for private Owner UAT:
+[issuecomment-7624091462](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7624091462).
+`RELEASE_READY=NO`.
+
+Independently confirmed by the Controller: APK SHA256 `8ab722b3…b3a6`, v2
+signature and content digest, same test signer, 24 unique entries with clean
+CRC, all 17 native assets and the rootfs exact hash match, SAF ZIP CRC and 5/5
+internal SHA256SUMS, three distinct request IDs across 18/18 trace stages,
+three successful fixture response JSONs, product source and delivery SHA
+reconciled, CI success.
+
+Evidence index for this directory:
+
+    README.md                        this file
+    cycles.tsv                       20/20 lifecycle, TCP_LISTEN, per-cycle PIDs
+    lifecycle-v18.sh                 the script that produced it
+    resource30.tsv                   accepted 30-minute window, 31 samples
+    resource30-v18.sh                the sampler that produced it
+    resource30-interrupted.tsv       rejected: emulated system restarted mid-run
+    resource30-interruption.txt      why it was rejected
+    resource30-replay-collision.tsv  rejected: script reused request IDs
+    e2e/status.json                  bridge status at the start of the round
+    e2e/tasks-after-ui.json          task records incl. the UI-driven turn
+    e2e/messages-V18-ALPHA.json      turn 1, API
+    e2e/messages-V18-BETA.json       turn 2, API
+    e2e/messages-ui-turn.json        turn 3, typed and sent through the UI
+    e2e/diagnostic-export-saf-v18.zip  real SAF export, 6 entries, manifest 5/5
+    e2e/negative-paths.txt           refusal and health-field observations
+    e2e/ui-failure-state.xml         the rendered 重試/停止 failure state
+    e2e/listen-ports-failure.txt     only 4096 listening while the bridge was absent
+    e2e/procs-failure.txt            app + PRoot + OpenCode, no bridge
+
+Both rejected resource runs stay in this directory on purpose. A series that
+was rejected is more useful next to the accepted one than deleted, because the
+reason it was rejected is the thing that would otherwise be repeated.
