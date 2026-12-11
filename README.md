@@ -5,11 +5,11 @@
 
 [Product / 產品](#product) · [Platforms / 平台](#platforms) · [Quick start](#quick-start) · [Architecture](#architecture) · [Repository guide](docs/REPOSITORY_GUIDE.md) · [R33 progress](https://github.com/juhjuhx/OpenPocket/issues/1)
 
-> **Current closure gate (2026-12-11):** [APFS AVD recovery and full APK gate](docs/engineering/R33_10_APFS_FINAL_GATE.md). Builder reports exFAT hard-link failure; do not format B003. v14 is the last independently verified full APK. Latest 844KB release is a toolchain smoke build, not a standalone runtime candidate. D03/D05 source corrections and Android E2E remain open. RELEASE_READY=NO.
+> **Current closure gate (2026-12-11):** [APFS AVD recovery and full APK gate](docs/engineering/R33_10_APFS_FINAL_GATE.md). APFS sparse-bundle AVD boots and the full runtime packaging path is restored: v15 is a 183,904,906-byte ARM64 release APK carrying 17 native entries plus the rootfs asset. Native-log sink-failure fix landed; Android WebView→bridge→pinned OpenCode→loopback fixture full turn now passes on the emulator. Physical device, live provider and public release remain open. RELEASE_READY=NO.
 
 > **Low-context Builder recovery:** [Fresh-session resume](RESUME.md) · [Bounded execution contract](docs/engineering/R33_10_BOUNDED_BUILDER.md). DSH/Magpie is the development transport, not the Android product Runtime. Do not import old conversation/attachments into a new Builder session.
 
-> **Current Android: R33.10 v14 private Owner test candidate, REQUEST_CHANGES.** 183,903,870 bytes, APK SHA256 `4ec2781cba2a0ff6f71920c4e6c89b3566ed5557621fdae9bbecea01d8970a43`. Independent 6/6 supplied checksums, source tree, v2 signature, embedded web and 179 Go tests/subtests plus race/vet/build/node pass. Real Runtime turn, native SAF and current burn-in remain open; [independent review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md) · [final delta](docs/engineering/R33_10_FINAL_DELTA.md) · [active queue](TODO.md). RELEASE_READY=NO.
+> **Current Android: R33.10 v15 private Owner test candidate.** 183,904,906 bytes, APK SHA256 `ba9b657d4cc33fda2b3a4443993a589bf887ecc05e6b3ea6b00b099fb65f0194`, versionCode 15, same signer `7780da26…bb92` (APK Signature Scheme v2). Verified locally: upgrade install v14→v15, runtime processes (PRoot/OpenCode 4096/bridge 8787), catalog 84 models with 11 zero-price eligible, `ready_for_submission=true`, one real turn returning an assistant reply through the loopback fixture provider, diagnostics ZIP digests+CRC, and Go vet/test/race/build. v14 remains the rollback. Physical device, live provider and the 30-minute/20-cycle burn-in on a quiet host remain open; [v14 review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md) · [final delta](docs/engineering/R33_10_FINAL_DELTA.md) · [active queue](TODO.md). RELEASE_READY=NO.
 
 > R33.9 v12 is historical. [R33.9 review](docs/review/r33/R33_9_INDEPENDENT_SOURCE_REVIEW.md).
 
@@ -34,12 +34,12 @@ These are intended service categories; navigation tabs and live capability accep
 ## Platforms / 平台
 | Platform | Design | Current status |
 | --- | --- | --- |
-| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.10 v14 independently verified APK/source; real Runtime E2E and native SAF pending; historical v11/v10 rollback; physical/live acceptance pending. |
+| Android ARM64 | Java WebView, embedded Go bridge, OpenCode 2.4.2 with PRoot/Alpine | R33.10 v15 full-runtime release APK (17 native entries + rootfs); bridge→pinned OpenCode→loopback fixture turn verified on emulator; v14 preserved as rollback; physical/live acceptance pending. |
 | macOS / Linux / Windows | Go console-hosted browser UI, external authorized OpenCode runtime | Go source builds; cross-build outputs do not prove device execution. |
 | iOS | SwiftUI connected remote client | Source only; C1 retired, native build deferred. No IPA/local iOS runtime claimed. |
 
 ### Android owner test
-R33.10 v14: `OpenPocket-Lite-R33.10-ARM64-OwnerCandidate.apk`. Obtain actual APK via private Builder/Owner delivery, not a tracked GitHub path. Android 8.0+ ARM64, same Owner test certificate, use `adb install -r` and preserve data. Allow 1–2GB free. UI readiness is not proof of a completed turn. Tests made zero external model requests; the on-device OpenCode runtime may use explicitly authorized external model services during real use. Do not enter sensitive prompts/credentials before privacy and live acceptance. Export and physical keyboard/cutout remain UAT gates. [Current review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md). Historical R33.7/v10, R33.8/v11, R33.9/v12 are not current release candidates.
+R33.10 v15: `OpenPocket-Lite-R33.10-ARM64-Final.apk` (SHA256 `ba9b657d…f0194`, versionCode 15). Obtain actual APK via private Builder/Owner delivery, not a tracked GitHub path. v14 `OpenPocket-Lite-R33.10-ARM64-OwnerCandidate.apk` remains the rollback. Android 8.0+ ARM64, same Owner test certificate, use `adb install -r` and preserve data. Allow 1–2GB free. UI readiness is not proof of a completed turn. Tests made zero external model requests; the on-device OpenCode runtime may use explicitly authorized external model services during real use. Do not enter sensitive prompts/credentials before privacy and live acceptance. Export and physical keyboard/cutout remain UAT gates. [Current review](docs/review/r33/R33_10_V14_INDEPENDENT_REVIEW.md). Historical R33.7/v10, R33.8/v11, R33.9/v12 are not current release candidates.
 
 <a id="quick-start"></a>
 ## Quick start / 開發
