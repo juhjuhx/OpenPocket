@@ -127,18 +127,28 @@ else {
     row(c, 'AI 路由', live ? 'Runtime 目錄中零價格模型，預設自動選擇' : '尚未連接 Runtime', el('span', '自動', 'pill'));
     if (live) {
         row(c, 'Runtime 版本', j.binary_version_observed || '未觀測', el('span', j.binary_version_observed ? 'observed' : 'not_measured', 'pill'));
-        row(c, 'Bridge 程序', el('span', j.bridge_process_state, j.bridge_process_state === 'reachable' ? 'ok' : 'muted'));
-        row(c, 'Bridge 端口', el('span', j.bridge_port_state, j.bridge_port_state === 'reachable' ? 'ok' : 'muted'));
-        row(c, 'Bridge 認證', el('span', j.bridge_auth_state, j.bridge_auth_state === 'reachable' ? 'ok' : 'muted'));
-        row(c, 'Runtime 程序', el('span', j.runtime_process_state, j.runtime_process_state === 'reachable' ? 'ok' : (j.runtime_process_state === 'rejected' ? 'notice' : 'muted')));
-        row(c, 'Runtime 端口', el('span', j.runtime_port_state, j.runtime_port_state === 'reachable' ? 'ok' : (j.runtime_port_state === 'rejected' ? 'notice' : 'muted')));
-        row(c, 'Runtime 認證', el('span', j.runtime_auth_state, j.runtime_auth_state === 'reachable' ? 'ok' : (j.runtime_auth_state === 'rejected' ? 'notice' : 'muted')));
-        row(c, 'Journal', el('span', j.journal_state, j.journal_state === 'ok' ? 'ok' : 'muted'));
-        row(c, 'Catalog', el('span', j.catalog_state, j.catalog_state === 'available' ? 'ok' : 'muted'));
-        row(c, '合規模型', String(j.eligible_model_count) + ' 個', el('span', j.eligible_model_count > 0 ? 'ok' : 'muted'));
-        row(c, '可提交', el('span', j.ready_for_submission ? '是' : '否', j.ready_for_submission ? 'ok' : 'notice'));
-        if (j.last_error_code) row(c, '最後錯誤', j.last_error_code + ' · ' + j.last_error_stage, el('span', 'error', 'notice'));
-        if (j.last_probe_at) row(c, '最後探測', j.last_probe_at, el('span', 'muted'));
+        // F06/F12: row() takes (name, descriptionText, actionNode). Passing a
+        // span as the description rendered "[object HTMLSpanElement]" in the
+        // settings view; state now goes in the text slot and only the pill is
+        // a node.
+        const stateRow = (name, v, good, bad) => row(c, name,
+            typeof v === 'string' && v ? v : '未觀測',
+            el('span', v === good ? '正常' : (v === bad ? '異常' : '未觀測'),
+                'pill ' + (v === good ? 'ok' : (v === bad ? 'warn' : 'muted'))));
+        stateRow('Bridge 程序', j.bridge_process_state, 'reachable', 'missing');
+        stateRow('Bridge 端口', j.bridge_port_state, 'reachable', 'closed');
+        stateRow('Bridge 認證', j.bridge_auth_state, 'reachable', 'rejected');
+        stateRow('Runtime 程序', j.runtime_process_state, 'reachable', 'rejected');
+        stateRow('Runtime 端口', j.runtime_port_state, 'reachable', 'rejected');
+        stateRow('Runtime 認證', j.runtime_auth_state, 'reachable', 'rejected');
+        stateRow('Journal', j.journal_state, 'ok', 'error');
+        stateRow('Catalog', j.catalog_state, 'available', 'unavailable');
+        row(c, '合規模型', (Number.isFinite(j.eligible_model_count) ? j.eligible_model_count : 0) + ' 個',
+            el('span', j.eligible_model_count > 0 ? '正常' : '未觀測', 'pill ' + (j.eligible_model_count > 0 ? 'ok' : 'muted')));
+        row(c, '可提交', readyFlag(j) ? '是' : '否',
+            el('span', readyFlag(j) ? '正常' : '未就緒', 'pill ' + (readyFlag(j) ? 'ok' : 'warn')));
+        if (j.last_error_code) row(c, '最後錯誤', j.last_error_code + ' · ' + j.last_error_stage, el('span', '異常', 'pill warn'));
+        if (j.last_probe_at) row(c, '最後探測', j.last_probe_at, el('span', '已探測', 'pill muted'));
         row(c, '診斷匯出', '下載脫敏 ZIP (建置身分、catalog、health、request trace)', button('匯出 ZIP', () => { window.location.href = '/pocket/diagnostics'; }, 'outline'));
         row(c, '複製摘要', '複製脫敏後的診斷摘要到剪貼簿', button('複製', async () => {
             const summary = 'OpenPocket 診斷摘要\n' +

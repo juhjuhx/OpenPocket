@@ -6,8 +6,8 @@ android {
         applicationId 'app.openpocket.client'
         minSdk 26
         targetSdk 35
-        versionCode 16
-        versionName 'r33.10-owner-candidate-v16'
+        versionCode 17
+        versionName 'r33.10-owner-candidate-v17'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'arm64-v8a' }
     }
@@ -118,7 +118,10 @@ tasks.register('verifyPackagedApk') {
             try {
                 def names = zf.entries().collect { it.name } as Set
                 lock.required.keySet().each { rel ->
-                    def entry = rel.startsWith('jniLibs/') ? rel.substring('jniLibs/'.length()) : 'assets/' + rel.substring('assets/'.length())
+                    // jniLibs/<abi>/x.so is packaged at lib/<abi>/x.so
+                    def entry = rel.startsWith('jniLibs/')
+                            ? 'lib/' + rel.substring('jniLibs/'.length())
+                            : rel
                     if (!names.contains(entry)) bad << "${apk.name}: missing entry ${entry}"
                 }
                 def nativeEntries = names.findAll { it.startsWith('lib/') && it.endsWith('.so') }
