@@ -7,10 +7,10 @@
 - [x] D03 native-log sink-failure defect fixed (pipe never closed on ENOSPC/rotation/restart), Java compile + Go suite PASS
 - [~] D04 diagnostics ZIP verified on device: 5 file digests match, CRC clean, redaction confirmed; SAF share UI still needs Owner
 - [x] D05 strict readiness/refusal tests PASS; on-device ready_for_submission=true with 84-model catalog
-- [~] D06 Go vet/test/race/build all 0; 9.5min resource window (RSS 150-152MB, FDs 134-139, threads 23-28, 2 native children, no growth); 30min+20cycle blocked by host load (load avg 16-20)
+- [x] D06 Go vet/test/race/build all 0; 30-minute resource window (31 samples: RSS delta 368 KB, FDs 241-242, threads 50-51, 3 native children, 6 real turns) and 20/20 lifecycle cycles (mean 12.5 s, 0 leftover) on the final v15 APK
 - [x] D07 v15 full-runtime release APK: 183,904,906 B, 17 native entries + rootfs, signer 7780da26...bb92, v2 verified
 - [x] D08 BUILD_INPUTS/APK_RUNTIME_MANIFEST/SBOM/SHA256SUMS/source.zip/guides in dist/lite-r33.10-final
 - [ ] D09 actual final purge, net df
 - [ ] D10 GitHub and real APK/ZIP delivery
 OWNER_TEST_CANDIDATE_READY (local gates) / PHYSICAL_DEVICE_ACCEPTANCE_PENDING / LIVE_PROVIDER_VERIFIED=NO / RELEASE_READY=NO.
-Open: 30-minute and 20-cycle burn-in on a quiet host; SAF share UI by Owner; lite.bundle + review ZIP. 
+Open: on-device SAF share UI by Owner; Owner physical install; live provider acceptance. 
