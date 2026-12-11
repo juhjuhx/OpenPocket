@@ -98,7 +98,11 @@ Verification actually run on the final APK:
   verified archive (6 entries, CRC clean, manifest 5/5).
 - Lifecycle: 20/20 cycles reached a listening bridge, mean 12.8 s, 0 leftover
   processes.
-- Resource: 30-minute window on the final APK (see g11 evidence).
+- Resource: 30-minute window on the final APK — 31 samples (t=60…1860 s), RSS
+  204,840–205,616 KB (delta 776 KB), fds 242–243, threads 50–51, 3 native
+  children constant, 6 turns, 0 samples with the app gone.
+- The installed `base.apk` on the device hashes to the delivered APK
+  (`3c7b6778…d55c`), so the artifact tested is the artifact shipped.
 
 Environment note: the AVD had to be moved off the exFAT volume to a local APFS
 copy (`/Users/huang/opocket-avd`); on exFAT the emulator spins forever in

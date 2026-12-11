@@ -36,11 +36,22 @@ Kept because v16 was the first build with F06–F11 and its two fixture turns
 The exact lifecycle and resource scripts that produced `cycles.tsv` and the
 resource samples, so the numbers can be reproduced.
 
-## Resource window
+## Resource window — `resource30.tsv`
 
-`evidence/v17/resource30.tsv` (repo path) is the 30-minute sample series on the
-final v17 APK: 31 samples at 60 s intervals, one real fixture turn every
-5 minutes.
+31 samples at 60 s intervals (t=60 s … t=1860 s) on the final v17 APK, with a
+real fixture turn every 5 minutes:
+
+| metric | value |
+| --- | --- |
+| RSS | 204,840 – 205,616 KB (delta **776 KB** over 30 min) |
+| file descriptors | 242 – 243 |
+| threads | 50 – 51 |
+| native children | 3, constant for the whole window |
+| turns completed | 6 |
+| samples where the app was gone | 0 |
+
+No growth trend in RSS, descriptors or threads, and the three runtime
+processes (PRoot / OpenCode / bridge) stayed up for the entire window.
 
 ## Commands that produced this evidence
 

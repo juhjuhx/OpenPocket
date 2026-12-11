@@ -23,6 +23,7 @@ Open: on-device SAF share UI by Owner; Owner physical install; live provider acc
 - [x] F10 health 401/403 vs 5xx vs timeout — PASS
 - [x] F11 gradle pinned-asset enforcement + packaged APK verification — negative test confirmed
 - [x] F12 delivery integrity + settings render fix (`[object HTMLSpanElement]`) — DOM PASS
-- [x] v17 APK built, upgrade-installed, E2E on device (3 turns), SAF export, 20/20 lifecycle, 30-min resource
+- [x] v17 APK built, upgrade-installed, E2E on device (3 turns), SAF export, 20/20 lifecycle
+- [x] 30-min resource window on v17: 31 samples, RSS delta 776 KB, fds 242-243, 3 native children constant, 6 turns, no app death
 - [ ] Owner physical-device acceptance (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE)
 - [ ] Live provider verification (LIVE_PROVIDER_VERIFIED=NO)
