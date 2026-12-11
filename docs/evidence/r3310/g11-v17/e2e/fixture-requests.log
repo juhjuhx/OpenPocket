@@ -1,0 +1,7 @@
+{"path": "/v1/chat/completions", "model": "fixture-deterministic", "stream": false, "last": {"role": "user", "content": "probe"}}
+{"path": "/v1/chat/completions", "model": "tidepool-alpha-free", "stream": true, "last": {"role": "user", "content": "Reply with exactly: V16-E2E-ALPHA"}}
+{"path": "/v1/responses", "model": "gpt-6-luna", "stream": true, "last": {}}
+{"path": "/v1/chat/completions", "model": "tidepool-alpha-free", "stream": true, "last": {"role": "user", "content": "Reply with exactly: V16-E2E-BETA"}}
+{"path": "/v1/responses", "model": "gpt-6-luna", "stream": true, "last": {}}
+{"path": "/v1/chat/completions", "model": "tidepool-alpha-free", "stream": true, "last": {"role": "user", "content": "Reply_with_exactly:V16-UI-OK"}}
+{"path": "/v1/responses", "model": "gpt-6-luna", "stream": true, "last": {}}
