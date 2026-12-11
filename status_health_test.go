@@ -1,12 +1,12 @@
 package main
 
 import (
-	"time"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // R33.8 UAT: /pocket/status must report OBSERVED facts, not just config
@@ -158,5 +158,35 @@ func TestStatus401And403AreAuthRejected(t *testing.T) {
 		if stage, _ := s["last_error_stage"].(string); stage != "runtime_auth" {
 			t.Fatalf("HTTP %d: stage %q, want runtime_auth", status, stage)
 		}
+	}
+}
+
+// F12: the settings view renders observed state, so /pocket/settings must
+// expose the same observation fields as /pocket/status. A settings response
+// that only echoes configuration leaves every row at "未觀測".
+func TestSettingsExposesObservedState(t *testing.T) {
+	h := testHandler(t, &Runtime{Base: "http://127.0.0.1:1", Auth: "x", Journal: filepath.Join(t.TempDir(), "j.json")})
+	w := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "http://127.0.0.1:8787/pocket/settings", nil)
+	h.ServeHTTP(w, req)
+	if w.Code != 200 {
+		t.Fatalf("settings must answer 200, got %d", w.Code)
+	}
+	var j map[string]any
+	if e := json.Unmarshal(w.Body.Bytes(), &j); e != nil {
+		t.Fatalf("settings is not JSON: %v", e)
+	}
+	for _, k := range []string{
+		"bridge_process_state", "bridge_port_state", "bridge_auth_state",
+		"journal_state", "last_probe_at", "binary_version_observed",
+	} {
+		if _, ok := j[k]; !ok {
+			t.Fatalf("settings response is missing observed field %q", k)
+		}
+	}
+	// ready_for_submission must be a real boolean, never a string: the web
+	// readiness contract fails closed on anything but literal true.
+	if _, ok := j["ready_for_submission"].(bool); !ok {
+		t.Fatalf("ready_for_submission must be a boolean, got %T", j["ready_for_submission"])
 	}
 }

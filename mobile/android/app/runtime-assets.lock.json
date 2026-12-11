@@ -89,7 +89,7 @@
     "jniLibs/arm64-v8a/libopenpocket_bridge.so": {
       "bytes": 6619271,
       "description": "OpenPocket Go bridge",
-      "sha256": "3f1a39823d57a5909aea3ace7f75f9c712ad02cb9574bcc43439e17475d0473c"
+      "sha256": "5d33e723b8790d4b2aaf2ebd6b05a3ce7d31faca2749773db7c3f13483927e6e"
     },
     "jniLibs/arm64-v8a/libproot.so": {
       "bytes": 255240,
