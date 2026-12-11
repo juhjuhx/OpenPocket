@@ -110,3 +110,91 @@ copy (`/Users/huang/opocket-avd`); on exFAT the emulator spins forever in
 
 Status: OWNER_TEST_CANDIDATE_READY (local gates) / PHYSICAL_DEVICE_ACCEPTANCE_PENDING
 / LIVE_PROVIDER_VERIFIED=NO / RELEASE_READY=NO. Zero external inference.
+
+## 2026-12-11 Controller round 2 — v18 (F07/F08/F09/F11 repaired)
+
+Builder head `f8e9c8c`. APK v18 versionCode 18 `r33.10-owner-candidate-v18`,
+183,909,926 B, sha256
+`8ab722b3f8b60c091dcdd6ed809327e89e883916e7778e62fef775d27fc6b3a6`,
+signer `7780da26…bb92` (unchanged), 24 entries / 17 native + rootfs. The
+installed `base.apk` on the device hashes to the same digest. v15
+(`ba9b657d…f0194`) and v17 (`3c7b6778…d55c`) are both retained.
+
+Defects closed in this round (product source changed, hence a new versionCode):
+
+- **F07** `DiagnosticExport`: `InputStream.readAllBytes` was API 33 while
+  minSdk is 26. Replaced with `readBounded`, which caps the manifest at 1 MiB
+  so the manifest cannot bypass the archive budget. A CRC32 is now computed
+  explicitly in the same read loop as the SHA-256 and compared with the stored
+  CRC — reaching EOF is not by itself evidence that the stored CRC was checked,
+  which is the Controller's counterexample. The uncompressed budget is enforced
+  on **measured** read bytes, not on the size the archive declares. Duplicate
+  ZIP entry names and self-contradicting manifest lines are rejected.
+  `MainActivity` reports a failed partial-document cleanup instead of leaving a
+  truncated file where a valid archive is expected.
+- **F08** `TestG05SendRefusedWhenNotReady` no longer accepts a 200 that merely
+  carried a session/taskID. It requires the documented 502
+  `catalog_unavailable`, the error contract, no leaked session/admission, and
+  the `ROUTER_REJECTED` event. Routing itself was not touched.
+- **F09** `NativeLogDrain`: `stop()` no longer flushes under the lock, because a
+  stalled sink could make the stop unbounded; the drain thread flushes on its
+  way out. The join is re-checked against a deadline so a spurious wakeup
+  cannot be reported as a completed stop. Flush/close failures are counted in
+  `closeErrors()` instead of swallowed. Draining stays continuous and the stop
+  state stays per-instance.
+- **F11** `verifyPackagedApk` fails when `assembleRelease` produced no APK,
+  verifies the SHA-256 of the packaged bytes rather than only the entry name,
+  and requires the required set and `native_inventory` to agree.
+  `native_inventory` was resynced from disk — the bridge entry was stale by 17
+  bytes, which is exactly the drift the old gate could not see.
+
+Verification actually run on v18:
+
+- `go vet ./...` clean; `go test ./... -count=1` ok 6.9 s.
+- Android JVM: **23 tests, 0 failures** (11 export contract + 6 new F07 cases
+  covering CRC corruption, duplicate entries, declared-size lies, budget,
+  redirect and cancellation + 6 drain).
+- `verifyRuntimeAssets` 6 pinned assets OK; `verifyPackagedApk` 1 APK matches
+  byte for byte; both negative tests confirmed (hidden rootfs → FAILED,
+  removed APK → FAILED).
+- Android E2E on emulator-5554, upgrade-installed over v17 with data
+  preserved: three distinct turns (`V18-ALPHA`, `V18-BETA`, and one typed into
+  the WebView composer and sent with the UI button), all `outcome=succeeded`
+  with the fixture reply, all present in the journal.
+- SAF: real export through the document picker; pulled archive has 6 entries,
+  clean CRC, manifest 5/5, request trace carrying the live events.
+- Lifecycle (corrected script): 20/20 cycles reached a **LISTENING** bridge
+  (state 0A on 8787, not merely any row mentioning the port), 15–16 s, mean
+  15.7 s, zero residue per cycle computed against the pre-cycle PID set.
+- Resource (corrected sampler): see `docs/evidence/r3310/g12-v18/`. Turns
+  count only on a `succeeded` terminal outcome with the assistant message
+  present; memory is reported as app / process tree / native children.
+
+Status: OWNER_TEST_CANDIDATE_READY (local gates) /
+PHYSICAL_DEVICE_ACCEPTANCE_PENDING / LIVE_PROVIDER_VERIFIED=NO /
+RELEASE_READY=NO. Zero external inference.
+
+### Final 30-minute window and delivery (v18)
+
+The resource window finished: 31 samples t=60..1860 s on `8ab722b3…b3a6`.
+App RSS 217880–219288 KB (delta 1408 KB), process tree 229828–232592 KB
+(delta 2764 KB), native children 274704–291844 KB (delta 17140 KB), FDs 239
+and threads 50 and native children 3 all constant, 6 turns succeeded and 0
+failed. The native figure rose 17 MB and stayed up; that is recorded in the
+evidence README rather than smoothed away.
+
+Two earlier resource runs are kept beside the final one and labelled:
+`resource30-interrupted.tsv` (the emulated system restarted underneath it) and
+`resource30-replay-collision.tsv` (the script reused request IDs, so a turn
+replayed an earlier run's recorded failure instead of being tested; the script
+now stamps IDs per run and refuses `admitted` as terminal).
+
+Delivery: `dist/lite-r33.10-v18/` — APK, source.zip (490 files, exactly the
+tree), lite.bundle (complete history, `git bundle verify` ok),
+lite-review-delivery.zip (28 entries, clean CRC, 10/10 manifest members
+verified inside), SHA256SUMS (nonrecursive, 10 regular files) and
+DELIVERY.sha256 detached outside the archive.
+
+Still open and not implied by any gate above: Owner physical-device acceptance
+(PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE) and live provider verification
+(LIVE_PROVIDER_VERIFIED=NO).

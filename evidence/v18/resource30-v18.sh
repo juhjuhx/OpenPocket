@@ -22,11 +22,13 @@ APK_SHA=$(adb -s $DEV shell "sha256sum $(adb -s $DEV shell pm path $PKG | tr -d 
 BR=$(adb -s $DEV shell "cat /data/data/$PKG/shared_prefs/runtime.xml" | grep -o 'name="bridge">[^<]*' | cut -d'>' -f2)
 
 echo -e "t_s\tapp_rss_kb\ttree_rss_kb\tnative_rss_kb\tcpu_pct\tfds\tthreads\tnative_children\tturns_ok\tturns_failed\tapk_sha\tload" > "$D/resource30.tsv"
-TURNS_OK=0
-TURNS_FAIL=0
+RUN=$(date +%H%M%S)   # request IDs must be unique per run: reusing one replays
+TURNS_OK=0           # the previous run's recorded outcome instead of testing
+TURNS_FAIL=0         # this one.
+
 
 turn() {   # $1 = tag ; echoes ok|failed
-  local tag="$1" req="cr-b18-$1"
+  local tag="$1" req="cr-b18-$RUN-$1"
   local body
   body=$(curl -s -m 40 -u "pocket:$BR" -H 'Content-Type: application/json' \
       -d "{\"text\":\"Reply with exactly: $tag\",\"clientRequestID\":\"$req\"}" \
@@ -37,9 +39,10 @@ turn() {   # $1 = tag ; echoes ok|failed
   # Wait for a terminal outcome, then require it to be `succeeded` and require
   # the assistant message to be present.
   local i out
-  for i in $(seq 1 20); do
+  for i in $(seq 1 40); do
     out=$(curl -s -m 20 -u "pocket:$BR" "http://127.0.0.1:$PORT/pocket/messages?session=$sid" 2>/dev/null)
-    echo "$out" | grep -q '"pending":false' && break
+    # "admitted" is not terminal; keep waiting for a real outcome.
+    echo "$out" | grep -q '"pending":false' && ! echo "$out" | grep -q '"outcome":"admitted"' && break
     sleep 3
   done
   local oc

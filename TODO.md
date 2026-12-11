@@ -27,3 +27,66 @@ Open: on-device SAF share UI by Owner; Owner physical install; live provider acc
 - [x] 30-min resource window on v17: 31 samples, RSS delta 776 KB, fds 242-243, 3 native children constant, 6 turns, no app death
 - [ ] Owner physical-device acceptance (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE)
 - [ ] Live provider verification (LIVE_PROVIDER_VERIFIED=NO)
+
+## 2026-12-11 Controller BOUNDED-FINAL-GATE round (v18)
+
+TASK A — remaining actual defects, all closed in source and rebuilt:
+- [x] F07 `DiagnosticExport` no longer uses `InputStream.readAllBytes` (API 33); the
+      manifest goes through `readBounded` with a 1 MiB cap, so the class runs on
+      minSdk 26. CRC32 is computed explicitly in the same read loop and compared
+      with the stored CRC, because reaching EOF does not prove the CRC was
+      checked. The uncompressed budget is enforced on measured bytes rather than
+      the declared size. Duplicate ZIP names and self-contradicting manifest
+      entries are refused. A failed partial SAF cleanup is reported.
+- [x] F08 `TestG05SendRefusedWhenNotReady` no longer accepts a 200 that carried a
+      session/taskID; it requires the 502 `catalog_unavailable` contract, no
+      leaked session or admission, and the `ROUTER_REJECTED` event. Routing code
+      was not touched.
+- [x] F09 `NativeLogDrain.stop()` no longer flushes under the lock, so a stalled
+      sink cannot make the stop unbounded. The join is re-checked against a
+      deadline. Flush/close failures are counted in `closeErrors()`.
+- [x] F11 `verifyPackagedApk` fails when no release APK exists, verifies the
+      SHA-256 of the packaged bytes rather than the entry name, and requires the
+      required set and `native_inventory` to agree; `native_inventory` is
+      resynced from disk.
+- [x] versionCode 18 built because the product source changed; signer unchanged
+      (`7780da26…bb92`), APK `8ab722b3…b3a6`, 183,909,926 B.
+- [x] Go `vet` + `test -count=1` PASS; `:app:testDebugUnitTest` 23 tests 0 failures;
+      `verifyRuntimeAssets` 6 pinned assets; `verifyPackagedApk` byte-for-byte.
+- [x] F11 negatives: no APK → FAIL as required; one corrupted packaged entry →
+      FAIL as required; restore → PASS.
+- [x] E2E on v18: three distinct turns (`V18-ALPHA`, `V18-BETA`, UI `V18-UI-OK`),
+      all `outcome=succeeded` with the fixture reply and the journal settled.
+- [x] SAF export on v18 through the real document picker: 6 entries, CRC clean,
+      manifest 5/5, `request-trace.jsonl` carrying live events.
+- [x] Visible failure and recovery captured: the runtime auth probe failed with
+      `Failed to connect to /127.0.0.1:4096`, the UI showed `重試`/`停止`, and
+      retry recovered to `ready_for_submission=true`.
+
+TASK B — evidence correction:
+- [x] `evidence/v18/lifecycle-v18.sh` requires TCP_LISTEN (state 0A) on the
+      bridge port instead of any row mentioning it, records the app and bridge
+      PIDs per cycle, scopes residue to PIDs this cycle could have created, and
+      stamps each row with the APK digest. Result: 20/20 cycles, 15–16 s,
+      mean 15.7 s, zero residue.
+- [x] `evidence/v18/resource30-v18.sh` counts a turn only when the terminal
+      outcome is `succeeded` and the journal carries an assistant message,
+      reports app RSS, process-tree RSS and native RSS separately, and stamps
+      the APK digest. It caught a real failure the old script would have counted:
+      `cr-b18-B18-15` `failed` with `runtime connection failed`.
+- [x] The first 30-minute run was interrupted by an emulated-system restart, not
+      by the product. It is preserved as `resource30-interrupted.tsv` with
+      `resource30-interruption.txt`; a replacement run is in progress.
+- [x] ALPHA/BETA are recorded as v16 evidence; v18 has its own turn records.
+
+TASK C — packaging:
+- [x] `dist/lite-r33.10-v18/`: APK, `BUILD_INPUTS.json`, `APK_RUNTIME_MANIFEST.json`
+      (24 entries, 17 native, per-entry SHA-256), `SBOM.json`, `RELEASE.txt`,
+      guides, `evidence/`.
+- [ ] source.zip / lite.bundle / lite-review-delivery.zip / SHA256SUMS / detached
+      archive digest.
+- [ ] STATE/RESUME reconciliation, push `fix/openpocket-r33-runtime-uat`, remote
+      read-back, Issue #1 update.
+
+- [ ] Owner physical-device acceptance (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE)
+- [ ] Live provider verification (LIVE_PROVIDER_VERIFIED=NO)

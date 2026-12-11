@@ -9,3 +9,12 @@ cycle 8 15s listening app=13207 bridge=13267 leftover=none
 cycle 9 16s listening app=13325 bridge=13384 leftover=none
 cycle 10 16s listening app=13426 bridge=13483 leftover=none
 cycle 11 15s listening app=13578 bridge=13641 leftover=none
+cycle 12 16s listening app=13732 bridge=13792 leftover=none
+cycle 13 16s listening app=13834 bridge=13893 leftover=none
+cycle 14 16s listening app=13936 bridge=13994 leftover=none
+cycle 15 16s listening app=14056 bridge=14114 leftover=none
+cycle 16 16s listening app=14158 bridge=14217 leftover=none
+cycle 17 15s listening app=14259 bridge=14318 leftover=none
+cycle 18 16s listening app=14412 bridge=14471 leftover=none
+cycle 19 16s listening app=14547 bridge=14604 leftover=none
+cycle 20 15s listening app=14646 bridge=14705 leftover=none
