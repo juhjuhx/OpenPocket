@@ -10,7 +10,19 @@
 - [x] D06 Go vet/test/race/build all 0; 30-minute resource window (31 samples: RSS delta 368 KB, FDs 241-242, threads 50-51, 3 native children, 6 real turns) and 20/20 lifecycle cycles (mean 12.5 s, 0 leftover) on the final v15 APK
 - [x] D07 v15 full-runtime release APK: 183,904,906 B, 17 native entries + rootfs, signer 7780da26...bb92, v2 verified
 - [x] D08 BUILD_INPUTS/APK_RUNTIME_MANIFEST/SBOM/SHA256SUMS/source.zip/guides in dist/lite-r33.10-final
-- [ ] D09 actual final purge, net df
-- [ ] D10 GitHub and real APK/ZIP delivery
+- [x] D09 actual final purge, net df (retired r33.7/8/9 outputs deleted, receipt in delivery)
+- [x] D10 GitHub and real APK/ZIP delivery (v17 delivery in dist/lite-r33.10-v17)
 OWNER_TEST_CANDIDATE_READY (local gates) / PHYSICAL_DEVICE_ACCEPTANCE_PENDING / LIVE_PROVIDER_VERIFIED=NO / RELEASE_READY=NO.
 Open: on-device SAF share UI by Owner; Owner physical install; live provider acceptance. 
+
+## 2026-12-11 Controller F06–F12 round (v17)
+- [x] F06 cold-start readiness (strict boolean, bounded probes, cancellation, draft preserved) — DOM PASS
+- [x] F07 native SAF export (origin, no redirects, real SHA-256, ZIP CRC/limits/manifest, staged copy, cleanup) — 11 JVM tests PASS
+- [x] F08 G05 strict regression (valid JSON, exact contract, zero upstream side effects, journal outcome) — PASS
+- [x] F09 native log drain (sink never closes pipe, process-scoped stop, bounded join, accounting) — 6 JVM tests PASS
+- [x] F10 health 401/403 vs 5xx vs timeout — PASS
+- [x] F11 gradle pinned-asset enforcement + packaged APK verification — negative test confirmed
+- [x] F12 delivery integrity + settings render fix (`[object HTMLSpanElement]`) — DOM PASS
+- [x] v17 APK built, upgrade-installed, E2E on device (3 turns), SAF export, 20/20 lifecycle, 30-min resource
+- [ ] Owner physical-device acceptance (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE)
+- [ ] Live provider verification (LIVE_PROVIDER_VERIFIED=NO)

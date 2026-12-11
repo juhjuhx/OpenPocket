@@ -48,3 +48,61 @@ Head 51fdbf5 (pushed, remote read-back confirmed 51fdbf572e083ebc7416a70da7024aa
   - `lite-review-delivery.zip` `215a7e440e202e6401fad8f3396e1f1fd43afa7c73406fcb65e4562f196b04a6`
   - plus BUILD_INPUTS, APK_RUNTIME_MANIFEST, SBOM, PURGE_RECEIPT, install + UAT guides, evidence-d06, evidence-v15
 - **OWNER_TEST_CANDIDATE_READY on local gates only.** PHYSICAL_DEVICE_ACCEPTANCE_PENDING, LIVE_PROVIDER_VERIFIED=NO, RELEASE_READY=NO. Open: on-device SAF share UI (Owner action), Owner physical install, live provider acceptance.
+
+## 2026-12-11 R33.10 FINAL VERIFIED CLOSURE — v17 (Controller F06–F12)
+Builder head `6cc6a6b` (evidence `769118f`). APK v17 versionCode 17
+`r33.10-owner-candidate-v17`, 183,909,374 B,
+SHA256 `3c7b6778823859dc98b75417fee09f469ea92ebd3e7fbc21fbb2b6aa1021d55c`,
+signer `7780da26…bb92` (same test signer as v14/v15, v2 scheme), 24 APK entries
+/ 17 native + rootfs. v15 (`ba9b657d…f0194`) retained as rollback.
+
+Defects closed on top of v15:
+- F06 cold-start readiness: strict boolean (`=== true` only), bounded startup
+  probes (0/1.5/3/5/8 s), explicit recheck, lifecycle cancellation, visible
+  failure/recovery, draft preserved. DOM test `tests/r3310_f06_readiness_dom.py`
+  PASS (cold→ready without reload, malformed "false" fails closed, timeout,
+  teardown cancellation, zero upstream sends).
+- F07 native SAF: `DiagnosticExport` (exact-origin check, redirects disabled,
+  bounded 32 MiB staging, real SHA-256 vs declared header, ZIP CRC + ≤64 MiB
+  uncompressed + ≤64 entries + SHA256SUMS manifest coverage, byte-exact copy,
+  partial cleanup). 11 JVM tests PASS.
+- F08 G05 strict regression: valid `application/json` (no longer passing via
+  415), asserts refusal contract + zero upstream create/prompt + journal
+  outcome; positive half asserts exactly one create and one prompt.
+- F09 native log drain: `NativeLogDrain` — sink failure never closes the child
+  pipe, exponential reopen backoff, per-instance stop (not static), bounded
+  join, written/dropped/afterStop/sinkErrors accounting. 6 JVM tests PASS
+  including a real child process >1 MiB and in-process restart.
+- F10 health: 401/403 → auth rejected; 5xx → port reachable but auth unknown,
+  stage `runtime_error`; timeout → stage `network`. Never collapses to auth.
+- F11 gradle: `verifyRuntimeAssets` fails the build on any missing/empty/
+  size- or hash-mismatched pinned asset; `verifyPackagedApk` re-checks the
+  packaged APK (≥50 MB, all pinned entries, ≥17 native).
+- F12 settings render: `row()` takes its description as TEXT; state rows had
+  passed an element and rendered `[object HTMLSpanElement]`. Fixed, with
+  `tests/r3310_f12_settings_render_dom.py`. `/pocket/settings` now also exposes
+  the observed health fields the settings view reads (it previously showed
+  未觀測 for every row while `/pocket/status` said reachable).
+
+Verification actually run on the final APK:
+- Go: `go vet ./...` clean, `go test ./... -count=1` ok (6.5 s).
+- Android JVM: 17 tests, 0 failures.
+- Android E2E on emulator-5554 (arm64, android-35), upgrade-installed over v15
+  with data preserved: WebView → Go bridge (127.0.0.1:8787) → pinned OpenCode
+  2.4.2 → loopback fixture (127.0.0.1:4691) → assistant reply → journal → UI.
+  Three distinct turns (ALPHA, BETA, and one submitted from the WebView UI),
+  each `outcome=succeeded`, each with the full event chain
+  BRIDGE_RECEIVED → ROUTER_ACCEPTED → SESSION_CREATED → TURN_SUBMITTED →
+  RUNTIME_ADMISSION(200) → JOURNAL_UPDATED.
+- SAF: real export through the Android document picker; pulled bytes are the
+  verified archive (6 entries, CRC clean, manifest 5/5).
+- Lifecycle: 20/20 cycles reached a listening bridge, mean 12.8 s, 0 leftover
+  processes.
+- Resource: 30-minute window on the final APK (see g11 evidence).
+
+Environment note: the AVD had to be moved off the exFAT volume to a local APFS
+copy (`/Users/huang/opocket-avd`); on exFAT the emulator spins forever in
+`filelock_create_timeout → link()`. Boot from APFS takes ~66 s.
+
+Status: OWNER_TEST_CANDIDATE_READY (local gates) / PHYSICAL_DEVICE_ACCEPTANCE_PENDING
+/ LIVE_PROVIDER_VERIFIED=NO / RELEASE_READY=NO. Zero external inference.
