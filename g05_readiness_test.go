@@ -62,17 +62,17 @@ func TestG05SendRefusedWhenNotReady(t *testing.T) {
 	if rec.Code == 415 {
 		t.Fatalf("test reached the Content-Type guard, not the readiness path: %s", rec.Body.String())
 	}
+	// F08: a 200 is not an acceptable outcome here at all. This bridge has no
+	// runtime, so it cannot read a catalog and cannot route; accepting a 200
+	// that merely carried a session/taskID would let a fake success pass the
+	// gate. The refusal must be the documented 502.
 	if rec.Code == 200 {
-		var j map[string]any
-		_ = json.Unmarshal(rec.Body.Bytes(), &j)
-		if j["session"] == nil || j["taskID"] == nil {
-			t.Fatalf("send returned 200 without real session/taskID: %s", rec.Body.String())
-		}
-		return
+		t.Fatalf("not-ready send returned 200 - a refusal test must never accept success: %s", rec.Body.String())
 	}
-	// A runtime-less bridge cannot read a catalog, so the refusal is a 502
-	// "catalog unavailable"; it must carry an error string and must not leak a
-	// session or admission.
+	if rec.Code != 502 {
+		t.Fatalf("not-ready send must be refused with 502 catalog_unavailable, got %d: %s", rec.Code, rec.Body.String())
+	}
+	// It must carry an error string and must not leak a session or admission.
 	var j map[string]any
 	if e := json.Unmarshal(rec.Body.Bytes(), &j); e != nil {
 		t.Fatalf("refusal body is not JSON: %v %s", e, rec.Body.String())

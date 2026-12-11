@@ -6,8 +6,8 @@ android {
         applicationId 'app.openpocket.client'
         minSdk 26
         targetSdk 35
-        versionCode 17
-        versionName 'r33.10-owner-candidate-v17'
+        versionCode 18
+        versionName 'r33.10-owner-candidate-v18'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'arm64-v8a' }
     }
@@ -101,35 +101,80 @@ tasks.configureEach { t ->
     }
 }
 
-// A packaged APK must actually contain the runtime payload. This runs after
-// assembly and inspects the real archive rather than trusting the source tree.
+// A packaged APK must actually contain the runtime payload, byte for byte.
+// This inspects the real archive rather than trusting the source tree, and it
+// fails when there is no APK at all: a gate that passes on an empty output
+// directory verifies nothing.
 tasks.register('verifyPackagedApk') {
     group = 'verification'
-    description = 'Fails when the assembled APK is missing pinned native entries or the rootfs asset.'
+    description = 'Fails when no release APK exists, or its payload differs from the pinned assets.'
     def apkDir = layout.buildDirectory.dir('outputs/apk')
     doLast {
         def lock = new groovy.json.JsonSlurper().parse(assetLockFile)
         def apks = fileTree(apkDir) { include '**/*.apk' }.files.findAll { it.name.contains('release') }
-        if (apks.isEmpty()) return
+        if (apks.isEmpty()) {
+            throw new GradleException("packaged APK verification found no release APK under ${apkDir.get().asFile}")
+        }
         def bad = []
         apks.each { apk ->
             if (apk.length() < 50L * 1024 * 1024) bad << "${apk.name}: only ${apk.length()} bytes"
             def zf = new java.util.zip.ZipFile(apk)
             try {
-                def names = zf.entries().collect { it.name } as Set
+                def entries = [:]
+                zf.entries().each { entries[it.name] = it }
+                def names = entries.keySet() as Set
+                def packaged = { rel ->
+                    rel.startsWith('jniLibs/') ? 'lib/' + rel.substring('jniLibs/'.length()) : rel
+                }
+                def digestOf = { ze ->
+                    def md = java.security.MessageDigest.getInstance('SHA-256')
+                    def inS = zf.getInputStream(ze)
+                    try {
+                        def buf = new byte[65536]
+                        int n
+                        while ((n = inS.read(buf)) > 0) md.update(buf, 0, n)
+                    } finally { inS.close() }
+                    md.digest().collect { String.format('%02x', it) }.join()
+                }
+                // The required set: name, size and the hash of the packaged bytes.
+                lock.required.each { rel, spec ->
+                    def entryName = packaged(rel)
+                    def ze = entries[entryName]
+                    if (ze == null) { bad << "${apk.name}: missing entry ${entryName}"; return }
+                    if (spec.bytes != null && ze.size != spec.bytes) {
+                        bad << "${apk.name}: ${entryName} is ${ze.size} bytes, pinned ${spec.bytes}"
+                    }
+                    def got = digestOf(ze)
+                    if (spec.sha256 != null && got != spec.sha256) {
+                        bad << "${apk.name}: ${entryName} sha256 ${got}, pinned ${spec.sha256}"
+                    }
+                }
+                // The inventory and the required set are one registry: if a
+                // required asset is absent from the inventory, the two lists
+                // have drifted and neither can be trusted.
                 lock.required.keySet().each { rel ->
-                    // jniLibs/<abi>/x.so is packaged at lib/<abi>/x.so
-                    def entry = rel.startsWith('jniLibs/')
-                            ? 'lib/' + rel.substring('jniLibs/'.length())
-                            : rel
-                    if (!names.contains(entry)) bad << "${apk.name}: missing entry ${entry}"
+                    // The rootfs is an asset, not a native lib; the inventory
+                    // covers jniLibs only, so compare like with like.
+                    if (rel.startsWith('jniLibs/') && !lock.native_inventory.containsKey(rel)) {
+                        bad << "asset lock: ${rel} is required but absent from native_inventory"
+                    }
                 }
                 def nativeEntries = names.findAll { it.startsWith('lib/') && it.endsWith('.so') }
-                if (nativeEntries.size() < 17) bad << "${apk.name}: only ${nativeEntries.size()} native entries"
+                if (nativeEntries.size() != lock.native_inventory.size()) {
+                    bad << "${apk.name}: ${nativeEntries.size()} native entries, inventory lists ${lock.native_inventory.size()}"
+                }
+                lock.native_inventory.each { rel, spec ->
+                    def entryName = packaged(rel)
+                    def ze = entries[entryName]
+                    if (ze == null) { bad << "${apk.name}: inventory entry missing ${entryName}"; return }
+                    if (spec.bytes != null && ze.size != spec.bytes) {
+                        bad << "${apk.name}: ${entryName} is ${ze.size} bytes, inventory says ${spec.bytes}"
+                    }
+                }
             } finally { zf.close() }
         }
         if (!bad.isEmpty()) throw new GradleException("packaged APK failed verification:\n  " + bad.join('\n  '))
-        logger.lifecycle("verifyPackagedApk: ${apks.size()} APK(s) contain the pinned runtime payload")
+        logger.lifecycle("verifyPackagedApk: ${apks.size()} APK(s) match the pinned runtime payload byte for byte")
     }
 }
 

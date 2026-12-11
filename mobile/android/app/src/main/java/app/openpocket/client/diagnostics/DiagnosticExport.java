@@ -12,6 +12,7 @@ import java.security.MessageDigest;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -33,6 +34,8 @@ public final class DiagnosticExport {
     public static final long MAX_DOWNLOAD_BYTES = 32L * 1024 * 1024;
     public static final long MAX_UNCOMPRESSED_BYTES = 64L * 1024 * 1024;
     public static final int MAX_ENTRIES = 64;
+    /** The manifest is input like any other entry, so it gets a cap too. */
+    public static final long MAX_MANIFEST_BYTES = 1L * 1024 * 1024;
     public static final String DIGEST_HEADER = "X-Diagnostic-SHA256";
     private static final String MANIFEST = "SHA256SUMS";
 
@@ -108,32 +111,53 @@ public final class DiagnosticExport {
         try (ZipFile zf = new ZipFile(archive)) {
             Enumeration<? extends ZipEntry> en = zf.entries();
             Map<String, String> sums = new HashMap<>();
+            java.util.Set<String> seen = new java.util.HashSet<>();
             long uncompressed = 0;
             int count = 0;
             while (en.hasMoreElements()) {
                 ZipEntry e = en.nextElement();
                 if (++count > MAX_ENTRIES) return "too many archive entries";
                 if (e.isDirectory()) continue;
-                uncompressed += Math.max(0, e.getSize());
-                if (uncompressed > MAX_UNCOMPRESSED_BYTES) return "uncompressed size over budget";
+                // Duplicate names make the manifest ambiguous: two different
+                // payloads can claim the same name and only the last one would
+                // be checked. Refuse the archive outright.
+                if (!seen.add(e.getName())) return "duplicate archive entry: " + e.getName();
                 MessageDigest md = MessageDigest.getInstance("SHA-256");
+                CRC32 crc = new CRC32();
                 long read = 0;
                 // Reading every entry to EOF is what makes the platform verify
                 // the stored CRC; a truncated or corrupt entry throws here.
+                // The CRC is computed explicitly as well, because a stream that
+                // reaches EOF does not by itself prove the stored CRC was
+                // checked by this code path.
                 try (InputStream in = zf.getInputStream(e)) {
                     byte[] buf = new byte[16384];
                     int n;
-                    while ((n = in.read(buf)) > 0) { md.update(buf, 0, n); read += n; }
+                    while ((n = in.read(buf)) > 0) {
+                        // Budget on MEASURED bytes, not on the declared size:
+                        // a hostile archive can declare a tiny size and then
+                        // stream far more.
+                        uncompressed += n;
+                        if (uncompressed > MAX_UNCOMPRESSED_BYTES) {
+                            return "uncompressed size over budget";
+                        }
+                        md.update(buf, 0, n);
+                        crc.update(buf, 0, n);
+                        read += n;
+                    }
                 }
-                if (e.getSize() >= 0 && read != e.getSize()) return "entry length mismatch: " + e.getName();
+                if (e.getSize() >= 0 && read != e.getSize()) {
+                    return "entry length mismatch: " + e.getName();
+                }
+                if (e.getCrc() >= 0 && crc.getValue() != e.getCrc()) {
+                    return "entry CRC mismatch: " + e.getName();
+                }
                 sums.put(e.getName(), hex(md.digest()));
             }
             ZipEntry manifestEntry = zf.getEntry(MANIFEST);
             if (manifestEntry == null) return "manifest missing";
-            String manifest;
-            try (InputStream in = zf.getInputStream(manifestEntry)) {
-                manifest = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            }
+            String manifest = readBounded(zf, manifestEntry);
+            if (manifest == null) return "manifest over budget";
             Map<String, String> declared = parseManifest(manifest);
             if (declared == null) return "manifest malformed";
             if (declared.isEmpty()) return "manifest empty";
@@ -152,7 +176,29 @@ public final class DiagnosticExport {
         }
     }
 
-    /** Parse "&lt;sha256&gt;  &lt;name&gt;" lines. Returns null on malformed input. */
+    /**
+     * Read a manifest entry with a hard byte cap. The cap matters because the
+     * manifest is attacker-influenced input like every other entry; reading it
+     * unbounded would defeat the archive budget. Returns null when over cap.
+     */
+    static String readBounded(ZipFile zf, ZipEntry entry) throws Exception {
+        try (InputStream in = zf.getInputStream(entry)) {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                if (bos.size() + n > MAX_MANIFEST_BYTES) return null;
+                bos.write(buf, 0, n);
+            }
+            return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+        }
+    }
+
+    /**
+     * Parse "&lt;sha256&gt;  &lt;name&gt;" lines. Returns null on malformed input,
+     * including a name that appears twice with conflicting digests: a manifest
+     * that contradicts itself cannot be used to prove anything.
+     */
     static Map<String, String> parseManifest(String text) {
         Map<String, String> out = new HashMap<>();
         for (String line : text.split("\n")) {
@@ -161,7 +207,10 @@ public final class DiagnosticExport {
             String[] parts = t.split("\\s+", 2);
             if (parts.length != 2) return null;
             if (!parts[0].matches("[0-9a-fA-F]{64}")) return null;
-            out.put(parts[1], parts[0].toLowerCase());
+            String name = parts[1];
+            String digest = parts[0].toLowerCase();
+            String prior = out.put(name, digest);
+            if (prior != null && !prior.equals(digest)) return null;
         }
         return out;
     }

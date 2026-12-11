@@ -110,6 +110,17 @@ public class DiagnosticExportTest {
         return zipOf(payload);
     }
 
+    private static byte[] resourceBytes(String path) throws Exception {
+        try (java.io.InputStream in = DiagnosticExportTest.class.getResourceAsStream(path)) {
+            assertNotNull("fixture missing: " + path, in);
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+            return bos.toByteArray();
+        }
+    }
+
     private static String sha256Hex(byte[] b) throws Exception {
         return DiagnosticExport.hex(MessageDigest.getInstance("SHA-256").digest(b));
     }
@@ -251,5 +262,90 @@ public class DiagnosticExportTest {
         for (int i = 0; i < want.length; i++) {
             if (want[i] != got[i]) throw new AssertionError("byte " + i + " differs");
         }
+    }
+
+    // ------------------------------------------------- Controller F07 round 2
+
+    /** A well-formed archive whose stored CRC for one entry is wrong.
+     *
+     *  This is the Controller's counterexample: java.util.zip.ZipFile does not
+     *  verify the stored CRC, so reading the entry reaches EOF without error.
+     *  Only an explicit CRC32 computed in the same read loop catches it. */
+    @Test
+    public void corruptEntryCrcIsRejected() throws Exception {
+        byte[] zip = resourceBytes("/bad-crc.zip");
+        serve(200, zip, sha256Hex(zip), null);
+        DiagnosticExport.Staged st = DiagnosticExport.stage(url("/pocket/diagnostics"), null, staging);
+        assertTrue("bytes themselves are what was declared: " + st.reason, st.ok);
+        String problem = DiagnosticExport.validate(staging);
+        assertNotNull("a wrong stored CRC must not validate", problem);
+        assertTrue(problem, problem.contains("CRC"));
+    }
+
+    @Test
+    public void duplicateArchiveEntryIsRejected() throws Exception {
+        // Prebuilt fixture: two STORED entries sharing one name (ZipOutputStream
+        // will not create this, so the bytes are committed as a test resource).
+        byte[] zip = resourceBytes("/duplicate-name.zip");
+        serve(200, zip, sha256Hex(zip), null);
+        assertTrue(DiagnosticExport.stage(url("/pocket/diagnostics"), null, staging).ok);
+        String problem = DiagnosticExport.validate(staging);
+        assertNotNull("duplicate names are ambiguous", problem);
+        assertTrue(problem, problem.contains("duplicate"));
+    }
+
+    @Test
+    public void duplicateManifestEntryWithConflictingDigestIsRejected() throws Exception {
+        String body = "{\"live\":true}";
+        String good = sha256Hex(body.getBytes(StandardCharsets.UTF_8));
+        String bad = good.substring(0, 63) + (good.endsWith("0") ? "1" : "0");
+        java.util.Map<String, String> payload = new java.util.LinkedHashMap<>();
+        payload.put("runtime-health.json", body);
+        payload.put("SHA256SUMS", good + "  runtime-health.json\n" + bad + "  runtime-health.json\n");
+        byte[] zip = zipOf(payload);
+        serve(200, zip, sha256Hex(zip), null);
+        assertTrue(DiagnosticExport.stage(url("/pocket/diagnostics"), null, staging).ok);
+        assertNotNull("a self-contradicting manifest proves nothing",
+                DiagnosticExport.validate(staging));
+    }
+
+    @Test
+    public void manifestLargerThanCapIsRejected() throws Exception {
+        StringBuilder huge = new StringBuilder();
+        String filler = "0".repeat(64) + "  filler\n";
+        while (huge.length() < DiagnosticExport.MAX_MANIFEST_BYTES + 4096) huge.append(filler);
+        java.util.Map<String, String> payload = new java.util.LinkedHashMap<>();
+        payload.put("SHA256SUMS", huge.toString());
+        byte[] zip = zipOf(payload);
+        serve(200, zip, sha256Hex(zip), null);
+        assertTrue(DiagnosticExport.stage(url("/pocket/diagnostics"), null, staging).ok);
+        assertNotNull("an oversized manifest must be refused",
+                DiagnosticExport.validate(staging));
+    }
+
+    /** The declared size in the central directory is attacker-controlled, so the
+     *  budget must be measured, not read off the header. */
+    @Test
+    public void measuredUncompressedBudgetIsEnforced() throws Exception {
+        java.util.Map<String, String> payload = new java.util.LinkedHashMap<>();
+        // Highly compressible payload: small on the wire, large uncompressed.
+        payload.put("big.txt", "A".repeat((int) (DiagnosticExport.MAX_UNCOMPRESSED_BYTES + 4096)));
+        payload.put("SHA256SUMS", sha256Hex(payload.get("big.txt").getBytes(StandardCharsets.UTF_8)) + "  big.txt\n");
+        byte[] zip = zipOf(payload);
+        assertTrue("wire form stays under the download budget", zip.length < DiagnosticExport.MAX_DOWNLOAD_BYTES);
+        serve(200, zip, sha256Hex(zip), null);
+        assertTrue(DiagnosticExport.stage(url("/pocket/diagnostics"), null, staging).ok);
+        String problem = DiagnosticExport.validate(staging);
+        assertNotNull("measured bytes over budget must be refused", problem);
+        assertTrue(problem.contains("budget"));
+    }
+
+    @Test
+    public void parseManifestRejectsRepeatedNameWithDifferentDigest() {
+        String a = "a".repeat(64);
+        String b = "b".repeat(64);
+        assertNull(DiagnosticExport.parseManifest(a + "  x\n" + b + "  x\n"));
+        assertNotNull("identical repeats are harmless",
+                DiagnosticExport.parseManifest(a + "  x\n" + a + "  x\n"));
     }
 }

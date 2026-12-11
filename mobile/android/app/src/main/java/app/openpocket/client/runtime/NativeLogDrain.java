@@ -47,6 +47,7 @@ public final class NativeLogDrain {
     private volatile long dropped;
     private volatile long afterStop;
     private volatile long sinkErrors;
+    private volatile long closeErrors;
 
     private OutputStream os;
     private long fileBytes;
@@ -67,17 +68,23 @@ public final class NativeLogDrain {
     public void start() { thread.start(); }
 
     /** Request a stop and wait at most {@code millis} for the drain to end.
-     *  @return true when the drain thread has ended (pipe reached EOF or the
-     *          join timed out and the thread is a daemon that will finish on
-     *          its own when the child exits). */
+     *  <p>The flush is deliberately NOT done here: a stalled sink (a full disk
+     *  or a wedged FUSE mount) can block a flush indefinitely, and doing it
+     *  under the lock would make the stop itself unbounded. The drain thread
+     *  flushes on its own way out, and a stop that times out still leaves a
+     *  daemon thread that finishes when the child exits.
+     *  @return true when the drain thread has ended within the budget. */
     public boolean stop(long millis) {
         stopRequested = true;
-        synchronized (lock) {
-            if (os != null) { try { os.flush(); } catch (Exception ignored) { } }
-        }
         if (millis <= 0) return finished;
+        long deadline = System.currentTimeMillis() + millis;
         try {
             thread.join(millis);
+            // join can return early on a spurious wakeup; only report success
+            // when the thread really ended or the budget is spent.
+            while (!finished && System.currentTimeMillis() < deadline) {
+                thread.join(Math.max(1, deadline - System.currentTimeMillis()));
+            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -93,6 +100,8 @@ public final class NativeLogDrain {
     public long bytesAfterStop() { return afterStop; }
     /** Number of sink failures observed (each schedules a backoff reopen). */
     public long sinkErrors() { return sinkErrors; }
+    /** Flush/close failures while releasing the sink: the log tail is short. */
+    public long closeErrors() { return closeErrors; }
 
     private void run() {
         openSink();
@@ -177,8 +186,12 @@ public final class NativeLogDrain {
         OutputStream o = os;
         os = null;
         if (o != null) {
-            try { o.flush(); } catch (Exception ignored) { }
-            try { o.close(); } catch (Exception ignored) { }
+            // Flush and close errors are counted, not swallowed: a sink that
+            // fails on the way out means the tail of the log is missing, and
+            // the caller should be able to see that in the diagnostics rather
+            // than discovering a short log later.
+            try { o.flush(); } catch (Exception e) { closeErrors++; }
+            try { o.close(); } catch (Exception e) { closeErrors++; }
         }
     }
 }

@@ -443,18 +443,32 @@ public class MainActivity extends Activity {
                 toast("診斷匯出失敗：" + brief(e));
             } finally {
                 if (staged != null && !staged.delete()) staged.deleteOnExit();
-                if (!copied) discardPartialDocument(dest);
+                if (!copied && !discardPartialDocument(dest)) {
+                    // A failed export that also failed to clean up would leave a
+                    // truncated file where a valid archive is expected. Say so
+                    // rather than letting the user find it later.
+                    android.util.Log.w("OpenPocket", "diagnostics: partial document left behind at " + dest);
+                    toast("診斷匯出失敗：且未能刪除部分檔案，請手動移除");
+                }
             }
         });
     }
 
     /** Remove a partially written SAF document so a failed export leaves no
-     *  truncated file that could be mistaken for a valid archive. */
-    private void discardPartialDocument(Uri dest) {
+     *  truncated file that could be mistaken for a valid archive.
+     *  @return true when nothing is left behind, false when cleanup failed. */
+    private boolean discardPartialDocument(Uri dest) {
         try {
             android.provider.DocumentsContract.deleteDocument(getContentResolver(), dest);
-        } catch (Exception ignored) {
-            // Not a document URI, or already absent: nothing to clean up.
+            return true;
+        } catch (Exception e) {
+            // A document provider may refuse deletion. Verify rather than assume.
+            try {
+                getContentResolver().delete(dest, null, null);
+                return true;
+            } catch (Exception ignored) {
+                return false;
+            }
         }
     }
 
