@@ -11,7 +11,8 @@ OpenCode 2.4.2 runtime; nothing here is a mock bridge.
 | `turn-v15.json` | `/pocket/messages` for the v15 release APK turn: assistant reply + `outcome=succeeded` |
 | `turn-1-messages.json` | Same turn captured during the debug-build investigation |
 | `device-opencode.json` | On-device `~/.config/opencode/opencode.json` that makes the fixture model routable |
-| `cycles3.tsv` | 20/20 lifecycle cycles: bridge up every time, 10–34 s startup, 0 leftover processes |
+| `cycles3.tsv` | 20/20 lifecycle cycles on the final v15 APK: bridge up every time, 10–34 s startup (mean 12.5 s), 0 leftover processes |
+| `resource30.tsv` | 31 one-minute samples over 30 minutes on the final v15 APK: RSS 208,800–209,168 KB (delta 368 KB), FDs 241–242, threads 50–51, 3 native children constant, 6 real fixture turns completed, host load max 2.67 |
 | `regress.txt` | `go vet`, `go test -count=1`, `go test -race`, `go build` — all exit 0 |
 
 ## Root cause recorded here
