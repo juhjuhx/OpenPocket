@@ -2,8 +2,11 @@ OpenPocket Lite R33.10 v17 — delivery receipt
 ==============================================
 
 Branch            fix/openpocket-r33-runtime-uat
-Git HEAD          f1b0d99255310060431b58c396d9fde68a749c8a
-Git tree          dfac2ff3b52b183f0ac0f3f5c80b05d25612171d
+Product source    commit f1b0d99255310060431b58c396d9fde68a749c8a
+                  tree   dfac2ff3b52b183f0ac0f3f5c80b05d25612171d
+                  source.zip is a git archive of exactly this tree. Commits
+                  after it only record delivery documents, so the shipped
+                  product sources are this tree.
 
 Artifacts (sha256, bytes)
 -------------------------
@@ -17,8 +20,8 @@ OpenPocket-Lite-R33.10-ARM64-v17.apk
 source.zip
   15d9780038f77941b9eddcaa5bdaed0bee2bba8f9b3b64561b3b0dd3d21103ee
   6764177
-  git archive of the HEAD tree above; verified to contain exactly the tracked
-  files of that tree (0 missing, 0 extra, sampled contents byte-identical)
+  verified to contain exactly the tracked files of the tree above
+  (0 missing, 0 extra, sampled contents byte-identical)
 
 lite.bundle
   ebb43e3009ee3a573df094f896dcdeddb6bac6ef14dbfb03b718a1a5ba5c81f8
@@ -26,13 +29,13 @@ lite.bundle
   full history bundle (git bundle --all)
 
 lite-review-delivery.zip
-  (digest not quoted here: this receipt is inside that zip)
+  (digest not quoted: this receipt is inside that zip)
   manifests, guides, this receipt, source.zip and the evidence tree
 
 SHA256SUMS
-  (digest deliberately not quoted: this file would then contain the digest of
-  a file that contains this file's digest)
-  nonrecursive: it lists the 8 regular files beside it, not itself, not this
+  (digest not quoted: this file would then contain the digest of a file that
+  contains this file's digest)
+  nonrecursive: it lists the 8 regular files beside it — not itself, not this
   receipt, and not the two archives whose own bytes it would otherwise have to
   contain. It is the manifest to check the delivery with.
 
