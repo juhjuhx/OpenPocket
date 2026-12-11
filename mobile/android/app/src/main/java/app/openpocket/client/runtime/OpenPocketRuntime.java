@@ -46,118 +46,44 @@ public final class OpenPocketRuntime {
     // except inside the redacted diagnostics ZIP.
     private static final long NATIVE_LOG_MAX_BYTES = 1L << 20; // 1 MiB
     private static final int NATIVE_LOG_MAX_LINE = 4096;
-    private static volatile Thread nativeLogThread;
-    private static volatile boolean nativeLogStop;
     private static File nativeLogFile;
 
     public static File nativeLogFile(Context c) {
         return new File(new File(c.getFilesDir(), "diagnostics"), "runtime-native.log");
     }
 
-    // RG3310-03: the file sink is best-effort; the pipe is not. A sink failure
-    // (ENOSPC, unreadable directory, failed rotation) must degrade to discarding
-    // bytes, never to closing the child's pipe: closing it delivers EPIPE/SIGPIPE
-    // to the runtime and kills the session. Reopen attempts back off so a full
-    // volume is retried instead of hot-spinning.
-    private static final long NATIVE_LOG_REOPEN_BASE_MS = 2000;
-    private static final int NATIVE_LOG_REOPEN_MAX_STEP = 15;
+    // RG3310-03 / F09: the drain contract lives in NativeLogDrain so it can be
+    // unit-tested on a plain JVM. Stop state is per-drain, not static, so an
+    // in-process restart gets a fresh drain and a stop request for one runtime
+    // can never silence the next one.
+    private static volatile NativeLogDrain nativeLogDrain;
 
-    private static final class NativeLogSink {
-        private OutputStream os;
-        private long written;
-        private long dropped;
-        private long nextReopenAt;
-        private int failures;
-
-        void open(File f) {
-            try {
-                os = new BufferedOutputStream(new FileOutputStream(f, false));
-                written = 0;
-            } catch (Exception e) {
-                os = null;
-                scheduleReopen();
-                Log.w(TAG, "native log sink unavailable; discarding: " + brief(e));
-            }
-        }
-
-        private void scheduleReopen() {
-            failures++;
-            nextReopenAt = System.currentTimeMillis()
-                    + NATIVE_LOG_REOPEN_BASE_MS * Math.min(failures, NATIVE_LOG_REOPEN_MAX_STEP);
-        }
-
-        /** Writes one chunk; any sink error degrades to discard, never throws. */
-        void write(byte[] b, int n, File f) {
-            if (os == null) {
-                if (System.currentTimeMillis() >= nextReopenAt) open(f);
-                if (os == null) { dropped += n; return; }
-            }
-            try {
-                if (written + n > NATIVE_LOG_MAX_BYTES) {
-                    close();
-                    open(f);
-                    if (os == null) { dropped += n; return; }
-                }
-                os.write(b, 0, n);
-                written += n;
-            } catch (Exception e) {
-                close();
-                scheduleReopen();
-                dropped += n;
-                Log.w(TAG, "native log write failed; discarding: " + brief(e));
-            }
-        }
-
-        void close() {
-            OutputStream o = os;
-            os = null;
-            if (o != null) {
-                try { o.flush(); } catch (Exception ignored) { }
-                try { o.close(); } catch (Exception ignored) { }
-            }
-        }
-    }
-
-    /** Drains the runtime pipe forever; bounded by NATIVE_LOG_MAX_BYTES rotation. */
+    /** Drains the runtime pipe; bounded by NativeLogDrain.MAX_BYTES rotation. */
     private static void startNativeLogDrain(final Context c, final Process p) {
-        nativeLogStop = false;
         nativeLogFile = nativeLogFile(c);
         nativeLogFile.getParentFile().mkdirs();
-        final File file = nativeLogFile;
-        Thread t = new Thread(() -> {
-            final NativeLogSink sink = new NativeLogSink();
-            sink.open(file);
-            byte[] buf = new byte[NATIVE_LOG_MAX_LINE];
-            int n;
-            // Read to EOF even after a stop request: the pipe belongs to the
-            // child, and abandoning it early would block the runtime instead.
-            try (InputStream is = p.getInputStream()) {
-                while ((n = is.read(buf)) != -1) {
-                    if (nativeLogStop) {
-                        sink.close();
-                        sink.dropped += n;
-                        continue;
-                    }
-                    sink.write(buf, n, file);
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "native log drain stopped: " + brief(e));
-            } finally {
-                sink.close();
-                if (sink.dropped > 0) Log.i(TAG, "native log dropped bytes: " + sink.dropped);
-            }
-        }, "opencode-native-log");
-        t.setDaemon(true);
-        nativeLogThread = t;
-        t.start();
+        NativeLogDrain drain = new NativeLogDrain(p, nativeLogFile);
+        nativeLogDrain = drain;
+        drain.start();
     }
 
-    /** Stops the drain thread; the pipe closes when the process exits. */
+    /** Stops the current drain with a bounded join. The pipe itself closes when
+     *  the child exits; a drain that outlives the join keeps reading to EOF so
+     *  the runtime is never blocked or signalled. */
     private static void stopNativeLogDrain() {
-        nativeLogStop = true;
-        Thread t = nativeLogThread;
-        if (t != null) t.interrupt();
-        nativeLogThread = null;
+        NativeLogDrain drain = nativeLogDrain;
+        nativeLogDrain = null;
+        if (drain == null) return;
+        boolean ended = drain.stop(2000);
+        if (!ended) {
+            Log.i(TAG, "native log drain still draining after stop; child pipe open");
+        }
+        if (drain.droppedBytes() > 0 || drain.sinkErrors() > 0) {
+            Log.i(TAG, "native log written=" + drain.writtenBytes()
+                    + " dropped=" + drain.droppedBytes()
+                    + " sinkErrors=" + drain.sinkErrors()
+                    + " afterStop=" + drain.bytesAfterStop());
+        }
     }
 
     private OpenPocketRuntime() {}

@@ -1,0 +1,106 @@
+{
+ "native_inventory": {
+  "jniLibs/arm64-v8a/libandroid-shmem.so": {
+   "bytes": 14432,
+   "sha256": "84475798e07c8174dbbfaec70a827fdb02f19ffa69a589380c13e7507fd0e731"
+  },
+  "jniLibs/arm64-v8a/libandroidx.graphics.path.so": {
+   "bytes": 10096,
+   "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6"
+  },
+  "jniLibs/arm64-v8a/libc++_shared.so": {
+   "bytes": 9236352,
+   "sha256": "ab4e6c71b96b851de45a8a9bd86369e7dbc2130a44b3b4520564be94847910f2"
+  },
+  "jniLibs/arm64-v8a/libgcc_s.so": {
+   "bytes": 133008,
+   "sha256": "b83bc14b3e1660d66b0387077aea7e104fce3ed93bb56d05e30e4e2cdb37b473"
+  },
+  "jniLibs/arm64-v8a/libgit.so": {
+   "bytes": 432,
+   "sha256": "45f69f5b15e6ae4933f456031afa0dfa59cb67a5a5b27c50253dfa95bcfbf9b3"
+  },
+  "jniLibs/arm64-v8a/libjni_cb_term.so": {
+   "bytes": 3575496,
+   "sha256": "ec6537c83318ffbaed7b2ced0c3a3f0d36291e25deaa092781fdf4ada7306d9f"
+  },
+  "jniLibs/arm64-v8a/libld_musl.so": {
+   "bytes": 723480,
+   "sha256": "32377e6d71725bb019e9ff6d5e9f16b4d5156d6f2c36504191c2d6a7c4d4a44d"
+  },
+  "jniLibs/arm64-v8a/libocshell.so": {
+   "bytes": 367,
+   "sha256": "3fc105ada69ebf967e1a7c2729395c4e8a31040eb7579b15fe184a9d1ca292f8"
+  },
+  "jniLibs/arm64-v8a/libopencode2_bin.so": {
+   "bytes": 264903784,
+   "sha256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48"
+  },
+  "jniLibs/arm64-v8a/libopenpocket_bridge.so": {
+   "bytes": 6619271,
+   "sha256": "339ecbf554a4e4e4171bd414138bf2c5e314a88f0e574dd410f03cb5f4183140"
+  },
+  "jniLibs/arm64-v8a/libproot.so": {
+   "bytes": 255240,
+   "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e"
+  },
+  "jniLibs/arm64-v8a/libproot_loader.so": {
+   "bytes": 18136,
+   "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5"
+  },
+  "jniLibs/arm64-v8a/librg.so": {
+   "bytes": 4868920,
+   "sha256": "5adfd20e4c350aecd718bbef048a57a3fbabe0402c9c39a25eb40a28f1b19543"
+  },
+  "jniLibs/arm64-v8a/libstdcxx.so": {
+   "bytes": 2820600,
+   "sha256": "bc958507db0cacf75cbf7298c395fbc7596667b17e1283d98bd6cfe3e59df951"
+  },
+  "jniLibs/arm64-v8a/libtagfix.so": {
+   "bytes": 5272,
+   "sha256": "7899ec6bfce01f0393611e5c9a9a00a83aff218eea55362881ebf0bee3aaacc1"
+  },
+  "jniLibs/arm64-v8a/libtalloc.so": {
+   "bytes": 33592,
+   "sha256": "742b438c4d09e276985a61d44164c9de207b6d8cc268f3018cb3001961bcb309"
+  },
+  "jniLibs/arm64-v8a/libzstd-jni-1.5.6-8.so": {
+   "bytes": 600064,
+   "sha256": "60bd321b8e0f119389b2819556c796bfef153b63b54ec1ca34aa4f95a64dddec"
+  }
+ },
+ "note": "Every entry is REQUIRED in the packaged APK. build.gradle verifyRuntimeAssets fails the build if any is missing, empty, or hash-mismatched. Regenerate with ./gradlew :app:verifyRuntimeAssets -PupdateAssetLock=true after an intentional runtime rebuild.",
+ "required": {
+  "assets/runtime/rootfs.tar.zst": {
+   "bytes": 45973945,
+   "description": "runtime rootfs (zstd tar)",
+   "sha256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8"
+  },
+  "jniLibs/arm64-v8a/libld_musl.so": {
+   "bytes": 723480,
+   "description": "musl loader",
+   "sha256": "32377e6d71725bb019e9ff6d5e9f16b4d5156d6f2c36504191c2d6a7c4d4a44d"
+  },
+  "jniLibs/arm64-v8a/libopencode2_bin.so": {
+   "bytes": 264903784,
+   "description": "opencode 2.4.2 ELF (pinned release digest)",
+   "sha256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48"
+  },
+  "jniLibs/arm64-v8a/libopenpocket_bridge.so": {
+   "bytes": 6619271,
+   "description": "OpenPocket Go bridge",
+   "sha256": "339ecbf554a4e4e4171bd414138bf2c5e314a88f0e574dd410f03cb5f4183140"
+  },
+  "jniLibs/arm64-v8a/libproot.so": {
+   "bytes": 255240,
+   "description": "PRoot",
+   "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e"
+  },
+  "jniLibs/arm64-v8a/libproot_loader.so": {
+   "bytes": 18136,
+   "description": "PRoot loader",
+   "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5"
+  }
+ },
+ "schema": "openpocket-apk-assets-v1"
+}

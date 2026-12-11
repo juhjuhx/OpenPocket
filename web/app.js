@@ -177,20 +177,85 @@ else {
 function renderAttachments() { let c = $('#attachments'); c.replaceChildren(); for (const f of files)
     c.append(button(f.name + ' ×', () => { files = files.filter(x => x !== f); renderAttachments(); if (page === 'files')
         render(); }, 'pill')); }
-async function fetchProviderSettings() {
+// F06: readiness is a STRICT boolean contract. Only a literal JSON `true`
+// enables submission. A string ("false"), a number, a missing field or a
+// malformed body all fail closed: a runtime that reports something we do not
+// understand must never be treated as submit-ready.
+function readyFlag(j) { return j !== null && typeof j === 'object' && j.ready_for_submission === true; }
+function readinessText(j) {
+    if (!j || typeof j !== 'object') return 'Runtime 健康狀態無法解析';
+    if (j.ready_for_submission === true) return '';
+    const why = j.catalog_state === 'not_probed' ? 'Runtime 未連接或未認證'
+        : j.catalog_state === 'empty' ? '無合規模型可用'
+            : j.eligible_model_count === 0 ? '無合規模型可發送'
+                : j.runtime_auth_state === 'rejected' ? 'Runtime 認證被拒絕'
+                    : j.runtime_auth_state === 'timeout' ? 'Runtime 認證逾時'
+                        : 'Runtime 尚未就緒';
+    // A non-boolean readiness field is itself a defect worth surfacing.
+    return j.ready_for_submission === undefined ? why + '（未回報可提交狀態）'
+        : typeof j.ready_for_submission !== 'boolean' ? why + '（可提交狀態格式錯誤）'
+            : why;
+}
+let healthAbort = null, healthGen = 0;
+// One health read. Returns true when the snapshot was applied, false when it
+// was superseded by a newer generation or cancelled by page teardown.
+async function readHealth(gen) {
+    if (healthAbort) healthAbort.abort();
+    const controller = new AbortController();
+    healthAbort = controller;
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-        const j = await api('settings');
+        const r = await fetch('/pocket/settings', { signal: controller.signal, cache: 'no-store' });
+        const j = await r.json();
+        if (gen !== healthGen) return false;
+        if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
         settingsState = j;
-        providerConfigured = j.runtime_auth_state === 'reachable'; readyForSubmission = !!j.ready_for_submission; readinessReason = j.ready_for_submission ? '' : (j.catalog_state === 'not_probed' ? 'Runtime 未連接或未認證' : j.catalog_state === 'empty' ? '無合規模型可用' : j.eligible_model_count === 0 ? '無合規模型可發送' : j.runtime_auth_state === 'rejected' ? 'Runtime 認證被拒絕' : 'Runtime 尚未就緒');
+        providerConfigured = j.runtime_auth_state === 'reachable';
+        readyForSubmission = readyFlag(j);
+        readinessReason = readinessText(j);
         renderProviderSettings(j);
         syncSendState();
         if (page === 'settings') render();
-    } catch (_e) {
-        // Health fetch failed: never keep a stale "ready" state.
+        return true;
+    } catch (e) {
+        if (gen !== healthGen) return false;
+        // Never keep a stale "ready" state after a failed or cancelled read.
         providerConfigured = false;
         readyForSubmission = false;
-        readinessReason = '無法讀取 Runtime 健康狀態';
+        readinessReason = e && e.name === 'AbortError' ? 'Runtime 健康檢查逾時' : '無法讀取 Runtime 健康狀態';
         syncSendState();
+        return false;
+    } finally {
+        clearTimeout(timer);
+        if (healthAbort === controller) healthAbort = null;
+    }
+}
+// Explicit recheck: user-visible retry and the post-turn refresh path.
+async function fetchProviderSettings() {
+    healthGen++;
+    return readHealth(healthGen);
+}
+// Bounded startup probing: a cold runtime answers "not ready" for a while and
+// then becomes ready. Probe a few times with backoff, then stop. No permanent
+// polling — an exhausted window leaves the send gate closed and the retry
+// affordance visible.
+const STARTUP_PROBE_DELAYS = [0, 1500, 3000, 5000, 8000];
+let probeTimer = null, probeGen = 0;
+function cancelStartupProbes() {
+    probeGen++;
+    if (probeTimer) { clearTimeout(probeTimer); probeTimer = null; }
+    if (healthAbort) { healthAbort.abort(); healthAbort = null; }
+}
+async function startupProbes() {
+    const myGen = ++probeGen;
+    for (let i = 0; i < STARTUP_PROBE_DELAYS.length; i++) {
+        if (i) {
+            await new Promise(res => { probeTimer = setTimeout(res, STARTUP_PROBE_DELAYS[i]); });
+            probeTimer = null;
+        }
+        if (myGen !== probeGen) return; // cancelled by teardown or an explicit recheck
+        await readHealth(++healthGen);
+        if (readyForSubmission || myGen !== probeGen) return;
     }
 }
 async function apiPostForm(path, body) {
@@ -240,7 +305,7 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
     if (j.runtime_auth_state === 'reachable') { rows.push(['Runtime 連接：已通過','ok']); } else if (j.runtime_auth_state === 'rejected') { rows.push(['Runtime 認證：被拒絕','muted']); } else { rows.push(['Runtime 連接：未測試','muted']); }
     rows.push(['Provider 授權：未授權（僅 OpenCode Runtime，任意 BYOK 已停用','muted']);
     if (j.catalog_available) { rows.push(['模型目錄：可用（' + (j.catalog_model_count || 0) + ' 個模型）','ok']); } else { rows.push(['模型目錄：不可用','muted']); }
-    rows.push(['模型 Turn：' + (j.ready_for_submission ? '可提交' : '不可提交（' + readinessReason + ')') + '', j.ready_for_submission ? 'ok' : 'muted']);
+    rows.push(['模型 Turn：' + (readyFlag(j) ? '可提交' : '不可提交（' + readinessReason + ')') + '', readyFlag(j) ? 'ok' : 'muted']);
     if (j.credential_migration === 'failed') { rows.push(['舊憑證遷移：失敗（Provider 資料已停用）','muted']); } else if (j.credential_migration === 'complete') { rows.push(['舊憑證遷移：已清除','ok']); }
     if (j.runtime_status_detail) { d.append(el('p', 'Runtime 狀態：' + j.runtime_status_detail, 'muted')); }
     if (j.credential_migration_detail) { d.append(el('p', '遷移狀態：' + j.credential_migration_detail, 'muted')); }
@@ -327,8 +392,13 @@ function syncSendState() {
     $('#footnote').textContent = live
         ? (busy ? 'Runtime 工作中 · 不自動重送'
             : (readyForSubmission ? 'OpenCode Runtime · 自動路由 · 可提交'
-                : 'OpenCode Runtime · 不可提交：' + readinessReason))
+                : 'OpenCode Runtime · 不可提交：' + readinessReason + ' · 點此重新檢查'))
         : '預覽模式 · 尚未連接 AI Runtime';
+    // Visible recovery affordance: an un-ready live runtime can always be
+    // re-checked on demand, without reloading the page.
+    const retryable = live && !busy && !readyForSubmission;
+    $('#footnote').dataset.retry = retryable ? '1' : '';
+    $('#footnote').style.cursor = retryable ? 'pointer' : '';
 }
 function setBusy(v) { busy = v; if (!v)
     $('#resume').hidden = true; syncSendState(); }
@@ -458,6 +528,9 @@ setIntent(current().intent || 'chat');
 updateRecent();
 render();
 setBusy(false);
+$('#footnote').addEventListener('click', () => { if ($('#footnote').dataset.retry !== '1') return; cancelStartupProbes(); fetchProviderSettings(); });
+window.addEventListener('pagehide', cancelStartupProbes);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cancelStartupProbes(); });
 api('status').then(async j => { live = j.live; if (live) {
     try {
         const t = await api('tasks');
@@ -470,4 +543,4 @@ api('status').then(async j => { live = j.live; if (live) {
     setIntent('chat');
     updateRecent();
     render();
-} $('#runtime-label').textContent = live ? 'Runtime 已設定' : '介面預覽'; ready = true; setBusy(false); await fetchProviderSettings(); }).catch(() => { ready = true; setBusy(false); $('#footnote').textContent = '無法連接服務 · 僅本機預覽'; });
+} $('#runtime-label').textContent = live ? 'Runtime 已設定' : '介面預覽'; ready = true; setBusy(false); await startupProbes(); }).catch(() => { ready = true; setBusy(false); $('#footnote').textContent = '無法連接服務 · 僅本機預覽'; });

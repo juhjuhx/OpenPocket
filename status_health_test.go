@@ -1,6 +1,7 @@
 package main
 
 import (
+	"time"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -89,5 +90,73 @@ func TestStatusLayeredHealthEmptyCatalog(t *testing.T) {
 	s := fetchStatus(t, newHandler(rt))
 	if s["runtime_auth_state"] != "reachable" || s["catalog_state"] != "empty" || s["ready_for_submission"] != false {
 		t.Fatalf("empty catalog falsely ready: %v", s)
+	}
+}
+
+// F10: a runtime that answers 5xx is NOT an authentication rejection. The
+// bridge must report the port as reachable, auth as unknown, and point at the
+// runtime error stage so the user does not chase a credential problem.
+func TestStatusServerErrorIsNotAuthRejected(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "internal fault", http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	rt := &Runtime{Base: srv.URL, Client: srv.Client()}
+	s := fetchStatus(t, newHandler(rt))
+	if s["runtime_auth_state"] == "rejected" {
+		t.Fatalf("5xx was misreported as auth rejection: %v", s)
+	}
+	if s["runtime_auth_state"] != "unknown" {
+		t.Fatalf("auth state %v, want unknown", s["runtime_auth_state"])
+	}
+	if s["runtime_port_state"] != "reachable" {
+		t.Fatalf("port state %v, want reachable (the runtime answered)", s["runtime_port_state"])
+	}
+	if stage, _ := s["last_error_stage"].(string); stage != "runtime_error" {
+		t.Fatalf("stage %q, want runtime_error", stage)
+	}
+	if s["ready_for_submission"] != false {
+		t.Fatalf("unhealthy runtime reported ready: %v", s)
+	}
+}
+
+// F10: a timeout / refused connection is a transport failure, not an auth
+// rejection either.
+func TestStatusTimeoutIsNotAuthRejected(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(3 * time.Second)
+		w.Write([]byte(`{"data":[]}`))
+	}))
+	defer srv.Close()
+	rt := &Runtime{Base: srv.URL, Client: srv.Client()}
+	s := fetchStatus(t, newHandler(rt))
+	if s["runtime_auth_state"] == "rejected" {
+		t.Fatalf("timeout was misreported as auth rejection: %v", s)
+	}
+	if stage, _ := s["last_error_stage"].(string); stage != "network" {
+		t.Fatalf("stage %q, want network", stage)
+	}
+	if s["ready_for_submission"] != false {
+		t.Fatalf("timed-out runtime reported ready: %v", s)
+	}
+}
+
+// F10: 401 and 403 both mean "credential refused" and must be distinguished
+// from every other failure mode.
+func TestStatus401And403AreAuthRejected(t *testing.T) {
+	for _, code := range []int{http.StatusUnauthorized, http.StatusForbidden} {
+		status := code
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(status)
+		}))
+		rt := &Runtime{Base: srv.URL, Client: srv.Client()}
+		s := fetchStatus(t, newHandler(rt))
+		srv.Close()
+		if s["runtime_auth_state"] != "rejected" {
+			t.Fatalf("HTTP %d: auth state %v, want rejected", status, s["runtime_auth_state"])
+		}
+		if stage, _ := s["last_error_stage"].(string); stage != "runtime_auth" {
+			t.Fatalf("HTTP %d: stage %q, want runtime_auth", status, stage)
+		}
 	}
 }

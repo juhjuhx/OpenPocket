@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -40,22 +42,131 @@ func TestG05StatusShapeIsSSOT(t *testing.T) {
 	}
 }
 
-// G05: send must be refused with 4xx when runtime is not ready (no fake 200).
+// G05: send must be refused with a 4xx/5xx contract refusal when the runtime
+// cannot route, and the refusal must be recorded — never a fake 200.
+//
+// F08: this used to omit Content-Type and therefore passed through the 415
+// branch, which proves nothing about routing. It now sends a valid JSON body
+// so the request reaches the router, and it asserts the exact refusal contract
+// plus zero upstream side effects.
 func TestG05SendRefusedWhenNotReady(t *testing.T) {
 	const secret = "0123456789abcdef0123456789abcdef"
 	h := protectLocal(newHandler(&Runtime{Journal: filepath.Join(t.TempDir(), "journal.json")}), secret)
-	body := strings.NewReader(`{"text":"nonce-g05"}`)
+	body := strings.NewReader(`{"text":"nonce-g05","clientRequestID":"g05-notready"}`)
 	req := httptest.NewRequest("POST", "http://127.0.0.1:8787/pocket/send", body)
+	req.Header.Set("Content-Type", "application/json")
 	req.SetBasicAuth("pocket", secret)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
+
+	if rec.Code == 415 {
+		t.Fatalf("test reached the Content-Type guard, not the readiness path: %s", rec.Body.String())
+	}
 	if rec.Code == 200 {
 		var j map[string]any
 		_ = json.Unmarshal(rec.Body.Bytes(), &j)
 		if j["session"] == nil || j["taskID"] == nil {
 			t.Fatalf("send returned 200 without real session/taskID: %s", rec.Body.String())
 		}
-	} else if rec.Code < 400 || rec.Code > 499 {
-		t.Fatalf("expected 4xx refusal, got %d", rec.Code)
+		return
+	}
+	// A runtime-less bridge cannot read a catalog, so the refusal is a 502
+	// "catalog unavailable"; it must carry an error string and must not leak a
+	// session or admission.
+	var j map[string]any
+	if e := json.Unmarshal(rec.Body.Bytes(), &j); e != nil {
+		t.Fatalf("refusal body is not JSON: %v %s", e, rec.Body.String())
+	}
+	if j["error"] == nil || j["error"] == "" {
+		t.Fatalf("refusal carried no error contract: %s", rec.Body.String())
+	}
+	if j["session"] != nil || j["admission"] != nil {
+		t.Fatalf("refused send leaked a session/admission: %s", rec.Body.String())
+	}
+	// The refusal must be visible in the real event chain, attributed to the
+	// router, with the catalog-unavailable code — not silently dropped.
+	var rejected *RequestEvent
+	for _, ev := range RequestEventJSON() {
+		if ev.RequestID == "g05-notready" && ev.Stage == EventRouterRejected {
+			e := ev
+			rejected = &e
+		}
+	}
+	if rejected == nil {
+		t.Fatalf("no ROUTER_REJECTED event for the refused send")
+	}
+	if rejected.ErrorCode != "catalog_unavailable" {
+		t.Fatalf("unexpected rejection code %q", rejected.ErrorCode)
+	}
+}
+
+// G05/F08: a send that IS routable must produce exactly one upstream create
+// and one upstream prompt, and the journal must settle on the real outcome.
+// This is the positive half of the contract the refusal test guards.
+func TestG05SendReadyProducesExactContract(t *testing.T) {
+	// The timeline must place the idle outcome AFTER the admission message:
+	// reconciliation correlates forward from the admission, so an idle that
+	// precedes it cannot settle the turn.
+	f := &a3Fixture{admID: "msg_adm", msgs: `{"data":[{"id":"msg_3","type":"idle","outcome":"succeeded"},{"id":"msg_2","type":"assistant","content":[{"type":"text","text":"ok"}]},{"id":"msg_adm","type":"user","text":"hello"}]}`}
+	s := a3Upstream(f)
+	defer s.Close()
+	journal := filepath.Join(t.TempDir(), "journal.json")
+	h := testHandler(t, a3Runtime(s, journal))
+
+	w := a3Send(t, h, `{"text":"hello","clientRequestID":"g05-ready"}`)
+	if w.Code != 200 {
+		t.Fatalf("ready send must succeed: %d %s", w.Code, w.Body.String())
+	}
+	var j map[string]any
+	if e := json.Unmarshal(w.Body.Bytes(), &j); e != nil {
+		t.Fatalf("send response is not JSON: %v", e)
+	}
+	for _, k := range []string{"session", "taskID", "requestID", "turn"} {
+		if j[k] == nil {
+			t.Fatalf("send contract missing %q: %s", k, w.Body.String())
+		}
+	}
+	if j["state"] == "failed" || j["state"] == "unknown" {
+		t.Fatalf("ready send settled on %v", j["state"])
+	}
+	// Exactly one create and one prompt: no retry, no duplicate submission.
+	if n := atomic.LoadInt32(&f.creates); n != 1 {
+		t.Fatalf("expected 1 upstream create, got %d", n)
+	}
+	if n := atomic.LoadInt32(&f.prompts); n != 1 {
+		t.Fatalf("expected 1 upstream prompt, got %d", n)
+	}
+	// The turn must reach the real outcome through the messages endpoint, and
+	// the journal must hold the same terminal outcome — not a placeholder.
+	msgs := httptest.NewRecorder()
+	h.ServeHTTP(msgs, httptest.NewRequest("GET", "http://localhost/pocket/messages?session="+j["session"].(string), nil))
+	if msgs.Code != 200 {
+		t.Fatalf("messages %d %s", msgs.Code, msgs.Body.String())
+	}
+	if !strings.Contains(msgs.Body.String(), `"outcome":"succeeded"`) {
+		t.Fatalf("turn did not settle as succeeded: %s", msgs.Body.String())
+	}
+	raw, err := os.ReadFile(journal)
+	if err != nil {
+		t.Fatalf("journal unreadable: %v", err)
+	}
+	var stored struct {
+		Requests map[string]struct {
+			State   string `json:"state"`
+			Outcome string `json:"outcome"`
+		} `json:"requests"`
+	}
+	if e := json.Unmarshal(raw, &stored); e != nil {
+		t.Fatalf("journal is not JSON: %v", e)
+	}
+	req, ok := stored.Requests["g05-ready"]
+	if !ok {
+		t.Fatalf("journal has no entry for the request: %s", string(raw))
+	}
+	if req.State != TaskSucceeded {
+		t.Fatalf("journal state %q, want %q", req.State, TaskSucceeded)
+	}
+	if req.Outcome != "succeeded" {
+		t.Fatalf("journal outcome %q", req.Outcome)
 	}
 }

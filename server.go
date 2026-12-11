@@ -1420,20 +1420,50 @@ func saveProviders(repo string) error {
 // probeRuntimeAuth performs ONE bounded authenticated catalog read and returns
 // the models it observed so callers do not re-probe (RG339-05).
 func probeRuntimeAuth(ctx context.Context, rt *Runtime) (authenticated bool, models []Model, detail string) {
+	authenticated, models, detail, _ = probeRuntime(ctx, rt)
+	return authenticated, models, detail
+}
+
+// probeRuntime is the full-fidelity probe: alongside the human-readable detail
+// it reports whether the runtime ANSWERED AT ALL and whether the answer was an
+// authentication refusal. F10: a 5xx or a timeout must never be reported as an
+// auth rejection, and only an auth rejection should point the user at the
+// credential.
+func probeRuntime(ctx context.Context, rt *Runtime) (authenticated bool, models []Model, detail string, outcome ProbeOutcome) {
 	if rt == nil || rt.Base == "" || rt.Client == nil {
-		return false, nil, "runtime not configured"
+		return false, nil, "runtime not configured", ProbeUnconfigured
 	}
 	probeCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
 	ms, e := rt.models(probeCtx)
 	if e != nil {
-		return false, nil, e.Error()
+		var he *RuntimeHTTPError
+		if errors.As(e, &he) {
+			if he.AuthRejected() {
+				return false, nil, e.Error(), ProbeAuthRejected
+			}
+			return false, nil, e.Error(), ProbeServerError
+		}
+		return false, nil, e.Error(), ProbeUnreachable
 	}
 	if len(ms) == 0 {
-		return true, nil, "runtime catalog is empty"
+		return true, nil, "runtime catalog is empty", ProbeOK
 	}
-	return true, ms, ""
+	return true, ms, "", ProbeOK
 }
+
+// ProbeOutcome classifies a bridge->runtime health probe. The zero value is
+// ProbeUnknown so a caller that forgets to classify cannot claim success.
+type ProbeOutcome int
+
+const (
+	ProbeUnknown ProbeOutcome = iota
+	ProbeOK
+	ProbeAuthRejected // 401/403: the credential was refused
+	ProbeServerError  // 5xx/4xx-other: the runtime answered but is unhealthy
+	ProbeUnreachable  // no HTTP answer at all: connection refused/timeout
+	ProbeUnconfigured
+)
 
 func providerHasAuth() bool {
 	providersMu.Lock()

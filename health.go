@@ -15,7 +15,6 @@ package main
 
 import (
 	"net/http"
-	"strings"
 	"time"
 )
 
@@ -97,30 +96,36 @@ func buildHealthSnapshot(r *http.Request, rt *Runtime, store *JournalStore) Heal
 	// Network failure and auth rejection are distinct states:
 	//   HTTP 401/403 response   => port reachable, auth rejected
 	//   connection refused/timeout => port reachability unknown, auth unknown
-	authenticated, probedModels, detail := probeRuntimeAuth(r.Context(), rt)
+	authenticated, probedModels, detail, outcome := probeRuntime(r.Context(), rt)
 	catalogCount := len(probedModels)
 	h.RuntimeAuthState = HealthUnknown
 	h.RuntimePortState = HealthUnknown
-	if rt != nil && rt.Base != "" {
-		if authenticated {
-			h.RuntimeAuthState = HealthReachable
-			h.RuntimePortState = HealthReachable
-		} else {
-			// We got an HTTP response (detail non-empty means the server replied).
-			// HTTP 401/403 = auth rejected; anything else = port reachable but auth failed.
-			if detail != "" && strings.Contains(detail, "HTTP ") {
-				h.RuntimePortState = HealthReachable // we got an HTTP response => port reachable
-				h.RuntimeAuthState = HealthRejected
-				h.LastErrorStage = "runtime_auth"
-				h.LastErrorCode = detail
-			} else {
-				// No HTTP response => port reachability unknown (connection refused/timeout)
-				h.RuntimePortState = HealthUnknown
-				h.RuntimeAuthState = HealthUnknown
-				h.LastErrorStage = "network"
-				h.LastErrorCode = detail
-			}
-		}
+	switch outcome {
+	case ProbeOK:
+		h.RuntimeAuthState = HealthReachable
+		h.RuntimePortState = HealthReachable
+	case ProbeAuthRejected:
+		// The runtime answered 401/403: the port is up, the credential is wrong.
+		h.RuntimePortState = HealthReachable
+		h.RuntimeAuthState = HealthRejected
+		h.LastErrorStage = "runtime_auth"
+		h.LastErrorCode = detail
+	case ProbeServerError:
+		// F10: the runtime answered, but with a fault. The port is reachable and
+		// the credential was not refused — reporting this as "auth rejected"
+		// sends the user chasing a credential problem that does not exist.
+		h.RuntimePortState = HealthReachable
+		h.RuntimeAuthState = HealthUnknown
+		h.LastErrorStage = "runtime_error"
+		h.LastErrorCode = detail
+	case ProbeUnreachable:
+		h.RuntimePortState = HealthUnknown
+		h.RuntimeAuthState = HealthUnknown
+		h.LastErrorStage = "network"
+		h.LastErrorCode = detail
+	case ProbeUnconfigured:
+		h.LastErrorStage = "config"
+		h.LastErrorCode = detail
 	}
 
 	h.CatalogModelCount = catalogCount

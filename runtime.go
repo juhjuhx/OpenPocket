@@ -32,6 +32,19 @@ func path(id, suffix string) (string, error) {
 	}
 	return "/api/session/" + id + suffix, nil
 }
+// RuntimeHTTPError reports a non-2xx response from the pinned runtime. Callers
+// branch on Code: 401/403 mean the bridge's credential was refused, while any
+// other status means the runtime answered but is unhealthy.
+type RuntimeHTTPError struct{ Code int }
+
+func (e *RuntimeHTTPError) Error() string {
+	return fmt.Sprintf("runtime HTTP %d; no automatic retry", e.Code)
+}
+
+// AuthRejected reports whether the runtime refused our credential, as opposed
+// to being broken or unreachable.
+func (e *RuntimeHTTPError) AuthRejected() bool { return e.Code == 401 || e.Code == 403 }
+
 func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error {
 	var body io.Reader
 	if in != nil {
@@ -60,7 +73,11 @@ func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("runtime HTTP %d; no automatic retry", resp.StatusCode)
+		// F10: the HTTP status is carried structurally so callers can tell an
+		// authentication rejection (401/403) apart from a server fault (5xx)
+		// or a transport failure. Classification must not be re-derived by
+		// string-matching the message.
+		return &RuntimeHTTPError{Code: resp.StatusCode}
 	}
 	if out == nil {
 		return nil

@@ -29,6 +29,7 @@ import android.widget.TextView;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import app.openpocket.client.diagnostics.DiagnosticExport;
 import app.openpocket.client.runtime.OpenPocketRuntime;
 
 /**
@@ -403,59 +404,58 @@ public class MainActivity extends Activity {
         return m == null ? e.getClass().getSimpleName() : m;
     }
 
-    /** Stream bridge diagnostics to a SAF-chosen URI, bounded and secret-free. */
+    /** Bridge diagnostics are staged app-privately, verified, then copied out.
+     *  Nothing reaches the user's SAF document until the bytes have been proven
+     *  to be the archive the bridge declared; every failure path removes both
+     *  the staging file and the partial destination. */
     private void saveDiagnostics(String url, Uri dest) {
         worker.execute(() -> {
-            java.net.HttpURLConnection conn = null;
-            java.io.InputStream in = null;
-            java.io.OutputStream out = null;
+            java.io.File staged = null;
+            boolean copied = false;
             try {
-                conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(20000);
-                conn.setRequestProperty("Authorization", OpenPocketRuntime.bridgeAuthorization(this));
-                int code = conn.getResponseCode();
-                if (code != 200) {
-                    toast("診斷匯出失敗：HTTP " + code);
+                // Re-validate at connect time: the listener's check is not
+                // enough once the value has travelled through an Intent.
+                if (!isDiagnosticsUrl(Uri.parse(url))) {
+                    toast("診斷匯出失敗：來源不是本機診斷端點");
                     return;
                 }
-                out = getContentResolver().openOutputStream(dest);
+                staged = java.io.File.createTempFile("diag-", ".zip", getCacheDir());
+                DiagnosticExport.Staged st = DiagnosticExport.stage(
+                        url, OpenPocketRuntime.bridgeAuthorization(this), staged);
+                if (!st.ok) {
+                    toast("診斷匯出失敗：" + st.reason);
+                    return;
+                }
+                String problem = DiagnosticExport.validate(staged);
+                if (problem != null) {
+                    toast("診斷匯出失敗：" + problem);
+                    return;
+                }
+                java.io.OutputStream out = getContentResolver().openOutputStream(dest, "wt");
                 if (out == null) {
                     toast("診斷匯出失敗：無法寫入所選位置");
                     return;
                 }
-                in = conn.getInputStream();
-                byte[] buf = new byte[16384];
-                long total = 0;
-                final long MAX = 32L * 1024 * 1024;
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    total += n;
-                    if (total > MAX) {
-                        toast("診斷匯出失敗：超過 32 MiB 上限");
-                        return;
-                    }
-                    out.write(buf, 0, n);
-                }
-                out.flush();
-                out.close();
-                out = null;
-                String declared = conn.getHeaderField("X-Diagnostic-SHA256");
-                // T11: Only claim success after the full stream is written and
-                // closed. Report SHA match when the bridge provided a digest.
-                String shaNote = "";
-                if (declared != null && declared.length() >= 12) {
-                    shaNote = " · SHA " + declared.substring(0, 12) + "…";
-                }
-                toast("診斷已匯出：" + total + " bytes" + shaNote);
+                DiagnosticExport.copy(staged, out);
+                copied = true;
+                toast("診斷已匯出：" + st.size + " bytes · SHA " + st.digest.substring(0, 12) + "…（已驗證）");
             } catch (Exception e) {
                 toast("診斷匯出失敗：" + brief(e));
             } finally {
-                try { if (in != null) in.close(); } catch (Exception ignored) {}
-                try { if (out != null) out.close(); } catch (Exception ignored) {}
-                if (conn != null) conn.disconnect();
+                if (staged != null && !staged.delete()) staged.deleteOnExit();
+                if (!copied) discardPartialDocument(dest);
             }
         });
+    }
+
+    /** Remove a partially written SAF document so a failed export leaves no
+     *  truncated file that could be mistaken for a valid archive. */
+    private void discardPartialDocument(Uri dest) {
+        try {
+            android.provider.DocumentsContract.deleteDocument(getContentResolver(), dest);
+        } catch (Exception ignored) {
+            // Not a document URI, or already absent: nothing to clean up.
+        }
     }
 
     // ------------------------------------------------------------- lifecycle

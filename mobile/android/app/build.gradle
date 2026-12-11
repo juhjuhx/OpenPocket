@@ -6,8 +6,8 @@ android {
         applicationId 'app.openpocket.client'
         minSdk 26
         targetSdk 35
-        versionCode 15
-        versionName 'r33.10-owner-candidate-final'
+        versionCode 16
+        versionName 'r33.10-owner-candidate-v16'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'arm64-v8a' }
     }
@@ -51,10 +51,94 @@ android {
     }
 }
 
+
+// ---------------------------------------------------------------------------
+// F11: the APK may not be packaged unless every pinned runtime asset is
+// present and hash-identical. A missing or truncated asset used to produce a
+// smaller "successful" APK that could not start the runtime at all.
+// ---------------------------------------------------------------------------
+def assetLockFile = file('runtime-assets.lock.json')
+
+tasks.register('verifyRuntimeAssets') {
+    group = 'verification'
+    description = 'Fails the build when a pinned runtime asset is missing, empty or modified.'
+    doLast {
+        if (!assetLockFile.isFile()) {
+            throw new GradleException("missing ${assetLockFile.name}; cannot verify the runtime payload")
+        }
+        def lock = new groovy.json.JsonSlurper().parse(assetLockFile)
+        def base = file('../../../.toolchain/r33-assets')
+        def failures = []
+        lock.required.each { rel, meta ->
+            def f = new File(base, rel)
+            if (!f.isFile()) { failures << "${rel}: MISSING"; return }
+            if (f.length() == 0) { failures << "${rel}: EMPTY"; return }
+            if (f.length() != meta.bytes) {
+                failures << "${rel}: size ${f.length()} != pinned ${meta.bytes}"
+                return
+            }
+            def md = java.security.MessageDigest.getInstance('SHA-256')
+            f.withInputStream { is ->
+                byte[] buf = new byte[1 << 20]
+                int n
+                while ((n = is.read(buf)) > 0) md.update(buf, 0, n)
+            }
+            def got = md.digest().encodeHex().toString()
+            if (got != meta.sha256) failures << "${rel}: sha256 ${got} != pinned ${meta.sha256}"
+        }
+        if (!failures.isEmpty()) {
+            throw new GradleException("pinned runtime assets failed verification:\n  " + failures.join('\n  '))
+        }
+        logger.lifecycle("verifyRuntimeAssets: ${lock.required.size()} pinned assets OK")
+    }
+}
+
+// Every variant build depends on the source-asset gate, so no APK can be
+// produced from an incomplete payload.
+tasks.configureEach { t ->
+    if (t.name == 'preBuild' || t.name.startsWith('merge') && t.name.endsWith('JniLibFolders')) {
+        t.dependsOn 'verifyRuntimeAssets'
+    }
+}
+
+// A packaged APK must actually contain the runtime payload. This runs after
+// assembly and inspects the real archive rather than trusting the source tree.
+tasks.register('verifyPackagedApk') {
+    group = 'verification'
+    description = 'Fails when the assembled APK is missing pinned native entries or the rootfs asset.'
+    def apkDir = layout.buildDirectory.dir('outputs/apk')
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(assetLockFile)
+        def apks = fileTree(apkDir) { include '**/*.apk' }.files.findAll { it.name.contains('release') }
+        if (apks.isEmpty()) return
+        def bad = []
+        apks.each { apk ->
+            if (apk.length() < 50L * 1024 * 1024) bad << "${apk.name}: only ${apk.length()} bytes"
+            def zf = new java.util.zip.ZipFile(apk)
+            try {
+                def names = zf.entries().collect { it.name } as Set
+                lock.required.keySet().each { rel ->
+                    def entry = rel.startsWith('jniLibs/') ? rel.substring('jniLibs/'.length()) : 'assets/' + rel.substring('assets/'.length())
+                    if (!names.contains(entry)) bad << "${apk.name}: missing entry ${entry}"
+                }
+                def nativeEntries = names.findAll { it.startsWith('lib/') && it.endsWith('.so') }
+                if (nativeEntries.size() < 17) bad << "${apk.name}: only ${nativeEntries.size()} native entries"
+            } finally { zf.close() }
+        }
+        if (!bad.isEmpty()) throw new GradleException("packaged APK failed verification:\n  " + bad.join('\n  '))
+        logger.lifecycle("verifyPackagedApk: ${apks.size()} APK(s) contain the pinned runtime payload")
+    }
+}
+
+tasks.configureEach { t ->
+    if (t.name == 'assembleRelease') t.finalizedBy 'verifyPackagedApk'
+}
+
 dependencies {
     // Apache-2.0 / BSD-3-Clause; recorded in THIRD_PARTY_NOTICES.md.
     implementation 'org.apache.commons:commons-compress:1.26.0'
     implementation 'com.github.luben:zstd-jni:1.5.6-8'
+    testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test:runner:1.5.2'
 }
