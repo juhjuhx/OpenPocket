@@ -28,3 +28,6 @@ Remote checkpoint 3bde1c8 contains STATE-only changes; Issue #1 receipt 75931573
 - D09 net df: internal 33GiB free (85%), external 67GiB free; old Desktop root reduced to 931M (source+evidence only).
 - BLOCKED: G02 Android WebView full turn + device-side D03 burn-in — exFAT cannot hard-link (qemu filelock spins). Needs APFS volume or owner-installed physical device (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE).
 - Next buildable: D04 SAF on-device path (needs device), G08/G09/G10 packaging steps buildable when gates close.
+
+## Controller independent delta review (2026-12-11)
+5d5d00f / d77e5a9 read back; 11 commits since c635b4f. G07 receipt explicitly 844KB lightweight release, G08 debug 1.06MB: not full runtime APK. D03 Java drain still exits on sink failure; G05 tests permit invalid readiness/200. Raw regression log 179 explicit PASS, 0 FAIL/SKIP (not 326 tests). M00V partial; APFS sparse bundle AVD recovery, no physical disk formatting. [Active gate](docs/engineering/R33_10_APFS_FINAL_GATE.md). v14 rollback preserved per Builder, no new independent binary. REQUEST_CHANGES.
