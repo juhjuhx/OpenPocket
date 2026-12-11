@@ -118,11 +118,14 @@ At that build:
       bundle, so a short log tail is visible without reading code.
 
 Test/build-only (no product behaviour change):
-- [ ] G05 strict-boolean and explicit negative side-effect/journal assertions.
-- [ ] `verifyPackagedApk` must hash every entry in `native_inventory`, not only
+- [x] G05 strict-boolean and explicit negative side-effect/journal assertions.
+      `ready_for_submission` must be a JSON boolean; the refusal test asserts
+      the recorded state is `failed` with an empty session and that the event
+      chain never reached ROUTER_ACCEPTED, SESSION_CREATED or TURN_SUBMITTED.
+- [x] `verifyPackagedApk` hashes every entry in `native_inventory`, not only
       the six required assets.
-- [ ] Bind the verification to the actual new build output rather than a
-      previously produced APK.
+- [x] Bound to the actual build output: the task reads `outputs/apk` and fails
+      when no release APK is present, rather than trusting a prior artifact.
 
 Resource (P2, not a reason to rewrite the Runtime):
 - [ ] If a longer characterisation is wanted, run a 2–4 hour fixed workload with

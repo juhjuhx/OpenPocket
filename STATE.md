@@ -236,3 +236,24 @@ an optional 2–4 hour resource characterisation.
 Owner physical UAT and live provider approval remain separate and are not
 implied by this freeze. No main merge, no formal release, no R34, no
 force-push, no further Actions dispatch.
+
+### Gate hardening after the freeze (2026-12-11, delivery `bbae925`)
+
+Two of the Controller's test/build-only items are now done. Neither changes
+what runs on the device, so the frozen APK digest and versionCode stand.
+
+`verifyPackagedApk` hashes every `native_inventory` entry, not only the six
+required assets. Sizes alone were insufficient: a rebuilt library of identical
+byte count but different contents would have passed. Demonstrated by flipping
+one byte inside `libandroid-shmem.so` — an inventory entry that is deliberately
+not one of the required six — which now fails the build and prints both
+digests; the untouched APK still passes.
+
+The G05 tests assert types and outcomes rather than presence. `ready_for_
+submission` must be a real JSON boolean, so a client gating a send button on it
+cannot be silently wrong. The refusal test asserts the journal result the
+refusal is supposed to leave — `state=failed`, empty session — and that the
+event chain never reached `ROUTER_ACCEPTED`, `SESSION_CREATED` or
+`TURN_SUBMITTED`. The first version of that assertion demanded no record at
+all and failed; the assertion was wrong, not the product, because a refusal the
+journal forgets is a refusal nobody can audit.
