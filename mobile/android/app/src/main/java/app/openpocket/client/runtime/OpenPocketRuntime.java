@@ -54,37 +54,97 @@ public final class OpenPocketRuntime {
         return new File(new File(c.getFilesDir(), "diagnostics"), "runtime-native.log");
     }
 
+    // RG3310-03: the file sink is best-effort; the pipe is not. A sink failure
+    // (ENOSPC, unreadable directory, failed rotation) must degrade to discarding
+    // bytes, never to closing the child's pipe: closing it delivers EPIPE/SIGPIPE
+    // to the runtime and kills the session. Reopen attempts back off so a full
+    // volume is retried instead of hot-spinning.
+    private static final long NATIVE_LOG_REOPEN_BASE_MS = 2000;
+    private static final int NATIVE_LOG_REOPEN_MAX_STEP = 15;
+
+    private static final class NativeLogSink {
+        private OutputStream os;
+        private long written;
+        private long dropped;
+        private long nextReopenAt;
+        private int failures;
+
+        void open(File f) {
+            try {
+                os = new BufferedOutputStream(new FileOutputStream(f, false));
+                written = 0;
+            } catch (Exception e) {
+                os = null;
+                scheduleReopen();
+                Log.w(TAG, "native log sink unavailable; discarding: " + brief(e));
+            }
+        }
+
+        private void scheduleReopen() {
+            failures++;
+            nextReopenAt = System.currentTimeMillis()
+                    + NATIVE_LOG_REOPEN_BASE_MS * Math.min(failures, NATIVE_LOG_REOPEN_MAX_STEP);
+        }
+
+        /** Writes one chunk; any sink error degrades to discard, never throws. */
+        void write(byte[] b, int n, File f) {
+            if (os == null) {
+                if (System.currentTimeMillis() >= nextReopenAt) open(f);
+                if (os == null) { dropped += n; return; }
+            }
+            try {
+                if (written + n > NATIVE_LOG_MAX_BYTES) {
+                    close();
+                    open(f);
+                    if (os == null) { dropped += n; return; }
+                }
+                os.write(b, 0, n);
+                written += n;
+            } catch (Exception e) {
+                close();
+                scheduleReopen();
+                dropped += n;
+                Log.w(TAG, "native log write failed; discarding: " + brief(e));
+            }
+        }
+
+        void close() {
+            OutputStream o = os;
+            os = null;
+            if (o != null) {
+                try { o.flush(); } catch (Exception ignored) { }
+                try { o.close(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
     /** Drains the runtime pipe forever; bounded by NATIVE_LOG_MAX_BYTES rotation. */
     private static void startNativeLogDrain(final Context c, final Process p) {
         nativeLogStop = false;
         nativeLogFile = nativeLogFile(c);
         nativeLogFile.getParentFile().mkdirs();
+        final File file = nativeLogFile;
         Thread t = new Thread(() -> {
+            final NativeLogSink sink = new NativeLogSink();
+            sink.open(file);
+            byte[] buf = new byte[NATIVE_LOG_MAX_LINE];
+            int n;
+            // Read to EOF even after a stop request: the pipe belongs to the
+            // child, and abandoning it early would block the runtime instead.
             try (InputStream is = p.getInputStream()) {
-                OutputStream os = new BufferedOutputStream(new FileOutputStream(nativeLogFile, false));
-                byte[] buf = new byte[NATIVE_LOG_MAX_LINE];
-                long written = 0; long dropped = 0;
-                int n;
-                while (!nativeLogStop && (n = is.read(buf)) != -1) {
-                    // Rotation: keep the log bounded instead of growing forever.
-                    if (written + n > NATIVE_LOG_MAX_BYTES) {
-                        // RG3310-02: rotate by truncation - reopen the file and keep
-                        // the pipe open so the runtime never blocks on a full pipe.
-                        os.flush();
-                        os.close();
-                        if (nativeLogStop) break;
-                        os = new BufferedOutputStream(new FileOutputStream(nativeLogFile, false));
-                        written = 0;
-                        dropped += n;
+                while ((n = is.read(buf)) != -1) {
+                    if (nativeLogStop) {
+                        sink.close();
+                        sink.dropped += n;
                         continue;
                     }
-                    os.write(buf, 0, n);
-                    written += n;
+                    sink.write(buf, n, file);
                 }
-                os.flush();
-                if (dropped > 0) Log.i(TAG, "native log rotated; excess bytes: " + dropped);
             } catch (Exception e) {
                 Log.w(TAG, "native log drain stopped: " + brief(e));
+            } finally {
+                sink.close();
+                if (sink.dropped > 0) Log.i(TAG, "native log dropped bytes: " + sink.dropped);
             }
         }, "opencode-native-log");
         t.setDaemon(true);
