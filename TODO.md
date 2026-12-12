@@ -95,8 +95,9 @@ TASK C — packaging:
       lite-review-delivery.zip (28 entries, 10/10 members verified inside) /
       nonrecursive SHA256SUMS (10 files) / detached DELIVERY.sha256.
 - [x] STATE/RESUME reconciliation, push `fix/openpocket-r33-runtime-uat` at
-      `eeb2674`, remote read-back matched, Issue #1 updated
-      ([comment](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7623771879)).
+      `f76839dbd362fe17a3c9480868f1f1f3679ee6c1`, remote read-back matched,
+      Issue #1 updated
+      ([comment](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7641612228)).
 
 - [ ] Owner physical-device acceptance (PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE)
 - [ ] Live provider verification (LIVE_PROVIDER_VERIFIED=NO)
@@ -104,7 +105,7 @@ TASK C — packaging:
 ## 2026-12-11 Controller OWNER-UAT-FREEZE — bounded pre-release queue (v18 frozen)
 
 v18 is frozen for private Owner UAT. Decision:
-[issuecomment-7624091462](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7624091462).
+[issuecomment-7641612228](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7641612228) (supersedes issuecomment-7624091462).
 RELEASE_READY=NO. No APK version increment for test or documentation changes
 alone; the items below are taken up at the next necessary product build.
 

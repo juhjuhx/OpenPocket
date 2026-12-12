@@ -143,7 +143,8 @@ was kept.
 ## Freeze
 
 Controller independently verified v18 and froze it for private Owner UAT:
-[issuecomment-7624091462](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7624091462).
+Controller freeze decision:
+[issuecomment-7641612228](https://github.com/juhjuhx/OpenPocket/issues/1#issuecomment-7641612228) (supersedes issuecomment-7624091462).
 `RELEASE_READY=NO`.
 
 Independently confirmed by the Controller: APK SHA256 `8ab722b3…b3a6`, v2
