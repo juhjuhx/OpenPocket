@@ -71,11 +71,14 @@ func TestRouteEquivalence(t *testing.T) {
 	b.Capabilities.Tools = true
 	c := model("paid", "opencode", 0, 1)
 	c.Capabilities.Tools = true
-	for _, ms := range [][]Model{nil, {a, b, c}, {c, b, a}, {a, c}, {c}} {
-		for _, sticky := range []string{"", "opencode/chat", "opencode/tools", "opencode/paid", "missing"} {
+	d := model("search", "opencode", 0, 0)
+	d.Capabilities.Search = true
+	for _, ms := range [][]Model{nil, {a, b, c}, {c, b, a}, {a, c}, {c}, {d}, {a, d}, {b, d}} {
+		for _, sticky := range []string{"", "opencode/chat", "opencode/tools", "opencode/paid", "opencode/search", "missing"} {
 			for _, intent := range []string{"work", "document", "chat", "write", "research", "bad"} {
 				var want *Model
-				if intent == "work" || intent == "document" {
+				switch intent {
+				case "work", "document":
 					for _, m := range ms {
 						if m.Capabilities.Tools && eligible(m) {
 							if m.key() == sticky {
@@ -89,7 +92,21 @@ func TestRouteEquivalence(t *testing.T) {
 							}
 						}
 					}
-				} else if intent != "bad" {
+				case "research":
+					for _, m := range ms {
+						if m.Capabilities.Search && eligible(m) {
+							if m.key() == sticky {
+								copy := m
+								want = &copy
+								break
+							}
+							if want == nil {
+								copy := m
+								want = &copy
+							}
+						}
+					}
+				case "", "chat", "write":
 					want = choose(ms, sticky, "hello")
 				}
 				got := chooseTask(ms, sticky, "hello", intent)
@@ -98,6 +115,28 @@ func TestRouteEquivalence(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestResearchRequiresSearchCapability(t *testing.T) {
+	// No model with Search capability -> research must be Unavailable, not fall through to chat routing.
+	noSearch := model("chat", "opencode", 0, 0)
+	if got := chooseTask([]Model{noSearch}, "", "hello", "research"); got != nil {
+		t.Fatalf("research without search capability must return nil, got %s", got.key())
+	}
+	// Model with Search capability -> research must route to it.
+	hasSearch := model("searcher", "opencode", 0, 0)
+	hasSearch.Capabilities.Search = true
+	if got := chooseTask([]Model{hasSearch}, "", "hello", "research"); got == nil || got.key() != "opencode/searcher" {
+		t.Fatalf("research with search capability must route to searcher, got %v", got)
+	}
+}
+
+func TestWorkRequiresToolCapability(t *testing.T) {
+	// No model with Tools capability -> work must be Unavailable.
+	noTools := model("chat", "opencode", 0, 0)
+	if got := chooseTask([]Model{noTools}, "", "hello", "work"); got != nil {
+		t.Fatalf("work without tool capability must return nil, got %s", got.key())
 	}
 }
 

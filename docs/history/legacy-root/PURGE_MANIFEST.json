@@ -1,0 +1,20 @@
+{
+  "purgeDate": "2026-12-03",
+  "diskBeforeAvailable": 13722537984,
+  "diskBeforeUsed": 203973058560,
+  "entries": [
+    {"path": "dist/lite-r32", "size": 82188288, "class": "REBUILDABLE_DELETE", "reason": "Superseded by dist/lite-r33.2, contains old debug APK without Runtime assets"},
+    {"path": "dist/lite-r32.1", "size": 455712768, "class": "REBUILDABLE_DELETE", "reason": "Superseded by dist/lite-r33.2, intermediate build artifacts"},
+    {"path": "dist/lite-r33", "size": 447205376, "class": "REBUILDABLE_DELETE", "reason": "Superseded by dist/lite-r33.2, old release APK"},
+    {"path": ".toolchain/r32.1-assets", "size": 327392256, "class": "REBUILDABLE_DELETE", "reason": "Superseded by .toolchain/r33-assets, old Bridge + Runtime assets"},
+    {"path": ".toolchain/go1.23.2.darwin-arm64.tar.gz", "size": 68248576, "class": "REBUILDABLE_DELETE", "reason": "Go toolchain already extracted, archive no longer needed"},
+    {"path": ".toolchain/gradle-8.9-bin.zip", "size": 130560000, "class": "REBUILDABLE_DELETE", "reason": "Gradle already extracted, zip archive no longer needed"},
+    {"path": ".toolchain/androc-artifacts", "size": 598000000, "class": "RETIRED_SOURCE_DELETE", "reason": "Research artifacts from R05/R06/R07 Androc exploration, moved to B003 archive"},
+    {"path": ".toolchain/b0", "size": 177000000, "class": "KEEP_RECOVERY", "reason": "B0 recovery evidence, retain for audit"},
+    {"path": ".toolchain/android-sdk", "size": 12000000000, "class": "KEEP_ACTIVE", "reason": "Active Android SDK toolchain required for builds"},
+    {"path": ".toolchain/go", "size": 746000000, "class": "KEEP_ACTIVE", "reason": "Active Go toolchain required for builds"},
+    {"path": ".toolchain/r33-assets", "size": 327392256, "class": "KEEP_ACTIVE", "reason": "Current Bridge + Runtime assets for active APK build"}
+  ],
+  "totalReclaimable": 2107306848,
+  "netAfterPurgeAvailable": 15829844832
+}

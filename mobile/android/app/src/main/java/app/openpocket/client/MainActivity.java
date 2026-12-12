@@ -29,6 +29,7 @@ import android.widget.TextView;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import app.openpocket.client.diagnostics.DiagnosticExport;
 import app.openpocket.client.runtime.OpenPocketRuntime;
 
 /**
@@ -60,10 +61,13 @@ public class MainActivity extends Activity {
     private static final int MUTED = 0xFF6E6E66;
 
     private static final int PICK = 101;
+    private static final int SAVE_DIAG = 102;
+    private static final String DIAG_PATH = "/pocket/diagnostics";
 
     private WebView web;
     private Uri remoteOrigin;
     private android.webkit.ValueCallback<Uri[]> files;
+    private String pendingDiagUrl;
     private LinearLayout root;
     private TextView statusView;
     private ProgressBar progress;
@@ -273,6 +277,26 @@ public class MainActivity extends Activity {
                 showRemoteAuthPrompt(handler, host);
             }
         });
+        // R33.8 P0-10: diagnostics ZIP is delivered by the bridge with a
+        // Content-Disposition attachment. WebView's DownloadListener fires on
+        // user tap; we stream the SAME loopback-authenticated bytes to a SAF
+        // user-chosen destination. No JS bridge, no root, no run-as.
+        v.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            // T11: Only allow exact local origin + diagnostics path. Reject
+            // userinfo, query, redirect, and any non-loopback host/port.
+            if (!isDiagnosticsUrl(Uri.parse(url)) || !standaloneStarted) return;
+            pendingDiagUrl = url.toString();
+            Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            create.addCategory(Intent.CATEGORY_OPENABLE);
+            create.setType("application/zip");
+            create.putExtra(Intent.EXTRA_TITLE, diagnosticName());
+            try {
+                startActivityForResult(create, SAVE_DIAG);
+            } catch (Exception e) {
+                pendingDiagUrl = null;
+                toast("無法開啟儲存對話：" + brief(e));
+            }
+        });
         v.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(WebView view, android.webkit.ValueCallback<Uri[]> callback,
@@ -290,6 +314,22 @@ public class MainActivity extends Activity {
             }
         });
         return v;
+    }
+
+    /** Diagnostics ZIP must come from the exact local loopback origin:
+     *  http://127.0.0.1:8787/pocket/diagnostics — no userinfo, no query,
+     *  no redirect target, no cross-origin. */
+    private boolean isDiagnosticsUrl(Uri u) {
+        if (u == null) return false;
+        if (!"http".equals(u.getScheme())) return false;
+        if (!LOCAL_HOST.equals(u.getHost())) return false;
+        int port = u.getPort() == -1 ? 80 : u.getPort();
+        if (port != LOCAL_PORT) return false;
+        if (!DIAG_PATH.equals(u.getPath())) return false;
+        if (u.getUserInfo() != null) return false;
+        if (u.getQuery() != null && !u.getQuery().isEmpty()) return false;
+        if (u.getFragment() != null && !u.getFragment().isEmpty()) return false;
+        return true;
     }
 
     /** The workbench is same-origin loopback; everything else leaves the app. */
@@ -348,6 +388,90 @@ public class MainActivity extends Activity {
             .show();
     }
 
+    // ------------------------------------------------------------ diagnostics
+
+    private String diagnosticName() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US);
+        return "OpenPocket-Diagnostics-" + f.format(new java.util.Date()) + ".zip";
+    }
+
+    private void toast(String msg) {
+        runOnUiThread(() -> android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show());
+    }
+
+    private String brief(Exception e) {
+        String m = e.getMessage();
+        return m == null ? e.getClass().getSimpleName() : m;
+    }
+
+    /** Bridge diagnostics are staged app-privately, verified, then copied out.
+     *  Nothing reaches the user's SAF document until the bytes have been proven
+     *  to be the archive the bridge declared; every failure path removes both
+     *  the staging file and the partial destination. */
+    private void saveDiagnostics(String url, Uri dest) {
+        worker.execute(() -> {
+            java.io.File staged = null;
+            boolean copied = false;
+            try {
+                // Re-validate at connect time: the listener's check is not
+                // enough once the value has travelled through an Intent.
+                if (!isDiagnosticsUrl(Uri.parse(url))) {
+                    toast("診斷匯出失敗：來源不是本機診斷端點");
+                    return;
+                }
+                staged = java.io.File.createTempFile("diag-", ".zip", getCacheDir());
+                DiagnosticExport.Staged st = DiagnosticExport.stage(
+                        url, OpenPocketRuntime.bridgeAuthorization(this), staged);
+                if (!st.ok) {
+                    toast("診斷匯出失敗：" + st.reason);
+                    return;
+                }
+                String problem = DiagnosticExport.validate(staged);
+                if (problem != null) {
+                    toast("診斷匯出失敗：" + problem);
+                    return;
+                }
+                java.io.OutputStream out = getContentResolver().openOutputStream(dest, "wt");
+                if (out == null) {
+                    toast("診斷匯出失敗：無法寫入所選位置");
+                    return;
+                }
+                DiagnosticExport.copy(staged, out);
+                copied = true;
+                toast("診斷已匯出：" + st.size + " bytes · SHA " + st.digest.substring(0, 12) + "…（已驗證）");
+            } catch (Exception e) {
+                toast("診斷匯出失敗：" + brief(e));
+            } finally {
+                if (staged != null && !staged.delete()) staged.deleteOnExit();
+                if (!copied && !discardPartialDocument(dest)) {
+                    // A failed export that also failed to clean up would leave a
+                    // truncated file where a valid archive is expected. Say so
+                    // rather than letting the user find it later.
+                    android.util.Log.w("OpenPocket", "diagnostics: partial document left behind at " + dest);
+                    toast("診斷匯出失敗：且未能刪除部分檔案，請手動移除");
+                }
+            }
+        });
+    }
+
+    /** Remove a partially written SAF document so a failed export leaves no
+     *  truncated file that could be mistaken for a valid archive.
+     *  @return true when nothing is left behind, false when cleanup failed. */
+    private boolean discardPartialDocument(Uri dest) {
+        try {
+            android.provider.DocumentsContract.deleteDocument(getContentResolver(), dest);
+            return true;
+        } catch (Exception e) {
+            // A document provider may refuse deletion. Verify rather than assume.
+            try {
+                getContentResolver().delete(dest, null, null);
+                return true;
+            } catch (Exception ignored) {
+                return false;
+            }
+        }
+    }
+
     // ------------------------------------------------------------- lifecycle
 
     @Override
@@ -356,6 +480,15 @@ public class MainActivity extends Activity {
         if (request == PICK && files != null) {
             files.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             files = null;
+        }
+        if (request == SAVE_DIAG) {
+            String url = pendingDiagUrl;
+            pendingDiagUrl = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || url == null) {
+                toast("診斷匯出已取消");
+                return;
+            }
+            saveDiagnostics(url, data.getData());
         }
     }
 

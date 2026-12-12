@@ -15,8 +15,13 @@ import (
 
 type Runtime struct {
 	Base, Auth, Agent, Location string
-	Repo, Journal               string // canonical repo root and durable journal path (live only)
-	Client                      *http.Client
+	// APILocation is the operator-supplied workspace path in the exact form
+	// OpenCode was configured with (e.g. /data/user/0 on Android). Location
+	// stays canonical for containment checks; only APILocation is sent to the
+	// runtime session API, which keys projects on the raw path string.
+	APILocation           string
+	Repo, Journal         string // canonical repo root and durable journal path (live only)
+	Client                *http.Client
 }
 
 var validSession = regexp.MustCompile(`^ses[a-zA-Z0-9_-]{1,200}$`)
@@ -27,6 +32,19 @@ func path(id, suffix string) (string, error) {
 	}
 	return "/api/session/" + id + suffix, nil
 }
+// RuntimeHTTPError reports a non-2xx response from the pinned runtime. Callers
+// branch on Code: 401/403 mean the bridge's credential was refused, while any
+// other status means the runtime answered but is unhealthy.
+type RuntimeHTTPError struct{ Code int }
+
+func (e *RuntimeHTTPError) Error() string {
+	return fmt.Sprintf("runtime HTTP %d; no automatic retry", e.Code)
+}
+
+// AuthRejected reports whether the runtime refused our credential, as opposed
+// to being broken or unreachable.
+func (e *RuntimeHTTPError) AuthRejected() bool { return e.Code == 401 || e.Code == 403 }
+
 func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error {
 	var body io.Reader
 	if in != nil {
@@ -46,13 +64,20 @@ func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error
 	if rt.Auth != "" {
 		req.Header.Set("Authorization", rt.Auth)
 	}
+	if rt.Client == nil {
+		return errors.New("runtime client not configured")
+	}
 	resp, e := rt.Client.Do(req)
 	if e != nil {
 		return errors.New("runtime connection failed")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("runtime HTTP %d; no automatic retry", resp.StatusCode)
+		// F10: the HTTP status is carried structurally so callers can tell an
+		// authentication rejection (401/403) apart from a server fault (5xx)
+		// or a transport failure. Classification must not be re-derived by
+		// string-matching the message.
+		return &RuntimeHTTPError{Code: resp.StatusCode}
 	}
 	if out == nil {
 		return nil
@@ -68,7 +93,10 @@ func (rt Runtime) call(ctx context.Context, method, p string, in, out any) error
 	return nil
 }
 
-// v2.4.2 real catalog is {"location":{...},"data":[Model...]}; other shapes are rejected.
+func ref(m Model) map[string]string { return map[string]string{"id": m.ID, "providerID": m.Provider} }
+
+// models queries the pinned OpenCode runtime catalog via rt.Base/rt.Auth.
+// OpenCode is the sole provider authority; this is the only catalog source.
 func (rt Runtime) models(ctx context.Context) ([]Model, error) {
 	var out struct {
 		Data []Model `json:"data"`
@@ -81,12 +109,21 @@ func (rt Runtime) models(ctx context.Context) ([]Model, error) {
 	}
 	return out.Data, nil
 }
-func ref(m Model) map[string]string { return map[string]string{"id": m.ID, "providerID": m.Provider} }
 
 // canonicalDir compares directories after symlink resolution. Missing paths
 // fall back to absolute+clean so fixture paths remain comparable; this is a
 // path boundary check, not an OS sandbox claim.
 func canonicalDir(p string) string {
+	// Android exposes app-private storage as both /data/user/<N>/<pkg> and
+	// /data/data/<pkg>. Which form filepath.EvalSymlinks returns is device-
+	// dependent; normalize both to one form before containment comparisons.
+	// Only the primary Android user (user 0) aliases /data/user/0 to
+	// /data/data. Other users keep their /data/user/<N>/ path; collapsing
+	// them would conflate distinct workspaces.
+	const user0Prefix = "/data/user/0/"
+	if strings.HasPrefix(p, user0Prefix) {
+		p = "/data/data/" + p[len(user0Prefix):]
+	}
 	real, e := filepath.EvalSymlinks(p)
 	if e != nil {
 		abs, ae := filepath.Abs(p)
@@ -113,7 +150,11 @@ func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
 	}
 	in := map[string]any{}
 	if rt.Location != "" {
-		in["location"] = map[string]string{"directory": rt.Location}
+		apiLocation := rt.APILocation
+		if apiLocation == "" {
+			apiLocation = rt.Location
+		}
+		in["location"] = map[string]string{"directory": apiLocation}
 	}
 	if len(ms) > 0 {
 		in["model"] = ref(ms[0])

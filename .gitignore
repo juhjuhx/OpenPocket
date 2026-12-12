@@ -3,6 +3,8 @@
 /.gate-a1/
 /openpocket
 /openpocket.exe
+/.openpocket-cli-data/
+/archive/
 *.apk
 *.ipa
 .env
@@ -24,3 +26,13 @@ __pycache__/
 *.test
 mobile/ios/build/
 mobile/ios/DerivedData/
+
+# Machine-specific root Gradle configuration (do not track)
+/local.properties
+
+# Local CLI device state; never package or track
+/.local/
+# Retired root delivery archive and one-shot patch scripts
+/OpenPocket-R29-Final-Report-2026-12-03.zip
+/replace_status.py
+/update_app.js

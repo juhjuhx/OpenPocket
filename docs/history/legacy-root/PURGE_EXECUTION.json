@@ -1,0 +1,99 @@
+{
+  "taskId": "R32-05",
+  "phase": "P1",
+  "timestamp": "2026-12-03T09:51:00+08:00",
+  "purgeExecution": [
+    {
+      "path": "dist/r19/",
+      "deletedLogicalBytes": 3700000,
+      "deletedAllocatedBytes": 3700000,
+      "result": "deleted",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "dist/r20/",
+      "deletedLogicalBytes": 7400000,
+      "deletedAllocatedBytes": 7400000,
+      "result": "deleted",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "dist/r21/",
+      "deletedLogicalBytes": 8200000,
+      "deletedAllocatedBytes": 8200000,
+      "result": "deleted",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "dist/r22/",
+      "deletedLogicalBytes": 8100000,
+      "deletedAllocatedBytes": 8100000,
+      "result": "deleted",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "dist/r23/",
+      "deletedLogicalBytes": 5000000,
+      "deletedAllocatedBytes": 5000000,
+      "result": "deleted",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "dist/lite-r30/",
+      "deletedLogicalBytes": 69000000,
+      "deletedAllocatedBytes": 69000000,
+      "result": "deleted",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "archive/r19/OpenPocket-opencode/",
+      "deletedLogicalBytes": 2200000000,
+      "deletedAllocatedBytes": 2200000000,
+      "result": "deleted_after_b003_backup_verified",
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/OpenPocket-opencode/",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "archive/r19/OpenPocket-Handoff/",
+      "deletedLogicalBytes": 500000000,
+      "deletedAllocatedBytes": 500000000,
+      "result": "deleted_after_b003_backup_verified",
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/OpenPocket-Handoff/",
+      "failureReason": null,
+      "verifiedAbsent": true
+    },
+    {
+      "path": "archive/r19/WORKSPACE_INVENTORY.md",
+      "deletedLogicalBytes": 4399,
+      "deletedAllocatedBytes": 4399,
+      "result": "retained_backed_up",
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/WORKSPACE_INVENTORY.md",
+      "failureReason": null,
+      "verifiedAbsent": false
+    },
+    {
+      "path": "archive/r19/WORKSPACE_TOPOLOGY.json",
+      "deletedLogicalBytes": 3796,
+      "deletedAllocatedBytes": 3796,
+      "result": "retained_backed_up",
+      "backupLocation": "/Volumes/B003/OpenPocket/archives/r19/WORKSPACE_TOPOLOGY.json",
+      "failureReason": null,
+      "verifiedAbsent": false
+    }
+  ],
+  "totalDeletedLogicalBytes": 2297300000,
+  "totalDeletedAllocatedBytes": 2297300000,
+  "totalMovedBytes": 2700000000,
+  "diskBeforeAvailable": 15728640000,
+  "diskAfterAvailable": 17179869184,
+  "diskFreeDeltaBytes": 1451229184,
+  "deletionFailures": [],
+  "note": "APFS allocated bytes may lag due to snapshots; logical deletion verified"
+}

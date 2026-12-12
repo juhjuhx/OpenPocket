@@ -39,6 +39,53 @@ public final class OpenPocketRuntime {
     private static int runtimePid = -1;
     private static int bridgePid = -1;
 
+    // RG339-04 / I09: bounded native log capture for the REAL runtime process.
+    // The runtime's stdout/stderr are merged into one pipe; a dedicated daemon
+    // thread drains it continuously so the pipe can never fill and block the
+    // runtime. Content is app-private, size-capped and never leaves the device
+    // except inside the redacted diagnostics ZIP.
+    private static final long NATIVE_LOG_MAX_BYTES = 1L << 20; // 1 MiB
+    private static final int NATIVE_LOG_MAX_LINE = 4096;
+    private static File nativeLogFile;
+
+    public static File nativeLogFile(Context c) {
+        return new File(new File(c.getFilesDir(), "diagnostics"), "runtime-native.log");
+    }
+
+    // RG3310-03 / F09: the drain contract lives in NativeLogDrain so it can be
+    // unit-tested on a plain JVM. Stop state is per-drain, not static, so an
+    // in-process restart gets a fresh drain and a stop request for one runtime
+    // can never silence the next one.
+    private static volatile NativeLogDrain nativeLogDrain;
+
+    /** Drains the runtime pipe; bounded by NativeLogDrain.MAX_BYTES rotation. */
+    private static void startNativeLogDrain(final Context c, final Process p) {
+        nativeLogFile = nativeLogFile(c);
+        nativeLogFile.getParentFile().mkdirs();
+        NativeLogDrain drain = new NativeLogDrain(p, nativeLogFile);
+        nativeLogDrain = drain;
+        drain.start();
+    }
+
+    /** Stops the current drain with a bounded join. The pipe itself closes when
+     *  the child exits; a drain that outlives the join keeps reading to EOF so
+     *  the runtime is never blocked or signalled. */
+    private static void stopNativeLogDrain() {
+        NativeLogDrain drain = nativeLogDrain;
+        nativeLogDrain = null;
+        if (drain == null) return;
+        boolean ended = drain.stop(2000);
+        if (!ended) {
+            Log.i(TAG, "native log drain still draining after stop; child pipe open");
+        }
+        if (drain.droppedBytes() > 0 || drain.sinkErrors() > 0) {
+            Log.i(TAG, "native log written=" + drain.writtenBytes()
+                    + " dropped=" + drain.droppedBytes()
+                    + " sinkErrors=" + drain.sinkErrors()
+                    + " afterStop=" + drain.bytesAfterStop());
+        }
+    }
+
     private OpenPocketRuntime() {}
 
     public static String version() { return "2.4.2"; }
@@ -258,6 +305,7 @@ public final class OpenPocketRuntime {
             pb.environment().clear(); pb.environment().putAll(env);
             process = pb.start();
             runtimePid = readPid(pidFile);
+            startNativeLogDrain(c, process);
             Log.i(TAG, "started " + process + " pid=" + runtimePid);
             return "started " + process;
         } catch (Exception e) {
@@ -396,6 +444,7 @@ public final class OpenPocketRuntime {
         Process p = process;
         terminateOwned(p, runtimePid);
         killOwnedByCmdline("libopencode2_bin.so");
+        stopNativeLogDrain();
         process = null;
         runtimePid = -1;
         return "stopped";
@@ -528,10 +577,20 @@ public final class OpenPocketRuntime {
         try {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.directory(home); pb.redirectErrorStream(true);
+            // RG339-04: the bridge log must live in app-private storage and stay
+            // bounded. The old code appended forever to the external cache.
+            File bridgeLog = new File(new File(c.getFilesDir(), "diagnostics"), "bridge.log");
+            bridgeLog.getParentFile().mkdirs();
+            if (bridgeLog.length() > (1L << 20)) {
+                File rotated = new File(bridgeLog.getParentFile(), "bridge.log.1");
+                if (rotated.exists()) rotated.delete();
+                bridgeLog.renameTo(rotated);
+            }
+            pb.redirectOutput(ProcessBuilder.Redirect.appendTo(bridgeLog));
             pb.environment().clear(); pb.environment().putAll(env);
             bridgeProcess = pb.start();
             bridgePid = -1; // direct ELF: the Process itself is the listener
-            Log.i(TAG, "bridge started " + bridgeProcess);
+            Log.i(TAG, "bridge started " + bridgeProcess + " log=" + bridgeLog.getAbsolutePath());
             // Auth value is never logged.
             return "bridge started";
         } catch (Exception e) { return "bridge start failed: " + brief(e); }

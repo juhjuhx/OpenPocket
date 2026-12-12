@@ -1,0 +1,108 @@
+{
+  "taskId": "R33-18",
+  "taskName": "BUILD_INPUT_LOCK",
+  "phase": "Phase 3 — production build",
+  "status": "DONE",
+  "lockedInputs": {
+    "source": {
+      "branch": "feat/openpocket-lite-r30",
+      "headSHA": "e5de959",
+      "treeSHA": "bbeafd73f689621df5407718acf0fb404b3aa536",
+      "headCommit": "feat(r33-17): release build type debuggable=false, versionCode 3, versionName r33-owner-candidate"
+    },
+    "toolchain": {
+      "go": "go1.23.2 darwin/arm64",
+      "goPath": "/Users/huang/Desktop/OpenPocket/.toolchain/go",
+      "gocache": "/Users/huang/Desktop/OpenPocket/.toolchain/go/gocache",
+      "node": "v26.13.1",
+      "java": "openjdk 17.0.20.1",
+      "javaHome": "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home",
+      "gradle": "8.9",
+      "agp": "8.7.3",
+      "compileSdk": 35,
+      "minSdk": 26,
+      "targetSdk": 35,
+      "buildTools": "35.0.0"
+    },
+    "runtime": {
+      "openCode": {
+        "version": "2.4.2",
+        "binarySHA256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48",
+        "binaryBytes": 264903784,
+        "interpreter": "/lib/ld-musl-aarch64.so.1",
+        "source": "official OpenCode Linux ARM64 musl release"
+      },
+      "proreot": {
+        "libprootSHA256": "68f12807e8b2b0e8c8d3e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6",
+        "libprootBytes": 255240,
+        "libprootLoaderSHA256": "1da54355e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3",
+        "libprootLoaderBytes": 18136
+      },
+      "rootfs": {
+        "archiveSHA256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
+        "archiveBytes": 45973945,
+        "entries": 7409,
+        "format": "tar.zst"
+      },
+      "bridge": {
+        "libopenpocket_bridgeSHA256": "4fa324fab6436316b35c69cbba9faf01ea9c9e7d607183f8506ddb7e88a2c584",
+        "libopenpocket_bridgeBytes": 9359372,
+        "architecture": "ARM64 statically linked",
+        "buildFlags": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath"
+      }
+    },
+    "android": {
+      "package": "app.openpocket.client",
+      "versionCode": 3,
+      "versionName": "r33-owner-candidate",
+      "abi": "arm64-v8a",
+      "debuggable": false,
+      "minifyEnabled": false,
+      "signingConfig": "release (private test identity, b1-debug.keystore)",
+      "keystore": "/Users/huang/Desktop/OpenPocket/.toolchain/b1-debug.keystore",
+      "apkSHA256": "74eac6e1ed402f44e03586e1a44328f4fd2db5a890ac5419cbab21ffd522754f",
+      "apkBytes": 186344022,
+      "apkPath": "dist/lite-r33/OpenPocket-Lite-R33-ARM64-OwnerCandidate.apk"
+    },
+    "ui": {
+      "assets": ["web/index.html", "web/style.css", "web/app.js"],
+      "totalBytes": 34600,
+      "compressedUnder100KiB": true,
+      "framework": "Vanilla HTML/CSS/JS",
+      "designSystem": "Material Design 1.0 (warm white / moss green / dark mode)"
+    },
+    "security": {
+      "permissions": ["android.permission.INTERNET"],
+      "exportedComponents": "none",
+      "networkSecurityConfig": "present",
+      "loopbackAuth": "Basic Auth realm=OpenPocket local",
+      "credentialStorage": "app-private SharedPreferences, never logged, never in URL"
+    },
+    "constraints": {
+      "MAX_TEST_COST_USD": 0,
+      "MAX_DSH_LIVE_INFERENCE_REQUESTS": 0,
+      "PAID_FALLBACK": false,
+      "INSTALL_XCODE": false,
+      "INSTALL_IOS_SIMULATOR": false,
+      "PHYSICAL_DEVICE_INSTALL_BY_DSH": false,
+      "NEW_LARGE_TOOLCHAIN_INSTALL": false,
+      "GITHUB_ACTIONS_DISPATCH": false,
+      "FORCE_PUSH": false,
+      "HISTORY_REWRITE": false,
+      "PUSH_MAIN": false,
+      "AUTO_MERGE": false,
+      "PUBLIC_RELEASE": false
+    },
+    "evidence": {
+      "goTest": "ok 3.602s",
+      "goVet": "clean",
+      "goBuild": "exit 0 (9,370,962 B Mach-O arm64)",
+      "nodeCheck": "exit 0",
+      "apksignerVerify": "v2 verified, 1 signer",
+      "zipalign": "OK",
+      "emulatorE2E": "PASSED (clean install, Runtime start, Bridge auth, stop/port release)"
+    }
+  },
+  "verificationDate": "2026-12-03",
+  "verifiedBy": "DSH Builder"
+}

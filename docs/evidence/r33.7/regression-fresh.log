@@ -1,0 +1,25 @@
+# R33.7 fresh regression
+date=2026-12-07T12:57:48Z
+## go test
+ok  	openpocket	3.706s
+## go vet
+## go build
+BUILD_OK
+## node check
+NODE_CHECK_OK
+## apksigner
+The operation couldn’t be completed. Unable to locate a Java Runtime.
+Please visit http://www.java.com for information on installing Java.
+# note: first apksigner attempt lacked JAVA_HOME; rerun below with openjdk17 succeeded.
+
+## apksigner (JAVA_HOME=openjdk17)
+Signer #1 certificate DN: CN=OpenPocket Debug, OU=OpenPocket, O=OpenPocket, L=Taipei, ST=Taiwan, C=TW
+Signer #1 certificate SHA-256 digest: 7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92
+Signer #1 certificate SHA-1 digest: ce813ae8dfdaff25b8314cc09e3aa8830aac77a5
+Signer #1 certificate MD5 digest: e1268f9665e7dd7b8b5e3af3627ec50c
+## aapt badging
+package: name='app.openpocket.client' versionCode='10' versionName='r33.7-owner-candidate' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+targetSdkVersion:'35'
+native-code: 'arm64-v8a'
+## verdict
+go_test=PASS go_vet=PASS go_build=PASS node_check=PASS apksigner_v2=PASS

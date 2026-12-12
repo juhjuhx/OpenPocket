@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- R33.8 P1-11: opt out of edge-to-edge so the system status bar never
+         overlaps the app header on Android 15 / targetSdk 35. WebView padding
+         and native padding are never doubled. -->
+    <style name="OpenPocketTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

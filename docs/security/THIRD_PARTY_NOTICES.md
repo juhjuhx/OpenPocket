@@ -1,0 +1,38 @@
+# THIRD_PARTY_NOTICES.md — OpenPocket Lite R33 生產候選第三方授權通知
+
+本文檔列出 OpenPocket Lite R33 APK 內所有第三方元件及其上游授權。主專案原始碼為 OpenPocket 授權（見 LICENSE），**不代表**內置二進位皆為同一授權。
+
+## 內置 APK 元件
+
+| 元件 | APK 內路徑 | 授權 | 義務／狀態 |
+|---|---|---|---|
+| OpenCode CLI (OpenCode Linux ARM64 musl) | `assets/runtime/opencode-linux-arm64-musl` → `lib/arm64-v8a/libopencode2_bin.so` | MIT | 版本 2.4.2 固定；SHA256 `f223e81d…`；須保留 copyright 與來源 |
+| PRoot | `lib/arm64-v8a/libproot.so` | GPL-2.0 | SHA256 `68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e`（r33.4 實測）；Termux proot 套件二進位，上游 revision 未釘選；若分發需提供對應原始碼或書面要約；不得改標 MIT |
+| PRoot loader | `lib/arm64-v8a/libproot_loader.so` | GPL-2.0 | SHA256 `1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5`（r33.4 實測）；Termux proot 套件 loader；若分發需提供對應原始碼或書面要約 |
+| Alpine musl rootfs | `assets/runtime/rootfs.tar.zst` | 各 Alpine 套件授權混合 (MIXED) | SHA256 `64941a3f…`；116 個套件完整清單見 `ALPINE_ROOTFS_PACKAGES.json`（自 apk db 實測）；需正式核對後才可分發 |
+| zstd-jni | `lib/arm64-v8a/libzstd-jni-1.5.6-8.so` | BSD-2-Clause | 保留通知 |
+| commons-compress | `assets/` (androidTest 僅，不隨正式 APK) | Apache-2.0 | 保留通知 |
+
+## OpenPocket 內部元件
+
+| 元件 | 授權 | 備註 |
+|---|---|---|
+| OpenPocket Go server/runtime | OpenPocket 主專案授權 | Go stdlib 實作，自建 |
+| OpenPocket Web UI (index.html/style.css/app.js) | OpenPocket 主專案授權 | Vanilla HTML/CSS/JS，<100 KiB |
+| OpenPocket Go Bridge (libopenpocket_bridge.so) | OpenPocket 主專案授權 | Go stdlib 實作，自建 |
+
+## 義務處理
+
+- 尚未分發任何含 GPL/LGPL 元件的 OpenPocket APK；本輪交付為研究文件、APK 靜態查證與 Git 來源。若後續建立 Standalone Preview APK，必須隨附本通知、上游 source offer 與個別元件版本。
+- 不會以「PRoot 是獨立程序」為由宣稱無 GPL 義務；依實際分發方式評估。
+- 不引入 Android SDK/JDK/Gradle 完整工具鏈進手機端或 OpenPocket Git。
+- Rootfs 仍標 UNVERIFIED_NO_PINNED_SHA，需正式取得並核對後才可升級為正式發行。
+- OpenCode 由官方 `anomalyco/opencode` v2.4.2 發布，MIT 授權；第三方 publisher trust 仍需 Owner 明確接受。
+
+## 第三方 Runtime 來源證明
+
+OpenCode 2.4.2 來自官方發佈 `anomalyco/opencode/releases/tag/v2.4.2`，SHA256 `0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8`。簽章驗證成功只證明二進位未被竄改，不構成 Publisher identity 獨立驗證；需 Owner 明確接受第三方信任風險後才能作為正式依賴。
+
+## R33 清理與冗餘移除
+
+- R32.1 已將 dist/r19–r23 與 dist/lite-r30 刪除，archive/r19 已移至 B003 外接磁碟；本輪新增淨釋放空間已於 R32-30/R33-28 獨立列報，不重複計入歷史清理量。

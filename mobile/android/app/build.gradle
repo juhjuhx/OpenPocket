@@ -6,8 +6,8 @@ android {
         applicationId 'app.openpocket.client'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName 'r09-standalone-preview'
+        versionCode 18
+        versionName 'r33.10-owner-candidate-v18'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'arm64-v8a' }
     }
@@ -19,14 +19,30 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            storeFile file('../../../.toolchain/b1-debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
     }
-    buildTypes { debug { signingConfig signingConfigs.debug } }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+        release {
+            signingConfig signingConfigs.release
+            debuggable false
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
     sourceSets {
         main {
-            // Pinned Runtime assets (RUNTIME_LOCK.json). The Go bridge ELF here is
-            // rebuilt for R09 and carries the local-auth middleware.
-            jniLibs.srcDirs += ['../../../.toolchain/r09-assets/jniLibs']
-            assets.srcDirs += ['../../../.toolchain/r09-assets/assets']
+            // Pinned Runtime assets (RUNTIME_LOCK.json). r33-assets merges verified
+            // r06-probe-assets (OpenCode 2.4.2 ELF, PRoot, PRoot loader, rootfs asset)
+            // with the rebuilt R33 Go bridge (GET /pocket/settings + Provider settings UI)
+            // compiled against the current web/ directory.
+            jniLibs.srcDirs += ['../../../.toolchain/r33-assets/jniLibs']
+            assets.srcDirs += ['../../../.toolchain/r33-assets/assets']
         }
     }
     packagingOptions {
@@ -35,10 +51,153 @@ android {
     }
 }
 
+
+// ---------------------------------------------------------------------------
+// F11: the APK may not be packaged unless every pinned runtime asset is
+// present and hash-identical. A missing or truncated asset used to produce a
+// smaller "successful" APK that could not start the runtime at all.
+// ---------------------------------------------------------------------------
+def assetLockFile = file('runtime-assets.lock.json')
+
+tasks.register('verifyRuntimeAssets') {
+    group = 'verification'
+    description = 'Fails the build when a pinned runtime asset is missing, empty or modified.'
+    doLast {
+        if (!assetLockFile.isFile()) {
+            throw new GradleException("missing ${assetLockFile.name}; cannot verify the runtime payload")
+        }
+        def lock = new groovy.json.JsonSlurper().parse(assetLockFile)
+        def base = file('../../../.toolchain/r33-assets')
+        def failures = []
+        lock.required.each { rel, meta ->
+            def f = new File(base, rel)
+            if (!f.isFile()) { failures << "${rel}: MISSING"; return }
+            if (f.length() == 0) { failures << "${rel}: EMPTY"; return }
+            if (f.length() != meta.bytes) {
+                failures << "${rel}: size ${f.length()} != pinned ${meta.bytes}"
+                return
+            }
+            def md = java.security.MessageDigest.getInstance('SHA-256')
+            f.withInputStream { is ->
+                byte[] buf = new byte[1 << 20]
+                int n
+                while ((n = is.read(buf)) > 0) md.update(buf, 0, n)
+            }
+            def got = md.digest().encodeHex().toString()
+            if (got != meta.sha256) failures << "${rel}: sha256 ${got} != pinned ${meta.sha256}"
+        }
+        if (!failures.isEmpty()) {
+            throw new GradleException("pinned runtime assets failed verification:\n  " + failures.join('\n  '))
+        }
+        logger.lifecycle("verifyRuntimeAssets: ${lock.required.size()} pinned assets OK")
+    }
+}
+
+// Every variant build depends on the source-asset gate, so no APK can be
+// produced from an incomplete payload.
+tasks.configureEach { t ->
+    if (t.name == 'preBuild' || t.name.startsWith('merge') && t.name.endsWith('JniLibFolders')) {
+        t.dependsOn 'verifyRuntimeAssets'
+    }
+}
+
+// A packaged APK must actually contain the runtime payload, byte for byte.
+// This inspects the real archive rather than trusting the source tree, and it
+// fails when there is no APK at all: a gate that passes on an empty output
+// directory verifies nothing.
+tasks.register('verifyPackagedApk') {
+    group = 'verification'
+    description = 'Fails when no release APK exists, or its payload differs from the pinned assets.'
+    def apkDir = layout.buildDirectory.dir('outputs/apk')
+    doLast {
+        def lock = new groovy.json.JsonSlurper().parse(assetLockFile)
+        def apks = fileTree(apkDir) { include '**/*.apk' }.files.findAll { it.name.contains('release') }
+        if (apks.isEmpty()) {
+            throw new GradleException("packaged APK verification found no release APK under ${apkDir.get().asFile}")
+        }
+        def bad = []
+        apks.each { apk ->
+            if (apk.length() < 50L * 1024 * 1024) bad << "${apk.name}: only ${apk.length()} bytes"
+            def zf = new java.util.zip.ZipFile(apk)
+            try {
+                def entries = [:]
+                zf.entries().each { entries[it.name] = it }
+                def names = entries.keySet() as Set
+                def packaged = { rel ->
+                    rel.startsWith('jniLibs/') ? 'lib/' + rel.substring('jniLibs/'.length()) : rel
+                }
+                def digestOf = { ze ->
+                    def md = java.security.MessageDigest.getInstance('SHA-256')
+                    def inS = zf.getInputStream(ze)
+                    try {
+                        def buf = new byte[65536]
+                        int n
+                        while ((n = inS.read(buf)) > 0) md.update(buf, 0, n)
+                    } finally { inS.close() }
+                    md.digest().collect { String.format('%02x', it) }.join()
+                }
+                // The required set: name, size and the hash of the packaged bytes.
+                lock.required.each { rel, spec ->
+                    def entryName = packaged(rel)
+                    def ze = entries[entryName]
+                    if (ze == null) { bad << "${apk.name}: missing entry ${entryName}"; return }
+                    if (spec.bytes != null && ze.size != spec.bytes) {
+                        bad << "${apk.name}: ${entryName} is ${ze.size} bytes, pinned ${spec.bytes}"
+                    }
+                    def got = digestOf(ze)
+                    if (spec.sha256 != null && got != spec.sha256) {
+                        bad << "${apk.name}: ${entryName} sha256 ${got}, pinned ${spec.sha256}"
+                    }
+                }
+                // The inventory and the required set are one registry: if a
+                // required asset is absent from the inventory, the two lists
+                // have drifted and neither can be trusted.
+                lock.required.keySet().each { rel ->
+                    // The rootfs is an asset, not a native lib; the inventory
+                    // covers jniLibs only, so compare like with like.
+                    if (rel.startsWith('jniLibs/') && !lock.native_inventory.containsKey(rel)) {
+                        bad << "asset lock: ${rel} is required but absent from native_inventory"
+                    }
+                }
+                def nativeEntries = names.findAll { it.startsWith('lib/') && it.endsWith('.so') }
+                if (nativeEntries.size() != lock.native_inventory.size()) {
+                    bad << "${apk.name}: ${nativeEntries.size()} native entries, inventory lists ${lock.native_inventory.size()}"
+                }
+                // Every inventory entry is hashed, not just the six required
+                // assets. Comparing only sizes would let a same-length
+                // substitution through: a rebuilt lib of identical byte count
+                // but different contents is exactly the drift this gate exists
+                // to catch.
+                lock.native_inventory.each { rel, spec ->
+                    def entryName = packaged(rel)
+                    def ze = entries[entryName]
+                    if (ze == null) { bad << "${apk.name}: inventory entry missing ${entryName}"; return }
+                    if (spec.bytes != null && ze.size != spec.bytes) {
+                        bad << "${apk.name}: ${entryName} is ${ze.size} bytes, inventory says ${spec.bytes}"
+                    }
+                    if (spec.sha256 != null) {
+                        def got = digestOf(ze)
+                        if (got != spec.sha256) {
+                            bad << "${apk.name}: ${entryName} sha256 ${got}, inventory says ${spec.sha256}"
+                        }
+                    }
+                }
+            } finally { zf.close() }
+        }
+        if (!bad.isEmpty()) throw new GradleException("packaged APK failed verification:\n  " + bad.join('\n  '))
+        logger.lifecycle("verifyPackagedApk: ${apks.size()} APK(s) match the pinned runtime payload byte for byte")
+    }
+}
+
+tasks.configureEach { t ->
+    if (t.name == 'assembleRelease') t.finalizedBy 'verifyPackagedApk'
+}
+
 dependencies {
     // Apache-2.0 / BSD-3-Clause; recorded in THIRD_PARTY_NOTICES.md.
     implementation 'org.apache.commons:commons-compress:1.26.0'
     implementation 'com.github.luben:zstd-jni:1.5.6-8'
+    testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test:runner:1.5.2'
 }

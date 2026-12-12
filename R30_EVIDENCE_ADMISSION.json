@@ -1,0 +1,90 @@
+{
+  "admission_id": "R30-EVIDENCE-ADMISSION-001",
+  "admitted_at": "2026-12-03T08:55:00+08:00",
+  "admitted_by": "DSH Builder (OpenPocket R31)",
+  "goal": "OPENPOCKET-R31-LITE-PRODUCT-CONVERGENCE-AND-FULL-LEGACY-PURGE",
+  "phase": "R31-02 VERIFY_R30_DELIVERY",
+  "workspace": {
+    "canonical_root": "/Users/huang/Desktop/OpenPocket",
+    "branch": "feat/openpocket-lite-r30",
+    "head": "6e9d9bf89a565f625abe65d2711bf73314f724d1",
+    "tree": "82e3232fd9088598ce1f4280475469bb814ec5c9",
+    "git_fsck": "clean",
+    "git_diff_check": "clean",
+    "untracked": ["OpenPocket-R29-Final-Report-2026-12-03.zip"],
+    "remote_origin": "https://github.com/juhjuhx/OpenPocket",
+    "remote_main": "dec5810852ca3941b9679455bbee3abdc7a63948",
+    "local_main": "dec5810852ca3941b9679455bbee3abdc7a63948",
+    "tracked_files": 308
+  },
+  "r30_delivery_artifacts": {
+    "location": "dist/lite-r30/",
+    "files": {
+      "source.zip": {
+        "size_bytes": 1824694,
+        "sha256": "87bd9d50f68278b5101bd98048dab9ce90c37577a457f1fdd287365f1720af84",
+        "zip_crc": "OK",
+        "file_count": 371,
+        "includes_docs": true,
+        "created_at_commit": "c914d06",
+        "head_tree_sha": "89cc770cd954ef3b6a047bae0a80844119d3e554",
+        "status": "STALE_RELATIVE_TO_HEAD_6e9d9bf"
+      },
+      "lite.bundle": {
+        "size_bytes": 34500314,
+        "sha256": "f576bc7798f7bfe9ec3212dca55a860d793491b24bed19c96647f7d7169aa378",
+        "bundle_verify": "OK complete history",
+        "refs": ["HEAD=c914d06"],
+        "missing_refs": ["main=dec5810", "feat/openpocket-lite-r30=6e9d9bf"],
+        "created_at_commit": "c914d06",
+        "status": "STALE_RELATIVE_TO_HEAD_6e9d9bf"
+      },
+      "lite-review-delivery.zip": {
+        "size_bytes": 36351084,
+        "sha256": "ec76326395a01f12ab7074360a5814f3809e432fa1d9e63d0fcf878cf1eba085",
+        "zip_crc": "OK",
+        "status": "STALE_RELATIVE_TO_HEAD_6e9d9bf"
+      },
+      "RELEASE.txt": {
+        "size_bytes": 3036,
+        "sha256": "0df45767d4c12360d6913ff25d362e69663318ad7c31eca9e5d4451d758e7700",
+        "status": "STALE_RELATIVE_TO_HEAD_6e9d9bf"
+      },
+      "SHA256SUMS": {
+        "size_bytes": 324,
+        "shasum_check": "exit=0 all OK",
+        "status": "SELF_CONSISTENT_BUT_STALE"
+      }
+    },
+    "shasum_verified": "exit=0 all four artifacts OK",
+    "isolated_clone_fsck": "exit=0 (restored HEAD c914d06, tree 89cc770, clean)"
+  },
+  "findings": [
+    {
+      "id": "R31-02-F01",
+      "severity": "MEDIUM",
+      "statement": "dist/lite-r30/ artifacts were built at commit c914d06, but workspace HEAD advanced to 6e9d9bf (commits 5b123e1 TODO.md final state + 6e9d9bf STATE.md HEAD final state). source.zip, lite.bundle, lite-review-delivery.zip, RELEASE.txt do not capture final HEAD state.",
+      "evidence": "git log shows 6e9d9bf -> 5b123e1 -> c914d06; bundle list-heads shows only c914d06; zip file dates 07:23 match c914d06; bundle clone restores to c914d06 tree 89cc770 vs workspace tree 82e3232",
+      "impact": "Delivery package does not represent final R30 state; reviewer restore would checkout stale state",
+      "remediation": "Rebuild dist/lite-r30 artifacts at HEAD 6e9d9bf: git archive --format=zip for source.zip, git bundle create --all for lite.bundle, recalculate SHA256SUMS, rebuild lite-review-delivery.zip, update RELEASE.txt"
+    },
+    {
+      "id": "R31-02-F02",
+      "severity": "LOW",
+      "statement": "STATE.md text field references HEAD 5b123e1 but actual HEAD is 6e9d9bf; RESUME.md references 3581316. State files are stale by one commit each.",
+      "evidence": "STATE.md line 7 says HEAD 5b123e1; RESUME.md line 11 says HEAD 3581316; git rev-parse HEAD = 6e9d9bf",
+      "impact": "State-file drift vs actual HEAD",
+      "remediation": "Sync STATE.md/RESUME.md HEAD to 6e9d9bf in R31-24 state sync"
+    },
+    {
+      "id": "R31-02-F03",
+      "severity": "INFO",
+      "statement": "local main = dec5810 = remote main (no divergence); local main not pushed to remote per R30 CI authorization rule.",
+      "evidence": "git ls-remote origin HEAD = dec5810; git rev-parse main = dec5810",
+      "impact": "None; push pending CI authorization"
+    }
+  ],
+  "admission_decision": "R30 delivery artifacts verified structurally (checksums/CRC/bundle/fsck all OK) but STALE vs final HEAD; REMEDIATED — all artifacts rebuilt at HEAD 6e9d9bf with --all refs (11 refs), SHA256SUMS regenerated and verified (shasum -c exit=0).",
+  "remediation_summary": "source.zip rebuilt (SHA 56f2f5d6, 1,824,848 bytes, 371 files incl. docs/), lite.bundle rebuilt (SHA 1a765a1a, 34,516,288 bytes, 11 refs), lite-review-delivery.zip rebuilt (SHA f471d768, 36,342,330 bytes), RELEASE.txt updated, SHA256SUMS regenerated (all OK). Bundle list-heads verified: main=19a5813, feat/openpocket-lite-r30=6e9d9bf, origin/main=dec5810, recovery tags present.",
+  "next_atomic_task": "R31-03 R30_TASK_RECONCILIATION"
+}

@@ -1,0 +1,238 @@
+{
+  "schema": "openpocket-doc-move-map-v2",
+  "generated": "2026-12-04",
+  "revision": "R33-R5 R5-15",
+  "moved": [
+    {
+      "from": "R07_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R07_CHECKPOINTS.json",
+      "originalBlob": "12bcf26ff867de3201bd4338b2bd676ae62fb855"
+    },
+    {
+      "from": "R08_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R08_CHECKPOINTS.json",
+      "originalBlob": "390960c24ab4a79bc55622fb6cfbd176afd0b12b"
+    },
+    {
+      "from": "R09_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R09_CHECKPOINTS.json",
+      "originalBlob": "2c99f0eb75f2f0b6a63e3c96c58cd70d6a211cc4"
+    },
+    {
+      "from": "R10_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R10_CHECKPOINTS.json",
+      "originalBlob": "aa04e46f9d3968ef32d21afe43f733c53004d985"
+    },
+    {
+      "from": "R11_ACTIVATION_STATE.json",
+      "to": "docs/history/legacy-root/R11_ACTIVATION_STATE.json",
+      "originalBlob": "5379c9640ce2bc641522eecc19576418281daeeb"
+    },
+    {
+      "from": "R11_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R11_CHECKPOINTS.json",
+      "originalBlob": "cb330a20ed49fcb85642959bac99520efd8867f9"
+    },
+    {
+      "from": "R12_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R12_CHECKPOINTS.json",
+      "originalBlob": "2c99f0eb75f2f0b6a63e3c96c58cd70d6a211cc4"
+    },
+    {
+      "from": "R12_UPSTREAM_INTEROP_REPORT.md",
+      "to": "docs/history/legacy-root/R12_UPSTREAM_INTEROP_REPORT.md",
+      "originalBlob": "ab16e613aa763bbd1f76523715eb5435de618e8f"
+    },
+    {
+      "from": "R14_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R14_CHECKPOINTS.json",
+      "originalBlob": "a6b7b179fc2c9102391e0a980e09658beba1c1fc"
+    },
+    {
+      "from": "R15_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R15_CHECKPOINTS.json",
+      "originalBlob": "8b8e0420e06ad8666602d15857acc79509076eb7"
+    },
+    {
+      "from": "R15_IOS_REVIEW_FIXES.md",
+      "to": "docs/history/legacy-root/R15_IOS_REVIEW_FIXES.md",
+      "originalBlob": "3bbcc23450986d38c3ebd3bcbcaf4934967a905c"
+    },
+    {
+      "from": "R15_PRODUCT_ACCEPTANCE.md",
+      "to": "docs/history/legacy-root/R15_PRODUCT_ACCEPTANCE.md",
+      "originalBlob": "5b4f1c4bb7b70ea0ca95400bf65d227479ed1247"
+    },
+    {
+      "from": "R16_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R16_CHECKPOINTS.json",
+      "originalBlob": "474bf27c3cd36e1d9315c2237545cd825868b06c"
+    },
+    {
+      "from": "R16_PRODUCT_ACCEPTANCE.md",
+      "to": "docs/history/legacy-root/R16_PRODUCT_ACCEPTANCE.md",
+      "originalBlob": "73cc2cfc713b3c741321b703eca87c77c27f9ba7"
+    },
+    {
+      "from": "R17_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R17_CHECKPOINTS.json",
+      "originalBlob": "80382b364326684ba09f080d48d41da554b5718c"
+    },
+    {
+      "from": "R17_IOS_REVIEW_FIXES.md",
+      "to": "docs/history/legacy-root/R17_IOS_REVIEW_FIXES.md",
+      "originalBlob": "0c3c91946293d5734a31991c21a7e4fa04a142f8"
+    },
+    {
+      "from": "R17_PRODUCT_ACCEPTANCE.md",
+      "to": "docs/history/legacy-root/R17_PRODUCT_ACCEPTANCE.md",
+      "originalBlob": "fb9c40e700ea8dcf76cfb925c12d515fe3b630ad"
+    },
+    {
+      "from": "R18_ACTIVATION_REPORT.md",
+      "to": "docs/history/legacy-root/R18_ACTIVATION_REPORT.md",
+      "originalBlob": "a971787211c95bd7b9d066fd75e8b969981a007b"
+    },
+    {
+      "from": "R18_CHECKPOINTS.json",
+      "to": "docs/history/legacy-root/R18_CHECKPOINTS.json",
+      "originalBlob": "3a16910f34c9b2ac685cc6863cc688d88d6515c4"
+    },
+    {
+      "from": "R18_PRODUCT_ACCEPTANCE.md",
+      "to": "docs/history/legacy-root/R18_PRODUCT_ACCEPTANCE.md",
+      "originalBlob": "b0f4a55dbc094624ae9cbfb1ff4394d93d5d2135"
+    },
+    {
+      "from": "C1_DIRECT_PROVIDER_ADR.md",
+      "to": "docs/history/legacy-root/C1_DIRECT_PROVIDER_ADR.md",
+      "originalBlob": "46d9f1cfeb7d23dec14191f816f5fae2bf924a78"
+    },
+    {
+      "from": "C1_MVP_ACCEPTANCE.md",
+      "to": "docs/history/legacy-root/C1_MVP_ACCEPTANCE.md",
+      "originalBlob": "d402dd382e742e141d4c544a754e056b772c69ae"
+    },
+    {
+      "from": "C1_NEXT_BUILDER.md",
+      "to": "docs/history/legacy-root/C1_NEXT_BUILDER.md",
+      "originalBlob": "ac075ed6433eae1b306507b7f038c2c5289a0b69"
+    },
+    {
+      "from": "C1_UPSTREAM_IMPACT.md",
+      "to": "docs/history/legacy-root/C1_UPSTREAM_IMPACT.md",
+      "originalBlob": "a408eaaebe6047c5bb4a836cdaf2e7ff521160ac"
+    },
+    {
+      "from": "ADR_ANDROID_STANDALONE_RUNTIME.md",
+      "to": "docs/history/legacy-root/ADR_ANDROID_STANDALONE_RUNTIME.md",
+      "originalBlob": "561048539ad8cfc87df3c93fbca702d50c8311cc"
+    },
+    {
+      "from": "ANDROC_REFERENCE_MAP.md",
+      "to": "docs/history/legacy-root/ANDROC_REFERENCE_MAP.md",
+      "originalBlob": "172a758bab7f1a6a0974e2336bb5546646b336ce"
+    },
+    {
+      "from": "BRIDGE_ANDROID_REPORT.md",
+      "to": "docs/history/legacy-root/BRIDGE_ANDROID_REPORT.md",
+      "originalBlob": "61f30f338a33e0d87647af5157860dcd86e9e16f"
+    },
+    {
+      "from": "MOBILE_V2_CONTRACT_MATRIX.md",
+      "to": "docs/history/legacy-root/MOBILE_V2_CONTRACT_MATRIX.md",
+      "originalBlob": "2e920d809b9dd27674f02ca075738b27a074e828"
+    },
+    {
+      "from": "ADR-MOBILE-INTEROP.md",
+      "to": "docs/history/legacy-root/ADR-MOBILE-INTEROP.md",
+      "originalBlob": "b033c431fb96f037d0e1b50000555e672048457f"
+    },
+    {
+      "from": "HANDOFF_STATE.json",
+      "to": "docs/history/legacy-root/HANDOFF_STATE.json",
+      "originalBlob": "95e05cb6d3c0edc3f4e171eac40600020c14a139"
+    },
+    {
+      "from": "HANDOFF_STATE.R21-DSH-01.json",
+      "to": "docs/history/legacy-root/HANDOFF_STATE.R21-DSH-01.json",
+      "originalBlob": "abbfad3f7bfe644796353fac14d3e4f78c894eb1"
+    },
+    {
+      "from": "APK_SIZE_BREAKDOWN.json",
+      "to": "docs/history/legacy-root/APK_SIZE_BREAKDOWN.json",
+      "originalBlob": "efa757cfd3b1cff5eea770c15dfc1cc8d3869b9a"
+    },
+    {
+      "from": "ARTIFACT_INDEX.json",
+      "to": "docs/history/legacy-root/ARTIFACT_INDEX.json",
+      "originalBlob": "42bb2fa01e8698e1bb0c7332039966188b37de59"
+    },
+    {
+      "from": "STORAGE_BEFORE_AFTER.json",
+      "to": "docs/history/legacy-root/STORAGE_BEFORE_AFTER.json",
+      "originalBlob": "d28f7f9ca35444b16800e3e9632457f294826c5e"
+    },
+    {
+      "from": "STORAGE_INVENTORY.json",
+      "to": "docs/history/legacy-root/STORAGE_INVENTORY.json",
+      "originalBlob": "fab2303bfffb018362a95666b5fc5cca0429a053"
+    },
+    {
+      "from": "STORAGE_MIGRATION_PLAN.json",
+      "to": "docs/history/legacy-root/STORAGE_MIGRATION_PLAN.json",
+      "originalBlob": "a1af268467448031a550a4753be7284c2ec8c9b5"
+    },
+    {
+      "from": "PURGE_MANIFEST.json",
+      "to": "docs/history/legacy-root/PURGE_MANIFEST.json",
+      "originalBlob": "56f9e99992cc3831f0ca38a59e2b96139cbc7616"
+    },
+    {
+      "from": "PURGE_EXECUTION.json",
+      "to": "docs/history/legacy-root/PURGE_EXECUTION.json",
+      "originalBlob": "2b3b3ab46cd669965f732f14f00e4a035f261d57"
+    },
+    {
+      "from": "TREE.txt",
+      "to": "docs/history/legacy-root/TREE.txt",
+      "originalBlob": "c52677f06b64cb0b1fcb471f99df355ade441eeb"
+    },
+    {
+      "from": "SOURCE_MANIFEST.sha256",
+      "to": "docs/history/legacy-root/SOURCE_MANIFEST.sha256",
+      "originalBlob": "ecf808103eb476b7fcea54d723bd2032fd78937d"
+    },
+    {
+      "from": "SHA256SUMS.r18",
+      "to": "docs/history/legacy-root/SHA256SUMS.r18",
+      "originalBlob": "4baf4352d3c42f953469de4187c6948b7584ec6b"
+    },
+    {
+      "from": "RELEASE.txt",
+      "to": "docs/history/legacy-root/RELEASE.txt",
+      "originalBlob": "d615d51193a62923ed5ad2df9c7973b2c2103042"
+    },
+    {
+      "from": "BUILD_INPUTS.json",
+      "to": "docs/history/legacy-root/BUILD_INPUTS.json",
+      "originalBlob": "a8d6c01d0e0f2243e557e671fd76a2da4505119d"
+    },
+    {
+      "from": "PROMPT.md",
+      "to": "docs/history/legacy-root/PROMPT.md",
+      "originalBlob": "235c5942e59c7c15a68c4dcd7dff44f479c5bff3"
+    },
+    {
+      "from": "UPSTREAM_LICENSE_STATUS.md",
+      "to": "docs/history/legacy-root/UPSTREAM_LICENSE_STATUS.md",
+      "originalBlob": "9a4fa1fa1314b3ea21450fe45b6f87e67e77a4cc"
+    },
+    {
+      "from": "UPSTREAM_MOBILE_LOCK.json",
+      "to": "docs/history/legacy-root/UPSTREAM_MOBILE_LOCK.json",
+      "originalBlob": "67b9b9aaca53286ad6d208c08dd16d3706dca1c2"
+    }
+  ],
+  "note": "Root layout closure: legacy round records moved unchanged (git mv) into docs/history/legacy-root/. Historical references inside TODO.md/RESUME.md/STATE.md keep original snapshot semantics (they name files at the revisions that produced them). Active docs unaffected; product build does not read any of these files (verified: no Go source/test references)."
+}
