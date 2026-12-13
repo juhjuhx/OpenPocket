@@ -10,7 +10,7 @@
 | PRoot | `lib/arm64-v8a/libproot.so` | GPL-2.0 | SHA256 `68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e`；上游 proot-me/proot (https://github.com/proot-me/proot)；對應原始碼/書面要約見 `docs/security/CORRESPONDING_SOURCE_OFFER.md` |
 | PRoot loader | `lib/arm64-v8a/libproot_loader.so` | GPL-2.0 | SHA256 `1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5`；上游 proot-me/proot (https://github.com/proot-me/proot)；對應原始碼/書面要約見 `docs/security/CORRESPONDING_SOURCE_OFFER.md` |
 | talloc | `lib/arm64-v8a/libtalloc.so` | LGPL-3.0-or-later | SHA256 `742b438c4d09e276985a61d44164c9de207b6d8cc268f3018cb3001961bcb309`；上游 Samba talloc (https://git.samba.org/?p=talloc.git)；對應原始碼/書面要約見 `docs/security/CORRESPONDING_SOURCE_OFFER.md` |
-| Alpine musl rootfs | `assets/runtime/rootfs.tar.zst` | 各 Alpine 套件授權混合 (MIXED) | SHA256 `64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8`；116 個套件完整清單見 `ALPINE_ROOTFS_PACKAGES.json`；需正式核對後才可分發 |
+| Alpine musl rootfs | `assets/runtime/rootfs.tar.zst` | 各 Alpine 套件授權混合 (MIXED) | SHA256 `64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8`；Rootfs 二進位 SHA256 已釘選；116 個套件完整清單見 `ALPINE_ROOTFS_PACKAGES.json`；116 個套件的完整來源與授權合規未驗證 |
 | zstd-jni | `lib/arm64-v8a/libzstd-jni-1.5.6-8.so` | BSD-2-Clause | 保留通知；上游 luben/zstd-jni 1.5.6-8 |
 | commons-compress | `assets/` (androidTest 僅，不隨正式 APK) | Apache-2.0 | 保留通知 |
 
@@ -24,10 +24,10 @@
 
 ## 義務處理
 
-- 尚未分發任何含 GPL/LGPL 元件的 OpenPocket APK；本輪交付為研究文件、APK 靜態查證與 Git 來源。若後續建立 Standalone Preview APK，必須隨附本通知、上游 source offer 與個別元件版本。
+- v18 APK 曾於 GitHub 公開為 prerelease；目前公開分發合規仍待獨立驗收。若後續建立 Standalone Preview APK，必須隨附本通知、上游 source offer 與個別元件版本。
 - 不會以「PRoot 是獨立程序」為由宣稱無 GPL 義務；依實際分發方式評估。
 - 不引入 Android SDK/JDK/Gradle 完整工具鏈進手機端或 OpenPocket Git。
-- Rootfs 仍標 UNVERIFIED_NO_PINNED_SHA，需正式取得並核對後才可升級為正式發行。
+- Rootfs 二進位 SHA256 已釘選；116 個套件的完整來源與授權合規未驗證。
 - OpenCode 由官方 `anomalyco/opencode` v2.4.2 發布，MIT 授權；第三方 publisher trust 仍需 Owner 明確接受。
 
 ## 第三方 Runtime 來源證明

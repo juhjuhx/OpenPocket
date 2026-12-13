@@ -1,8 +1,9 @@
 # CORRESPONDING_SOURCE_OFFER.md — OpenPocket Lite R33.10 v18 GPL/LGPL 分發義務文件
 
 > 生成日期：2026-12-13 · Builder DSH
+> STATUS: DRAFT_SOURCE_COMPLIANCE_RECORD — NOT VERIFIED FOR PUBLIC DISTRIBUTION
 > 適用產品：OpenPocket-Lite-R33.10-ARM64-v18.apk (SHA256 `8ab722b3f8b60c091dcdd6ed809327e89e883916e7778e62fef775d27fc6b3a6`, versionCode 18)
-> 本文件為 GPL-2.0 / LGPL-3.0-or-later 元件的對應原始碼與書面要約，供正式分發前完成授權義務。
+> 本文件記錄 GPL-2.0 / LGPL-3.0-or-later 元件的未完成對應原始碼與書面要約義務。此文件不代表已履行 GPL/LGPL 條款，也不新增未經 Owner 核准的實體媒介交付承諾。
 
 ## 1. 封裝在 APK 內的 GPL/LGPL 元件
 
@@ -14,13 +15,11 @@
 
 ## 2. 書面要約（Written Offer）
 
-OpenPocket 提供：對於 GPL-2.0 元件 (PRoot, PRoot loader) 與 LGPL-3.0-or-later 元件 (talloc)，若收到書面請求，OpenPocket 將在合理時間內以實體媒介（光碟或 USB 隨身碟）提供對應原始碼，收取不超過實體複製成本的合理費用。請求寄至 OpenPocket 專案聯絡地址（見 GitHub 頁面）。
-
-此要約對任何第三方開放，有效期限為自本 APK 分發之日起至少三 (3) 年，或 GPL/LGPL 所要求之較長期間。
+目前尚未取得可證明對應本 APK 二進位的完整原始碼、必要 Patch、建置配方及已驗證履行管道。此文件記錄未完成的分發義務，不代表已履行 GPL/LGPL 條款，也不新增未經 Owner 核准的實體媒介交付承諾。此前分發可能已產生的義務仍須處理。
 
 ## 3. 授權文件隨附
 
-本 APK 附隨 `THIRD_PARTY_NOTICES.md`，其中列明所有第三方元件、授權類型與義務。本文件 (`CORRESPONDING_SOURCE_OFFER.md`) 與 `THIRD_PARTY_NOTICES.md` 應與 APK 一起分發。
+本 APK 附隨 `THIRD_PARTY_NOTICES.md`，其中列明所有第三方元件、授權類型與義務。公開 Release 未附完整對應原始碼；`CORRESPONDING_SOURCE_OFFER.md` 與 `THIRD_PARTY_NOTICES.md` 記錄的是待完成的授權義務，並非已隨 APK 分發的原始碼。
 
 ## 4. 未包含在本 APK 但屬 build-time 工具鏈（不分發）
 
@@ -39,4 +38,4 @@ OpenPocket 提供：對於 GPL-2.0 元件 (PRoot, PRoot loader) 與 LGPL-3.0-or-
 
 ## 6. 第三方 publisher trust 裁決
 
-OpenCode 2.4.2 (MIT) 來自官方 `anomalyco/opencode/releases/tag/v2.4.2`，SHA256 `0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8`；本專案已在本地驗證 SHA256 與簽章。Publisher identity 信任裁決由 Owner 完成（見 `docs/security/THIRD_PARTY_NOTICES.md` §6）。
+OpenCode archive digest verified; Androc publisher identity remains independently unverified. Release authorization does not establish publisher identity or license compliance.

@@ -267,3 +267,13 @@ event chain never reached `ROUTER_ACCEPTED`, `SESSION_CREATED` or
 `TURN_SUBMITTED`. The first version of that assertion demanded no record at
 all and failed; the assertion was wrong, not the product, because a refusal the
 journal forgets is a refusal nobody can audit.
+
+## 2026-12-13 TERMINAL CLOSURE (DSH Builder, OPENPOCKET-R33.10-TERMINAL-CLOSURE)
+
+Product source f8e9c8cabb8230e14303bee808adf3d537c1a0e9 (v18), tree b52597f7dd296a658d4cb032305565acd7a2a9d4. Frozen APK digest 8ab722b3f8b60c091dcdd6ed809327e89e883916e7778e62fef775d27fc6b3a6 unchanged.
+
+Release ID 479660282 restored to Draft (draft=true, prerelease=true); Tag untagged-85fa9ae285969fe29f2e → f8e9c8c; Asset ID 870989146 preserved (183,909,926 B). No duplicate Release created, no APK rebuilt, no main merge, no force-push, no Actions dispatch.
+
+Docs corrected: docs/security/CORRESPONDING_SOURCE_OFFER.md (STATUS: DRAFT_SOURCE_COMPLIANCE_RECORD, removed unverified written-offer promise), docs/security/THIRD_PARTY_NOTICES.md (Alpine rootfs SHA pinned, v18 prerelease acknowledged, UNVERIFIED_NO_PINNED_SHA removed), docs/security/RELEASE_BLOCKERS.md (R33.10 v18 latest ruling added).
+
+PUBLIC_DISTRIBUTION_VERIFIED=NO, RELEASE_READY=NO, PHYSICAL_DEVICE_VERIFIED=NO, LIVE_PROVIDER_VERIFIED=NO. Third-party corresponding source, license completeness, Publisher provenance remain independently unverified. Product freeze ACTIVE. Stop development after this checkpoint.

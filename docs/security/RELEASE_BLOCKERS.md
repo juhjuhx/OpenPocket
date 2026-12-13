@@ -31,4 +31,14 @@
 - 需第三方合規完成 + Owner 信任裁決 + 正式簽署/分发授權，三者皆備才可將 RELEASE_READY 改為 YES。
 
 ## 本輪行動
-僅整理清单、凍結既有證據、不申請新憑證、不 distrib。任何一項未完成 → RELEASE_READY 保持 NO。
+
+## R33.10 v18 最新裁決
+Owner 已授權建立 GitHub Release（Release ID 479660282），APK 已上傳為 Asset ID 870989146，Tag `untagged-85fa9ae285969fe29f2e` 指向 PRODUCT_SHA `f8e9c8cabb8230e14303bee808adf3d537c1a0e9`，Target 已對帳。Release 已恢復為 Draft（draft=true），所有資產（APK、SHA256SUMS、RELEASE.txt）保留。
+
+實際 TASK-01 結果：Release 恢復 Draft，資產完全保留，未刪除 APK、未建立重複 Release。
+
+公開分發狀態：PUBLIC_DISTRIBUTION_VERIFIED=NO、RELEASE_READY=NO。
+
+未釘選的 PRoot/talloc 上游 revision、Alpine rootfs 116 個套件完整分發合規、Publisher provenance、正式簽署/分發授權、實體裝置驗收（DEVICE_VERIFIED BLOCKED）、Live Provider 驗收（LIVE_PROVIDER_VERIFIED=NO）均仍為公開分發缺口，由 Controller 持有研究責任。
+
+不再使用「等待 Owner 授權發布」作為當前阻斷；Owner 已授權建立 Release，現阻斷為第三方合規與Publisher信任裁決。
