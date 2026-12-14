@@ -54,7 +54,7 @@ func TestZeroPriceRequiresBothCacheFields(t *testing.T) {
 	// Existing selection order must be preserved for the real catalog shape.
 	a := model("first", "opencode", 0, 0)
 	b := model("second", "opencode", 0, 0)
-	if p := pick([]Model{a, b}, "", nil); p == nil || p.ID != "first" {
+	if p := pick([]Model{a, b}, "", nil, ""); p == nil || p.ID != "first" {
 		t.Fatalf("selection order changed: %v", p)
 	}
 }
@@ -158,7 +158,7 @@ func TestInterruptAckMustContainBoolean(t *testing.T) {
 			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				switch r.URL.Path {
 				case "/api/model":
-					w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
+					w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"input":["text"],"output":["text"]}}]}`))
 				case "/api/session":
 					w.Write([]byte(`{"data":{"id":"ses_test"}}`))
 				case "/api/session/ses_test/message":

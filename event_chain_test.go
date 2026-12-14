@@ -40,9 +40,9 @@ func TestEventChainRecordAndSnapshot(t *testing.T) {
 func TestEventChainCapDropsOldest(t *testing.T) {
 	eventChainMu.Lock()
 	eventChain = &EventChain{
-		events:   make([]RequestEvent, 0, 3),
-		cap:      3,
-		start:    time.Now(),
+		events: make([]RequestEvent, 0, 3),
+		cap:    3,
+		start:  time.Now(),
 	}
 	eventChainMu.Unlock()
 

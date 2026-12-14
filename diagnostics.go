@@ -189,10 +189,10 @@ func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalSto
 		"request-trace.jsonl carries identity + error codes only.\n" +
 		"runtime-health.json is a point-in-time observation, not a turn-readiness guarantee.\n"
 	files := map[string][]byte{
-		"request-trace.jsonl":     jsonlAny(trace),
-		"runtime-health.json":     healthJSON,
-		"build-identity.json":     identityJSON,
-		"resource-snapshot.json":  resJSON,
+		"request-trace.jsonl":    jsonlAny(trace),
+		"runtime-health.json":    healthJSON,
+		"build-identity.json":    identityJSON,
+		"resource-snapshot.json": resJSON,
 		"README-DIAGNOSTICS.txt": []byte(readme),
 	}
 	// Deterministic SHA256SUMS over all other files.

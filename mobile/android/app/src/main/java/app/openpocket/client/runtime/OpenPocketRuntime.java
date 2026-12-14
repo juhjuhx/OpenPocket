@@ -560,7 +560,10 @@ public final class OpenPocketRuntime {
         env.put("OPENCODE_DISABLE_AUTOUPDATE", "1");
         env.put("POCKET_RUNTIME_URL", "http://127.0.0.1:4096");
         env.put("POCKET_RUNTIME_AUTH", auth);
-        env.put("POCKET_RUNTIME_AGENT", "plan");
+        // TASK-R34-04: do not hardcode an Agent (e.g. "plan") that has no
+        // registration evidence in OpenCode v2.4.2. Configure product Agents
+        // through the native OPENCODE_CONFIG_CONTENT schema instead.
+        env.put("POCKET_CONFIG_CONTENT", "{\"update\":\"disable\",\"share\":\"disabled\",\"automations\":false,\"default_agent\":\"pocket-chat\",\"experimental\":{\"subagent_depth\":0},\"agents\":{\"pocket-chat\":{\"mode\":\"primary\",\"description\":\"Conversation and document analysis\",\"steps\":2,\"permissions\":[{\"action\":\"*\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"pocket-work\":{\"mode\":\"primary\",\"description\":\"Bounded workspace tasks\",\"steps\":6,\"permissions\":[{\"action\":\"*\",\"resource\":\"*\",\"effect\":\"deny\"},{\"action\":\"read\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"glob\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"grep\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"question\",\"resource\":\"*\",\"effect\":\"allow\"}]}}}");
         env.put("POCKET_REPO_ROOT", repo.getAbsolutePath());
         env.put("POCKET_RUNTIME_WORKSPACE", ws.getAbsolutePath());
         env.put("POCKET_ENABLE_LIVE", "yes");

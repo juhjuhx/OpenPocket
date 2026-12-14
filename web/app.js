@@ -11,7 +11,6 @@ catch (_e) {
 }
 catch (_e) { } };
 const tasks = [['✎', '寫作與整理', '摘要、改寫、翻譯與文稿', '幫我整理以下內容：', 'write'], ['▤', '閱讀文件', '選取本機資料，整理成可交付內容', '幫我整理以下文件：', 'document'], ['⌘', '完成一項工作', '將想法變成可執行的任務', '幫我規劃並完成這項工作：', 'work'], ['⌕', '研究與分析', '建立問題、證據與行動方案', '幫我研究以下主題：', 'research']];
-const skills = [['Brief', '寫作與摘要', '候選技能 · 尚未啟用'], ['Document', '文件整理', '候選技能 · 尚未啟用'], ['Research Mesh', '研究、來源與反證', '未移植 · 需 Runtime 工具'], ['RepoGuard', '工程審查', '未移植 · 需 GitHub 授權']];
 let page = 'chat', intent = 'chat', live = false, busy = false, ready = false, readyForSubmission = false, readinessReason = '', pollFailures = 0, session = '', files = [], active = 0, convs = read('pocket-r1-conversations', []), previewURL, previewVersion = 0, providerConfigured = false, settingsState = null;
 if (!Array.isArray(convs) || !convs.length)
     convs = [{ title: '新任務', messages: [] }];
@@ -21,12 +20,12 @@ if (!convs.length)
     convs = [{ title: '新任務', messages: [] }];
 function button(text, fn, cls, type) { let b = el('button', text, cls); b.type = type || 'button'; if (fn) b.addEventListener('click', fn); return b; }
 function content() { const c = el('div', undefined, 'content'); $('#view').replaceChildren(c); return c; }
-function title(c, k, t, desc) { c.append(el('div', k, 'eyebrow'), el('h1', t, 'subhead'), el('p', desc, 'muted')); }
+function title(c, k, t, desc) { c.append(el('h1', t, 'subhead')); if (desc) c.append(el('p', desc, 'muted')); }
 function row(parent, name, description, action) { const r = el('div', undefined, 'list-row'), i = el('div', name, 'item'); i.append(el('small', description)); r.append(i); if (action)
     r.append(action); parent.append(r); }
 function notice(c, t) { c.append(el('div', t, 'notice')); }
 function current() { return convs[active]; }
-function statusName(cv) { return ({ draft: '草稿', prepared: '已準備', submitting: '準備中', queued: '已送出', admitted: '已受理', running: '處理中', awaiting_permission: '待核准', stop_requested: '停止請求中', done: '已完成', succeeded: '已完成', failed: '需處理', interrupted: '已停止', unknown: '狀態待確認', preview: '預覽草稿' })[cv.state] || '草稿'; }
+function statusName(cv) { return ({ draft: '草稿', prepared: '已準備', submitting: '準備中', queued: '已送出', admitted: '已受理 · 等待模型', running: '處理中', awaiting_permission: '待核准', stop_requested: '停止請求中', done: '已完成', succeeded: '已完成', failed: '需處理', interrupted: '已停止', unknown: '狀態待確認', preview: '預覽草稿' })[cv.state] || '草稿'; }
 function uid(prefix) { return prefix + '-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
 function taskID(cv) { if (!cv.taskID) cv.taskID = uid('task'); return cv.taskID; }
 function requestID(cv) { if (!cv.requestID) cv.requestID = uid('req'); return cv.requestID; }
@@ -36,12 +35,12 @@ function setIntent(v) { intent = v; current().intent = v; $('#task-context').tex
 function exportText(name, text) { const u = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })); const a = el('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
 function updateRecent() { let r = $('#recent'); r.replaceChildren(); convs.forEach((cv, i) => r.append(button(cv.title, async () => { if (busy)
     return; files = []; renderAttachments(); active = i; session = cv.session || ''; $('#prompt').value = ''; setIntent(current().intent || 'chat'); show('chat'); if (live && session && !current().messages.length) { await resumeTask(current()); render(); } setBusy(false); $('#rail').classList.remove('open'); }))); }
-function show(p) { page = p; document.querySelectorAll('[data-page]').forEach(b => { let yes = b.dataset.page === p; b.classList.toggle('active', yes); b.setAttribute('aria-current', yes ? 'page' : 'false'); }); $('#crumb').textContent = '工作台 / ' + ({ chat: '工作', tasks: '任務紀錄', files: '工作區', tools: '工具與技能', settings: '設定' }[p]); $('#compose').hidden = p !== 'chat'; $('#rail').classList.remove('open'); render(); }
+function show(p) { cancelPoll(); page = p; document.querySelectorAll('[data-page]').forEach(b => { let yes = b.dataset.page === p; b.classList.toggle('active', yes); b.setAttribute('aria-current', yes ? 'page' : 'false'); }); $('#crumb').textContent = ({ chat: 'OpenPocket', tasks: '任務紀錄', files: '工作區', tools: '工具與技能', settings: '設定' }[p]); $('#compose').hidden = p !== 'chat'; $('#rail').classList.remove('open'); render(); }
 function render() { let c = content(); if (page === 'chat') {
     const messages = convs[active].messages;
     if (!messages.length) {
         c.classList.add('welcome');
-        c.append(el('div', 'YOUR WORKSPACE', 'eyebrow'), el('h1', '今天要完成什麼？'), el('p', '描述你要完成的事。選取資料、追蹤工作進度、帶走成果。模型由系統自動處理。', 'intro'), el('div', '快速開始', 'section-title'));
+        c.append(el('h1', '開始一項工作'), el('p', '輸入訊息，或選擇工作類型。模型與執行狀態會顯示在上方。', 'intro'), el('div', '快速開始', 'section-title'));
         let list = el('div', undefined, 'shortcuts');
         for (const [glyph, name, desc, prompt, kind] of tasks) {
             const b = button('', () => { setIntent(kind); $('#prompt').value = prompt; if (kind === 'document')
@@ -54,7 +53,9 @@ function render() { let c = content(); if (page === 'chat') {
         c.append(list);
     }
     else {
-        c.append(el('div', statusName(current()), 'eyebrow'), el('h1', current().title, 'subhead'));
+        const summary = el('div', undefined, 'task-status');
+        summary.append(el('strong', statusName(current())), el('span', routeName(current()) || '尚未選定模型'));
+        c.append(summary);
         for (const m of messages) {
             let n = el('div', undefined, 'message ' + (m.type === 'user' ? 'user' : 'assistant'));
             if (m.type !== 'user')
@@ -90,7 +91,7 @@ function render() { let c = content(); if (page === 'chat') {
 else if (page === 'tasks') {
     title(c, 'TASKS', '任務紀錄', '查看工作狀態與已完成的成果。');
     for (const [i, cv] of convs.entries()) {
-        row(c, cv.title, statusName(cv) + (cv.awaitingPermission ? ' · 有待核准動作' : ''), button('開啟', async () => { if (busy)
+        row(c, cv.title, statusName(cv) + (routeName(cv) ? ' · ' + routeName(cv) : '') + (cv.awaitingPermission ? ' · 有待核准動作' : ''), button('開啟', async () => { if (busy)
             return; files = []; renderAttachments(); active = i; session = cv.session || ''; $('#prompt').value = ''; setIntent(cv.intent || 'chat'); show('chat'); if (live && session && !current().messages.length) { await resumeTask(current()); render(); } setBusy(false); }, 'outline'));
     }
     if (live)
@@ -113,25 +114,54 @@ else if (page === 'files') {
     }
 }
 else if (page === 'tools') {
-    title(c, 'COMMANDS', '工具與技能', '從 LazyVim 借用命令面板，依需要呈現能力。');
-    for (const [name, desc, state] of skills)
-        row(c, name, desc, el('span', state, 'pill'));
-    notice(c, '技能目錄為候選設計。ChatGPT 專有工具與私人插件不會直接被封裝。');
+    title(c, 'COMMANDS', '工具與技能', '能力由 OpenCode 實際提供；已註冊不等於已授權。');
+    // R34-07: the page reads the real runtime registry from the settings
+    // snapshot. There is no static candidate list any more, and a failed read
+    // is shown as a failure rather than as an empty success.
+    const j = settingsState || {};
+    const reg = j.registry_status || {};
+    const label = { available: '已讀取', empty: '目錄為空', rejected: '讀取失敗', unknown: '未確認', not_probed: '未探測' };
+    const pillCls = st => st === 'available' ? 'ok' : (st === 'rejected' ? 'warn' : 'muted');
+    const section = (titleText, statusKey, items, idKey, nameKey, emptyText, rejectedText) => {
+        const st = reg[statusKey] || 'not_probed';
+        const head = el('div', undefined, 'list-row');
+        head.append(el('div', titleText, 'item'));
+        head.append(el('span', label[st] || '未確認', 'pill ' + pillCls(st)));
+        c.append(head);
+        if (st === 'rejected') { notice(c, rejectedText); return; }
+        if (st === 'not_probed' || st === 'unknown') { notice(c, '尚未取得此目錄；請重新檢查 Runtime。'); return; }
+        if (!Array.isArray(items) || !items.length) { notice(c, emptyText); return; }
+        for (const it of items) {
+            const name = it[nameKey] || it[idKey] || '';
+            const sub = it.mode ? ('模式：' + it.mode) : (it[idKey] || '');
+            row(c, name, sub, el('span', '已註冊', 'pill'));
+        }
+    };
+    section('Agent', 'agents', j.agents, 'id', 'name',
+        'Runtime 未回報任何 Agent。', '無法讀取 Agent 目錄；請確認 Runtime 認證後重新檢查。');
+    section('Skill', 'skills', j.skills, 'id', 'name',
+        'Runtime 未回報任何 Skill。', '無法讀取 Skill 目錄；這不代表沒有技能。');
+    section('網路搜尋', 'websearch', j.websearch_providers, 'id', 'name',
+        '尚未註冊網路搜尋提供者。', '無法讀取網路搜尋目錄。');
+    notice(c, '已註冊或已讀取目錄不代表工具已獲授權或會執行成功；實際執行需經核准與成本政策檢查。');
+    c.append(button('重新檢查 Runtime', async () => { await fetchProviderSettings(); render(); }, 'outline'));
 }
 else {
     // RG339-02: render() has no `j` parameter. The settings view binds the
     // last fetched settings snapshot explicitly so it can never ReferenceError.
     const j = settingsState || {};
-    title(c, 'PREFERENCES', '設定', '日常操作不需要理解模型與 API。');
+    title(c, 'PREFERENCES', '設定', '連線、模型與裝置。');
     row(c, '外觀', '原生字體 · 低動效 · 深淺模式', button('切換', theme, 'outline'));
     row(c, 'AI 路由', live ? 'Runtime 目錄中零價格模型，預設自動選擇' : '尚未連接 Runtime', el('span', '自動', 'pill'));
+    row(c, 'Provider 授權', providerLabel(j), button('連線詳情', openProviderSettings, 'outline'));
     if (live) {
-        row(c, 'Runtime 版本', j.binary_version_observed || '未觀測', el('span', j.binary_version_observed ? 'observed' : 'not_measured', 'pill'));
+        const technical = el('details', undefined, 'settings-group'); technical.append(el('summary', 'Runtime 技術詳情')); c.append(technical);
+        row(technical, 'Runtime 版本', j.binary_version_observed || '未觀測', el('span', j.binary_version_observed ? 'observed' : 'not_measured', 'pill'));
         // F06/F12: row() takes (name, descriptionText, actionNode). Passing a
         // span as the description rendered "[object HTMLSpanElement]" in the
         // settings view; state now goes in the text slot and only the pill is
         // a node.
-        const stateRow = (name, v, good, bad) => row(c, name,
+        const stateRow = (name, v, good, bad) => row(technical, name,
             typeof v === 'string' && v ? v : '未觀測',
             el('span', v === good ? '正常' : (v === bad ? '異常' : '未觀測'),
                 'pill ' + (v === good ? 'ok' : (v === bad ? 'warn' : 'muted'))));
@@ -143,12 +173,12 @@ else {
         stateRow('Runtime 認證', j.runtime_auth_state, 'reachable', 'rejected');
         stateRow('Journal', j.journal_state, 'ok', 'error');
         stateRow('Catalog', j.catalog_state, 'available', 'unavailable');
-        row(c, '合規模型', (Number.isFinite(j.eligible_model_count) ? j.eligible_model_count : 0) + ' 個',
+        row(technical, '合規模型', (Number.isFinite(j.eligible_model_count) ? j.eligible_model_count : 0) + ' 個',
             el('span', j.eligible_model_count > 0 ? '正常' : '未觀測', 'pill ' + (j.eligible_model_count > 0 ? 'ok' : 'muted')));
-        row(c, '可提交', readyFlag(j) ? '是' : '否',
+        row(technical, '可提交', readyFlag(j) ? '是' : '否',
             el('span', readyFlag(j) ? '正常' : '未就緒', 'pill ' + (readyFlag(j) ? 'ok' : 'warn')));
-        if (j.last_error_code) row(c, '最後錯誤', j.last_error_code + ' · ' + j.last_error_stage, el('span', '異常', 'pill warn'));
-        if (j.last_probe_at) row(c, '最後探測', j.last_probe_at, el('span', '已探測', 'pill muted'));
+        if (j.last_error_code) row(technical, '最後錯誤', j.last_error_code + ' · ' + j.last_error_stage, el('span', '異常', 'pill warn'));
+        if (j.last_probe_at) row(technical, '最後探測', j.last_probe_at, el('span', '已探測', 'pill muted'));
         row(c, '診斷匯出', '下載脫敏 ZIP (建置身分、catalog、health、request trace)', button('匯出 ZIP', () => { window.location.href = '/pocket/diagnostics'; }, 'outline'));
         row(c, '複製摘要', '複製脫敏後的診斷摘要到剪貼簿', button('複製', async () => {
             const summary = 'OpenPocket 診斷摘要\n' +
@@ -168,12 +198,8 @@ else {
         }, 'outline'));
     }
 
-    row(c, 'Provider 授權', providerConfigured ? '已配置 · 見下方詳情' : '未配置 · 僅本機預覽', button('設定', openProviderSettings, 'outline'));
     row(c, '資料儲存', live ? '任務與受理身分保存於本機 durable journal；附件只存在記憶體' : '預覽對話保存在此瀏覽器；附件只存在記憶體');
-    if (live) row(c, 'Runtime 診斷', '本機自檢脫敏檔：程序、端口、catalog、Request Trace', button('匯出 ZIP', () => {
-        window.location.href = '/pocket/diagnostics';
-    }, 'outline'));
-    notice(c, '本版僅限本機或經驗證的私人 HTTPS 服務、不儲存 API Key。正式使用需由操作者配置受限 OpenCode Agent。');
+    notice(c, '本機 Runtime 認證與上游模型授權是獨立狀態。模型目錄可讀不代表推論成功。');
     const dlg = document.createElement('dialog'); dlg.id = 'provider-settings'; c.append(dlg);
     c.append(button('清除本機預覽紀錄', () => { if (!live && confirm('清除本機預覽對話？')) {
         convs = [{ title: '新任務', messages: [] }];
@@ -220,7 +246,7 @@ async function readHealth(gen) {
         if (gen !== healthGen) return false;
         if (!r.ok) throw new Error((j && j.error) || ('HTTP ' + r.status));
         settingsState = j;
-        providerConfigured = j.runtime_auth_state === 'reachable';
+        providerConfigured = j.provider_authorization_state === 'authorized' || j.provider_authorized === 'authorized';
         readyForSubmission = readyFlag(j);
         readinessReason = readinessText(j);
         renderProviderSettings(j);
@@ -313,9 +339,10 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
     d.append(statusRow);
     const rows = [];
     if (j.runtime_auth_state === 'reachable') { rows.push(['Runtime 連接：已通過','ok']); } else if (j.runtime_auth_state === 'rejected') { rows.push(['Runtime 認證：被拒絕','muted']); } else { rows.push(['Runtime 連接：未測試','muted']); }
-    rows.push(['Provider 授權：未授權（僅 OpenCode Runtime，任意 BYOK 已停用','muted']);
+    rows.push(['Provider 授權：' + providerLabel(j), 'muted']);
     if (j.catalog_available) { rows.push(['模型目錄：可用（' + (j.catalog_model_count || 0) + ' 個模型）','ok']); } else { rows.push(['模型目錄：不可用','muted']); }
-    rows.push(['模型 Turn：' + (readyFlag(j) ? '可提交' : '不可提交（' + readinessReason + ')') + '', readyFlag(j) ? 'ok' : 'muted']);
+    rows.push(['提交能力：' + (readyFlag(j) ? '可提交（未必可生成）' : '不可提交（' + readinessReason + ')'), readyFlag(j) ? 'ok' : 'muted']);
+    rows.push(['模型推論：' + (j.model_turn_verified === true ? '已觀測成功' : '尚未驗證'), j.model_turn_verified === true ? 'ok' : 'muted']);
     if (j.credential_migration === 'failed') { rows.push(['舊憑證遷移：失敗（Provider 資料已停用）','muted']); } else if (j.credential_migration === 'complete') { rows.push(['舊憑證遷移：已清除','ok']); }
     if (j.runtime_status_detail) { d.append(el('p', 'Runtime 狀態：' + j.runtime_status_detail, 'muted')); }
     if (j.credential_migration_detail) { d.append(el('p', '遷移狀態：' + j.credential_migration_detail, 'muted')); }
@@ -328,31 +355,74 @@ function renderProviderSettings(j) { const d = $('#provider-settings'); if (!d) 
     d.append(el('hr', undefined, 'dialog-sep'));
     d.append(el('h4', '提供者授權', 'dialog-subtitle'));
     d.append(el('p', 'OpenCode 是唯一提供者與代理來源；任意 BYOK 端點註冊已停用。', 'muted'));
-    const list = el('div', undefined, 'provider-list');
-    d.append(list);
-    async function renderList() {
-        list.replaceChildren();
-        const ps = await fetchProviders();
-        if (ps.length === 0) { list.append(el('p', '尚無上游 Provider。', 'muted')); }
-        for (const prov of ps) {
-            const card = el('div', undefined, 'provider-card');
-            card.append(el('div', prov.provider + ' · ' + prov.model, 'provider-name'));
-            card.append(el('div', prov.endpoint, 'provider-endpoint muted'));
-            card.append(el('div', prov.hasAuth ? '認證已設定' : '未設定認證', prov.hasAuth ? 'ok' : 'muted'));
-            const btns = el('div', undefined, 'provider-actions');
-            btns.append(button('查詢模型', () => queryProviderModels(prov.id), 'outline'));
-            card.append(btns);
-            list.append(card);
-        }
-    }
-    async function queryProviderModels(id) {
-        const ms = await fetchProviderModels(id);
-        alert('可用模型：' + (ms.length ? ms.map(m => m.id || m).join(', ') : '無'));
-    }
     d.append(el('hr', undefined, 'dialog-sep'));
-    d.append(el('p', '設定變更僅在本機生效，不會對上游模型服務產生任何請求。', 'muted'));
+    // R34-03: real native device-authorization controls. Every control maps to a
+    // bridge endpoint that relays the pinned runtime's OAuth integration; the
+    // credential itself never leaves the runtime's private HOME.
+    d.append(el('p', '匿名免費模式無需登入；需要授權時使用 OpenCode 原生裝置登入。登入成功與推論成功分開表示。', 'muted'));
+    if (oauthAttempt) {
+        d.append(el('p', '登入進行中：' + (oauthStatus || 'pending') + (oauthURL ? ' · ' + oauthURL : ''), 'muted'));
+        if (oauthInstructions) d.append(el('p', oauthInstructions, 'muted'));
+        const rowEl = el('div', undefined, 'actions');
+        rowEl.append(button('複製登入網址', async () => {
+            try { await navigator.clipboard.writeText(oauthURL); alert('已複製登入網址，請在系統瀏覽器開啟並完成授權'); }
+            catch (e) { alert('複製失敗：' + e.message); }
+        }, 'outline'));
+        rowEl.append(button('我已完成授權', () => completeOAuth(), 'outline'));
+        rowEl.append(button('取消登入', () => cancelOAuth(), 'outline'));
+        d.append(rowEl);
+    } else {
+        d.append(button('登入 OpenCode', () => startOAuth(), 'outline'));
+    }
+    d.append(button('重新整理模型', async () => { await fetchProviderSettings(); renderProviderSettings(settingsState); }, 'outline'));
     d.append(button('關閉', () => d.close(), 'outline')); }
-async function openProviderSettings() { await fetchProviderSettings(); $('#provider-settings').showModal(); }
+// R34-03 OAuth client state. One attempt at a time; polling stops on a
+// terminal status or when the dialog closes.
+let oauthAttempt = '', oauthStatus = '', oauthURL = '', oauthInstructions = '', oauthTimer = null;
+function oauthStop() { if (oauthTimer) { clearInterval(oauthTimer); oauthTimer = null; } }
+async function startOAuth() {
+    try {
+        const j = await apiPostForm('provider/opencode/connect', { methodID: 'device' });
+        oauthAttempt = j.attemptID || ''; oauthStatus = 'pending';
+        oauthURL = j.url || ''; oauthInstructions = j.instructions || '';
+        renderProviderSettings(settingsState);
+        oauthStop();
+        oauthTimer = setInterval(async () => {
+            if (!oauthAttempt) { oauthStop(); return; }
+            try {
+                const st = await api('provider/opencode/connect/status?attemptID=' + encodeURIComponent(oauthAttempt));
+                oauthStatus = st.status || 'unknown';
+                if (['complete', 'failed', 'expired', 'cancelled'].includes(oauthStatus)) {
+                    oauthStop();
+                    if (oauthStatus === 'complete') await fetchProviderSettings();
+                }
+                renderProviderSettings(settingsState);
+            } catch (_e) { oauthStop(); }
+        }, 3000);
+    } catch (e) { alert('無法開始登入：' + e.message); }
+}
+async function completeOAuth() {
+    if (!oauthAttempt) return;
+    try {
+        const j = await apiPostForm('provider/opencode/connect/complete', { attemptID: oauthAttempt });
+        oauthStatus = j.status || 'complete';
+        oauthStop();
+        await fetchProviderSettings();
+        renderProviderSettings(settingsState);
+        alert('授權結果：' + oauthStatus + '（登入成功不等於推論已驗證）');
+        if (['complete', 'failed', 'expired'].includes(oauthStatus)) { oauthAttempt = ''; oauthURL = ''; oauthInstructions = ''; }
+        renderProviderSettings(settingsState);
+    } catch (e) { alert('完成授權失敗：' + e.message); }
+}
+async function cancelOAuth() {
+    if (!oauthAttempt) return;
+    try { await apiPostForm('provider/opencode/connect/cancel', { attemptID: oauthAttempt }); } catch (_e) { }
+    oauthStop();
+    oauthAttempt = ''; oauthStatus = ''; oauthURL = ''; oauthInstructions = '';
+    renderProviderSettings(settingsState);
+}
+async function openProviderSettings() { if (page !== 'settings') show('settings'); await fetchProviderSettings(); renderProviderSettings(settingsState); const dlg = $('#provider-settings'); if (dlg && !dlg.open) dlg.showModal(); }
+document.addEventListener('close', (e) => { if (e.target && e.target.id === 'provider-settings') oauthStop(); }, true);
 async function preview(f) { const version=++previewVersion; $('#preview-title').textContent = f.name; let b = $('#preview-body'); b.replaceChildren(); if (previewURL)
     URL.revokeObjectURL(previewURL); previewURL = undefined; if (!$('#preview').open) $('#preview').showModal(); if (/^image\/(png|jpeg|gif|webp|bmp)$/.test(f.type) && f.size <= 20 * 1024 * 1024) {
     previewURL = URL.createObjectURL(f);
@@ -393,12 +463,23 @@ finally {
 // RG339-01: the send gate must be recomputed from the CURRENT readiness
 // snapshot, not only when busy flips. fetchProviderSettings calls this after
 // every health refresh so a ready runtime actually enables #send.
+function routeName(cv) { return cv?.providerID && cv?.modelID ? cv.providerID + '/' + cv.modelID : ''; }
+function providerLabel(j) { const v = j?.provider_authorization_state || j?.provider_authorized; return ({authorized:'已授權（仍需推論驗證）',anonymous:'匿名免費模式（仍需推論驗證）',needs_auth:'需要登入',rejected:'授權被拒絕',not_connected:'未連接'})[v] || '尚未確認'; }
 function syncSendState() {
+    const route = routeName(current());
+    $('#route-label').textContent = route || '自動選擇模型';
+    $('#connection-label').textContent = route ? route + (current().agentID ? ' · ' + current().agentID : '') + ' · ' + statusName(current()) : (live ? providerLabel(settingsState) : 'Runtime 尚未連接');
     const blocked = !readyForSubmission;
-    $('#send').disabled = busy || blocked || current().state === 'unknown';
-    $('#send').title = blocked && !busy ? (readinessReason || 'Runtime 尚未就緒') : '';
+    // A nonterminal request stays unsendable even after the local busy flag is
+    // released by the observation cap; otherwise the same turn could be
+    // submitted twice while the runtime is still working on it.
+    const nonterminal = !terminalStates.includes(current().state) && !!current().requestID && !!current().session;
+    $('#send').disabled = busy || blocked || current().state === 'unknown' || nonterminal;
+    $('#send').title = blocked && !busy ? (readinessReason || 'Runtime 尚未就緒') : (nonterminal ? '此任務尚未終止，請先對帳或停止' : '');
     $('#new').disabled = busy || !ready;
-    $('#stop').hidden = !busy || !live;
+    // Stop is available for a known active request regardless of polling busy,
+    // but never for a terminal one.
+    $('#stop').hidden = !live || !current().session || terminalStates.includes(current().state) || !current().requestID;
     $('#footnote').textContent = live
         ? (busy ? 'Runtime 工作中 · 不自動重送'
             : (readyForSubmission ? 'OpenCode Runtime · 自動路由 · 可提交'
@@ -412,7 +493,32 @@ function syncSendState() {
 }
 function setBusy(v) { busy = v; if (!v)
     $('#resume').hidden = true; syncSendState(); }
-function applyState(cv, j) { const t = j.task || {}; let s = t.state || ''; if (s === 'succeeded') s = 'done'; if (!s || s === 'prepared' || s === 'submitting' || s === 'admitted') s = j.pending ? 'running' : (s || 'unknown'); cv.state = s; cv.outcome = j.outcome || t.outcome || ''; cv.taskID = t.taskID || cv.taskID; cv.requestID = t.requestID || cv.requestID; cv.turn = t.turn || cv.turn || 1; cv.turns = Math.max(cv.turns || 0, cv.turn); cv.awaitingPermission = s === 'awaiting_permission'; }
+function applyState(cv, j) { const t = j.task || {}; let s = t.state || j.state || ''; cv.providerID = t.providerID || j.providerID || cv.providerID || ''; cv.modelID = t.modelID || j.modelID || cv.modelID || ''; cv.agentID = t.agentID || j.agentID || cv.agentID || '';  if (s === 'succeeded') s = 'done'; if (!s) s = 'unknown'; cv.state = s; cv.outcome = j.outcome || t.outcome || ''; cv.taskID = t.taskID || cv.taskID; cv.requestID = t.requestID || cv.requestID; cv.turn = t.turn || cv.turn || 1; cv.turns = Math.max(cv.turns || 0, cv.turn); cv.awaitingPermission = s === 'awaiting_permission'; }
+// R34-06 F06D: one watcher identity for the active view. Every scheduled poll
+// carries the generation it was created under; a reply whose generation,
+// session or requestID no longer match is discarded instead of mutating a
+// conversation the user has since navigated away from.
+const POLL_INTERVAL = 1200, POLL_FAIL_INTERVAL = 3500, POLL_MAX_FAILURES = 5;
+const WAIT_HINT_MS = 45000, OBSERVE_CAP_MS = 120000;
+let pollGen = 0, pollTimer = null, pollStartedAt = 0, waitHintShown = false;
+function cancelPoll() {
+    pollGen++;
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+}
+function pollIdentity(cv) { return { gen: pollGen, cv, session: cv.session || '', requestID: cv.requestID || '' }; }
+function identityCurrent(id) {
+    return id.gen === pollGen && current() === id.cv &&
+        (id.cv.session || '') === id.session && (id.cv.requestID || '') === id.requestID;
+}
+function schedulePoll(id, delay) {
+    if (pollTimer) clearTimeout(pollTimer);
+    const gen = id.gen;
+    pollTimer = setTimeout(() => {
+        pollTimer = null;
+        if (gen !== pollGen) return;
+        poll();
+    }, delay);
+}
 async function resumeTask(cv) { if (!cv.session) return cv; try {
     const r = await api('resume', { session: cv.session, taskID: cv.taskID, requestID: cv.requestID });
     cv.taskID = r.taskID || cv.taskID; cv.requestID = r.requestID || cv.requestID; cv.turn = r.turn || cv.turn; cv.state = r.state === 'succeeded' ? 'done' : (r.state || cv.state);
@@ -425,44 +531,68 @@ async function replyPermission(cv, p, decision) { const sid = cv.session; try {
     const r = await api('permission/reply', { session: sid, requestID: p.id, decision });
     cv.state = r.state === 'succeeded' ? 'done' : (r.state || cv.state);
     await resumeTask(cv);
-    if (cv === current() && ['running', 'admitted', 'queued', 'prepared', 'submitting'].includes(cv.state)) {
-        session = sid; busy = true; setBusy(true); poll();
+    if (cv === current() && ['running', 'admitted', 'queued', 'prepared', 'submitting', 'awaiting_permission'].includes(cv.state)) {
+        session = sid; setBusy(true); startPoll();
     }
 } catch (e) { cv.state = 'unknown'; cv.messages.push({ type: 'notice', text: '權限回覆結果待確認：' + e.message + '。未重送任務。' }); }
 if (page === 'chat' || page === 'tasks') render(); }
-async function poll() { if (!session || !busy)
-    return; try {
-    let j = await api('messages?session=' + encodeURIComponent(session));
-    pollFailures = 0;
-    convs[active].messages = j.messages.filter(x => x.type === 'user' || x.type === 'assistant').filter(x => x.text);
-    for (const x of j.messages) if (x.type === 'assistant' && x.error) convs[active].messages.push({ type: 'notice', text: 'Runtime 錯誤：' + x.error });
-    const last = j.messages.at(-1);
-    applyState(current(), j);
-    if (!j.pending && last?.type === 'idle' && last.outcome !== 'succeeded')
-        convs[active].messages.push({ type: 'notice', text: 'Runtime 結束：' + last.outcome });
-    setBusy(j.pending);
-    if (page === 'chat' || page === 'tasks')
-        render();
-    if (j.pending)
-        setTimeout(poll, 1200);
+function startPoll() {
+    cancelPoll();
+    const cv = current();
+    if (!cv.session) return;
+    pollStartedAt = Date.now(); waitHintShown = false; pollFailures = 0;
+    poll();
 }
-catch (e) {
-    current().state = 'unknown';
-    pollFailures++;
-    const msg = { type: 'notice', text: '讀取狀態失敗：' + e.message + '。未重送任務。' };
-    if (current().messages.at(-1)?.type === 'notice')
-        current().messages[current().messages.length - 1] = msg;
-    else
-        current().messages.push(msg);
-    if (page === 'chat' || page === 'tasks')
-        render();
-    if (pollFailures < 5)
-        setTimeout(poll, 3500);
-    else {
+async function poll() {
+    const id = pollIdentity(current());
+    if (!id.session || !busy) return;
+    let j;
+    try {
+        j = await api('messages?session=' + encodeURIComponent(id.session));
+    } catch (e) {
+        if (!identityCurrent(id)) return;
+        pollFailures++;
+        current().state = 'unknown';
+        const msg = { type: 'notice', text: '讀取狀態失敗：' + e.message + '。未重送任務。' };
+        if (current().messages.at(-1)?.type === 'notice')
+            current().messages[current().messages.length - 1] = msg;
+        else
+            current().messages.push(msg);
+        if (page === 'chat' || page === 'tasks') render();
+        if (pollFailures < POLL_MAX_FAILURES) { schedulePoll(id, POLL_FAIL_INTERVAL); return; }
+        // Observation budget exhausted: stop automatic polling, release the
+        // local busy flag, but keep the request active and reconcilable.
+        setBusy(false);
         $('#footnote').textContent = '狀態待確認 · 不自動重送';
         $('#resume').hidden = false;
+        return;
     }
-} }
+    if (!identityCurrent(id)) return; // stale reply from a superseded view
+    pollFailures = 0;
+    current().messages = j.messages.filter(x => x.type === 'user' || x.type === 'assistant').filter(x => x.text);
+    for (const x of j.messages) if (x.type === 'assistant' && x.error) current().messages.push({ type: 'notice', text: 'Runtime 錯誤：' + x.error });
+    applyState(current(), j);
+    // Outcome comes from the backend request result only; an unrelated trailing
+    // idle must never be read as this request's outcome.
+    if (!j.pending && current().outcome && current().outcome !== 'succeeded')
+        current().messages.push({ type: 'notice', text: 'Runtime 結束：' + current().outcome });
+    setBusy(j.pending);
+    if (page === 'chat' || page === 'tasks') render();
+    if (!j.pending) { cancelPoll(); return; }
+    const elapsed = Date.now() - pollStartedAt;
+    if (!waitHintShown && elapsed >= WAIT_HINT_MS) {
+        waitHintShown = true;
+        $('#footnote').textContent = '仍在等待模型回應 · 可停止或稍後重新對帳';
+    }
+    if (elapsed >= OBSERVE_CAP_MS) {
+        // The UI observation window closed. This is not proof the runtime died.
+        setBusy(false);
+        $('#footnote').textContent = '狀態待確認 · 可重新查詢或停止';
+        $('#resume').hidden = false;
+        return;
+    }
+    schedulePoll(id, POLL_INTERVAL);
+}
 $('#form').addEventListener('submit', async (e) => { e.preventDefault(); const text = $('#prompt').value.trim(); if (!text || busy || !readyForSubmission || current().state === 'unknown')
     return; if (new TextEncoder().encode(text).length > 16000) {
     alert('訊息超過 16000 bytes，請縮短');
@@ -477,13 +607,13 @@ $('#form').addEventListener('submit', async (e) => { e.preventDefault(); const t
     let j = await api('send', { text, session, intent, clientRequestID: requestID(current()), taskID: taskID(current()), turn: current().turn || 1 });
     session = j.session || session; current().session = session; current().taskID = j.taskID || current().taskID; current().requestID = j.requestID || current().requestID; current().turn = j.turn || current().turn;
     applyState(current(), j);
-    poll();
+    startPoll();
 }
 catch (err) {
     convs[active].messages.push({ type: 'notice', text: err.message });
     if (err.session) {
         session = err.session;
-        poll();
+        startPoll();
     }
     else {
         current().state = (!err.status || err.status === 502) ? 'unknown' : 'failed';
@@ -493,14 +623,51 @@ catch (err) {
     }
     render();
 } });
-$('#resume').onclick = async () => { $('#resume').hidden = true; pollFailures = 0; try { await api('resume', { session, taskID: current().taskID }); } catch (e) { current().messages.push({ type: 'notice', text: '重新對帳失敗：' + e.message + '。未重送任務。' }); render(); } poll(); };
-$('#stop').onclick = async () => { try {
-    await api('stop', { session });
-    $('#footnote').textContent = '已請求停止，等待 Runtime 回報';
-}
-catch (e) {
-    $('#footnote').textContent = e.message;
-} };
+// R34-06: resume reconciles exactly once using the SAME request identity, then
+// restarts a single watcher only if the backend still reports it pending.
+$('#resume').onclick = async () => {
+    $('#resume').hidden = true;
+    cancelPoll();
+    const cv = current();
+    try {
+        await resumeTask(cv);
+        render();
+        if (!terminalStates.includes(cv.state) && cv.session) { setBusy(true); startPoll(); }
+        else { setBusy(false); }
+    } catch (e) {
+        cv.messages.push({ type: 'notice', text: '重新對帳失敗：' + e.message + '。未重送任務。' });
+        render();
+    }
+};
+$('#stop').onclick = async () => {
+    const cv = current();
+    if (!cv.session) return;
+    const btn = $('#stop');
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+        // Always send the current request identity so a stale turn cannot be
+        // interrupted and a terminal one is answered from the journal.
+        const r = await api('stop', { session: cv.session, requestID: cv.requestID });
+        if (r.reused) {
+            $('#footnote').textContent = '停止已在處理或已終止 · 請重新對帳';
+        } else if (r.interrupted === false) {
+            // interrupted=false means no active process was cancelled; it is not
+            // proof the task stopped.
+            $('#footnote').textContent = '已送出停止請求 · 尚待終止證據';
+        } else {
+            $('#footnote').textContent = '已請求停止，等待 Runtime 回報';
+        }
+        cv.state = 'stop_requested';
+        syncSendState();
+        render();
+        setBusy(true); startPoll();
+    } catch (e) {
+        $('#footnote').textContent = e.message;
+    } finally {
+        btn.disabled = false;
+    }
+};
 $('#attach').onclick = () => $('#file').click();
 $('#file').onchange = e => { const next = [...files, ...e.target.files]; if (next.length > 20 || next.reduce((n, f) => n + f.size, 0) > 64 * 1024 * 1024) {
     alert('最多 20 個檔案、共 64 MiB');
@@ -514,6 +681,7 @@ $('#preview').addEventListener('close', () => { previewVersion++; $('#preview-bo
 $('#new').onclick = makeNew;
 $('#menu').onclick = () => $('#rail').classList.toggle('open');
 $('#theme').onclick = theme;
+$('#connection').onclick = openProviderSettings;
 document.querySelectorAll('[data-page]').forEach(b => b.onclick = () => show(b.dataset.page));
 const commands = [['新任務', makeNew], ['對話', () => show('chat')], ['任務紀錄', () => show('tasks')], ['工作區', () => show('files')], ['工具與技能', () => show('tools')], ['設定', () => show('settings')], ['切換外觀', theme], ['加入檔案', () => $('#file').click()]];
 function fillCommands() { const f = $('#filter').value.toLowerCase(); $('#command-items').replaceChildren(...commands.filter(x => x[0].toLowerCase().includes(f)).map(([n, fn]) => button(n, () => { $('#commands').close(); fn(); }))); }
@@ -539,8 +707,20 @@ updateRecent();
 render();
 setBusy(false);
 $('#footnote').addEventListener('click', () => { if ($('#footnote').dataset.retry !== '1') return; cancelStartupProbes(); fetchProviderSettings(); });
-window.addEventListener('pagehide', cancelStartupProbes);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cancelStartupProbes(); });
+window.addEventListener('pagehide', () => { cancelStartupProbes(); cancelPoll(); });
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { cancelStartupProbes(); cancelPoll(); return; }
+    // Foreground: reconcile once, then restart a single watcher only when the
+    // backend still says this request is pending. Never resend the prompt.
+    const cv = current();
+    if (live && cv.session && !terminalStates.includes(cv.state)) {
+        resumeTask(cv).then(() => {
+            render();
+            if (!terminalStates.includes(cv.state)) { setBusy(true); startPoll(); }
+            else setBusy(false);
+        });
+    }
+});
 api('status').then(async j => { live = j.live; if (live) {
     try {
         const t = await api('tasks');

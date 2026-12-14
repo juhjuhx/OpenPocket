@@ -19,9 +19,9 @@ type Runtime struct {
 	// OpenCode was configured with (e.g. /data/user/0 on Android). Location
 	// stays canonical for containment checks; only APILocation is sent to the
 	// runtime session API, which keys projects on the raw path string.
-	APILocation           string
-	Repo, Journal         string // canonical repo root and durable journal path (live only)
-	Client                *http.Client
+	APILocation   string
+	Repo, Journal string // canonical repo root and durable journal path (live only)
+	Client        *http.Client
 }
 
 var validSession = regexp.MustCompile(`^ses[a-zA-Z0-9_-]{1,200}$`)
@@ -32,6 +32,7 @@ func path(id, suffix string) (string, error) {
 	}
 	return "/api/session/" + id + suffix, nil
 }
+
 // RuntimeHTTPError reports a non-2xx response from the pinned runtime. Callers
 // branch on Code: 401/403 mean the bridge's credential was refused, while any
 // other status means the runtime answered but is unhealthy.

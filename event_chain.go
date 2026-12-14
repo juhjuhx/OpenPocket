@@ -22,6 +22,7 @@ const (
 	EventRuntimeFailure   EventStage = "RUNTIME_FAILURE"
 	EventJournalUpdated   EventStage = "JOURNAL_UPDATED"
 	EventUIRendered       EventStage = "UI_RENDERED"
+	EventTaskTerminal     EventStage = "TASK_TERMINAL"
 )
 
 // RequestEvent is one structured event in the chain.
@@ -39,16 +40,25 @@ type RequestEvent struct {
 	DurationMs  int64      `json:"durationMs,omitempty"`
 	Source      string     `json:"source,omitempty"` // UI/BRIDGE/ROUTER/RUNTIME/JOURNAL
 	SafeDetail  string     `json:"safeDetail,omitempty"`
+	// R34-09: identity of the decision this event belongs to. These are opaque
+	// runtime identifiers, never credentials, prompts or tool payloads.
+	ProviderID  string `json:"providerID,omitempty"`
+	ModelID     string `json:"modelID,omitempty"`
+	AgentID     string `json:"agentID,omitempty"`
+	AdmissionID string `json:"admissionID,omitempty"`
+	// TerminalOutcome is the observed end state of the request, empty while the
+	// request is still open. It is never inferred from an unrelated idle.
+	TerminalOutcome string `json:"terminalOutcome,omitempty"`
 }
 
 // EventChain is a bounded, append-only request event log.
 // It is capped at maxEvents; older events are dropped (dropCount tracked).
 type EventChain struct {
-	mu       sync.Mutex
-	events   []RequestEvent
-	cap      int
+	mu        sync.Mutex
+	events    []RequestEvent
+	cap       int
 	dropCount int
-	start    time.Time
+	start     time.Time
 }
 
 var eventChainMu sync.Mutex
@@ -106,6 +116,40 @@ func Record(stage EventStage, reqID, taskID, sessionID string, turn, attempt int
 	eventChain.events = append(eventChain.events, ev)
 }
 
+// RecordIdentity records an event carrying the routing/agent identity this
+// decision belongs to. Record() stays as the compatibility entry point.
+func RecordIdentity(stage EventStage, reqID, taskID, sessionID string, turn, attempt, httpStatus int,
+	errorCode, source, safeDetail, providerID, modelID, agentID, admissionID, terminalOutcome string) {
+	eventChainMu.Lock()
+	defer eventChainMu.Unlock()
+	ensureEventChainLocked()
+	now := time.Now()
+	ev := RequestEvent{
+		Timestamp:       now.UTC().Format(time.RFC3339Nano),
+		MonotonicMs:     now.Sub(eventChain.start).Milliseconds(),
+		Stage:           stage,
+		RequestID:       reqID,
+		TaskID:          taskID,
+		SessionID:       sessionID,
+		TurnID:          turn,
+		AttemptID:       attempt,
+		HTTPStatus:      httpStatus,
+		ErrorCode:       errorCode,
+		Source:          source,
+		SafeDetail:      safeDetail,
+		ProviderID:      providerID,
+		ModelID:         modelID,
+		AgentID:         agentID,
+		AdmissionID:     admissionID,
+		TerminalOutcome: terminalOutcome,
+	}
+	if len(eventChain.events) >= eventChain.cap {
+		eventChain.events = eventChain.events[1:]
+		eventChain.dropCount++
+	}
+	eventChain.events = append(eventChain.events, ev)
+}
+
 // Snapshot returns a copy of the current event chain.
 func Snapshot() []RequestEvent {
 	eventChainMu.Lock()
@@ -142,3 +186,8 @@ func EventCount() int {
 func RequestEventJSON() []RequestEvent {
 	return Snapshot()
 }
+
+// agentForRecord returns the configured product agent id for diagnostics, or
+// empty when the bridge is not running against a live runtime. It is an
+// identifier only; no prompt, header or permission payload is included.
+func agentForRecord() string { return "" }

@@ -93,7 +93,7 @@ func TestRequestIDAtomicityUnderConcurrency(t *testing.T) {
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/model":
-			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
+			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"input":["text"],"output":["text"]}}]}`))
 		case "/api/session":
 			n := atomic.AddInt32(&prompts, 1)
 			w.Write([]byte(fmt.Sprintf(`{"data":{"id":"ses_p%d","location":{"directory":"/repo/.gate-a1/workspace"}}}`, n)))

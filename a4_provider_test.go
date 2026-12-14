@@ -27,7 +27,7 @@ type nativeCatalogFixture struct {
 	body         string // optional catalog override; empty uses the default two-model catalog
 }
 
-const defaultCatalog = `{"data":[{"id":"free","providerID":"opencode","name":"free","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":true,"search":false}},{"id":"search-model","providerID":"opencode-go","name":"search-model","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":false,"search":true}}]}`
+const defaultCatalog = `{"data":[{"id":"free","providerID":"opencode","name":"free","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":true,"input":["text"],"output":["text"]}},{"id":"search-model","providerID":"opencode-go","name":"search-model","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"tools":false,"input":["text"],"output":["text"]}}]}`
 
 func (f *nativeCatalogFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.callCount++

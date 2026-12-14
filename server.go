@@ -287,6 +287,12 @@ func newHandler(rt *Runtime) http.Handler {
 			}
 			r.Terminal = isTerminalState(state)
 			r.UpdatedAt = time.Now().UTC().Format(time.RFC3339Nano)
+			// R34-09: the terminal outcome is recorded once, from the durable
+			// journal transition, so a later stale timeline cannot rewrite it.
+			if r.Terminal {
+				RecordIdentity(EventTaskTerminal, reqID, r.TaskID, r.SessionID, r.Turn, 1, 0, "",
+					"JOURNAL", "terminal "+state, r.ProviderID, r.ModelID, r.AgentID, r.AdmissionID, outcome)
+			}
 			if t := j.Tasks[r.TaskID]; t != nil {
 				t.State, t.Outcome, t.Error, t.Checkpoint = state, outcome, errText, r.Checkpoint
 				t.UpdatedAt = r.UpdatedAt
@@ -475,7 +481,7 @@ func newHandler(rt *Runtime) http.Handler {
 				fail(w, 409, "clientRequestID reused for a different payload")
 				return
 			}
-			sendJSON(w, 200, map[string]any{"taskID": old.TaskID, "requestID": old.RequestID, "session": old.SessionID, "turn": old.Turn, "admission": old.AdmissionID, "delivery": old.Delivery, "state": old.State, "reused": true})
+			sendJSON(w, 200, map[string]any{"taskID": old.TaskID, "requestID": old.RequestID, "session": old.SessionID, "turn": old.Turn, "admission": old.AdmissionID, "delivery": old.Delivery, "state": old.State, "providerID": old.ProviderID, "modelID": old.ModelID, "reused": true})
 			return
 		}
 
@@ -558,7 +564,7 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		if hasExisting {
-			sendJSON(w, 200, map[string]any{"taskID": existing.TaskID, "requestID": existing.RequestID, "session": existing.SessionID, "turn": existing.Turn, "admission": existing.AdmissionID, "delivery": existing.Delivery, "state": existing.State, "reused": true})
+			sendJSON(w, 200, map[string]any{"taskID": existing.TaskID, "requestID": existing.RequestID, "session": existing.SessionID, "turn": existing.Turn, "admission": existing.AdmissionID, "delivery": existing.Delivery, "state": existing.State, "providerID": existing.ProviderID, "modelID": existing.ModelID, "reused": true})
 			return
 		}
 		ms, e := rt.models(ctx)
@@ -575,7 +581,10 @@ func newHandler(rt *Runtime) http.Handler {
 		if st != nil {
 			sticky = st.model
 		}
-		m := chooseTask(ms, sticky, in.Text, in.Intent)
+		// userRequested is intentionally empty here: the WebView composer does
+		// not yet carry an explicit model override. When it does, pass it as
+		// the 5th argument so pick() honors user-specified compliant models.
+		m := chooseTask(ms, sticky, in.Text, in.Intent, "", false)
 		if m == nil {
 			Record(EventRouterRejected, reqID, taskID, in.Session, turn, 1, 0, "no_eligible_model", "ROUTER", "no verified zero-price model in catalog")
 			if se := setTaskState(reqID, TaskFailed, "", "", "no verified zero-price model"); se != nil {
@@ -585,7 +594,16 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 503, "no verified zero-price OpenCode model in runtime catalog")
 			return
 		}
-		Record(EventRouterAccepted, reqID, taskID, in.Session, turn, 1, 0, "", "ROUTER", "selected "+m.Provider+"/"+m.ID)
+		RecordIdentity(EventRouterAccepted, reqID, taskID, in.Session, turn, 1, 0, "", "ROUTER",
+			"selected "+m.Provider+"/"+m.ID, m.Provider, m.ID, agentForRecord(), "", "")
+		// Persist the routing identity so later diagnostics and terminal events
+		// refer to the same decision instead of re-deriving it.
+		_ = store.update(func(j *Journal) error {
+			if r := j.Requests[reqID]; r != nil {
+				r.ProviderID, r.ModelID, r.AgentID = m.Provider, m.ID, agentForRecord()
+			}
+			return nil
+		})
 		id := in.Session
 		if st == nil {
 			id, e = rt.create(ctx, *m)
@@ -701,9 +719,10 @@ func newHandler(rt *Runtime) http.Handler {
 			sendJSON(w, 502, map[string]string{"error": "admitted but not persisted: " + e.Error(), "session": id, "admission": admission.ID, "state": TaskUnknown})
 			return
 		}
-		Record(EventRuntimeAdmission, reqID, taskID, id, turn, 1, 200, "", "RUNTIME", "admission "+admission.ID)
+		RecordIdentity(EventRuntimeAdmission, reqID, taskID, id, turn, 1, 200, "", "RUNTIME",
+			"admission "+admission.ID, m.Provider, m.ID, agentForRecord(), admission.ID, "")
 		Record(EventJournalUpdated, reqID, taskID, id, turn, 1, 0, "", "JOURNAL", "task admitted and persisted")
-		sendJSON(w, 200, map[string]any{"taskID": taskID, "requestID": reqID, "session": id, "turn": turn, "admission": admission.ID, "delivery": admission.Delivery, "state": TaskAdmitted})
+		sendJSON(w, 200, map[string]any{"taskID": taskID, "requestID": reqID, "session": id, "turn": turn, "admission": admission.ID, "delivery": admission.Delivery, "state": TaskAdmitted, "providerID": m.Provider, "modelID": m.ID})
 	})
 
 	// reconcileAndPersist is shared by /messages and /resume so a confirmed
@@ -715,8 +734,12 @@ func newHandler(rt *Runtime) http.Handler {
 			return ReconcileResult{}, errors.New("request missing")
 		}
 		rec := reconcileTimeline(ms, req)
-		if req.Terminal && !isTerminalState(rec.State) {
-			return ReconcileResult{State: req.State, Outcome: req.Outcome, Checkpoint: req.Checkpoint, Pending: false}, nil
+		// R34-06 F06A: a confirmed terminal result is durable truth. Any stale or
+		// contradictory runtime timeline is ignored rather than allowed to move
+		// one terminal state to another (which would also 502 on an invalid
+		// transition). The observation is discarded, not persisted.
+		if req.Terminal {
+			return ReconcileResult{State: req.State, Outcome: req.Outcome, Checkpoint: req.Checkpoint, Error: req.Error, Pending: false}, nil
 		}
 		if rec.State == "" || rec.State == req.State {
 			return rec, nil
@@ -821,7 +844,7 @@ func newHandler(rt *Runtime) http.Handler {
 			outcome = "unknown"
 		}
 		sendJSON(w, 200, map[string]any{"messages": ms, "pending": pending, "outcome": outcome,
-			"task": map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "state": rec.State, "outcome": rec.Outcome, "turn": req.Turn, "awaitingPermission": rec.State == TaskAwaitingPermission}})
+			"task": map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "state": rec.State, "outcome": rec.Outcome, "turn": req.Turn, "providerID": req.ProviderID, "modelID": req.ModelID, "awaitingPermission": rec.State == TaskAwaitingPermission}})
 	})
 
 	mux.HandleFunc("POST /pocket/resume", func(w http.ResponseWriter, r *http.Request) {
@@ -914,7 +937,7 @@ func newHandler(rt *Runtime) http.Handler {
 		if st := lookupOrRestore(req.SessionID); st != nil {
 			refreshSessionLocked(st)
 		}
-		sendJSON(w, 200, map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "turn": req.Turn, "state": rec.State, "outcome": rec.Outcome, "session": req.SessionID})
+		sendJSON(w, 200, map[string]any{"taskID": req.TaskID, "requestID": req.RequestID, "turn": req.Turn, "state": rec.State, "outcome": rec.Outcome, "session": req.SessionID, "providerID": req.ProviderID, "modelID": req.ModelID})
 	})
 
 	mux.HandleFunc("GET /pocket/permissions", func(w http.ResponseWriter, r *http.Request) {
@@ -1173,6 +1196,152 @@ func newHandler(rt *Runtime) http.Handler {
 		sendJSON(w, 200, map[string]any{"models": filtered, "configured": true, "available": true, "catalog_count": len(models)})
 	})
 
+	// R34-03: OpenCode native Device Authorization flow. These endpoints wrap the
+	// pinned runtime's native OAuth integration API. The bridge never sees or
+	// stores raw credential values.
+
+	mux.HandleFunc("POST /pocket/provider/opencode/connect", func(w http.ResponseWriter, r *http.Request) {
+		if rt == nil || rt.Client == nil {
+			fail(w, 503, "runtime not live")
+			return
+		}
+		if typ, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || typ != "application/json" {
+			fail(w, 415, "JSON required")
+			return
+		}
+		var in struct {
+			MethodID string `json:"methodID"`
+		}
+		if decodeRequest(w, r, 4096, &in) != nil || in.MethodID != "device" {
+			fail(w, 400, "methodID must be device")
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+		defer cancel()
+		var out struct {
+			AttemptID    string `json:"attemptID"`
+			URL          string `json:"url"`
+			Instructions string `json:"instructions"`
+			Mode         string `json:"mode"`
+			Expires      string `json:"expires"`
+		}
+		if e := rt.call(ctx, "POST", "/api/integration/opencode/connect/oauth", map[string]string{"methodID": "device"}, &out); e != nil {
+			fail(w, 502, "runtime connect failed: "+e.Error())
+			return
+		}
+		sendJSON(w, 200, map[string]any{"attemptID": out.AttemptID, "url": out.URL, "instructions": out.Instructions, "mode": out.Mode, "expires": out.Expires})
+	})
+
+	mux.HandleFunc("GET /pocket/provider/opencode/connect/status", func(w http.ResponseWriter, r *http.Request) {
+		if rt == nil || rt.Client == nil {
+			fail(w, 503, "runtime not live")
+			return
+		}
+		attemptID := r.URL.Query().Get("attemptID")
+		if attemptID == "" {
+			fail(w, 400, "attemptID required")
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+		defer cancel()
+		var out struct {
+			Status string `json:"status"`
+		}
+		if e := rt.call(ctx, "GET", "/api/integration/opencode/connect/oauth/"+attemptID, nil, &out); e != nil {
+			fail(w, 502, "runtime status check failed: "+e.Error())
+			return
+		}
+		sendJSON(w, 200, map[string]any{"attemptID": attemptID, "status": out.Status})
+	})
+
+	mux.HandleFunc("POST /pocket/provider/opencode/connect/cancel", func(w http.ResponseWriter, r *http.Request) {
+		if rt == nil || rt.Client == nil {
+			fail(w, 503, "runtime not live")
+			return
+		}
+		if typ, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || typ != "application/json" {
+			fail(w, 415, "JSON required")
+			return
+		}
+		var in struct {
+			AttemptID string `json:"attemptID"`
+		}
+		if decodeRequest(w, r, 4096, &in) != nil || in.AttemptID == "" {
+			fail(w, 400, "attemptID required")
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+		defer cancel()
+		if e := rt.call(ctx, "DELETE", "/api/integration/opencode/connect/oauth/"+in.AttemptID, nil, nil); e != nil {
+			fail(w, 502, "runtime connect cancel failed: "+e.Error())
+			return
+		}
+		sendJSON(w, 200, map[string]any{"attemptID": in.AttemptID, "status": "cancelled"})
+	})
+
+	// R34-03: finish the device flow. The bridge only relays the attempt id; the
+	// credential itself stays inside the runtime's private HOME and is never
+	// read, logged or exported here.
+	mux.HandleFunc("POST /pocket/provider/opencode/connect/complete", func(w http.ResponseWriter, r *http.Request) {
+		if rt == nil || rt.Client == nil {
+			fail(w, 503, "runtime not live")
+			return
+		}
+		if typ, _, err := mime.ParseMediaType(r.Header.Get("Content-Type")); err != nil || typ != "application/json" {
+			fail(w, 415, "JSON required")
+			return
+		}
+		var in struct {
+			AttemptID string `json:"attemptID"`
+		}
+		if decodeRequest(w, r, 4096, &in) != nil || in.AttemptID == "" {
+			fail(w, 400, "attemptID required")
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+		defer cancel()
+		var out struct {
+			Status string `json:"status"`
+		}
+		if e := rt.call(ctx, "POST", "/api/integration/opencode/connect/oauth/"+in.AttemptID+"/complete", map[string]any{}, &out); e != nil {
+			fail(w, 502, "runtime connect complete failed: "+e.Error())
+			return
+		}
+		// After a completed authorization, re-read the native registries so the
+		// UI reports the observed post-login state instead of a cached one.
+		integrations, integErr := rt.integrations(ctx)
+		models, modelErr := rt.models(ctx)
+		connectionPresent := false
+		for _, it := range integrations {
+			if it.ConnectionPresent {
+				connectionPresent = true
+				break
+			}
+		}
+		eligibleCount := 0
+		for _, m := range models {
+			if eligible(m) {
+				eligibleCount++
+			}
+		}
+		resp := map[string]any{
+			"attemptID":                   in.AttemptID,
+			"status":                      out.Status,
+			"provider_connection_present": connectionPresent,
+			"catalog_model_count":         len(models),
+			"eligible_model_count":        eligibleCount,
+			// Login success and inference success are separate observations.
+			"model_turn_verified": false,
+		}
+		if integErr != nil {
+			resp["integrations_error"] = integErr.Error()
+		}
+		if modelErr != nil {
+			resp["catalog_error"] = modelErr.Error()
+		}
+		sendJSON(w, 200, resp)
+	})
+
 	mux.HandleFunc("GET /pocket/settings", func(w http.ResponseWriter, r *http.Request) {
 		endpoint := ""
 		hasAuth := false
@@ -1232,12 +1401,22 @@ func newHandler(rt *Runtime) http.Handler {
 			"credential_migration":        migrationStatus,
 			"credential_migration_detail": migrationDetail,
 			"provider": map[string]any{
-				"configured": string(h.ProviderAuthorizationState),
-				"endpoint":   endpoint,
-				"hasAuth":    hasAuth,
+				"configured":          string(h.ProviderAuthorizationState),
+				"endpoint":            endpoint,
+				"hasAuth":             hasAuth,
+				"connection_present":  h.ProviderConnectionPresent,
+				"provider_authorized": string(h.ProviderAuthorizationState),
 			},
-			"providers": provList,
-			"journal":   journal,
+			"agents":              h.Agents,
+			"skills":              h.Skills,
+			"websearch_providers": h.WebsearchProviders,
+			// Per-registry observation state. "available" means a non-empty
+			// directory was read; it never means the tools are authorized.
+			"registry_status":             h.RegistryStatus,
+			"provider_connection_present": h.ProviderConnectionPresent,
+			"readiness_reason":            h.ReadinessReason,
+			"providers":                   provList,
+			"journal":                     journal,
 		})
 	})
 
@@ -1246,7 +1425,7 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 415, "JSON required")
 			return
 		}
-		var in struct{ Session string }
+		var in struct{ Session, RequestID string }
 		if decodeRequest(w, r, 4096, &in) != nil {
 			fail(w, 400, "invalid request")
 			return
@@ -1261,6 +1440,27 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		defer st.mu.Unlock()
+		// R34-06 F06C: bind the stop to the active request under the session lock
+		// BEFORE any interrupt. A stale or foreign requestID must not reach the
+		// runtime, and a terminal request must return its durable result instead
+		// of interrupting something else.
+		req := store.snapshot().Requests[st.requestID]
+		if req == nil || req.SessionID != in.Session {
+			fail(w, 404, "unknown request")
+			return
+		}
+		if in.RequestID != "" && req.RequestID != in.RequestID {
+			fail(w, 409, "request is not the active turn")
+			return
+		}
+		if req.Terminal {
+			sendJSON(w, 200, map[string]any{"state": req.State, "requestID": req.RequestID, "outcome": req.Outcome, "reused": true})
+			return
+		}
+		if req.State == TaskStopRequested {
+			sendJSON(w, 200, map[string]any{"state": "stop requested", "requestID": req.RequestID, "reused": true})
+			return
+		}
 		if e := setTaskState(st.requestID, TaskStopRequested, "", "", ""); e != nil {
 			fail(w, 503, "stop intent not persisted; no interrupt sent: "+e.Error())
 			return

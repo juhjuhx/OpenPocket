@@ -37,7 +37,8 @@ const (
 //
 // POCKET_LOCAL_AUTH unset/empty  -> desktop mode, no local credential required.
 // POCKET_LOCAL_AUTH=required      -> POCKET_LOCAL_PASSWORD must be present and
-//                                    long enough, otherwise startup fails.
+//
+//	long enough, otherwise startup fails.
 func localAuthSecret() (string, error) {
 	mode := strings.TrimSpace(os.Getenv("POCKET_LOCAL_AUTH"))
 	switch mode {
