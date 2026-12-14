@@ -250,55 +250,12 @@ func chooseTaskReason(models []Model, sticky, intent, userRequested string, webs
 // An explicit, canonical providerID/modelID is authoritative: if it is not a
 // compliant candidate for this intent, selection fails. Only an *automatic*
 // choice may fall back to the sticky model or catalog order.
+// chooseTask is the boolean-compatible view of the one canonical decision in
+// chooseTaskReason. Keeping a single implementation prevents the legacy helper
+// from drifting into a second, weaker routing policy.
 func chooseTask(models []Model, sticky, text, intent string, userRequested string, websearchAvailable bool) *Model {
-	needsTools := false
-	switch intent {
-	case "", "chat", "write":
-	case "work", "document", "research":
-		needsTools = true
-	default:
-		return nil // unknown intent is always refused
-	}
-	if intent == "research" && !websearchAvailable {
-		return nil
-	}
-
-	candidates := make([]Model, 0, len(models))
-	for _, m := range models {
-		if !eligible(m) {
-			continue
-		}
-		if needsTools && !m.Capabilities.Tools {
-			continue
-		}
-		candidates = append(candidates, m)
-	}
-
-	// Explicit choice: canonical key only. No fallback, ever.
-	if userRequested != "" {
-		for _, m := range candidates {
-			if m.key() == userRequested {
-				copy := m
-				return &copy
-			}
-		}
-		return nil
-	}
-
-	// Automatic: the session's last compliant model, then catalog order.
-	if sticky != "" {
-		for _, m := range candidates {
-			if m.key() == sticky {
-				copy := m
-				return &copy
-			}
-		}
-	}
-	if len(candidates) == 0 {
-		return nil
-	}
-	copy := candidates[0]
-	return &copy
+	m, _ := chooseTaskReason(models, sticky, intent, userRequested, websearchAvailable)
+	return m
 }
 
 // stringsContainsAny reports whether lower contains any of the given terms.

@@ -34,8 +34,8 @@ only to read the app's own bridge/runtime secrets from app-private storage.
 ## RG-R34-04 sanitization (2026-12-14)
 The public `agents.json` originally carried raw upstream fields (`request`,
 `permissions`, `system`-style instruction content). The raw bytes are retained
-privately at `private/agents.raw.json` (SHA256
-`2b1f924ad7abf90d…`) and the public file was replaced with an allowlisted
+privately (not part of this public delivery; local SHA256
+`2b1f924ad7abf90d…`, also recoverable from the source repository history) and the public file was replaced with an allowlisted
 projection of `id/name/mode/hidden` only (SHA256 `2c7d9cc7ccf99d79…`, 9 agents).
 No history rewrite was performed; the historical residual remains in the git
 history of earlier commits and is reported, not erased. A scan of all public

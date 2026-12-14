@@ -36,3 +36,6 @@ mobile/ios/DerivedData/
 /OpenPocket-R29-Final-Report-2026-12-03.zip
 /replace_status.py
 /update_app.js
+
+# R34: raw registry captures stay private (public projection uses allowlisted fields only)
+docs/evidence/r34/v19-e2e/private/agents.raw.json
