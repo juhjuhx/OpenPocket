@@ -35,9 +35,9 @@ const locJSON = `"location":{"directory":"/repo/.gate-a1/workspace"}`
 
 func registryServer(t *testing.T, c registryCase) *httptest.Server {
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Every registry read must carry the location query.
-		if q := r.URL.Query().Get("location"); q == "" {
-			t.Errorf("%s called without location query", r.URL.Path)
+		// Every registry read must carry the nested location[directory] query.
+		if q := r.URL.Query().Get("location[directory]"); q == "" {
+			t.Errorf("%s called without location[directory] query", r.URL.Path)
 		}
 		if c.statusCode != 0 && c.statusCode != 200 {
 			w.WriteHeader(c.statusCode)

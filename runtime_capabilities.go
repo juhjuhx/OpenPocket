@@ -75,7 +75,9 @@ func (rt Runtime) registryLocation() string {
 func (rt Runtime) readRegistry(ctx context.Context, path string) ([]map[string]any, error) {
 	p := path
 	if loc := rt.registryLocation(); loc != "" {
-		p += "?location=" + url.QueryEscape(loc)
+		// The pinned runtime expects the nested query form location[directory]=…
+		// A flat ?location=… is rejected with InvalidRequestError.
+		p += "?location%5Bdirectory%5D=" + url.QueryEscape(loc)
 	}
 	// Data is decoded as a pointer-to-slice so "data": null is distinguishable
 	// from an omitted field and from an empty array.

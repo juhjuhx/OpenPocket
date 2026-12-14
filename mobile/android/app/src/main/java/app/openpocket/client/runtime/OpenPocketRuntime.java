@@ -277,6 +277,9 @@ public final class OpenPocketRuntime {
         env.put("OPENCODE_SERVER_USERNAME", "opencode");
         env.put("OPENCODE_SERVER_PASSWORD", pw);
         env.put("OPENCODE_DISABLE_AUTOUPDATE", "1");
+        // Product agent registry. OpenCode reads this when the server boots, so
+        // it must be present on THIS process, not on the bridge.
+        env.put("OPENCODE_CONFIG_CONTENT", POCKET_AGENT_CONFIG);
         addProotEnv(c, nd, env);
         StringBuilder script = new StringBuilder();
         for (Map.Entry<String, String> e : env.entrySet()) {
@@ -537,6 +540,21 @@ public final class OpenPocketRuntime {
         }
     }
 
+    /** Product agent id declared in OPENCODE_CONFIG_CONTENT. */
+    private static final String POCKET_AGENT = "pocket-chat";
+    /** Product agent config handed to the pinned runtime at boot. */
+    private static final String POCKET_AGENT_CONFIG =
+        "{\"update\":\"disable\",\"share\":\"disabled\",\"automations\":false,"
+        + "\"default_agent\":\"pocket-chat\",\"experimental\":{\"subagent_depth\":0},"
+        + "\"agents\":{"
+        + "\"pocket-chat\":{\"mode\":\"primary\",\"description\":\"Conversation and document analysis\","
+        + "\"steps\":2,\"permissions\":[{\"action\":\"*\",\"resource\":\"*\",\"effect\":\"deny\"}]},"
+        + "\"pocket-work\":{\"mode\":\"primary\",\"description\":\"Bounded workspace tasks\","
+        + "\"steps\":6,\"permissions\":[{\"action\":\"*\",\"resource\":\"*\",\"effect\":\"deny\"},"
+        + "{\"action\":\"read\",\"resource\":\"*\",\"effect\":\"ask\"},"
+        + "{\"action\":\"glob\",\"resource\":\"*\",\"effect\":\"ask\"},"
+        + "{\"action\":\"grep\",\"resource\":\"*\",\"effect\":\"ask\"},"
+        + "{\"action\":\"question\",\"resource\":\"*\",\"effect\":\"allow\"}]}}}";
     private static Process bridgeProcess;
 
     /** Same-device Go Bridge, executed as a static ARM64 ELF inside the same PRoot user space. */
@@ -560,10 +578,11 @@ public final class OpenPocketRuntime {
         env.put("OPENCODE_DISABLE_AUTOUPDATE", "1");
         env.put("POCKET_RUNTIME_URL", "http://127.0.0.1:4096");
         env.put("POCKET_RUNTIME_AUTH", auth);
-        // TASK-R34-04: do not hardcode an Agent (e.g. "plan") that has no
-        // registration evidence in OpenCode v2.4.2. Configure product Agents
-        // through the native OPENCODE_CONFIG_CONTENT schema instead.
-        env.put("POCKET_CONFIG_CONTENT", "{\"update\":\"disable\",\"share\":\"disabled\",\"automations\":false,\"default_agent\":\"pocket-chat\",\"experimental\":{\"subagent_depth\":0},\"agents\":{\"pocket-chat\":{\"mode\":\"primary\",\"description\":\"Conversation and document analysis\",\"steps\":2,\"permissions\":[{\"action\":\"*\",\"resource\":\"*\",\"effect\":\"deny\"}]},\"pocket-work\":{\"mode\":\"primary\",\"description\":\"Bounded workspace tasks\",\"steps\":6,\"permissions\":[{\"action\":\"*\",\"resource\":\"*\",\"effect\":\"deny\"},{\"action\":\"read\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"glob\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"grep\",\"resource\":\"*\",\"effect\":\"ask\"},{\"action\":\"question\",\"resource\":\"*\",\"effect\":\"allow\"}]}}}");
+        // R34-04: no hardcoded agent without registration evidence. The agent
+        // config lives on the opencode serve process (see startRuntime); the
+        // bridge only needs the id for live mode, and it is verified against
+        // /api/agent before any prompt is submitted.
+        env.put("POCKET_RUNTIME_AGENT", POCKET_AGENT);
         env.put("POCKET_REPO_ROOT", repo.getAbsolutePath());
         env.put("POCKET_RUNTIME_WORKSPACE", ws.getAbsolutePath());
         env.put("POCKET_ENABLE_LIVE", "yes");
