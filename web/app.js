@@ -464,8 +464,24 @@ finally {
 // snapshot, not only when busy flips. fetchProviderSettings calls this after
 // every health refresh so a ready runtime actually enables #send.
 function routeName(cv) { return cv?.providerID && cv?.modelID ? cv.providerID + '/' + cv.modelID : ''; }
+// R34-ROUTE: an explicit choice is canonical providerID/modelID from the
+// backend's eligible list. "Auto" is the empty value. The UI never grants
+// authority — the bridge revalidates every requested model before routing.
+function requestedModel() { const s = $('#model-select'); return s ? s.value : ''; }
+function refreshModelOptions() {
+    const s = $('#model-select'); if (!s) return;
+    const chosen = s.value;
+    const keys = Array.isArray(settingsState?.eligible_models) ? settingsState.eligible_models : [];
+    s.replaceChildren();
+    s.append(el('option', '自動選擇模型', undefined, { value: '' }));
+    for (const k of keys) s.append(el('option', k, undefined, { value: k }));
+    s.value = keys.includes(chosen) ? chosen : '';
+    const cv = current();
+    if (cv && cv.requestedModel && keys.includes(cv.requestedModel)) s.value = cv.requestedModel;
+}
 function providerLabel(j) { const v = j?.provider_authorization_state || j?.provider_authorized; return ({authorized:'已授權（仍需推論驗證）',anonymous:'匿名免費模式（仍需推論驗證）',needs_auth:'需要登入',rejected:'授權被拒絕',not_connected:'未連接'})[v] || '尚未確認'; }
 function syncSendState() {
+    refreshModelOptions();
     const route = routeName(current());
     $('#route-label').textContent = route || '自動選擇模型';
     $('#connection-label').textContent = route ? route + (current().agentID ? ' · ' + current().agentID : '') + ' · ' + statusName(current()) : (live ? providerLabel(settingsState) : 'Runtime 尚未連接');
@@ -604,7 +620,9 @@ $('#form').addEventListener('submit', async (e) => { e.preventDefault(); const t
 } if (convs[active].title === '新任務')
     convs[active].title = text.slice(0, 32); if (live && (terminalStates.includes(current().state) || !current().requestID)) { current().requestID = uid('req'); current().turn = (current().turns || current().turn || 0) + 1; if (!current().taskID) taskID(current()); } current().state = live ? 'queued' : 'preview'; convs[active].messages.push({ type: 'user', text }); $('#prompt').value = ''; persist(); render(); if (!live)
     return; pollFailures = 0; setBusy(true); try {
-    let j = await api('send', { text, session, intent, clientRequestID: requestID(current()), taskID: taskID(current()), turn: current().turn || 1 });
+    const requested = requestedModel();
+    current().requestedModel = requested;
+    let j = await api('send', { text, session, intent, clientRequestID: requestID(current()), taskID: taskID(current()), turn: current().turn || 1, requestedModel: requested });
     session = j.session || session; current().session = session; current().taskID = j.taskID || current().taskID; current().requestID = j.requestID || current().requestID; current().turn = j.turn || current().turn;
     applyState(current(), j);
     startPoll();

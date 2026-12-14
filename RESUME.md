@@ -1,3 +1,7 @@
+# OpenPocket R34 — resume (2026-12-14)
+
+Active logical goal: OPENPOCKET-R34, sole existing Builder (this session), branch `fix/openpocket-r33-runtime-uat`, HEAD advanced from d11452a through the R34 v19 work. `docs/evidence/r34/ROUND4_R2_RECONCILE.md` records the writer/storage/HEAD receipt. R34_STATE.md records the delivery identity and evidence. Do not start a second Builder; do not replay R33.10 or re-do runtime/registry fixes.
+
 # OpenPocket R33.10 — fresh DSH/PTC session (2026-12-10)
 Same logical goal OPENPOCKET-R33.10-FINAL-VERIFIED-CLOSURE; no R33.11/R34. Owner screenshot: old goal paused after repeated compress range m00001..m00309; UI shows 65% context and 24 attachments/588MB. Exact host root cause unknown. Preserve old conversation, do not import it. Do not resume its physical Goal. New execution session on existing workspace, no old attachments, no parallel product writer.
 **M00V-AVD — resolved, do not re-plan:** the exFAT hard-link failure is real (the emulator's single-instance lock retries `link()` forever on exFAT), and the external APFS sparse bundle is **damaged** (`diskutil verifyVolume` reports an invalid container superblock). The sparse bundle is left untouched as instructed. The working arrangement is a local APFS copy of the AVD at `/Users/huang/opocket-avd/b1_avd.avd`, launched with `ANDROID_AVD_HOME=/Users/huang/opocket-avd`. No physical format, no further storage migration without authorization. [gate doc](docs/engineering/R33_10_APFS_FINAL_GATE.md) kept for the record.

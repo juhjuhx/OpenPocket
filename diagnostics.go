@@ -170,12 +170,22 @@ func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalSto
 	// reconstruction of the journal's last state.
 	trace := RequestEventJSON()
 	healthJSON, _ := json.MarshalIndent(health, "", "  ")
+	digest, buildVersion := observedBinaryIdentity()
+	if digest == "" {
+		digest = "not_measured"
+	}
+	if buildVersion == "" {
+		buildVersion = "not_measured"
+	}
 	identity := map[string]any{
-		"product":       "OpenPocket Lite",
-		"component":     "OpenPocket Go Bridge",
-		"diagnosticVer": "r33.8-1",
-		"generatedAt":   time.Now().UTC().Format(time.RFC3339Nano),
-		"runtime":       "OpenCode 2.4.2 (pinned)",
+		"product":                "OpenPocket Lite",
+		"component":              "OpenPocket Go Bridge",
+		"diagnosticVer":          "r34-1",
+		"generatedAt":            time.Now().UTC().Format(time.RFC3339Nano),
+		"runtime":                "OpenCode 2.4.2 (pinned)",
+		"runningBinarySHA256":    digest,
+		"runningBinaryBuildInfo": buildVersion,
+		"identityNote":           "digest is of the running executable, not a packaging lock",
 	}
 	identityJSON, _ := json.MarshalIndent(identity, "", "  ")
 	res := map[string]any{

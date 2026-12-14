@@ -47,6 +47,7 @@ type HealthSnapshot struct {
 	CatalogState               string
 	CatalogModelCount          int
 	EligibleModelCount         int
+	EligibleModels             []string
 	ProviderAuthorizationState healthFieldState
 	ProviderConnectionPresent  bool
 	Agents                     []AgentInfo
@@ -64,11 +65,12 @@ type HealthSnapshot struct {
 // state and returns a single immutable snapshot. No field is guessed; fields
 // that cannot be measured are NOT_MEASURED or UNKNOWN.
 func buildHealthSnapshot(r *http.Request, rt *Runtime, store *JournalStore) HealthSnapshot {
+	digest, version := observedBinaryIdentity()
 	h := HealthSnapshot{
+		BinaryPackagedSHA:          digest,
+		BinaryVersionObserved:      version,
 		SnapshotGeneration:         time.Now().UnixNano(),
 		LastProbeAt:                time.Now().UTC().Format(time.RFC3339Nano),
-		BinaryPackagedSHA:          "",
-		BinaryVersionObserved:      "",
 		RuntimeProcessState:        HealthNotMeasured,
 		RuntimePID:                 0,
 		RuntimePortState:           HealthNotMeasured,
@@ -146,9 +148,11 @@ func buildHealthSnapshot(r *http.Request, rt *Runtime, store *JournalStore) Heal
 	// Eligibility is computed from the SAME single probe result — no second
 	// catalog read, no context to leak.
 	eligibleCount := 0
+	h.EligibleModels = []string{}
 	for _, m := range probedModels {
 		if eligible(m) {
 			eligibleCount++
+			h.EligibleModels = append(h.EligibleModels, m.key())
 		}
 	}
 	h.EligibleModelCount = eligibleCount

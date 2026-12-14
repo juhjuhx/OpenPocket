@@ -109,10 +109,15 @@ func newClientRequestID() string {
 
 // payloadHash binds a submission to its request, task, target session and turn.
 // A second turn with a new request ID therefore never collides with the first.
-func payloadHash(reqID, text, intent, workspace, taskID, targetSession string, turn int) string {
-	sum := sha256.Sum256([]byte(strings.Join([]string{
-		reqID, taskID, targetSession, fmt.Sprintf("%d", turn), text, intent, workspace,
-	}, "\x00")))
+func payloadHash(reqID, text, intent, workspace, taskID, targetSession string, turn int, requested string) string {
+	// An empty requested key preserves the legacy hash semantics; a canonical
+	// providerID/modelID choice is bound to the idempotency identity so a
+	// reused requestID cannot silently change the routed model.
+	parts := []string{reqID, taskID, targetSession, fmt.Sprintf("%d", turn), text, intent, workspace}
+	if requested != "" {
+		parts = append(parts, requested)
+	}
+	sum := sha256.Sum256([]byte(strings.Join(parts, "\x00")))
 	return hex.EncodeToString(sum[:])
 }
 
@@ -442,6 +447,7 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		var in struct {
 			Text, Session, Intent, ClientRequestID, TaskID string
+			RequestedModel                                 string `json:"requestedModel"`
 			Turn                                           int
 		}
 		if e := decodeRequest(w, r, 64<<10, &in); e != nil || strings.TrimSpace(in.Text) == "" || len(in.Text) > 16000 {
@@ -472,7 +478,7 @@ func newHandler(rt *Runtime) http.Handler {
 			}
 		}
 		Record(EventBridgeReceived, reqID, taskID, in.Session, turn, 1, 0, "", "BRIDGE", "send accepted for routing")
-		hash := payloadHash(reqID, in.Text, in.Intent, workspace, taskID, in.Session, turn)
+		hash := payloadHash(reqID, in.Text, in.Intent, workspace, taskID, in.Session, turn, in.RequestedModel)
 		expected := "msg_a3_" + hash[:32]
 
 		// Idempotent replay is handled before any reservation or session lookup.
@@ -581,17 +587,29 @@ func newHandler(rt *Runtime) http.Handler {
 		if st != nil {
 			sticky = st.model
 		}
-		// userRequested is intentionally empty here: the WebView composer does
-		// not yet carry an explicit model override. When it does, pass it as
-		// the 5th argument so pick() honors user-specified compliant models.
-		m := chooseTask(ms, sticky, in.Text, in.Intent, "", false)
+		// An explicit canonical model key is authoritative. An empty key keeps
+		// automatic routing. A non-compliant explicit choice refuses here — no
+		// session and no prompt are created.
+		m, refusal := chooseTaskReason(ms, sticky, in.Intent, in.RequestedModel, false)
 		if m == nil {
-			Record(EventRouterRejected, reqID, taskID, in.Session, turn, 1, 0, "no_eligible_model", "ROUTER", "no verified zero-price model in catalog")
-			if se := setTaskState(reqID, TaskFailed, "", "", "no verified zero-price model"); se != nil {
+			code := string(refusal)
+			if code == "" {
+				code = "no_eligible_model"
+			}
+			detail := "no verified zero-price model in catalog"
+			if refusal == RouteWebSearchUnavailable {
+				detail = "web search is not authorized for this workspace; no search provider, cost proof or reachability was observed"
+			} else if refusal == RouteUnknownIntent {
+				detail = "unknown work intent"
+			} else if in.RequestedModel != "" {
+				detail = "requested model is not an eligible, intent-compatible model"
+			}
+			Record(EventRouterRejected, reqID, taskID, in.Session, turn, 1, 0, code, "ROUTER", detail)
+			if se := setTaskState(reqID, TaskFailed, "", "", code); se != nil {
 				fail(w, 502, "state not persisted: "+se.Error())
 				return
 			}
-			fail(w, 503, "no verified zero-price OpenCode model in runtime catalog")
+			fail(w, 503, detail)
 			return
 		}
 		RecordIdentity(EventRouterAccepted, reqID, taskID, in.Session, turn, 1, 0, "", "ROUTER",
@@ -1384,6 +1402,7 @@ func newHandler(rt *Runtime) http.Handler {
 			"catalog_available":     h.CatalogState == "available",
 			"catalog_model_count":   h.CatalogModelCount,
 			"eligible_model_count":  h.EligibleModelCount,
+			"eligible_models":       h.EligibleModels,
 			"model_turn_verified":   false,
 			"ready_for_submission":  h.ReadyForSubmission,
 			// F12: the settings view renders these as observed state. Without

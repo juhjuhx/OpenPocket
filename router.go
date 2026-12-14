@@ -166,6 +166,69 @@ func pick(models []Model, sticky string, blocked map[string]bool, userRequested 
 	return nil
 }
 
+// RouteRefusal is a typed, stable reason a request was not routed. It is safe
+// to surface to the UI: no credential, prompt or tool payload is included.
+type RouteRefusal string
+
+const (
+	RouteOK                   RouteRefusal = ""
+	RouteUnknownIntent        RouteRefusal = "UNKNOWN_INTENT"
+	RouteWebSearchUnavailable RouteRefusal = "WEB_SEARCH_UNAVAILABLE"
+	RouteModelUnavailable     RouteRefusal = "MODEL_UNAVAILABLE"
+)
+
+// chooseTaskReason is the single selection entry point: it returns the chosen
+// model and a typed refusal reason. chooseTask is its boolean-compatible view.
+func chooseTaskReason(models []Model, sticky, intent, userRequested string, websearchAvailable bool) (*Model, RouteRefusal) {
+	needsTools := false
+	switch intent {
+	case "", "chat", "write":
+	case "work", "document", "research":
+		needsTools = true
+	default:
+		return nil, RouteUnknownIntent
+	}
+	// Registration alone is never proof of authorization, zero cost or
+	// reachability. Until those are observed, research refuses before any
+	// session or prompt is created.
+	if intent == "research" && !websearchAvailable {
+		return nil, RouteWebSearchUnavailable
+	}
+
+	candidates := make([]Model, 0, len(models))
+	for _, m := range models {
+		if !eligible(m) {
+			continue
+		}
+		if needsTools && !m.Capabilities.Tools {
+			continue
+		}
+		candidates = append(candidates, m)
+	}
+	if userRequested != "" {
+		for _, m := range candidates {
+			if m.key() == userRequested {
+				copy := m
+				return &copy, RouteOK
+			}
+		}
+		return nil, RouteModelUnavailable
+	}
+	if sticky != "" {
+		for _, m := range candidates {
+			if m.key() == sticky {
+				copy := m
+				return &copy, RouteOK
+			}
+		}
+	}
+	if len(candidates) == 0 {
+		return nil, RouteModelUnavailable
+	}
+	copy := candidates[0]
+	return &copy, RouteOK
+}
+
 // chooseTask routes by explicit intent with hard prohibitions:
 //   - research requires real websearch Provider + tools + cost evidence;
 //     otherwise WEB_SEARCH_UNAVAILABLE (never silently degrade).
@@ -174,53 +237,68 @@ func pick(models []Model, sticky string, blocked map[string]bool, userRequested 
 //   - No paid substitute is ever hidden.
 //   - No automatic resubmission of a prompt.
 //   - After Admission exists, no model switch to re-run the same task.
+//
+// chooseTask routes by explicit intent with hard prohibitions:
+//   - research requires real websearch Provider + tools + cost evidence;
+//     otherwise WEB_SEARCH_UNAVAILABLE (never silently degrade).
+//   - Unknown intent never falls through to chat routing.
+//   - Model name containing "free" is never treated as proof of zero cost.
+//   - No paid substitute is ever hidden.
+//   - No automatic resubmission of a prompt.
+//   - After Admission exists, no model switch to re-run the same task.
+//
+// An explicit, canonical providerID/modelID is authoritative: if it is not a
+// compliant candidate for this intent, selection fails. Only an *automatic*
+// choice may fall back to the sticky model or catalog order.
 func chooseTask(models []Model, sticky, text, intent string, userRequested string, websearchAvailable bool) *Model {
+	needsTools := false
 	switch intent {
 	case "", "chat", "write":
-		return pick(models, sticky, nil, userRequested)
-	case "research":
-		if !websearchAvailable {
-			return nil // WEB_SEARCH_UNAVAILABLE: caller must surface this
-		}
-		var best *Model
-		for _, m := range models {
-			if !eligible(m) {
-				continue
-			}
-			if !m.Capabilities.Tools {
-				continue
-			}
-			if sticky != "" && m.key() == sticky {
-				return &m
-			}
-			if best == nil {
-				copy := m
-				best = &copy
-			}
-		}
-		return best
-	case "work", "document":
-		var best *Model
-		for _, m := range models {
-			if !eligible(m) {
-				continue
-			}
-			if !m.Capabilities.Tools {
-				continue
-			}
-			if sticky != "" && m.key() == sticky {
-				return &m
-			}
-			if best == nil {
-				copy := m
-				best = &copy
-			}
-		}
-		return best
+	case "work", "document", "research":
+		needsTools = true
 	default:
-		// Unknown intent -> Unavailable, never fall through to chat routing.
+		return nil // unknown intent is always refused
+	}
+	if intent == "research" && !websearchAvailable {
 		return nil
 	}
+
+	candidates := make([]Model, 0, len(models))
+	for _, m := range models {
+		if !eligible(m) {
+			continue
+		}
+		if needsTools && !m.Capabilities.Tools {
+			continue
+		}
+		candidates = append(candidates, m)
+	}
+
+	// Explicit choice: canonical key only. No fallback, ever.
+	if userRequested != "" {
+		for _, m := range candidates {
+			if m.key() == userRequested {
+				copy := m
+				return &copy
+			}
+		}
+		return nil
+	}
+
+	// Automatic: the session's last compliant model, then catalog order.
+	if sticky != "" {
+		for _, m := range candidates {
+			if m.key() == sticky {
+				copy := m
+				return &copy
+			}
+		}
+	}
+	if len(candidates) == 0 {
+		return nil
+	}
+	copy := candidates[0]
+	return &copy
 }
 
 // stringsContainsAny reports whether lower contains any of the given terms.

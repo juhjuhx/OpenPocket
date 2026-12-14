@@ -1,7 +1,7 @@
 # R34 v19 — real device evidence
 
-APK `OpenPocket-R34-ARM64-v19.apk`, SHA256 `c5aae431aaad5349ee3d0b5a4c7d2f038b6d063bb434aebc856c39e5b3185421`,
-183,927,782 B, versionCode 19, signer `7780da26…bb92` (APK Signature Scheme v2).
+Device evidence below was captured on the earlier v19 build SHA256 `c5aae431aaad5349ee3d0b5a4c7d2f038b6d063bb434aebc856c39e5b3185421` (183,927,782 B).
+The final delivery APK is `56688d9c6a95e10fe19f0327f8cf4a40ba7a581fe0337ba0b65a47bc188fea1b` (183,934,066 B, versionCode 19, same signer `7780da26…bb92`, v2 signature); it adds the R34-ROUTE/RESEARCH/EVIDENCE source changes validated by Go/DOM gates. Device E2E was NOT re-run on the final bytes.
 
 Captured on emulator-5554 (Android 15 / SDK 35 / arm64-v8a), release APK, `adb root`
 only to read the app's own bridge/runtime secrets from app-private storage.
@@ -30,3 +30,32 @@ only to read the app's own bridge/runtime secrets from app-private storage.
   ECONNREFUSED` — the free provider endpoint is unreachable from this emulator,
   and no authorized provider is configured. `LIVE_PROVIDER_VERIFIED=NO`.
 - Physical device install and public distribution are not covered.
+
+## RG-R34-04 sanitization (2026-12-14)
+The public `agents.json` originally carried raw upstream fields (`request`,
+`permissions`, `system`-style instruction content). The raw bytes are retained
+privately at `private/agents.raw.json` (SHA256
+`2b1f924ad7abf90d…`) and the public file was replaced with an allowlisted
+projection of `id/name/mode/hidden` only (SHA256 `2c7d9cc7ccf99d79…`, 9 agents).
+No history rewrite was performed; the historical residual remains in the git
+history of earlier commits and is reported, not erased. A scan of all public
+JSON evidence for authorization/Bearer/password/apiKey/token keys returned no
+matches. No actual credential value was found or emitted.
+
+## R34-LIVE non-inference diagnosis (2026-12-14)
+The earlier `provider.transport ECONNREFUSED` is explained, with no inference
+request made:
+- device route `10.0.2.0/24 dev wlan0 src 10.0.2.16`; ICMP to 8.8.8.8 succeeds
+  (1 reply); no HTTP(S)_PROXY/NO_PROXY in the runtime process environment;
+- `/api/config` shows the device's `opencode.json` still pins the old F05
+  test-only fixture provider: `baseURL=http://127.0.0.1:4691/v1`,
+  `model=opencode/fixture-deterministic`;
+- no `adb reverse` mapping exists and no host fixture process is running, so
+  `127.0.0.1:4691` has no listener on the device — hence the refusal.
+
+This is a leftover loopback test artifact on the emulator, not a defect in the
+product, a provider authorization failure, a 401/429/quota signal, or a network
+outage on the device. No real provider was ever configured, so no authorized
+live route exists. Per the R34-LIVE work order, no fixture was restarted to
+fake a pass and no external inference was attempted.
+LIVE_PROVIDER_VERIFIED=NO — exact blocker: no authorized free provider route.

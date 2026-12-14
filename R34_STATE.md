@@ -9,8 +9,8 @@
 
 ## v19 artifact
 - `dist/lite-r34-v19/OpenPocket-R34-ARM64-v19.apk`
-- SHA256 `c5aae431aaad5349ee3d0b5a4c7d2f038b6d063bb434aebc856c39e5b3185421`
-- 183,927,782 B · versionCode 19 · `r34-owner-candidate-v19`
+- SHA256 `56688d9c6a95e10fe19f0327f8cf4a40ba7a581fe0337ba0b65a47bc188fea1b`
+- 183,934,066 B · versionCode 19 · `r34-owner-candidate-v19`
 - signer `7780da26…bb92`, APK Signature Scheme v2, 1 signer
 - `verifyPackagedApk` PASS; bridge rebuilt from this source, lock resynced
 - `SHA256SUMS` and `OWNER-UAT.md` in the same directory
@@ -49,3 +49,12 @@
 ## Rules still in force
 No main merge, no force push, no v18 Release/tag/signer change, no paid
 fallback, no unauthorized external inference, single writer.
+
+## Round4 R2 follow-up (this session)
+- S-RECONCILE receipt: `docs/evidence/r34/ROUND4_R2_RECONCILE.md`
+- R34-ROUTE explicit canonical model selection + durable fingerprint (10/10 + HTTP contract)
+- R34-RESEARCH typed refusal WEB_SEARCH_UNAVAILABLE + intent/agent contract (2 tests)
+- R34-EVIDENCE sanitized public agents.json, raw private retained, binary identity observed
+- R34-LIVE root cause: stale F05 fixture config pointing at dead 127.0.0.1:4691; no authorized provider
+- Final bridge rebuilt from source 676c9abc…, lock resynced
+- Device E2E was on prior v19 bytes; not re-run on final
