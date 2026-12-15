@@ -89,7 +89,7 @@ func TestRuntimeContract(t *testing.T) {
 	if err != nil || len(ms) != 1 {
 		t.Fatalf("models %v %v", ms, err)
 	}
-	id, err := rt.create(ctx, "")
+	id, _, err := rt.create(ctx, "")
 	if err != nil || id != "ses_test" {
 		t.Fatalf("create %s %v", id, err)
 	}

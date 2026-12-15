@@ -140,10 +140,11 @@ func (rt Runtime) locationMatches(dir string) bool {
 	return rt.Location != "" && dir != "" && sameDirectory(dir, rt.Location)
 }
 
-func (rt Runtime) create(ctx context.Context, agent string, ms ...Model) (string, error) {
+func (rt Runtime) create(ctx context.Context, agent string, ms ...Model) (string, string, error) {
 	var out struct {
 		Data struct {
 			ID       string `json:"id"`
+			Agent    string `json:"agent"`
 			Location struct {
 				Directory string `json:"directory"`
 			} `json:"location"`
@@ -164,20 +165,20 @@ func (rt Runtime) create(ctx context.Context, agent string, ms ...Model) (string
 		in["agent"] = agent
 	}
 	if e := rt.call(ctx, "POST", "/api/session", in, &out); e != nil {
-		return "", e
+		return "", "", e
 	}
 	if !validSession.MatchString(out.Data.ID) {
-		return "", errors.New("invalid runtime session response")
+		return "", "", errors.New("invalid runtime session response")
 	}
 	if rt.Location != "" {
 		if out.Data.Location.Directory == "" {
-			return "", errors.New("runtime session creation missing location")
+			return "", "", errors.New("runtime session creation missing location")
 		}
 		if !sameDirectory(out.Data.Location.Directory, rt.Location) {
-			return "", errors.New("runtime session creation location mismatch")
+			return "", "", errors.New("runtime session creation location mismatch")
 		}
 	}
-	return out.Data.ID, nil
+	return out.Data.ID, out.Data.Agent, nil
 }
 
 // verifySessionLocation re-reads session.get and requires the runtime's real

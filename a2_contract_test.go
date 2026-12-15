@@ -39,7 +39,7 @@ func TestCreateSendsRepoLocalLocationAndUsesDataID(t *testing.T) {
 	}))
 	defer s.Close()
 	rt := Runtime{Base: s.URL, Client: s.Client(), Location: "/repo/.gate-a1/workspace", Agent: "plan"}
-	id, err := rt.create(context.Background(), "plan", model("free", "opencode", 0, 0))
+	id, _, err := rt.create(context.Background(), "plan", model("free", "opencode", 0, 0))
 	if err != nil || id != "ses_real" {
 		t.Fatalf("id=%q err=%v", id, err)
 	}

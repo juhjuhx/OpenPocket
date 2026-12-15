@@ -188,6 +188,7 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		st := &session{
 			model:     req.ProviderID + "/" + req.ModelID,
+			agent:     req.AgentID,
 			pending:   !req.Terminal && (req.State == TaskPrepared || req.State == TaskSubmitting || req.State == TaskAdmitted || req.State == TaskRunning || req.State == TaskAwaitingPermission || req.State == TaskStopRequested),
 			before:    req.Checkpoint,
 			admission: req.AdmissionID,
@@ -619,14 +620,21 @@ func newHandler(rt *Runtime) http.Handler {
 		// Verify the required agent is registered with the runtime before
 		// creating any session. An unregistered agent means this intent cannot
 		// be fulfilled — refuse before any session or prompt is created.
-		// A 404 from /api/agent means the registry is not exposed by this
-		// runtime version; treat as no agent information available and allow
-		// routing to proceed (fail-closed only on a positive "not registered"
-		// answer).
+		// No 404 fallback: registry must expose an exact visible primary
+		// agent matching the required intent agent; hidden/subagent/unknown
+		// are all rejected.
 		if st == nil {
 			agentRows, _, e := rt.agents(ctx)
 			var httpErr *RuntimeHTTPError
-			if e != nil && !errors.As(e, &httpErr) || (e == nil && len(agentRows) == 0) {
+			if e != nil {
+				if errors.As(e, &httpErr) && httpErr.Code == 404 {
+					if se := setTaskState(reqID, TaskFailed, "", "", "agent registry not exposed"); se != nil {
+						fail(w, 502, "state not persisted: "+se.Error())
+						return
+					}
+					fail(w, 503, "agent registry not exposed")
+					return
+				}
 				if se := setTaskState(reqID, TaskFailed, "", "", "agent registry lookup failed"); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
 					return
@@ -634,31 +642,36 @@ func newHandler(rt *Runtime) http.Handler {
 				fail(w, 503, "agent registry lookup failed")
 				return
 			}
-			if httpErr != nil && httpErr.Code == 404 {
-				// Registry not exposed — skip agent verification.
-			} else if e != nil {
-				if se := setTaskState(reqID, TaskFailed, "", "", "agent registry lookup failed"); se != nil {
+			agentFound := false
+			for _, a := range agentRows {
+				if a.ID == agent {
+					if a.Hidden {
+						if se := setTaskState(reqID, TaskFailed, "", "", "agent is hidden"); se != nil {
+							fail(w, 502, "state not persisted: "+se.Error())
+							return
+						}
+						fail(w, 503, "agent is hidden")
+						return
+					}
+					if a.Mode != "" && a.Mode != "primary" {
+						if se := setTaskState(reqID, TaskFailed, "", "", "agent is not primary mode"); se != nil {
+							fail(w, 502, "state not persisted: "+se.Error())
+							return
+						}
+						fail(w, 503, "agent is not primary mode")
+						return
+					}
+					agentFound = true
+					break
+				}
+			}
+			if !agentFound {
+				if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
 					return
 				}
-				fail(w, 503, "agent registry lookup failed")
+				fail(w, 503, "agent not registered")
 				return
-			} else {
-				agentFound := false
-				for _, a := range agentRows {
-					if a.ID == agent {
-						agentFound = true
-						break
-					}
-				}
-				if !agentFound {
-					if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
-						fail(w, 502, "state not persisted: "+se.Error())
-						return
-					}
-					fail(w, 503, "agent not registered")
-					return
-				}
 			}
 		}
 		// Persist the routing identity so later diagnostics and terminal events
@@ -671,13 +684,21 @@ func newHandler(rt *Runtime) http.Handler {
 		})
 		id := in.Session
 		if st == nil {
-			id, e = rt.create(ctx, agent, *m)
+			id, selectedAgent, e := rt.create(ctx, agent, *m)
 			if e != nil {
 				if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
 					return
 				}
 				fail(w, 502, e.Error())
+				return
+			}
+			if selectedAgent != "" && selectedAgent != agent {
+				if se := setTaskState(reqID, TaskFailed, "", "", "runtime selected different agent "+selectedAgent); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
+				fail(w, 502, "runtime selected different agent")
 				return
 			}
 			Record(EventSessionCreated, reqID, taskID, id, turn, 1, 0, "", "RUNTIME", "session created")
@@ -697,6 +718,17 @@ func newHandler(rt *Runtime) http.Handler {
 			sessions[id] = st
 			mu.Unlock()
 		} else if st.model != m.key() {
+			// Existing session: agent binding is durable once set at creation.
+			// Same agent may continue; a different agent refuses before any
+			// prompt — no silent privilege switch across intents.
+			if st.agent != "" && agent != "" && st.agent != agent {
+				if se := setTaskState(reqID, TaskFailed, "", "", "agent mismatch: session bound to "+st.agent+" intent requests "+agent); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
+				fail(w, 409, "session already bound to agent "+st.agent+"; start a new session for agent "+agent)
+				return
+			}
 			if e = rt.switchModel(ctx, id, *m); e != nil {
 				if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
