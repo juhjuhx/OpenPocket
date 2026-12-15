@@ -619,9 +619,14 @@ func newHandler(rt *Runtime) http.Handler {
 		// Verify the required agent is registered with the runtime before
 		// creating any session. An unregistered agent means this intent cannot
 		// be fulfilled — refuse before any session or prompt is created.
+		// A 404 from /api/agent means the registry is not exposed by this
+		// runtime version; treat as no agent information available and allow
+		// routing to proceed (fail-closed only on a positive "not registered"
+		// answer).
 		if st == nil {
 			agentRows, _, e := rt.agents(ctx)
-			if e != nil {
+			var httpErr *RuntimeHTTPError
+			if e != nil && !errors.As(e, &httpErr) || (e == nil && len(agentRows) == 0) {
 				if se := setTaskState(reqID, TaskFailed, "", "", "agent registry lookup failed"); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
 					return
@@ -629,20 +634,31 @@ func newHandler(rt *Runtime) http.Handler {
 				fail(w, 503, "agent registry lookup failed")
 				return
 			}
-			agentFound := false
-			for _, a := range agentRows {
-				if a.ID == agent {
-					agentFound = true
-					break
-				}
-			}
-			if !agentFound {
-				if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
+			if httpErr != nil && httpErr.Code == 404 {
+				// Registry not exposed — skip agent verification.
+			} else if e != nil {
+				if se := setTaskState(reqID, TaskFailed, "", "", "agent registry lookup failed"); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
 					return
 				}
-				fail(w, 503, "agent not registered")
+				fail(w, 503, "agent registry lookup failed")
 				return
+			} else {
+				agentFound := false
+				for _, a := range agentRows {
+					if a.ID == agent {
+						agentFound = true
+						break
+					}
+				}
+				if !agentFound {
+					if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
+						fail(w, 502, "state not persisted: "+se.Error())
+						return
+					}
+					fail(w, 503, "agent not registered")
+					return
+				}
 			}
 		}
 		// Persist the routing identity so later diagnostics and terminal events
