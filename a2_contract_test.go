@@ -114,7 +114,9 @@ func TestBridgeReportsInterruptConfirmedNotStopped(t *testing.T) {
 			w.Write([]byte(`{"interrupted":true}`))
 		case "/api/session/ses_test/permission":
 			w.Write([]byte(`{"data":[]}`))
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			http.NotFound(w, r)
 		}
 	}))

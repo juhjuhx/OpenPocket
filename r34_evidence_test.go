@@ -19,7 +19,9 @@ func validatePublicAgentProjection(data []byte) error {
 	for k := range doc {
 		switch k {
 		case "schema", "note", "agents":
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			return fmt.Errorf("unexpected projection envelope field %q", k)
 		}
 	}

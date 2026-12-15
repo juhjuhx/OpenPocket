@@ -69,7 +69,9 @@ func TestBridgeRejectsIncompleteCachePriceOverHTTP(t *testing.T) {
 		case "/api/session/ses_test/prompt":
 			calls++
 			writeTestAdmission(w, r, "msg_1")
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			http.NotFound(w, r)
 		}
 	}))

@@ -64,7 +64,9 @@ func TestMessagesThroughFollowsRealCursorShape(t *testing.T) {
 			w.Write([]byte(`{"cursor":{"next":"tok-old","previous":"tok-new"},"data":[{"id":"msg_idle","type":"idle","outcome":"succeeded"},{"id":"msg_assistant","type":"assistant","content":[{"type":"text","text":"answer"}]}]}`))
 		case "tok-old":
 			w.Write([]byte(`{"cursor":{"next":"","previous":"tok-new"},"data":[{"id":"msg_adm","type":"user"}]}`))
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			http.Error(w, "unexpected cursor", 400)
 		}
 	}))

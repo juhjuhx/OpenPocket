@@ -42,7 +42,9 @@ func b1Fixture(t *testing.T, journal string, pending *int32, wrongLocation *bool
 				*pending = 0
 			}
 			w.Write([]byte(`{}`))
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			http.NotFound(w, r)
 		}
 	}))

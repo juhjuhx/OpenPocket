@@ -78,7 +78,9 @@ func TestRuntimeContract(t *testing.T) {
 			w.Write([]byte(`{"data":{"id":"msg_fixture","sessionID":"ses_test","delivery":"steer"}}`))
 		case "/api/session/ses_test/message":
 			w.Write([]byte(`{"data":[{"id":"msg_3","type":"idle","outcome":"succeeded"},{"id":"msg_2","type":"assistant","content":[{"type":"text","text":"world"}]},{"id":"msg_1","type":"user","text":"hello"}]}`))
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			w.WriteHeader(404)
 		}
 	}))

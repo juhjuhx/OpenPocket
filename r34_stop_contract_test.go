@@ -59,7 +59,9 @@ func TestR34StopContract(t *testing.T) {
 						return
 					}
 					w.Write([]byte(`{"data":[{"id":"msg_r34","type":"user"}]}`))
-				default:
+				case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 					t.Errorf("unexpected upstream call %s %s", r.Method, r.URL.Path)
 					http.NotFound(w, r)
 				}
