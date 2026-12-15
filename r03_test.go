@@ -57,8 +57,8 @@ func r03Fixture(t *testing.T, journal string, pending map[string]bool, listFail 
 			id := strings.Split(r.URL.Path, "/")[5]
 			delete(pending, id)
 			w.Write([]byte(`{}`))
-		case "/api/agent":
-		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+		case r.URL.Path == "/api/agent":
+			w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 	default:
 			http.NotFound(w, r)
 		}

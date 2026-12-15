@@ -39,7 +39,7 @@ func (f *uatLocationFixture) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte(`{"data":{"id":"msg_a3_uat","sessionID":"ses_test","type":"user","delivery":"steer"}}`))
 	case r.Method == "GET" && strings.HasPrefix(r.URL.Path, "/api/session/"):
 		w.Write([]byte(`{"data":{"id":"ses_test","location":{"directory":"` + f.createdLocation + `"}}}`))
-	case "/api/agent":
+	case r.Method == "POST" && r.URL.Path == "/api/agent":
 		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 	default:
 		w.WriteHeader(http.StatusNotFound)

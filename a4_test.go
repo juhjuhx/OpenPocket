@@ -42,8 +42,8 @@ func TestPermissionEndpointsRequireRegisteredSession(t *testing.T) {
 			w.Write([]byte(`{"data":[{"id":"perm-1","action":"write","resources":["a3.txt"]}]}`))
 		case strings.HasSuffix(r.URL.Path, "/reply"):
 			w.Write([]byte(`{}`))
-		case "/api/agent":
-		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+		case r.URL.Path == "/api/agent":
+			w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 	default:
 			http.NotFound(w, r)
 		}

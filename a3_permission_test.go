@@ -27,8 +27,8 @@ func TestPermissionListAndReplyAreForwarded(t *testing.T) {
 			replyPath = r.URL.Path
 			json.NewDecoder(r.Body).Decode(&replyBody)
 			w.Write([]byte(`{}`))
-		case "/api/agent":
-		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+		case r.URL.Path == "/api/agent":
+			w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 	default:
 			http.NotFound(w, r)
 		}
