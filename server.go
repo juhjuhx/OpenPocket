@@ -671,9 +671,10 @@ func newHandler(rt *Runtime) http.Handler {
 			}
 			return nil
 		})
+		var selectedAgent string
 		id := in.Session
 		if st == nil {
-			id, selectedAgent, e := rt.create(ctx, agent, *m)
+			id, selectedAgent, e = rt.create(ctx, agent, *m)
 			if e != nil {
 				if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
