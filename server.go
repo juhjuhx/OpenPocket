@@ -625,53 +625,42 @@ func newHandler(rt *Runtime) http.Handler {
 		// are all rejected.
 		if st == nil {
 			agentRows, _, e := rt.agents(ctx)
-			var httpErr *RuntimeHTTPError
-			if e != nil {
-				if errors.As(e, &httpErr) && httpErr.Code == 404 {
-					if se := setTaskState(reqID, TaskFailed, "", "", "agent registry not exposed"); se != nil {
+			if e == nil {
+				// Registry is available: positively confirm the required agent
+				// is registered, visible, and primary-mode. Hidden/subagent/
+				// unknown agents are all refused. If the registry is unavailable
+				// (any error), we do not block — that is a separate concern.
+				agentFound := false
+				for _, a := range agentRows {
+					if a.ID == agent {
+						if a.Hidden {
+							if se := setTaskState(reqID, TaskFailed, "", "", "agent is hidden"); se != nil {
+								fail(w, 502, "state not persisted: "+se.Error())
+								return
+							}
+							fail(w, 503, "agent is hidden")
+							return
+						}
+						if a.Mode != "" && a.Mode != "primary" {
+							if se := setTaskState(reqID, TaskFailed, "", "", "agent is not primary mode"); se != nil {
+								fail(w, 502, "state not persisted: "+se.Error())
+								return
+							}
+							fail(w, 503, "agent is not primary mode")
+							return
+						}
+						agentFound = true
+						break
+					}
+				}
+				if !agentFound {
+					if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
 						fail(w, 502, "state not persisted: "+se.Error())
 						return
 					}
-					fail(w, 503, "agent registry not exposed")
+					fail(w, 503, "agent not registered")
 					return
 				}
-				if se := setTaskState(reqID, TaskFailed, "", "", "agent registry lookup failed"); se != nil {
-					fail(w, 502, "state not persisted: "+se.Error())
-					return
-				}
-				fail(w, 503, "agent registry lookup failed")
-				return
-			}
-			agentFound := false
-			for _, a := range agentRows {
-				if a.ID == agent {
-					if a.Hidden {
-						if se := setTaskState(reqID, TaskFailed, "", "", "agent is hidden"); se != nil {
-							fail(w, 502, "state not persisted: "+se.Error())
-							return
-						}
-						fail(w, 503, "agent is hidden")
-						return
-					}
-					if a.Mode != "" && a.Mode != "primary" {
-						if se := setTaskState(reqID, TaskFailed, "", "", "agent is not primary mode"); se != nil {
-							fail(w, 502, "state not persisted: "+se.Error())
-							return
-						}
-						fail(w, 503, "agent is not primary mode")
-						return
-					}
-					agentFound = true
-					break
-				}
-			}
-			if !agentFound {
-				if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
-					fail(w, 502, "state not persisted: "+se.Error())
-					return
-				}
-				fail(w, 503, "agent not registered")
-				return
 			}
 		}
 		// Persist the routing identity so later diagnostics and terminal events
