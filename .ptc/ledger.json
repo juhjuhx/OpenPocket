@@ -1,0 +1,24 @@
+{
+  "schema": "ptc-cloud/1.0",
+  "repo": "juhjuhx/OpenPocket",
+  "control_branch": "ptc/control",
+  "target_branch": "fix/openpocket-r33-runtime-uat",
+  "generation": 1,
+  "tasks": [],
+  "staged_packets": [
+    {
+      "packet_id": "openpocket-r34-cloud",
+      "revision": 7,
+      "packet_commit": "9ccfc2aa6dd0f544acde8ef1e9c1953d9db9024c",
+      "manifest_sha256": "ff48c2cf9cfa9cd3ca8448e8903110e638b92def3313fa3aec89ffd4cb27db8e",
+      "base_sha": "36f856bfe8505aa1d4baa3eadbd7f38dd118df79",
+      "issue": 2,
+      "state": "PENDING_REGISTRATION",
+      "publication_state": "PUBLICATION_UNKNOWN",
+      "publication_operation": "openpocket-r34-cloud-r7-9ccfc2aa-issue2",
+      "writer_state": "REPORTED_SINGLE_WRITER_NOT_LIVE_VERIFIED",
+      "manual_pickup_only": true,
+      "reason": "No live ACP worker endpoint or verified writer lease; publish instructions in existing issue only. Do not start a second writer."
+    }
+  ]
+}
