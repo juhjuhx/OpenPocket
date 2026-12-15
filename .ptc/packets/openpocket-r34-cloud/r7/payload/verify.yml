@@ -1,0 +1,59 @@
+name: Verify shell
+on:
+  pull_request:
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'web/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/verify.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - run: sh scripts/verify.sh
+      - run: sh scripts/build.sh
+  bridge-exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.23.12'
+          cache: false
+      - name: Exact-source verification and bridge
+        shell: bash
+        env:
+          GOTOOLCHAIN: local
+          GOPROXY: 'off'
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          go version
+          go test -race -count=1 ./...
+          go vet ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$RUNNER_TEMP/openpocket-bridge" .
+          file "$RUNNER_TEMP/openpocket-bridge"
+          go version -m "$RUNNER_TEMP/openpocket-bridge"
+          sha256sum "$RUNNER_TEMP/openpocket-bridge"
+          rm -f "$RUNNER_TEMP/openpocket-bridge"
+          git diff --exit-code
