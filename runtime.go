@@ -140,7 +140,7 @@ func (rt Runtime) locationMatches(dir string) bool {
 	return rt.Location != "" && dir != "" && sameDirectory(dir, rt.Location)
 }
 
-func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
+func (rt Runtime) create(ctx context.Context, agent string, ms ...Model) (string, error) {
 	var out struct {
 		Data struct {
 			ID       string `json:"id"`
@@ -160,8 +160,8 @@ func (rt Runtime) create(ctx context.Context, ms ...Model) (string, error) {
 	if len(ms) > 0 {
 		in["model"] = ref(ms[0])
 	}
-	if rt.Agent != "" {
-		in["agent"] = rt.Agent
+	if agent != "" {
+		in["agent"] = agent
 	}
 	if e := rt.call(ctx, "POST", "/api/session", in, &out); e != nil {
 		return "", e

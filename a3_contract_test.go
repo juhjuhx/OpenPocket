@@ -38,7 +38,7 @@ func TestCreateRejectsMismatchedRuntimeLocation(t *testing.T) {
 	}))
 	defer s.Close()
 	rt := Runtime{Base: s.URL, Client: s.Client(), Location: "/repo/.gate-a1/workspace"}
-	if id, err := rt.create(context.Background()); err == nil {
+	if id, err := rt.create(context.Background(), ""); err == nil {
 		t.Fatalf("accepted wrong runtime location, id=%q", id)
 	}
 }

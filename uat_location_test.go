@@ -56,7 +56,7 @@ func TestUATWorkspaceLocationSentToOpenCode(t *testing.T) {
 	srv := httptest.NewServer(fix)
 	defer srv.Close()
 	rt := Runtime{Base: srv.URL, Agent: "plan", Location: canonical, APILocation: alias, Client: srv.Client()}
-	id, err := rt.create(context.Background(), Model{ID: "free", Provider: "opencode", Enabled: true, Status: "active"})
+	id, err := rt.create(context.Background(), "", Model{ID: "free", Provider: "opencode", Enabled: true, Status: "active"})
 	if err != nil || id != "ses_test" {
 		t.Fatalf("create: id=%q err=%v", id, err)
 	}
@@ -80,7 +80,7 @@ func TestUATLegacyCanonicalOnlyFailsLocationContract(t *testing.T) {
 	srv := httptest.NewServer(fix)
 	defer srv.Close()
 	rt := Runtime{Base: srv.URL, Agent: "plan", Location: real, Client: srv.Client()}
-	rt.create(context.Background(), Model{ID: "free", Provider: "opencode", Enabled: true, Status: "active"})
+	rt.create(context.Background(), "", Model{ID: "free", Provider: "opencode", Enabled: true, Status: "active"})
 	if _, err := rt.promptWithID(context.Background(), "ses_test", "uat probe", "msg_a3_uat"); err == nil || !strings.Contains(err.Error(), "404") {
 		t.Fatalf("expected 404, got %v", err)
 	}

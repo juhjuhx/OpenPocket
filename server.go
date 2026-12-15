@@ -32,6 +32,7 @@ var assets embed.FS
 type session struct {
 	mu        sync.Mutex
 	model     string
+	agent     string
 	pending   bool
 	before    string
 	admission string
@@ -612,19 +613,49 @@ func newHandler(rt *Runtime) http.Handler {
 			fail(w, 503, detail)
 			return
 		}
+		agent := agentForIntent(in.Intent)
 		RecordIdentity(EventRouterAccepted, reqID, taskID, in.Session, turn, 1, 0, "", "ROUTER",
-			"selected "+m.Provider+"/"+m.ID, m.Provider, m.ID, agentForRecord(), "", "")
+			"selected "+m.Provider+"/"+m.ID+" agent="+agent, m.Provider, m.ID, agent, "", "")
+		// Verify the required agent is registered with the runtime before
+		// creating any session. An unregistered agent means this intent cannot
+		// be fulfilled — refuse before any session or prompt is created.
+		if st == nil {
+			agentRows, _, e := rt.agents(ctx)
+			if e != nil {
+				if se := setTaskState(reqID, TaskFailed, "", "", "agent registry lookup failed"); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
+				fail(w, 503, "agent registry lookup failed")
+				return
+			}
+			agentFound := false
+			for _, a := range agentRows {
+				if a.ID == agent {
+					agentFound = true
+					break
+				}
+			}
+			if !agentFound {
+				if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
+					return
+				}
+				fail(w, 503, "agent not registered")
+				return
+			}
+		}
 		// Persist the routing identity so later diagnostics and terminal events
 		// refer to the same decision instead of re-deriving it.
 		_ = store.update(func(j *Journal) error {
 			if r := j.Requests[reqID]; r != nil {
-				r.ProviderID, r.ModelID, r.AgentID = m.Provider, m.ID, agentForRecord()
+				r.ProviderID, r.ModelID, r.AgentID = m.Provider, m.ID, agent
 			}
 			return nil
 		})
 		id := in.Session
 		if st == nil {
-			id, e = rt.create(ctx, *m)
+			id, e = rt.create(ctx, agent, *m)
 			if e != nil {
 				if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
@@ -634,7 +665,7 @@ func newHandler(rt *Runtime) http.Handler {
 				return
 			}
 			Record(EventSessionCreated, reqID, taskID, id, turn, 1, 0, "", "RUNTIME", "session created")
-			st = &session{model: m.key(), taskID: taskID, requestID: reqID, turn: turn}
+			st = &session{model: m.key(), agent: agent, taskID: taskID, requestID: reqID, turn: turn}
 			st.mu.Lock()
 			defer st.mu.Unlock()
 			mu.Lock()
@@ -738,7 +769,7 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 		RecordIdentity(EventRuntimeAdmission, reqID, taskID, id, turn, 1, 200, "", "RUNTIME",
-			"admission "+admission.ID, m.Provider, m.ID, agentForRecord(), admission.ID, "")
+			"admission "+admission.ID, m.Provider, m.ID, agent, admission.ID, "")
 		Record(EventJournalUpdated, reqID, taskID, id, turn, 1, 0, "", "JOURNAL", "task admitted and persisted")
 		sendJSON(w, 200, map[string]any{"taskID": taskID, "requestID": reqID, "session": id, "turn": turn, "admission": admission.ID, "delivery": admission.Delivery, "state": TaskAdmitted, "providerID": m.Provider, "modelID": m.ID})
 	})

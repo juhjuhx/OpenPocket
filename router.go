@@ -177,6 +177,18 @@ const (
 	RouteModelUnavailable     RouteRefusal = "MODEL_UNAVAILABLE"
 )
 
+// agentForIntent maps a send intent to the OpenCode agent that must be
+// selected at session creation. OpenCode v2.4.2 selects an agent on session
+// creation; /prompt does not accept a session-agent override.
+func agentForIntent(intent string) string {
+	switch intent {
+	case "work", "document":
+		return "pocket-work"
+	default:
+		return "pocket-chat"
+	}
+}
+
 // chooseTaskReason is the single selection entry point: it returns the chosen
 // model and a typed refusal reason. chooseTask is its boolean-compatible view.
 func chooseTaskReason(models []Model, sticky, intent, userRequested string, websearchAvailable bool) (*Model, RouteRefusal) {
