@@ -3,7 +3,7 @@
   "repo": "juhjuhx/OpenPocket",
   "control_branch": "ptc/control",
   "target_branch": "fix/openpocket-r33-runtime-uat",
-  "generation": 1,
+  "generation": 2,
   "tasks": [],
   "staged_packets": [
     {
@@ -14,11 +14,17 @@
       "base_sha": "36f856bfe8505aa1d4baa3eadbd7f38dd118df79",
       "issue": 2,
       "state": "PENDING_REGISTRATION",
-      "publication_state": "PUBLICATION_UNKNOWN",
+      "publication_state": "PUBLISHED_MANUAL_PICKUP",
       "publication_operation": "openpocket-r34-cloud-r7-9ccfc2aa-issue2",
       "writer_state": "REPORTED_SINGLE_WRITER_NOT_LIVE_VERIFIED",
       "manual_pickup_only": true,
-      "reason": "No live ACP worker endpoint or verified writer lease; publish instructions in existing issue only. Do not start a second writer."
+      "reason": "No live ACP worker endpoint or verified writer lease; publish instructions in existing issue only. Do not start a second writer.",
+      "publication_evidence": {
+        "issue": 2,
+        "comment_id": 7735125353,
+        "url": "https://github.com/juhjuhx/OpenPocket/issues/2#issuecomment-7735125353",
+        "readback_verified": true
+      }
     }
   ]
 }
