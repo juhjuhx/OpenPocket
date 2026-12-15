@@ -62,7 +62,7 @@ func TestCreateRejectsDirectIDWithoutData(t *testing.T) {
 	}))
 	defer s.Close()
 	rt := Runtime{Base: s.URL, Client: s.Client()}
-	if id, err := rt.create(context.Background(), ""); err == nil {
+	if id, _, err := rt.create(context.Background(), ""); err == nil {
 		t.Fatalf("accepted direct id %q", id)
 	}
 }
