@@ -1,0 +1,181 @@
+name: Android package (CI test signer)
+
+# GitHub-hosted, exact-source Android release packaging.
+#
+# The M1 build host is not used. This workflow checks out one exact reviewed
+# commit, restores the pinned runtime assets from their pinned upstream
+# archives, builds the ARM64 bridge from that same source, verifies the asset
+# lock, packages with a throwaway CI test signer, and emits a redacted receipt.
+#
+# The CI test signer is NOT the owner upgrade signer. No artifact is uploaded
+# or published; only the redacted receipt reaches the job summary and log.
+#
+# negative_control deliberately corrupts one pinned asset so the
+# verifyRuntimeAssets gate must fail closed. It never reaches packaging.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact reviewed commit SHA to package
+        required: true
+        type: string
+      negative_control:
+        description: Deliberate fault proving the packaging gate fails closed
+        required: false
+        default: none
+        type: choice
+        options:
+          - none
+          - missing-asset
+          - corrupt-asset
+          - wrong-bridge
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-package-${{ inputs.source_sha }}-${{ inputs.negative_control }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      NEGATIVE_CONTROL: ${{ inputs.negative_control }}
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.source_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          head="$(git rev-parse HEAD)"
+          tree="$(git rev-parse 'HEAD^{tree}')"
+          echo "source_sha=$head"
+          echo "source_tree=$tree"
+          test "$head" = "$SOURCE_SHA"
+          test -f scripts/ci/runtime_assets.py
+          test -f scripts/ci/apk_receipt.py
+
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.23.12'
+          cache: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          yes | sdkmanager --licenses >/dev/null || true
+          ls "$ANDROID_HOME/build-tools/35.0.0/apksigner" "$ANDROID_HOME/build-tools/35.0.0/aapt2"
+
+      - name: Restore pinned runtime assets
+        shell: bash
+        run: python3 -B scripts/ci/runtime_assets.py restore --dest .toolchain/r33-assets
+
+      - name: Build ARM64 bridge from exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=".toolchain/r33-assets/jniLibs/arm64-v8a/libopenpocket_bridge.so"
+          mkdir -p "$(dirname "$out")"
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$out" .
+          file "$out"
+          go version -m "$out"
+          sha256sum "$out"
+          python3 - "$out" <<'PY'
+          import hashlib, json, pathlib, sys
+          binary = pathlib.Path(sys.argv[1]).read_bytes()
+          pin = json.loads(pathlib.Path("mobile/android/app/runtime-assets.lock.json").read_text())
+          key = "jniLibs/arm64-v8a/libopenpocket_bridge.so"
+          if not binary or binary[:4] != b"\x7fELF" or binary[4:6] != b"\x02\x01" or binary[18:20] != b"\xb7\x00":
+              raise SystemExit("expected little-endian ELF64 AArch64 bridge")
+          if pin["required"][key] != pin["native_inventory"][key]:
+              raise SystemExit("inconsistent bridge locks")
+          digest = hashlib.sha256(binary).hexdigest()
+          row = pin["required"][key]
+          if (digest, len(binary)) != (row["sha256"], row["bytes"]):
+              raise SystemExit(f"bridge lock differs: built {digest} {len(binary)} vs pinned {row['sha256']} {row['bytes']}")
+          print(json.dumps({"bridge_sha256": digest, "bytes": len(binary), "lock_match": True}, sort_keys=True))
+          PY
+
+      - name: Verify restored assets and bridge lock
+        shell: bash
+        run: python3 -B scripts/ci/runtime_assets.py verify --dest .toolchain/r33-assets
+
+      - name: Create ephemeral CI test keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .toolchain
+          rm -f .toolchain/b1-debug.keystore
+          keytool -genkeypair \
+            -keystore .toolchain/b1-debug.keystore \
+            -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 30 \
+            -dname "CN=OpenPocket CI Test, OU=CI, O=OpenPocket, L=CI, ST=CI, C=TW"
+          test -s .toolchain/b1-debug.keystore
+
+      - name: Negative control must fail closed
+        if: inputs.negative_control != 'none'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B scripts/ci/runtime_assets.py mutate --dest .toolchain/r33-assets --kind "$NEGATIVE_CONTROL"
+          set +e
+          ( cd mobile/android && chmod +x gradlew && ./gradlew --no-daemon :app:verifyRuntimeAssets ) > "$RUNNER_TEMP/negative.log" 2>&1
+          rc=$?
+          set -e
+          python3 -B scripts/ci/runtime_assets.py assert-negative --kind "$NEGATIVE_CONTROL" --rc "$rc" --log "$RUNNER_TEMP/negative.log"
+          echo "negative control '$NEGATIVE_CONTROL' failed closed with exit $rc"
+
+      - name: Package release APK with CI test signer
+        if: inputs.negative_control == 'none'
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          cd mobile/android
+          chmod +x gradlew
+          ./gradlew --no-daemon \
+            :app:assembleRelease \
+            :app:verifyRuntimeAssets \
+            :app:verifyPackagedApk \
+            :app:testReleaseUnitTest
+
+      - name: Emit redacted package receipt
+        if: inputs.negative_control == 'none'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B scripts/ci/apk_receipt.py \
+            --build-tools "$ANDROID_HOME/build-tools/35.0.0" \
+            --out "$RUNNER_TEMP/apk-receipt.json"
+
+      - name: Cleanup runner temp
+        if: always()
+        shell: bash
+        run: |
+          rm -rf .toolchain/r33-assets .toolchain/b1-debug.keystore
+          rm -f "$RUNNER_TEMP/apk-receipt.json" "$RUNNER_TEMP/negative.log"
