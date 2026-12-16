@@ -101,6 +101,8 @@ func TestRequestIDAtomicityUnderConcurrency(t *testing.T) {
 			w.Write([]byte(fmt.Sprintf(`{"data":{"id":"ses_p%d","location":{"directory":"/repo/.gate-a1/workspace"}}}`, n)))
 		case "/api/session/ses_p1/message", "/api/session/ses_p2/message":
 			w.Write([]byte(`{"data":[]}`))
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			if strings.HasSuffix(r.URL.Path, "/prompt") {
 				writeTestAdmission(w, r, "msg_atomic")

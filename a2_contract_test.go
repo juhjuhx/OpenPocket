@@ -211,6 +211,8 @@ func TestBridgeMessagesExposeOutcome(t *testing.T) {
 				{"id":"msg_2","type":"assistant","content":[{"type":"text","text":"ok"}]},
 				{"id":"msg_1","type":"user","text":"hello"}
 			]}`))
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}

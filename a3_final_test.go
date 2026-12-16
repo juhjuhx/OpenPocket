@@ -107,6 +107,8 @@ func TestFinalResumeAfter502ThenNextTurn(t *testing.T) {
 				return
 			}
 			writeTestAdmission(w, r, "msg_final")
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -173,6 +175,8 @@ func TestFinalPendingPermissionEntersAwaitingAndResolves(t *testing.T) {
 		case r.URL.Path == "/api/session/ses_test/prompt":
 			admID = testPromptID(r)
 			writeTestAdmission(w, r, "msg_final")
+		case r.URL.Path == "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}

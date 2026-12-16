@@ -169,6 +169,8 @@ func TestInterruptAckMustContainBoolean(t *testing.T) {
 					writeTestAdmission(w, r, "msg_1")
 				case "/api/session/ses_test/interrupt":
 					w.Write([]byte(payload))
+				case "/api/agent":
+					w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 				default:
 					http.NotFound(w, r)
 				}

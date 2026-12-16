@@ -163,6 +163,8 @@ func TestAdmissionRecoveryAfterPrompt502(t *testing.T) {
 			json.NewDecoder(r.Body).Decode(&in)
 			expectedID, _ = in["id"].(string)
 			w.WriteHeader(502) // runtime accepted; bridge never saw the ack
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -209,6 +211,8 @@ func TestTerminalStateDoesNotRegressOnShortPage(t *testing.T) {
 		case "/api/session/ses_test/prompt":
 			admissionID = testPromptID(r)
 			writeTestAdmission(w, r, "msg_adm1")
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}

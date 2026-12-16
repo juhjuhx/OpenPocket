@@ -86,6 +86,8 @@ func TestPaginationBeyond100KeepsAdmissionIdentity(t *testing.T) {
 		case "/api/session/ses_test/prompt":
 			admissionID = testPromptID(r)
 			writeTestAdmission(w, r, "msg_adm")
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -164,6 +166,8 @@ func TestParallelTasksPersistIndependently(t *testing.T) {
 			w.Write([]byte(`{"data":{"id":"` + id + `","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
 		case "/api/session/ses_p1/message", "/api/session/ses_p2/message", "/api/session/ses_p3/message", "/api/session/ses_p4/message":
 			w.Write([]byte(`{"data":[]}`))
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			if strings.HasSuffix(r.URL.Path, "/prompt") {
 				writeTestAdmission(w, r, "msg_adm")
