@@ -1,0 +1,22 @@
+{
+  "packet_id": "openpocket-r34-cloud",
+  "revision": 10,
+  "base_sha": "4fd8bae063abbab23ac60b529be1c4f6d0be2975",
+  "files": {
+    "PROJECT.md": "05eb4a5f9ece102e7da35f9cb51bd43e7ef21ccc0b3b90ea3e4b6a6e4c63e567",
+    "START.md": "7dd2bd6d12559d52caa9a66ae0c44d5fe06da4e8384a5d17d484f0decd5413f9",
+    "checks/pins.py": "bb81cbe2277341c29e75a42dfc3ac96c879354fad40014b1d9c88cd2f6c673db",
+    "checks/regression.py": "5342b9e00b5bda2ecfb1744a15d53259ce5ed43bfb973dad9edcf3672f22e25e",
+    "checks/verify.py": "1101dea97ce5d940d284b3decbcf6b774183c26248736924c0a40409e32e56ec",
+    "payload/bridge-gate.patch": "6315dadd5df7d6b3656b5330c49866a6f72763ffbf2d2330381138a15b1e9219",
+    "payload/rebuild.sh": "7e07f2ccba304b2fe5699e8361566c8b412a0fa9b48ffa89fdf7024611c25340",
+    "queue.json": "35c7d39a7c60b54be8dabc9f10e775a2aab42e2bfbde0dea6f686b4da5442acb",
+    "sources.md": "0124a65b0828952a1fb0a69d4bd3dcf7a3d84c2e364ff42d72a40b61457a586f",
+    "tasks/C90.md": "1e688505cdac5279645aa93dd2dc4c83f58679b3960b460098c3df1803f89620",
+    "tasks/C91.md": "6917da371a9e8c869374e2b5f60892d5ea6bf79f03e54f048f5d9ac99034259a",
+    "tasks/C92.md": "72456604c6712defdbe26a26d1b3b33245262d2fac9c1236dcdde87e3493a585",
+    "tasks/C93.md": "3d762e4905e1d37481d22ef538d13b0003b86d9e6616f78d92d1665500ccdbd0",
+    "tasks/C94.md": "d55dfd2c6c12dc019aeeca9544471807ddf2a60df9a8a83d356d468799179d4d",
+    "tasks/C95.md": "e2ff5603d753484fa8abaa3522907e3879c46e0d62e8db5b862d0c5471ac7a2b"
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "packet_id": "openpocket-r34-cloud",
+  "revision": 10,
+  "mode": "GUIDED",
+  "baseline": {
+    "repo": "juhjuhx/OpenPocket",
+    "sha": "4fd8bae063abbab23ac60b529be1c4f6d0be2975",
+    "tree": "9a7c45b3ac99da1b440fdc434841e5bb5339a599",
+    "branch": "fix/openpocket-r33-runtime-uat",
+    "worktree": "tracked clean; preserve untracked"
+  },
+  "tasks": [
+    {
+      "id": "C90",
+      "priority": "P0",
+      "depends_on": [],
+      "objective": "Freeze identity",
+      "instruction": "tasks/C90.md",
+      "write_allowlist": [],
+      "inputs": [
+        "PROJECT.md",
+        "sources.md"
+      ],
+      "checks": [
+        {
+          "id": "C90-1",
+          "argv": [
+            "git",
+            "rev-parse",
+            "HEAD"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "4fd8bae063abbab23ac60b529be1c4f6d0be2975",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C90-2",
+          "argv": [
+            "git",
+            "status",
+            "--porcelain",
+            "-uno"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "empty",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C90-3",
+          "argv": [
+            "gh",
+            "pr",
+            "view",
+            "3",
+            "--json",
+            "headRefOid,state"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "OPEN matching HEAD",
+          "phase": "pre",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C91",
+      "priority": "P0",
+      "depends_on": [
+        "C90"
+      ],
+      "objective": "Enforce CI bridge lock",
+      "instruction": "tasks/C91.md",
+      "write_allowlist": [
+        ".github/workflows/verify.yml"
+      ],
+      "inputs": [
+        "PROJECT.md",
+        "sources.md"
+      ],
+      "checks": [
+        {
+          "id": "C91-1",
+          "argv": [
+            "git",
+            "apply",
+            "--check",
+            "{P}/payload/bridge-gate.patch"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "clean",
+          "phase": "pre",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C92",
+      "priority": "P1",
+      "depends_on": [
+        "C90"
+      ],
+      "objective": "Preserve private donor and local originals",
+      "instruction": "tasks/C92.md",
+      "write_allowlist": [],
+      "inputs": [
+        "PROJECT.md",
+        "sources.md"
+      ],
+      "checks": [
+        {
+          "id": "C92-1",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/pins.py",
+            "donor",
+            ".toolchain/r33-assets"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "pins_ok=true",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C92-2",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/pins.py",
+            "assets",
+            ".toolchain/r33-assets"
+          ],
+          "cwd": ".",
+          "expected_exit": 2,
+          "expected": "only stale bridge",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C92-3",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/pins.py",
+            "apk",
+            "dist/lite-r34-v19/OpenPocket-R34-ARM64-v19.apk"
+          ],
+          "cwd": ".",
+          "expected_exit": 2,
+          "expected": "only stale bridge",
+          "phase": "pre",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C93",
+      "priority": "P0",
+      "depends_on": [
+        "C91",
+        "C92"
+      ],
+      "objective": "Private package only after permission",
+      "instruction": "tasks/C93.md",
+      "write_allowlist": [],
+      "inputs": [
+        "PROJECT.md",
+        "sources.md"
+      ],
+      "checks": [
+        {
+          "id": "C93-1",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/pins.py",
+            "donor",
+            ".toolchain/r33-assets"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "private inputs valid",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C93-2",
+          "argv": [
+            "go",
+            "version"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "go1.23.12 linux",
+          "phase": "pre",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C94",
+      "priority": "P0",
+      "depends_on": [
+        "C93"
+      ],
+      "objective": "ARM64 owner UAT",
+      "instruction": "tasks/C94.md",
+      "write_allowlist": [],
+      "inputs": [
+        "PROJECT.md",
+        "sources.md"
+      ],
+      "checks": [
+        {
+          "id": "C94-1",
+          "argv": [
+            "adb",
+            "devices",
+            "-l"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "exact authorized device online",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C94-2",
+          "argv": [
+            "adb",
+            "-s",
+            "{SERIAL}",
+            "shell",
+            "getprop",
+            "ro.product.cpu.abi"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "arm64-v8a",
+          "phase": "pre",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C95",
+      "priority": "P0",
+      "depends_on": [],
+      "objective": "Report once even on partial",
+      "instruction": "tasks/C95.md",
+      "write_allowlist": [],
+      "inputs": [
+        "PROJECT.md",
+        "sources.md"
+      ],
+      "checks": [
+        {
+          "id": "C95-1",
+          "argv": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "clean",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C95-2",
+          "argv": [
+            "gh",
+            "pr",
+            "view",
+            "3",
+            "--json",
+            "headRefOid,state"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "current remote readback",
+          "phase": "pre",
+          "timeout_sec": 120
+        }
+      ]
+    }
+  ]
+}
