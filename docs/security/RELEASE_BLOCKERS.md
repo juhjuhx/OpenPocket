@@ -42,3 +42,12 @@ Owner 已授權建立 GitHub Release（Release ID 479660282），APK 已上傳�
 未釘選的 PRoot/talloc 上游 revision、Alpine rootfs 116 個套件完整分發合規、Publisher provenance、正式簽署/分發授權、實體裝置驗收（DEVICE_VERIFIED BLOCKED）、Live Provider 驗收（LIVE_PROVIDER_VERIFIED=NO）均仍為公開分發缺口，由 Controller 持有研究責任。
 
 不再使用「等待 Owner 授權發布」作為當前阻斷；Owner 已授權建立 Release，現阻斷為第三方合規與Publisher信任裁決。
+
+## 5. R11 GitHub-native candidate (CI test signer, not distributed)
+
+- Source `72c6135974033faa0b3b80047352f5b025265c3f`, CI run `49802100312` (ubuntu-latest, Go 1.23.12, JDK 17.0.21.1, build-tools 35.0.0).
+- CI-built APK SHA256 `4f9049a6031fb2ffe0593835655ad6d521efc1932bfc5fd7619a05ddbb864547` (183,936,850 B, versionCode 19, `r34-owner-candidate-v19`, arm64-v8a, minSdk 26, targetSdk 35).
+- Embedded bridge `67cf4248095039c2c80813cb481eb7659dfe15694699b7760c9dd61c47e64c24` (6,684,807 B); runtime assets restored from pinned public sources and verified byte-for-byte against `runtime-assets.lock.json` (lock `ed53cb06…`).
+- Signer is an ephemeral CI test key (`CN=OpenPocket CI Test…`, cert `048e8f56…`), `owner_upgrade_signer=false`, `release_ready=false`. Owner signer `7780da26…bb92` unchanged.
+- Asset restore sources: androc git tag v0.7.5 (commit `bd019298…`), Maven AARs (zstd-jni 1.5.6-8, termlib 0.3.14, graphics-path 1.0.1), opencode-linux-arm64-musl v2.4.2, androc-market runtime-rootfs-1 (zstd 1.5.7 repack). The upstream `androc-0.7.5-oc.apk` release asset is withdrawn (404).
+- Publisher trust, license compliance (PRoot/Loader GPL-2.0, talloc LGPL-3.0-or-later, Alpine rootfs mixed licenses) and corresponding-source obligations remain **blocked** (`THIRD_PARTY_REDISTRIBUTION_BLOCKED=true`). No public artifact or release.

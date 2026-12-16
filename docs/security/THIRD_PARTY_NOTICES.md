@@ -12,6 +12,10 @@
 | talloc | `lib/arm64-v8a/libtalloc.so` | LGPL-3.0-or-later | SHA256 `742b438c4d09e276985a61d44164c9de207b6d8cc268f3018cb3001961bcb309`；上游 Samba talloc (https://git.samba.org/?p=talloc.git)；對應原始碼/書面要約見 `docs/security/CORRESPONDING_SOURCE_OFFER.md` |
 | Alpine musl rootfs | `assets/runtime/rootfs.tar.zst` | 各 Alpine 套件授權混合 (MIXED) | SHA256 `64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8`；Rootfs 二進位 SHA256 已釘選；116 個套件完整清單見 `ALPINE_ROOTFS_PACKAGES.json`；116 個套件的完整來源與授權合規未驗證 |
 | zstd-jni | `lib/arm64-v8a/libzstd-jni-1.5.6-8.so` | BSD-2-Clause | 保留通知；上游 luben/zstd-jni 1.5.6-8 |
+| zstd-jni AAR | Maven `com.github.luben:zstd-jni:1.5.6-8` | Apache-2.0 (upstream) | R11 資產來源：Maven Central AAR sha256 `d56f847e…` |
+| termlib | `lib/arm64-v8a/libjni_cb_term.so` | Apache-2.0 | R11 資產來源：Maven `org.connectbot:termlib:0.3.14` AAR sha256 `5eb7af40…` |
+| androidx.graphics.path | `lib/arm64-v8a/libandroidx.graphics.path.so` | Apache-2.0 | R11 資產來源：Google Maven `androidx.graphics:graphics-path:1.0.1` AAR sha256 `8ca4032b…` |
+| androc runtime libs | `lib/arm64-v8a/lib*.so` (12 檔) | 各上游授權 | R11 資產來源：androc git tag v0.7.5 commit `bd019298…`（上游 release APK 已撤回） |
 | commons-compress | `assets/` (androidTest 僅，不隨正式 APK) | Apache-2.0 | 保留通知 |
 
 ## OpenPocket 內部元件

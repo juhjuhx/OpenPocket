@@ -3,6 +3,7 @@
 > 生成日期：2026-12-13 · Builder DSH
 > STATUS: DRAFT_SOURCE_COMPLIANCE_RECORD — NOT VERIFIED FOR PUBLIC DISTRIBUTION
 > 適用產品：OpenPocket-Lite-R33.10-ARM64-v18.apk (SHA256 `8ab722b3f8b60c091dcdd6ed809327e89e883916e7778e62fef775d27fc6b3a6`, versionCode 18)
+> R11 補充：CI 測試簽章候選 `4f9049a6…4547`（source `72c6135`，未分發、非 release-ready）內嵌同一組 PRoot/Loader/talloc/rootfs 二進位（SHA256 不變）；本文件所載義務對任何正式分發同樣適用，尚未履行。
 > 本文件記錄 GPL-2.0 / LGPL-3.0-or-later 元件的未完成對應原始碼與書面要約義務。此文件不代表已履行 GPL/LGPL 條款，也不新增未經 Owner 核准的實體媒介交付承諾。
 
 ## 1. 封裝在 APK 內的 GPL/LGPL 元件
