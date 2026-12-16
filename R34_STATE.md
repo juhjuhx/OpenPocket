@@ -1,8 +1,12 @@
 # R34 Progress State
 
 ## R11 GitHub-native Android packaging (R11-A/R11-B)
-- Source HEAD `72c6135974033faa0b3b80047352f5b025265c3f` (branch `fix/openpocket-r33-runtime-uat`, PR #3)
-- Workflow `.github/workflows/android-package.yml` (GitHub-hosted `ubuntu-latest`, workflow_dispatch + bounded push trigger, contents: read)
+- Source HEAD `f527ea69005b856b3ed8bde0429bc8a415653ab9` (branch `fix/openpocket-r33-runtime-uat`, PR #3)
+- R11 packaging source `72c6135974033faa0b3b80047352f5b025265c3f` (CI run `49802100312`, CI-built APK `4f9049a6…4547`)
+- C130: full product-branch push trigger (no paths filter) on android-package.yml
+- C131: SBOM corrected — proot/talloc upstream revision UNRESOLVED, talloc license conflict UNRESOLVED, bridge source tied to packaging CI source f527ea6
+- C132: Alpine 116-package tracing pending CI-side rootfs analysis
+- Workflow `.github/workflows/android-package.yml` (GitHub-hosted `ubuntu-latest`, workflow_dispatch + full push trigger, contents: read)
 - R11-A packaging run `49802100312` — SUCCESS (Go 1.23.12, JDK 17.0.21.1, build-tools 35.0.0)
 - CI-built APK (ephemeral CI test signer, not uploaded, not release-ready):
   - SHA256 `4f9049a6031fb2ffe0593835655ad6d521efc1932bfc5fd7619a05ddbb864547`

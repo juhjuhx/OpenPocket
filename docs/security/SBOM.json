@@ -23,14 +23,15 @@
       "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e",
       "bytes": 255240,
       "license": "GPL-2.0",
-      "provenance": "Termux build.sh: TERMUX_PKG_VERSION=5.1.107.105, SRCURL=github.com/termux/proot v5.1.107.105 zip, LICENSE=GPL-2.0, DEPENDS=libandroid-shmem libtalloc, built with Android NDK clang. APK binary sha256 matches staged libproot.so; exact upstream commit not yet pinned by this session.",
-      "status": "VERIFIED_HASH_UPSTREAM_REVISION_PINNED_TERMUX_BUILD",
+      "provenance": "Donor binary hash verified vs lock. Termux build.sh v5.1.107.105 (commit not pinned) is a candidate source, NOT proof of donor binary correspondence. Exact upstream revision, patches, and build recipe for the embedded binary UNRESOLVED (F132).",
+      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNRESOLVED",
       "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
       "source": "Termux proot package build.sh (termux/termux-packages master)",
       "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
       "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
       "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
-      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)"
+      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)",
+      "corresponding_source": "NOT_FULFILLED \u2014 upstream revision unconfirmed"
     },
     {
       "name": "PRoot loader",
@@ -39,14 +40,15 @@
       "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5",
       "bytes": 18136,
       "license": "GPL-2.0",
-      "provenance": "Termux proot package installs libproot_loader.so to libexec/proot via PROOT_UNBUNDLE_LOADER. APK binary sha256 matches staged libproot_loader.so; exact upstream commit not yet pinned by this session.",
-      "status": "VERIFIED_HASH_UPSTREAM_REVISION_PINNED_TERMUX_BUILD",
+      "provenance": "Donor binary hash verified vs lock. Termux build.sh v5.1.107.105 installs loader via PROOT_UNBUNDLE_LOADER; exact upstream revision UNRESOLVED (F132).",
+      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNRESOLVED",
       "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
       "source": "Termux proot package build.sh (termux/termux-packages master)",
       "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
       "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
       "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
-      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)"
+      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)",
+      "corresponding_source": "NOT_FULFILLED \u2014 upstream revision unconfirmed"
     },
     {
       "name": "Alpine musl rootfs",
@@ -59,11 +61,12 @@
       "packageCount": 116,
       "packageInventory": "docs/security/ALPINE_ROOTFS_PACKAGES.json",
       "status": "VERIFIED_HASH_PACKAGE_LICENSE_UNRESOLVED",
-      "obligation": "per-package licenses (MIT/BSD/GPL); 116 packages inventory lacks architecture/license/origin/source-repo/build-recipe \u2014 pending GitHub runner analysis per C122 (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
+      "obligation": "per-package licenses (MIT/BSD/GPL); 116 packages inventory lacks architecture/license/origin/source-repo/build-recipe \u2014 pending GitHub runner analysis per C122 (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
+      "corresponding_source": "NOT_FULFILLED \u2014 116 packages, per-package license/source tracing pending (C132)"
     },
     {
       "name": "OpenPocket Go Bridge (linux/arm64)",
-      "version": "r34-owner-candidate-v19 (source 3ffd492)",
+      "version": "r34-owner-candidate-v19 (source f527ea6)",
       "role": "product HTTP adapter + web host",
       "sha256": "67cf4248095039c2c80813cb481eb7659dfe15694699b7760c9dd61c47e64c24",
       "bytes": 6684807,
@@ -71,8 +74,9 @@
       "source": "OpenPocket Go server/runtime main package, built in GitHub Actions",
       "status": "VERIFIED_HASH_CI_BUILT",
       "provenance": "built in GitHub Actions from source 72c6135 (Go 1.23.12, CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\"); pinned in runtime-assets.lock.json",
-      "source_url": "https://github.com/juhjuhx/OpenPocket/commit/3ffd492a56e4b7dff9dbd017ae6e427e8f530ab8",
-      "build_flags": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\""
+      "source_url": "https://github.com/juhjuhx/OpenPocket/commit/f527ea69005b856b3ed8bde0429bc8a415653ab9",
+      "build_flags": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\"",
+      "packaging_ci_run": "49802100312"
     },
     {
       "name": "zstd-jni",
