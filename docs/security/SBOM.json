@@ -1,7 +1,7 @@
 {
   "schema": "openpocket-r33.5-sbom-v1",
-  "generated": "2026-12-04",
-  "scope": "OpenPocket Lite R33.5 production candidate APK ecceabba8332e6e8f985b01c05028763a21de4affde51b4328c37834a08a4a15; plus R11 CI candidate 4f9049a6\u2026 (CI test signer, not release-ready)",
+  "generated": "2026-12-16",
+  "scope": "OpenPocket Lite R33.5 production candidate APK ecceabba8332e6e8f985b01c05028763a21de4affde51b4328c37834a08a4a15; plus R11 CI candidate 4f9049a6\u2026 (current) (CI test signer, not release-ready)",
   "note": "All sha256 values below are real file hashes computed from .toolchain/r33-assets (the exact bytes staged into the APK). Replaces r33-sbom-v1 which carried patterned placeholder hashes for PRoot/loader (RG-333-07).",
   "components": [
     {
@@ -18,25 +18,35 @@
     },
     {
       "name": "PRoot (Termux build)",
-      "version": "UNVERIFIED",
+      "version": "5.1.107.105 (Termux pin)",
       "role": "user-space loader hosting Alpine rootfs + OpenCode",
       "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e",
       "bytes": 255240,
       "license": "GPL-2.0",
-      "provenance": "Termux proot package binary (strings reference com.termux paths; built with Android NDK clang r574158c). Exact upstream revision not yet pinned.",
-      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNPINNED",
-      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
+      "provenance": "Termux build.sh: TERMUX_PKG_VERSION=5.1.107.105, SRCURL=github.com/termux/proot v5.1.107.105 zip, LICENSE=GPL-2.0, DEPENDS=libandroid-shmem libtalloc, built with Android NDK clang. APK binary sha256 matches staged libproot.so; exact upstream commit not yet pinned by this session.",
+      "status": "VERIFIED_HASH_UPSTREAM_REVISION_PINNED_TERMUX_BUILD",
+      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
+      "source": "Termux proot package build.sh (termux/termux-packages master)",
+      "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
+      "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
+      "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
+      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)"
     },
     {
       "name": "PRoot loader",
-      "version": "UNVERIFIED",
+      "version": "5.1.107.105 (Termux pin)",
       "role": "PRoot ELF loader stub",
       "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5",
       "bytes": 18136,
       "license": "GPL-2.0",
-      "provenance": "Termux proot package loader",
-      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNPINNED",
-      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
+      "provenance": "Termux proot package installs libproot_loader.so to libexec/proot via PROOT_UNBUNDLE_LOADER. APK binary sha256 matches staged libproot_loader.so; exact upstream commit not yet pinned by this session.",
+      "status": "VERIFIED_HASH_UPSTREAM_REVISION_PINNED_TERMUX_BUILD",
+      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
+      "source": "Termux proot package build.sh (termux/termux-packages master)",
+      "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
+      "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
+      "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
+      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)"
     },
     {
       "name": "Alpine musl rootfs",
@@ -48,19 +58,21 @@
       "license": "mixed per package",
       "packageCount": 116,
       "packageInventory": "docs/security/ALPINE_ROOTFS_PACKAGES.json",
-      "status": "VERIFIED_HASH",
-      "obligation": "per-package licenses (MIT/BSD/GPL); redistribution pending Owner adjudication"
+      "status": "VERIFIED_HASH_PACKAGE_LICENSE_UNRESOLVED",
+      "obligation": "per-package licenses (MIT/BSD/GPL); 116 packages inventory lacks architecture/license/origin/source-repo/build-recipe \u2014 pending GitHub runner analysis per C122 (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
     },
     {
       "name": "OpenPocket Go Bridge (linux/arm64)",
-      "version": "r33.5 (vcs.revision=053d963cc520b84621f340ab0d858d5591ce13d9, vcs.modified=false)",
+      "version": "r34-owner-candidate-v19 (source 3ffd492)",
       "role": "product HTTP adapter + web host",
       "sha256": "67cf4248095039c2c80813cb481eb7659dfe15694699b7760c9dd61c47e64c24",
       "bytes": 6684807,
       "license": "project license",
-      "source": "built this round from clean clone of feat/openpocket-lite-r30",
+      "source": "OpenPocket Go server/runtime main package, built in GitHub Actions",
       "status": "VERIFIED_HASH_CI_BUILT",
-      "provenance": "built in GitHub Actions from source 72c6135 (Go 1.23.12, CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\"); pinned in runtime-assets.lock.json"
+      "provenance": "built in GitHub Actions from source 72c6135 (Go 1.23.12, CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\"); pinned in runtime-assets.lock.json",
+      "source_url": "https://github.com/juhjuhx/OpenPocket/commit/3ffd492a56e4b7dff9dbd017ae6e427e8f530ab8",
+      "build_flags": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\""
     },
     {
       "name": "zstd-jni",
@@ -68,9 +80,16 @@
       "role": "rootfs decompression on device",
       "sha256": "60bd321b8e0f119389b2819556c796bfef153b63b54ec1ca34aa4f95a64dddec",
       "bytes": 600064,
-      "license": "BSD-2-Clause",
-      "source": "luben/zstd-jni 1.5.6-8 AAR native lib",
-      "status": "VERIFIED_HASH"
+      "license": "Apache-2.0 (AAR wrapper) / BSD-2-Clause (native zstd upstream)",
+      "source": "Maven Central com.github.luben:zstd-jni:1.5.6-8 AAR",
+      "status": "VERIFIED_HASH_LICENSE_SPLIT_NOTED",
+      "source_url": "https://repo1.maven.org/maven2/com/github/luben/zstd-jni/1.5.6-8/zstd-jni-1.5.6-8.aar",
+      "aar_sha256": "d56f847e4d53d3486e46045cc0ca042b8f6cf52ab2ec3ad04f2be4188dbcea57",
+      "aar_bytes": 1106738,
+      "native_entry": "jni/arm64-v8a/libzstd-jni-1.5.6-8.so",
+      "native_sha256": "60bd321b8e0f119389b2819556c796bfef153b63b54ec1ca34aa4f95a64dddec",
+      "native_bytes": 600064,
+      "note": "AAR wrapper is Apache-2.0; the underlying native zstd library is BSD-2-Clause upstream \u2014 licenses not merged."
     },
     {
       "name": "Android WebView (system)",

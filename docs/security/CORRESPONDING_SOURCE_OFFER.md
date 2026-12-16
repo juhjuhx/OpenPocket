@@ -10,8 +10,8 @@
 
 | 元件 | APK 路徑 | 授權 | SHA256 | 上游專案 | 上游來源網址 | 對應原始碼狀態 |
 |---|---|---|---|---|---|---|
-| PRoot | `lib/arm64-v8a/libproot.so` | GPL-2.0 | `68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e` | proot-me/proot | https://github.com/proot-me/proot | 未釘選上游 revision（Termux proot 套件二進位）；書面要約見 §2 |
-| PRoot loader | `lib/arm64-v8a/libproot_loader.so` | GPL-2.0 | `1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5` | proot-me/proot | https://github.com/proot-me/proot | 未釘選上游 revision（Termux proot 套件 loader）；書面要約見 §2 |
+| PRoot | `lib/arm64-v8a/libproot.so` | GPL-2.0 | `68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e` | proot-me/proot | https://github.com/proot-me/proot | Termux pin v5.1.107.105 (build.sh SRCURL=https://github.com/termux/proot/archive/v5.1.107.105.zip, sha256 d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971, LICENSE GPL-2.0, depends libandroid-shmem libtalloc); exact upstream commit NOT pinned by this session — Corresponding Source obligation NOT fulfilled; 書面要約見 §2 |
+| PRoot loader | `lib/arm64-v8a/libproot_loader.so` | GPL-2.0 | `1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5` | proot-me/proot | https://github.com/proot-me/proot | Termux pin v5.1.107.105 (build.sh installs loader via PROOT_UNBUNDLE_LOADER to libexec/proot); exact upstream commit NOT pinned by this session — Corresponding Source obligation NOT fulfilled; 書面要約見 §2 |
 | talloc | `lib/arm64-v8a/libtalloc.so` | LGPL-3.0-or-later | `742b438c4d09e276985a61d44164c9de207b6d8cc268f3018cb3001961bcb309` | Samba talloc | https://git.samba.org/?p=talloc.git | 上游 revision 未釘選；書面要約見 §2 |
 
 ## 2. 書面要約（Written Offer）
