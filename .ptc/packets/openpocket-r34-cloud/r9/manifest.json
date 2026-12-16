@@ -1,0 +1,31 @@
+{
+  "schema": "ptc-workpack/2.0",
+  "packet_id": "openpocket-r34-cloud",
+  "revision": 9,
+  "status": "READY_FOR_AGENT_PICKUP",
+  "mode": "GUIDED",
+  "baseline": {
+    "repo": "juhjuhx/OpenPocket",
+    "sha": "49325e7c44bf6ad3cffa852683cd27e4b91083c3",
+    "tree": "3bab9d66efdbc0239948b44e8c664775b5f851cf",
+    "branch": "fix/openpocket-r33-runtime-uat",
+    "worktree": "Tracked clean at review; five untracked handoff archives preserved. Recheck before writing."
+  },
+  "files": {
+    "PROJECT.md": "01f2cdf364eba38447f21dd225db243a9692af253087f3ba80dae36c9a18160f",
+    "START.md": "b68904d39c695649ac8b965109b70179cc651eb47efa0c1ebab3475536b5c3c3",
+    "checks/bridge.py": "a4ed803d6e69cbe95b3d1c42a07395f4e465ee20244dd5189fc7447e1dff9e82",
+    "checks/inventory.py": "64b6ef7070a088bff3a9cce64781a47a6e000cb9724b92ee731d825f5a350ea1",
+    "checks/regression.py": "5f1b27f08efa86732fbf6b01d936b850305a2a983eb2cb88b875708008b7e593",
+    "checks/verify.py": "e2e5714feca684c7cc8f8a453e156d5d043bd83d6615267b68920f1947573f51",
+    "payload/C85.patch": "e53484a138618a5a141ef6e40aba59eabebe3b47872fdff6f7c59c9c7d731a30",
+    "queue.json": "43096815abb81201d1b94616ba8881029f101246c518b49a4ae7b39e09fb25ea",
+    "sources.md": "3a774fd260e46153923ccc1f9986133124c59a440c2e768c134dbe1728fd0ce0",
+    "tasks/C84.md": "f033209d0ff597c99aef475b712d27699f22a7a78d38d9fb826f5b6b83cede83",
+    "tasks/C85.md": "f3a0a644d5b37d759c779be8c738963f0f349eaec34d126959fd9cb34efbfe6e",
+    "tasks/C86.md": "ce2353759978ef70d14f2381f030daf89fde589d3601e44922ce991c151ccbc4",
+    "tasks/C87.md": "fa3335b48763bf6a7fbf4050aca914e84c8335aebd47db1f5a59c9f977c83611",
+    "tasks/C88.md": "1241970dc12203f7a7f4b5ca969238312a438048b5d9b316c74ba71675fcfb8c",
+    "tasks/C89.md": "b58537fbe0bdc574cc0a169d61c90264c46657ac7a1f75dac3071aa40be0bea4"
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "packet_id": "openpocket-r34-cloud",
+  "revision": 9,
+  "mode": "GUIDED",
+  "baseline": {
+    "repo": "juhjuhx/OpenPocket",
+    "sha": "49325e7c44bf6ad3cffa852683cd27e4b91083c3",
+    "tree": "3bab9d66efdbc0239948b44e8c664775b5f851cf",
+    "branch": "fix/openpocket-r33-runtime-uat",
+    "worktree": "Tracked clean at review; five untracked handoff archives preserved. Recheck before writing."
+  },
+  "tasks": [
+    {
+      "id": "C84",
+      "priority": "P0",
+      "depends_on": [],
+      "objective": "Reconcile and classify local generated residue",
+      "instruction": "tasks/C84.md",
+      "write_allowlist": [],
+      "inputs": [
+        "scripts/build.sh",
+        "scripts/verify.sh",
+        "checks/inventory.py"
+      ],
+      "checks": [
+        {
+          "id": "C84-1",
+          "argv": [
+            "git",
+            "rev-parse",
+            "HEAD"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "49325e7c44bf6ad3cffa852683cd27e4b91083c3",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C84-2",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/inventory.py"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "5 rows scoped to build.sh targets, no deletions",
+          "phase": "post",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C85",
+      "priority": "P0",
+      "depends_on": [],
+      "objective": "Give existing CI an exact bridge receipt",
+      "instruction": "tasks/C85.md",
+      "write_allowlist": [
+        ".github/workflows/verify.yml"
+      ],
+      "inputs": [
+        ".github/workflows/verify.yml",
+        "payload/C85.patch",
+        "checks/regression.py"
+      ],
+      "checks": [
+        {
+          "id": "C85-1",
+          "argv": [
+            "git",
+            "apply",
+            "--check",
+            "{P}/payload/C85.patch"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "applies to clean reviewed workflow",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C85-2",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/regression.py"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "3 negative controls",
+          "phase": "post",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C85-3",
+          "argv": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "no whitespace errors",
+          "phase": "post",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C86",
+      "priority": "P0",
+      "depends_on": [],
+      "objective": "Rebuild exact bridge and prepare two-pin diff on authorized non-controller host",
+      "instruction": "tasks/C86.md",
+      "write_allowlist": [
+        "mobile/android/app/runtime-assets.lock.json"
+      ],
+      "inputs": [
+        "checks/bridge.py",
+        "mobile/android/app/runtime-assets.lock.json",
+        "mobile/android/app/build.gradle"
+      ],
+      "checks": [
+        {
+          "id": "C86-1",
+          "argv": [
+            "go",
+            "version"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "go1.23.12 on ephemeral Linux host",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C86-2",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/bridge.py",
+            "diff",
+            "{BRIDGE}",
+            "{LOCK}"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "only two bridge digest/size changes",
+          "phase": "post",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C86-3",
+          "argv": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "clean diff",
+          "phase": "post",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C87",
+      "priority": "P0",
+      "depends_on": [
+        "C86"
+      ],
+      "objective": "Repackage on qualified isolated host and prove actual APK contents",
+      "instruction": "tasks/C87.md",
+      "write_allowlist": [],
+      "inputs": [
+        "checks/bridge.py",
+        "mobile/android/app/runtime-assets.lock.json",
+        "mobile/android/app/build.gradle",
+        "docs/security/THIRD_PARTY_NOTICES.md"
+      ],
+      "checks": [
+        {
+          "id": "C87-1",
+          "argv": [
+            "git",
+            "rev-parse",
+            "HEAD"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "immutable candidate matching CI",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C87-2",
+          "argv": [
+            "bash",
+            "mobile/android/gradlew",
+            "-p",
+            "mobile/android",
+            ":app:verifyRuntimeAssets",
+            ":app:assembleRelease",
+            ":app:verifyPackagedApk",
+            "--offline",
+            "--no-daemon"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "all pinned sources and outputs pass",
+          "phase": "post",
+          "timeout_sec": 1800
+        },
+        {
+          "id": "C87-3",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/bridge.py",
+            "apk",
+            "{APK}",
+            "{LOCK}"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "current bridge, no duplicate and all pins matched",
+          "phase": "post",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C87-4",
+          "argv": [
+            "apksigner",
+            "verify",
+            "-v",
+            "--print-certs",
+            "{APK}"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "v2 true; single existing certificate per R34_STATE.md",
+          "phase": "post",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C88",
+      "priority": "P1",
+      "depends_on": [
+        "C87"
+      ],
+      "objective": "Physical Android, live, UI and performance evidence",
+      "instruction": "tasks/C88.md",
+      "write_allowlist": [],
+      "inputs": [
+        "R34_STATE.md",
+        "docs/product/PRODUCT_LITE.md"
+      ],
+      "checks": [
+        {
+          "id": "C88-1",
+          "argv": [
+            "adb",
+            "devices",
+            "-l"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "authorized physical ARM64 only, never publish device IDs",
+          "phase": "pre",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C88-2",
+          "argv": [
+            "adb",
+            "shell",
+            "pm",
+            "path",
+            "app.openpocket.client"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "approved fresh isolated test profile, correct APK",
+          "phase": "post",
+          "timeout_sec": 120
+        }
+      ]
+    },
+    {
+      "id": "C89",
+      "priority": "P0",
+      "depends_on": [],
+      "objective": "Reconcile all feasible gates and deliver redacted receipt",
+      "instruction": "tasks/C89.md",
+      "write_allowlist": [],
+      "inputs": [
+        "PROJECT.md",
+        "sources.md",
+        "queue.json"
+      ],
+      "checks": [
+        {
+          "id": "C89-1",
+          "argv": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "no whitespace errors",
+          "phase": "post",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C89-2",
+          "argv": [
+            "git",
+            "rev-parse",
+            "HEAD"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "explicit final SHA",
+          "phase": "post",
+          "timeout_sec": 120
+        },
+        {
+          "id": "C89-3",
+          "argv": [
+            "python3",
+            "-B",
+            "{P}/checks/verify.py"
+          ],
+          "cwd": ".",
+          "expected_exit": 0,
+          "expected": "packet integrity",
+          "phase": "post",
+          "timeout_sec": 120
+        }
+      ]
+    }
+  ]
+}

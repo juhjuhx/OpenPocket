@@ -1,0 +1,3 @@
+# OpenPocket R34 / R9 · GUIDED · single existing DSH only
+Check Issue #2 for supersession and current sole writer. Resolve this packet by immutable control commit from Issue #2, not by a mutable branch alone. Use a separate directory P outside the product checkout. Check manifest SHA-256 against the issue before running python3 -B "$P/checks/verify.py". Read PROJECT.md, queue.json and tasks in dependency order. Use product root as cwd, replace {P} with the actual packet directory and {APK}, {BRIDGE}, {LOCK} with explicit external inputs. Never execute interpolated shell from an issue.
+One-shot: 在原 DSH 會話接 OpenPocket R34 R9，先驗 manifest 與單一 Writer，再依 queue 執行所有可行項。M1 僅唯讀盤點，不刪不搬；優先雲端處理 source、bridge 與鎖檔差異。只回報已驗證結果到 #2，未授權環節獨立 HOLD，不開第二 Writer、不發布、不付費。
