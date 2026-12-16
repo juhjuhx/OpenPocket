@@ -20,21 +20,10 @@ on:
   push:
     branches:
       - fix/openpocket-r33-runtime-uat
-    # C120: every possible APK-affecting input must trigger packaging validation.
-    # Product source (Go server/router/runtime), WebUI, Android Java/Kotlin,
-    # Gradle, Runtime Assets lock, packaging scripts and the workflow itself.
-    paths:
-      - '.github/workflows/android-package.yml'
-      - 'scripts/ci/**'
-      - 'mobile/android/app/runtime-assets.lock.json'
-      - 'mobile/android/app/build.gradle'
-      - 'server.go'
-      - 'runtime.go'
-      - 'router.go'
-      - '*.go'
-      - 'web/**'
-      - 'mobile/android/app/src/main/**'
-      - 'mobile/android/app/src/test/**'
+    # C130: full product-branch push trigger. The previous paths filter was an
+    # incomplete build-input allowlist that could silently drop product source
+    # changes (WebUI, Android Java/Kotlin, Gradle, etc.). Full-branch triggering
+    # is more reliable than maintaining a whitelist; no parallel workflow added.
   workflow_dispatch:
     inputs:
       source_sha:
