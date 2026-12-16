@@ -14,6 +14,17 @@ name: Android package (CI test signer)
 # verifyRuntimeAssets gate must fail closed. It never reaches packaging.
 
 on:
+  # workflow_dispatch requires this file on the default branch, which the
+  # builder must not touch. The product-branch push trigger keeps the job
+  # bounded to this branch and to packaging-relevant paths.
+  push:
+    branches:
+      - fix/openpocket-r33-runtime-uat
+    paths:
+      - '.github/workflows/android-package.yml'
+      - 'scripts/ci/**'
+      - 'mobile/android/app/runtime-assets.lock.json'
+      - 'mobile/android/app/build.gradle'
   workflow_dispatch:
     inputs:
       source_sha:
@@ -35,7 +46,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-package-${{ inputs.source_sha }}-${{ inputs.negative_control }}
+  group: android-package-${{ inputs.source_sha || github.sha }}-${{ inputs.negative_control || 'none' }}
   cancel-in-progress: false
 
 jobs:
@@ -43,15 +54,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SOURCE_SHA: ${{ inputs.source_sha }}
-      NEGATIVE_CONTROL: ${{ inputs.negative_control }}
+      SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
+      NEGATIVE_CONTROL: ${{ inputs.negative_control || 'none' }}
       GOTOOLCHAIN: local
       GOPROXY: 'off'
     steps:
       - name: Checkout exact source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ inputs.source_sha }}
+          ref: ${{ inputs.source_sha || github.sha }}
           persist-credentials: false
           fetch-depth: 1
 
@@ -138,7 +149,7 @@ jobs:
           test -s .toolchain/b1-debug.keystore
 
       - name: Negative control must fail closed
-        if: inputs.negative_control != 'none'
+        if: env.NEGATIVE_CONTROL != 'none'
         shell: bash
         run: |
           set -euo pipefail
@@ -151,7 +162,7 @@ jobs:
           echo "negative control '$NEGATIVE_CONTROL' failed closed with exit $rc"
 
       - name: Package release APK with CI test signer
-        if: inputs.negative_control == 'none'
+        if: env.NEGATIVE_CONTROL == 'none'
         shell: bash
         timeout-minutes: 45
         run: |
@@ -165,7 +176,7 @@ jobs:
             :app:testReleaseUnitTest
 
       - name: Emit redacted package receipt
-        if: inputs.negative_control == 'none'
+        if: env.NEGATIVE_CONTROL == 'none'
         shell: bash
         run: |
           set -euo pipefail
