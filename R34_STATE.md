@@ -1,10 +1,21 @@
 # R34 Progress State
 
-## R8 reviewed source
+## R8 current source (C80/C81)
 - PR #3 fix/openpocket-r33-runtime-uat · reviewed input 23671c1b3d589d09f850df578b21cb0ba2c72eae
-- Run 49573579994 (#71) SUCCESS. Merge probe 79af235. Exact bridge job 152645408729 Go 1.23.12 linux/arm64 SHA256 fd71ccf14cab7c410282b7606fa1c88fb0e72a318d84c2e935293ab9b035809f. Temporary output removed.
-- C73 passed for Go only. C72 reopened due to invalid model fixture, registry error handling and same-model reuse. See issue #2 for subsequent SHA receipts.
-- C71 no reclaim reported. C74 package identity pending. C75 NOT_EXECUTED. Live, physical, provenance and public distribution HOLD.
+- Source HEAD `3316d3a0a5325217206f7f2e6444d6062be022cc` (pushed; remote read-back equal)
+- CI run 49745129130 on 3316d3a — SUCCESS (`verify` + `bridge-exact`, Go 1.23.12)
+- CI bridge (built by `bridge-exact` from this HEAD, temporary, deleted):
+  `67cf4248095039c2c80813cb481eb7659dfe15694699b7760c9dd61c47e64c24` (linux/arm64)
+- Earlier R8 run 49573579994 (#71) bridge: `fd71ccf1…` (historical, not current)
+- C80 applied: strict agent registry gate, session agent binding before registry
+  lookup, hard routing-identity persist failure; tests
+  `TestR7AgentBoundary` (5/5), `TestR7AgentBoundarySameModelReuse`
+  (in-memory, after-restart), `TestR7AgentBoundaryJournalWriteFailure`
+  (routing-identity-not-persisted, journal-unavailable), `TestR34AgentWire` (6/6)
+- C81 state only. C82 read-only APK/disk check done. C83 PR/run check done.
+- C74 package identity: source HEAD, CI bridge, APK embedded bridge and signer
+  are distinct and must not be conflated (see below).
+- Live, physical, provenance and public distribution remain HOLD.
 - Historical v19 bytes below do not establish coverage of this revision.
 
 ## Historical delivery record
@@ -13,13 +24,18 @@
 - R34 HEAD `978edd8a13d6f12e8ee7f94734bf404cd33c7c5c` (pushed; remote read-back equal)
 - CI: run 49248432970 on 978edd8 — SUCCESS
 
-## v19 artifact
+## v19 artifact (historical, unchanged bytes)
 - `dist/lite-r34-v19/OpenPocket-R34-ARM64-v19.apk`
 - SHA256 `56688d9c6a95e10fe19f0327f8cf4a40ba7a581fe0337ba0b65a47bc188fea1b`
 - 183,934,066 B · versionCode 19 · `r34-owner-candidate-v19`
-- signer `7780da26…bb92`, APK Signature Scheme v2, 1 signer
-- `verifyPackagedApk` PASS; bridge rebuilt from this source, lock resynced
-- `SHA256SUMS` and `OWNER-UAT.md` in the same directory
+- signer `7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92`
+  (DN `CN=OpenPocket Debug, OU=OpenPocket, O=OpenPocket, L=Taipei, ST=Taiwan, C=TW`),
+  APK Signature Scheme v2, 1 signer, RSA 2048
+- APK embedded bridge: `676c9abc2577497f436e960aa17e2d2942d863a3f5d6e46663646405044f189a`
+  (present exactly once among 15 direct ELF entries; built from the 978edd8a-era source)
+- `verifyPackagedApk` PASS; `SHA256SUMS` and `OWNER-UAT.md` in the same directory
+- Identity distinction: source HEAD `3316d3a` ≠ CI bridge `67cf4248…` ≠ APK
+  embedded bridge `676c9abc…`; APK predates C80/C81 source and was not rebuilt
 
 ## What shipped
 - R34-01 Controller frontend patch (4 files, blob hashes verified)
