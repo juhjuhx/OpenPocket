@@ -1,5 +1,45 @@
 # R34 Progress State
 
+## R11 GitHub-native Android packaging (R11-A/R11-B)
+- Source HEAD `72c6135974033faa0b3b80047352f5b025265c3f` (branch `fix/openpocket-r33-runtime-uat`, PR #3)
+- Workflow `.github/workflows/android-package.yml` (GitHub-hosted `ubuntu-latest`, workflow_dispatch + bounded push trigger, contents: read)
+- R11-A packaging run `49802100312` — SUCCESS (Go 1.23.12, JDK 17.0.21.1, build-tools 35.0.0)
+- CI-built APK (ephemeral CI test signer, not uploaded, not release-ready):
+  - SHA256 `4f9049a6031fb2ffe0593835655ad6d521efc1932bfc5fd7619a05ddbb864547`
+  - 183,936,850 B · versionCode 19 · versionName `r34-owner-candidate-v19`
+  - package `app.openpocket.client` · minSdk 26 · targetSdk 35 · `arm64-v8a` · 17 native entries
+  - permissions: `android.permission.INTERNET` · `extractNativeLibs=true`
+  - embedded bridge `67cf4248095039c2c80813cb481eb7659dfe15694699b7760c9dd61c47e64c24` (6,684,807 B)
+  - signer `CN=OpenPocket CI Test, OU=CI, O=OpenPocket, L=CI, ST=CI, C=TW`,
+    cert SHA256 `048e8f568fbba5adb37055c827cb3990f2ce1b48d0c0f94c199d82324c35051e`, v2 scheme,
+    scope `ci-test-ephemeral`, `owner_upgrade_signer=false`
+  - receipt `package_verified=true`, `release_ready=false`; owner signer `7780da26…bb92` unchanged
+- `verifyRuntimeAssets`: 6 pinned assets OK · `verifyPackagedApk`: 1 APK matches pinned payload
+- `testReleaseUnitTest` PASS
+- R11-B: all 17 runtime assets restored from pinned public sources in CI, verified byte-for-byte
+  against `runtime-assets.lock.json` (lock SHA256 `ed53cb06…`); provenance recorded in
+  `docs/security/RUNTIME_LOCK.json` (`cloud_restore_sources`)
+  - androc git tag v0.7.5 (commit `bd01929841ab00068bbcaba769bb496381a28f29`): 12 native libs
+  - Maven AARs: zstd-jni 1.5.6-8, termlib 0.3.14, graphics-path 1.0.1 (3 libs)
+  - opencode-linux-arm64-musl v2.4.2 archive (libopencode2_bin.so cross-check)
+  - androc-market runtime-rootfs-1 → `xz -dc | zstd -19 -T0` (zstd 1.5.7 pinned) → rootfs.tar.zst
+  - androc-0.7.5-oc.apk release withdrawn upstream (404); restored from pinned git tree instead
+- Negative controls (fail-closed, each run SUCCESS because the gate refused):
+  - `49802609606` missing-asset → verifyRuntimeAssets exit 1
+  - `49802622871` corrupt-asset → exit 1
+  - `49802638846` wrong-bridge → exit 1
+- R11-C storage (bounded, no cross-volume scan, no symlink follow):
+  - `/System/Volumes/Data` free 23,351,568 KB (~22.3 GiB) → 26,172,472 KB (~24.96 GiB)
+  - removed regenerable: `~/Library/Caches/go-build` 720 MB, `~/go` 997 MB,
+    `~/.gradle/{caches,wrapper,daemon}` 866 MB
+  - kept: AVD `/Users/huang/opocket-avd` 6.46 GB (only working emulator copy; owner decision),
+    `dist` 643 MB, `.toolchain` 464 MB, v18/v19, signer, historical master ZIPs
+  - 30 GiB target not met without Owner decision on the AVD
+- Gates: SOURCE_IMPLEMENTED PASS · BUILD_VERIFIED PASS (CI) · TEST_VERIFIED PASS (CI) ·
+  PACKAGE_VERIFIED PASS (CI test signer only) · RUNTIME/INTEGRATION/PERFORMANCE/VISUAL HOLD ·
+  REVIEW_PASSED HOLD · MERGED HOLD · HANDOFF_READY HOLD
+- `LIVE_PROVIDER_VERIFIED=NO`, `PHYSICAL_DEVICE_VERIFIED=NO`, `RELEASE_READY=NO`, `PUBLIC_DISTRIBUTION=HOLD`
+
 ## R8 current source (C80/C81)
 - PR #3 fix/openpocket-r33-runtime-uat · reviewed input 23671c1b3d589d09f850df578b21cb0ba2c72eae
 - Source HEAD `3316d3a0a5325217206f7f2e6444d6062be022cc` (pushed; remote read-back equal)

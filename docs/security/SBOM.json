@@ -1,7 +1,7 @@
 {
   "schema": "openpocket-r33.5-sbom-v1",
   "generated": "2026-12-04",
-  "scope": "OpenPocket Lite R33.5 production candidate APK ecceabba8332e6e8f985b01c05028763a21de4affde51b4328c37834a08a4a15",
+  "scope": "OpenPocket Lite R33.5 production candidate APK ecceabba8332e6e8f985b01c05028763a21de4affde51b4328c37834a08a4a15; plus R11 CI candidate 4f9049a6\u2026 (CI test signer, not release-ready)",
   "note": "All sha256 values below are real file hashes computed from .toolchain/r33-assets (the exact bytes staged into the APK). Replaces r33-sbom-v1 which carried patterned placeholder hashes for PRoot/loader (RG-333-07).",
   "components": [
     {
@@ -55,11 +55,12 @@
       "name": "OpenPocket Go Bridge (linux/arm64)",
       "version": "r33.5 (vcs.revision=053d963cc520b84621f340ab0d858d5591ce13d9, vcs.modified=false)",
       "role": "product HTTP adapter + web host",
-      "sha256": "fc8b17a8c92f58b20fc1f760f5883a4ee06e2e392cbbf042c866a4b9271c5a91",
-      "bytes": 9459503,
+      "sha256": "67cf4248095039c2c80813cb481eb7659dfe15694699b7760c9dd61c47e64c24",
+      "bytes": 6684807,
       "license": "project license",
       "source": "built this round from clean clone of feat/openpocket-lite-r30",
-      "status": "BUILT_FROM_SOURCE"
+      "status": "VERIFIED_HASH_CI_BUILT",
+      "provenance": "built in GitHub Actions from source 72c6135 (Go 1.23.12, CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\"); pinned in runtime-assets.lock.json"
     },
     {
       "name": "zstd-jni",
@@ -82,5 +83,28 @@
   "externalGates": {
     "THIRD_PARTY_REDISTRIBUTION_BLOCKED": true,
     "note": "SBOM hashes prove byte identity only; they do not grant redistribution rights."
+  },
+  "r11_candidate": {
+    "source_sha": "72c6135974033faa0b3b80047352f5b025265c3f",
+    "ci_run": "49802100312",
+    "apk_sha256": "4f9049a6031fb2ffe0593835655ad6d521efc1932bfc5fd7619a05ddbb864547",
+    "apk_bytes": 183936850,
+    "version_code": 19,
+    "version_name": "r34-owner-candidate-v19",
+    "package": "app.openpocket.client",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "abi": "arm64-v8a",
+    "permissions": [
+      "android.permission.INTERNET"
+    ],
+    "signer_scope": "ci-test-ephemeral",
+    "signer_cert_sha256": "048e8f568fbba5adb37055c827cb3990f2ce1b48d0c0f94c199d82324c35051e",
+    "signer_dn": "CN=OpenPocket CI Test, OU=CI, O=OpenPocket, L=CI, ST=CI, C=TW",
+    "owner_upgrade_signer": false,
+    "release_ready": false,
+    "note": "CI test-signed candidate for packaging verification only; not distributed and not an owner upgrade APK.",
+    "cloud_restore_sources": "docs/security/RUNTIME_LOCK.json#cloud_restore_sources",
+    "licensing": "THIRD_PARTY_REDISTRIBUTION_BLOCKED remains true; hashes prove byte identity only."
   }
 }
