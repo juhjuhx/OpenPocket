@@ -49,7 +49,7 @@ func TestFinalRestartAfterSucceededAllowsNextTurn(t *testing.T) {
 			admID = testPromptID(r)
 			writeTestAdmission(w, r, "msg_final")
 		case "/api/agent":
-		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+		w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 	default:
 			http.NotFound(w, r)
 		}
