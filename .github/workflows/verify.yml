@@ -4,6 +4,9 @@ on:
     paths:
       - '**.go'
       - 'go.mod'
+      - 'go.sum'
+      - 'mobile/android/app/runtime-assets.lock.json'
+      - 'mobile/android/app/build.gradle'
       - 'web/**'
       - 'scripts/**'
       - 'tests/**'
@@ -55,5 +58,28 @@ jobs:
           file "$RUNNER_TEMP/openpocket-bridge"
           go version -m "$RUNNER_TEMP/openpocket-bridge"
           sha256sum "$RUNNER_TEMP/openpocket-bridge"
+          python3 - "$RUNNER_TEMP/openpocket-bridge" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          binary=pathlib.Path(sys.argv[1]).read_bytes()
+          pin=json.loads(pathlib.Path("mobile/android/app/runtime-assets.lock.json").read_text())
+          key="jniLibs/arm64-v8a/libopenpocket_bridge.so"
+          digest=hashlib.sha256(binary).hexdigest()
+          if not binary or binary[:4]!=b"\x7fELF" or binary[4:6]!=b"\x02\x01" or binary[18:20]!=b"\xb7\x00":
+              raise SystemExit("expected little-endian ELF64 AArch64")
+          def rev(name):
+              return subprocess.check_output(["git","rev-parse",name],text=True).strip()
+          def pair(section):
+              row=pin[section][key]
+              return row["sha256"],row["bytes"]
+          if pair("required")!=pair("native_inventory"):
+              raise SystemExit("inconsistent bridge locks")
+          matches=pair("required")== (digest,len(binary))
+          receipt=dict(sha=rev("HEAD"),tree=rev("HEAD^{tree}"),run=os.environ["GITHUB_RUN_ID"],attempt=os.environ["GITHUB_RUN_ATTEMPT"],bridge_sha256=digest,bytes=len(binary),lock_match=matches,package_verified=False)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as out:
+              print("### Exact bridge (not an APK)\n\n    "+json.dumps(receipt,sort_keys=True),file=out)
+          print(json.dumps(receipt,sort_keys=True))
+          if not matches:
+              print("::warning::Bridge lock differs; package verification remains blocked")
+          PY
           rm -f "$RUNNER_TEMP/openpocket-bridge"
           git diff --exit-code
