@@ -623,54 +623,45 @@ func newHandler(rt *Runtime) http.Handler {
 		// No 404 fallback: registry must expose an exact visible primary
 		// agent matching the required intent agent; hidden/subagent/unknown
 		// are all rejected.
+		if st != nil && (st.agent == "" || st.agent != agent) {
+			if se := setTaskState(reqID, TaskFailed, "", "", "session agent mismatch"); se != nil {
+				fail(w, 502, "state not persisted: "+se.Error())
+				return
+			}
+			fail(w, 409, "session agent mismatch; start a new session")
+			return
+		}
 		if st == nil {
-			agentRows, _, e := rt.agents(ctx)
-			if e == nil {
-				// Registry is available: positively confirm the required agent
-				// is registered, visible, and primary-mode. Hidden/subagent/
-				// unknown agents are all refused. If the registry is unavailable
-				// (any error), we do not block — that is a separate concern.
-				agentFound := false
+			agentRows, _, registryErr := rt.agents(ctx)
+			allowed := false
+			if registryErr == nil {
 				for _, a := range agentRows {
-					if a.ID == agent {
-						if a.Hidden {
-							if se := setTaskState(reqID, TaskFailed, "", "", "agent is hidden"); se != nil {
-								fail(w, 502, "state not persisted: "+se.Error())
-								return
-							}
-							fail(w, 503, "agent is hidden")
-							return
-						}
-						if a.Mode != "" && a.Mode != "primary" {
-							if se := setTaskState(reqID, TaskFailed, "", "", "agent is not primary mode"); se != nil {
-								fail(w, 502, "state not persisted: "+se.Error())
-								return
-							}
-							fail(w, 503, "agent is not primary mode")
-							return
-						}
-						agentFound = true
+					if a.ID == agent && !a.Hidden && a.Mode == "primary" {
+						allowed = true
 						break
 					}
 				}
-				if !agentFound {
-					if se := setTaskState(reqID, TaskFailed, "", "", "agent not registered"); se != nil {
-						fail(w, 502, "state not persisted: "+se.Error())
-						return
-					}
-					fail(w, 503, "agent not registered")
+			}
+			if !allowed {
+				if se := setTaskState(reqID, TaskFailed, "", "", "agent unavailable"); se != nil {
+					fail(w, 502, "state not persisted: "+se.Error())
 					return
 				}
+				fail(w, 503, "agent unavailable")
+				return
 			}
 		}
-		// Persist the routing identity so later diagnostics and terminal events
-		// refer to the same decision instead of re-deriving it.
-		_ = store.update(func(j *Journal) error {
-			if r := j.Requests[reqID]; r != nil {
-				r.ProviderID, r.ModelID, r.AgentID = m.Provider, m.ID, agent
+		if err := store.update(func(j *Journal) error {
+			r := j.Requests[reqID]
+			if r == nil {
+				return errors.New("routing request missing")
 			}
+			r.ProviderID, r.ModelID, r.AgentID = m.Provider, m.ID, agent
 			return nil
-		})
+		}); err != nil {
+			fail(w, 502, "routing identity not persisted")
+			return
+		}
 		var selectedAgent string
 		id := in.Session
 		if st == nil {
@@ -708,17 +699,6 @@ func newHandler(rt *Runtime) http.Handler {
 			sessions[id] = st
 			mu.Unlock()
 		} else if st.model != m.key() {
-			// Existing session: agent binding is durable once set at creation.
-			// Same agent may continue; a different agent refuses before any
-			// prompt — no silent privilege switch across intents.
-			if st.agent != "" && agent != "" && st.agent != agent {
-				if se := setTaskState(reqID, TaskFailed, "", "", "agent mismatch: session bound to "+st.agent+" intent requests "+agent); se != nil {
-					fail(w, 502, "state not persisted: "+se.Error())
-					return
-				}
-				fail(w, 409, "session already bound to agent "+st.agent+"; start a new session for agent "+agent)
-				return
-			}
 			if e = rt.switchModel(ctx, id, *m); e != nil {
 				if se := setTaskState(reqID, TaskFailed, "", "", e.Error()); se != nil {
 					fail(w, 502, "state not persisted: "+se.Error())
