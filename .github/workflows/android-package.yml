@@ -146,7 +146,8 @@ jobs:
           key = "jniLibs/arm64-v8a/libopenpocket_bridge.so"
           if not binary or binary[:4] != b"\x7fELF" or binary[4:6] != b"\x02\x01" or binary[18:20] != b"\xb7\x00":
               raise SystemExit("expected little-endian ELF64 AArch64 bridge")
-          if pin["required"][key] != pin["native_inventory"][key]:
+          r, n = pin["required"][key], pin["native_inventory"][key]
+          if (r["sha256"], r["bytes"]) != (n["sha256"], n["bytes"]):
               raise SystemExit("inconsistent bridge locks")
           digest = hashlib.sha256(binary).hexdigest()
           row = pin["required"][key]
