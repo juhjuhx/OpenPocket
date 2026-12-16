@@ -3,7 +3,7 @@
   "repo": "juhjuhx/OpenPocket",
   "control_branch": "ptc/control",
   "target_branch": "fix/openpocket-r33-runtime-uat",
-  "generation": 3,
+  "generation": 4,
   "tasks": [],
   "staged_packets": [
     {
@@ -33,7 +33,7 @@
       "manifest_sha256": "4aedd5e81793c37254cd53527f3a3d0d168751730c251ce8bf24417fd74929f2",
       "base_sha": "23671c1b3d589d09f850df578b21cb0ba2c72eae",
       "issue": 2,
-      "state": "PENDING_REGISTRATION",
+      "state": "SUPERSEDED",
       "publication_state": "PUBLISHED_MANUAL_PICKUP",
       "publication_operation": "openpocket-r34-cloud-r8-19afb601-issue2",
       "writer_state": "REPORTED_SINGLE_WRITER_NOT_LIVE_VERIFIED",
@@ -44,7 +44,27 @@
         "comment_id": 7762097450,
         "url": "https://github.com/juhjuhx/OpenPocket/issues/2#issuecomment-7762097450",
         "readback_verified": true
+      },
+      "builder_receipt": {
+        "issue": 2,
+        "comment_id": 7763034410,
+        "head": "49325e7c44bf6ad3cffa852683cd27e4b91083c3",
+        "source_review": "C80/C81 accepted; package, device, provider and release pending"
       }
+    },
+    {
+      "packet_id": "openpocket-r34-cloud",
+      "revision": 9,
+      "packet_commit": "5ae52235bfbbf65bdcdbe26adfd491adfd14d8b6",
+      "manifest_sha256": "b6fe4a75cf453a9c5cca8d96e4d6978946e6d318e0477d671c0febe7c6d9f7c2",
+      "base_sha": "49325e7c44bf6ad3cffa852683cd27e4b91083c3",
+      "issue": 2,
+      "state": "PENDING_REGISTRATION",
+      "publication_state": "PUBLICATION_INTENT",
+      "publication_operation": "openpocket-r34-cloud-r9-5ae52235-issue2",
+      "writer_state": "REPORTED_SINGLE_WRITER_NOT_LIVE_VERIFIED",
+      "manual_pickup_only": true,
+      "reason": "Existing DSH only; no duplicate dispatch. Public source CI only; private package, device and provider held."
     }
   ]
 }
