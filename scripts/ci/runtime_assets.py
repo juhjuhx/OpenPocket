@@ -275,7 +275,7 @@ def restore_rootfs(xz_path: pathlib.Path, dest: pathlib.Path, lock: dict) -> Non
     # xz -dc | zstd -19 -T0, exactly as RUNTIME_LOCK.json documents.
     with open(out, "wb") as fout:
         p1 = subprocess.Popen(["xz", "-dc", str(xz_path)], stdout=subprocess.PIPE)
-        p2 = subprocess.Popen([zstd, "-19", "-T0", "-f", "-q", "-o", "-"], stdin=p1.stdout, stdout=fout, stderr=subprocess.PIPE)
+        p2 = subprocess.Popen([zstd, "-19", "-T0", "-q", "-c"], stdin=p1.stdout, stdout=fout, stderr=subprocess.PIPE)
         if p1.stdout is not None:
             p1.stdout.close()
         _, err = p2.communicate()
