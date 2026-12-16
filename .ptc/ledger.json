@@ -3,7 +3,7 @@
   "repo": "juhjuhx/OpenPocket",
   "control_branch": "ptc/control",
   "target_branch": "fix/openpocket-r33-runtime-uat",
-  "generation": 5,
+  "generation": 6,
   "tasks": [],
   "staged_packets": [
     {
@@ -59,7 +59,7 @@
       "manifest_sha256": "b6fe4a75cf453a9c5cca8d96e4d6978946e6d318e0477d671c0febe7c6d9f7c2",
       "base_sha": "49325e7c44bf6ad3cffa852683cd27e4b91083c3",
       "issue": 2,
-      "state": "PENDING_REGISTRATION",
+      "state": "SUPERSEDED",
       "publication_state": "PUBLISHED_MANUAL_PICKUP",
       "publication_operation": "openpocket-r34-cloud-r9-5ae52235-issue2",
       "writer_state": "REPORTED_SINGLE_WRITER_NOT_LIVE_VERIFIED",
@@ -70,7 +70,27 @@
         "comment_id": 7768733977,
         "url": "https://github.com/juhjuhx/OpenPocket/issues/2#issuecomment-7768733977",
         "readback_verified": true
+      },
+      "builder_receipt": {
+        "issue": 2,
+        "comment_id": 7769109201,
+        "head": "4fd8bae063abbab23ac60b529be1c4f6d0be2975",
+        "source_review": "R9 bridge pins matched; CI warning on future drift needs enforcement. No package or device."
       }
+    },
+    {
+      "packet_id": "openpocket-r34-cloud",
+      "revision": 10,
+      "packet_commit": "f276d39dd045c4a40f8a1be3a05574cf56d529e6",
+      "manifest_sha256": "a957206e5c0ade9bacc517aeaf63de31079994c4b2d1007e1f476972a9f2bc9c",
+      "base_sha": "4fd8bae063abbab23ac60b529be1c4f6d0be2975",
+      "issue": 2,
+      "state": "PENDING_REGISTRATION",
+      "publication_state": "PENDING_ISSUE",
+      "publication_operation": "openpocket-r34-cloud-r10-f276d39d-issue2",
+      "writer_state": "REPORTED_SINGLE_WRITER_NOT_LIVE_VERIFIED",
+      "manual_pickup_only": true,
+      "reason": "Existing DSH only. Verify authority before any write. No release, no private assets on public CI."
     }
   ]
 }
