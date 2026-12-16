@@ -132,7 +132,7 @@ def main() -> int:
 
     badging = run([str(aapt2), "dump", "badging", str(apk)])
     pkg = re.search(r"package: name='([^']+)' versionCode='(\d+)' versionName='([^']*)'", badging)
-    sdk = re.search(r"sdkVersion:'(\d+)'", badging)
+    sdk = re.search(r"minSdkVersion:'(\d+)'", badging) or re.search(r"sdkVersion:'(\d+)'", badging)
     target = re.search(r"targetSdkVersion:'(\d+)'", badging)
     native_code = re.search(r"native-code: (.+)", badging)
     perms = sorted(re.findall(r"uses-permission: name='([^']+)'", badging))
