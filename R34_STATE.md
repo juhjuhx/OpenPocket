@@ -1,6 +1,22 @@
 # R34 Progress State
 
-## R14 Owner Candidate Delivery (this session)
+## R15 CONVERGE (this session)
+- Base `8c2d3634ae19bfab07c0e2a2ef601e732a80b12b`; R150 `b0cc882` → `3b63949aca4739caae110dc1c3bee358de0fc06d` (HEAD), tree `471185c4920b38c0141439b3ea67268b12fb97e4`, PR #3 OPEN.
+- R150 `scripts/ci/delivery_sign.py` (final, commit `3b63949`):
+  - keystore password read from env `OPENPOCKET_KS_PASS` (or getpass), passed to apksigner only as `env:OPENPOCKET_KS_PASS`; never in argv/logs; failure output redacts the secret.
+  - `--expected-input-sha256` required; input identity checked (package `app.openpocket.client`, versionCode required, minSdk 26, targetSdk 35, arm64-v8a, INTERNET-only, single signer); all 17 payload entries verified against the pinned runtime-assets lock.
+  - signs to a temp file via `apksigner --in --out` (input never modified); verifies signer fingerprint, payload entries unchanged (non-META-INF byte-identical), zipalign executable present and successful (`-c -v -P 16 4`); atomic rename to a NEW `--out-apk` (never overwrites input or existing output).
+  - tests with disposable test key (`CN=OpenPocket Test Key`, cert `6f576837…8eed`): T1 positive exit 0 (input unchanged, output signed, receipt written); T2 wrong input sha exit 1; T3 wrong signer exit 1; T4 wrong versionCode exit 1; T5 wrong password (sentinel) exit 1, sentinel absent from output; T6 existing output exit 1; T7 missing zipalign exit 1 no output; T8 out==input exit 1. Owner key never touched.
+- R152 `scripts/ci/avd_migrate.py` (commit `4b9196a`):
+  - fail-closed on emulator running (adb devices + `pgrep -fl qemu-system`), empty/nonexistent source, path overlap (dest inside src / src inside dest), symlinks in source, non-empty destination; full recursive file collection (incl. hidden); bidirectional sha256 verify (missing/extra/changed).
+  - tested: plan on b1_avd (`running:false`, 6.166 GiB, unique-userdata = userdata-qemu.img.qcow2 6,441,795,584 B sha `4ace8b5c…` + userdata-qemu.img 6,356,992 B sha `686e8728…`), copy+verify 29 files ok, overlap/empty/symlink fail-closed; source AVD unchanged (sha unchanged).
+  - AVD userdata NOT deleted (unique data; requires verified private backup + Owner authorization).
+- R154: CI run `50006744273` on `4b9196a` SUCCESS (`package` + `alpine-inventory`); CI-built APK on `4b9196a`: SHA256 `a18f45b972c25d71dc53ed546378f409487770a9ba11e20f5b731c00b52ea300`, 183,936,850 B, bridge `67cf4248…` 6,684,807 B, CI test signer `a2175e1c…`, package_verified=true, release_ready=false. Local regressions: py_compile all 5 CI scripts OK, alpine selftest 6 checks ok, YAML OK, node --check web/app.js OK, git diff --check OK.
+- R153 supply chain: proot/talloc upstream revision and donor binary correspondence still UNRESOLVED (Termux build.sh v5.1.107.105 / talloc v2.5.0 are candidates only); talloc license conflict (Termux GPL-3.0 vs upstream LGPL-3.0-or-later) unresolved; 12 androc native lib licenses unresolved; Alpine 116/116 inventory done (3.20.9, aports 3.20-stable, historical APKBUILD evidence).
+- R151 private delivery channel: no authorized private Linux host/channel → BLOCKED_PRIVATE_TRANSFER (scripts ready).
+- Gates: `LIVE_PROVIDER_VERIFIED=NO`, `PHYSICAL_DEVICE_VERIFIED=NO`, `RELEASE_READY=NO`, `PUBLIC_DISTRIBUTION=HOLD`, `OWNER_UAT_PENDING`.
+
+## R14 Owner Candidate Delivery (previous session)
 - R14-A: `scripts/ci/alpine_inventory.py` fixed — lowercase `o`/`c` apk db fields, `C:`-prefixed record parsing (old parser produced 232 for 116), 116-count guard, unique identity guard, historical APKBUILD fetch (GitHub mirror `alpinelinux/aports` at package aports commit, then `3.20-stable` branch fallback, never master), selftest (6 checks), full JSON persistence.
 - R14-A CI: run `49984171374` on `a55bc12` — `package` success, `alpine-inventory` success; 116/116 packages, 116/116 APKBUILD fetched; Alpine 3.20.9, aports `3.20-stable`; `docs/security/ALPINE_ROOTFS_PACKAGES.json` updated (116 packages, name/version/arch/license/origin/commit + apkbuild evidence).
 - `scripts/ci/delivery_sign.py` committed (`ac48c0a`, remote read-back; CI run `49974809771` SUCCESS) — Owner Candidate private delivery signing/verification contract (verify identity → apksigner sign with Owner keystore → re-verify Owner fingerprint `7780da26…bb92` → zipalign 16 → receipt). Never uploads APK/keystore/password.
