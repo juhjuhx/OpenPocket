@@ -1,6 +1,19 @@
 # R34 Progress State
 
-## R15 CONVERGE (this session)
+## R16 Final Product Convergence (this session)
+- Base `2d3f02715ab203d606b9e0c62bab5008aa82ac6d`; R160 commit on top; PR #3 OPEN.
+- R160 `scripts/ci/delivery_sign.py`:
+  - destination validation before signing: rejects existing `--out-apk`/`--receipt` including dangling symlinks (`os.path.lexists`), canonical collisions with input APK / keystore / runtime lock / each other, and requires a trusted private output directory (real dir, owned by current user, not group/world writable).
+  - `--expected-source-sha` + `--ci-run-id` required; verified via GitHub Actions API (run head_sha == source sha, status completed, conclusion success, workflow name contains "Android package"); receipt binds source_sha, ci_run_id, ci_run_url, lock_sha256, expected_input_sha256.
+  - signs into a private 0700 staging dir inside output dir (`apksigner --in --out`), stages the receipt before publish, publishes both with atomic no-clobber `os.link` (fails closed when hard links unsupported), rolls back only the just-linked APK on partial publication (inode-checked), never deletes preexisting files.
+  - tests with disposable test key (`CN=OpenPocket Test Key`, cert `4d90246f…e24f`): T1 positive exit 0 (receipt fields bound, input/keystore/lock unchanged); T2 wrong signer exit 1 no output; T3 receipt==input exit 1; T4 receipt==out exit 1; T5 receipt==keystore exit 1; T6 existing receipt exit 1 preserved; T7 dangling symlink receipt exit 1 preserved; T8 concurrent out creation exit 1 (raced content preserved, no receipt); T9 concurrent receipt creation exit 1 (out removed, raced receipt preserved); T10 world-writable dir exit 1; T11 wrong source sha exit 1 (API verified); T12 missing output dir exit 1. Direct no-clobber helper test: existing dest → fail, preserved; success path links and unlinks staged.
+  - test fixture: frozen v19 APK bridge (6,684,824 B) vs lock pin (6,684,807 B) → positive test used a temporary lock fixture (sha `08b6b462…`); committed script pins real lock `ed53cb06…`.
+- R161 private delivery: no authorized private Linux host/channel → BLOCKED_PRIVATE_TRANSFER (scripts ready).
+- R162 supply chain: proot 5.1.107.98 (Termux commit 9aedff9c28af, archive sha 9de61bdd…, GPL-2.0) and talloc 2.5.0 (Termux commit bddd9721910e, archive sha 912afa23…, upstream LGPL-3.0) pinned; androc NOTICE licenses recorded; corresponding source/written offer NOT fulfilled; `THIRD_PARTY_REDISTRIBUTION_BLOCKED=true`.
+- AVD/storage: out of product critical path; AVD userdata untouched; v19 APK `56688d9c…`, v18 rollback `8ab722b3…`, Owner cert `7780da26…bb92`, 6 untracked master ZIPs preserved.
+- Gates: `LIVE_PROVIDER_VERIFIED=NO`, `PHYSICAL_DEVICE_VERIFIED=NO`, `RELEASE_READY=NO`, `PUBLIC_DISTRIBUTION=HOLD`, `OWNER_UAT_PENDING`.
+
+## R15 CONVERGE (previous session)
 - Base `8c2d3634ae19bfab07c0e2a2ef601e732a80b12b`; R150 `b0cc882` → `3b63949aca4739caae110dc1c3bee358de0fc06d` (HEAD), tree `471185c4920b38c0141439b3ea67268b12fb97e4`, PR #3 OPEN.
 - R150 `scripts/ci/delivery_sign.py` (final, commit `3b63949`):
   - keystore password read from env `OPENPOCKET_KS_PASS` (or getpass), passed to apksigner only as `env:OPENPOCKET_KS_PASS`; never in argv/logs; failure output redacts the secret.
