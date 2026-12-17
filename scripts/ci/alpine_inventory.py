@@ -116,14 +116,16 @@ def parse_installed_db(db_bytes: bytes) -> list[dict]:
                 current = {}
                 last_key = None
             continue
-        if line.startswith("P:") and current:
-            records.append(current)
-            current = {}
-            last_key = None
         m = re.match(r"^([A-Za-z]):(.*)$", line)
         if m:
             key = m.group(1)
             val = m.group(2).strip()
+            # Each apk db record normally starts with C: before P:. A new P:
+            # inside a non-empty record means the blank separator was absent.
+            if key == "P" and "name" in current:
+                records.append(current)
+                current = {}
+                last_key = None
             norm = FIELD_MAP.get(key, "raw_" + key)
             current[norm] = val
             last_key = norm
@@ -307,7 +309,20 @@ def _synthetic_db(records: list[dict]) -> bytes:
     return ("\n\n".join(parts) + "\n").encode()
 
 
+def _selftest_records() -> None:
+    # Real apk db records start with C: before P:. A C:-prefixed record must
+    # still parse as exactly one package (the old parser produced 232 for 116).
+    db = _synthetic_db([
+        {"C": "QchecksumA", "P": "musl", "V": "1.2.5-r0", "A": "aarch64", "L": "MIT", "o": "musl", "c": "abc123"},
+        {"C": "QchecksumB", "P": "busybox", "V": "1.36.1-r0", "A": "aarch64", "L": "GPL-2.0-only", "o": "busybox", "c": "def456"},
+    ])
+    recs = parse_installed_db(db)
+    if len(recs) != 2 or any(not r.get("name") for r in recs):
+        fail("selftest: C:-prefixed records mis-parsed")
+
+
 def cmd_selftest(args) -> int:
+    _selftest_records()
     # 1. lowercase o/c fields must parse
     db = _synthetic_db([
         {"P": "musl", "V": "1.2.5-r0", "A": "aarch64", "L": "MIT", "o": "musl", "c": "abc123"},
