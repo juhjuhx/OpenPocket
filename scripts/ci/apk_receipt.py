@@ -23,7 +23,7 @@ from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOCK_PATH = ROOT / "mobile/android/app/runtime-assets.lock.json"
-LOCK_SHA256 = "ed53cb0690e4ad110580dde8dd4abb2259cc56e682fe93bbfb6105a0f42413a9"
+LOCK_SHA256 = "fd72d52a073d6c1bbdd8596ab64a4585485fb9120b79b5e167b0affa4fac970e"
 BRIDGE_KEY = "jniLibs/arm64-v8a/libopenpocket_bridge.so"
 
 
