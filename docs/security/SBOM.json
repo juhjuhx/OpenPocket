@@ -23,15 +23,15 @@
       "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e",
       "bytes": 255240,
       "license": "GPL-2.0",
-      "provenance": "Donor binary hash verified vs lock. Termux build.sh v5.1.107.105 (commit not pinned) is a candidate source, NOT proof of donor binary correspondence. Exact upstream revision, patches, and build recipe for the embedded binary UNRESOLVED (F132).",
-      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNRESOLVED",
+      "provenance": "Donor libproot.so embeds version string 5.1.107.98. Termux commit 9aedff9c28af3ca93c42eb2c3074221893232ae9 (2026-10-19) bumped proot to 5.1.107.98: SRCURL https://github.com/termux/proot/archive/v5.1.107.98.zip, SHA256 9de61bddd6f5016d065e2755b72ff4747290e5f992562f031785b107b51d02ba, LICENSE GPL-2.0, PROOT_WITH_LIBANDROID_SHMEM=true, PROOT_UNBUNDLE_LOADER. Exact binary reproduction not yet done.",
+      "status": "VERIFIED_HASH_UPSTREAM_VERSION_CANDIDATE_PINNED",
       "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
       "source": "Termux proot package build.sh (termux/termux-packages master)",
       "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
       "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
       "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
       "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)",
-      "corresponding_source": "NOT_FULFILLED \u2014 upstream revision unconfirmed"
+      "corresponding_source": "PARTIAL \u2014 build recipe commit pinned (9aedff9c28af); reproduction + written offer NOT fulfilled"
     },
     {
       "name": "PRoot loader",
@@ -40,15 +40,15 @@
       "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5",
       "bytes": 18136,
       "license": "GPL-2.0",
-      "provenance": "Donor binary hash verified vs lock. Termux build.sh v5.1.107.105 installs loader via PROOT_UNBUNDLE_LOADER; exact upstream revision UNRESOLVED (F132).",
-      "status": "VERIFIED_HASH_UPSTREAM_REVISION_UNRESOLVED",
+      "provenance": "Termux proot 5.1.107.98 package (commit 9aedff9c28af) installs loader via PROOT_UNBUNDLE_LOADER; donor libproot_loader.so has no version string but is from the same package.",
+      "status": "VERIFIED_HASH_UPSTREAM_VERSION_CANDIDATE_PINNED",
       "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
       "source": "Termux proot package build.sh (termux/termux-packages master)",
       "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
       "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
       "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
       "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)",
-      "corresponding_source": "NOT_FULFILLED \u2014 upstream revision unconfirmed"
+      "corresponding_source": "PARTIAL \u2014 build recipe commit pinned; reproduction + written offer NOT fulfilled"
     },
     {
       "name": "Alpine musl rootfs",
@@ -62,7 +62,7 @@
       "packageInventory": "docs/security/ALPINE_ROOTFS_PACKAGES.json (116 packages, alpine 3.20.9, aports 3.20-stable)",
       "status": "VERIFIED_HASH_PACKAGE_LICENSES_INVENTORIED",
       "obligation": "per-package license/origin/commit recorded for 116/116 packages; APKBUILD fetched at historical aports commits (CI run 49984171374). Full upstream source archive / written offer NOT fulfilled \u2014 THIRD_PARTY_REDISTRIBUTION_BLOCKED.",
-      "corresponding_source": "NOT_FULFILLED \u2014 116 packages, per-package license/source tracing pending (C132)"
+      "corresponding_source": "PARTIAL \u2014 116-package inventory + historical APKBUILD evidence complete; corresponding source offer NOT fulfilled"
     },
     {
       "name": "OpenPocket Go Bridge (linux/arm64)",

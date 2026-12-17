@@ -84,3 +84,36 @@ THIRD_PARTY_REDISTRIBUTION_BLOCKED remains true until all above resolved.
 - C120 packaging CI run `49808800724` on `bf807e1`: SUCCESS (verify + bridge-exact + package + receipt).
 - CI-built APK: SHA256 `4f9049a6031fb2ffe0593835655ad6d521efc1932bfc5fd7619a05ddbb864547`, 183,936,850 B, bridge `67cf4248…` 6,684,807 B, CI test signer `048e8f56…`, `release_ready=false`.
 - Negative controls: missing-asset `49802609606`, corrupt-asset `49802622871`, wrong-bridge `49802638846` — all failed closed (exit 1).
+
+## R153 donor binary evidence (2026-12-17, evidence-backed)
+
+### proot / proot_loader — donor binary version 5.1.107.98
+- `strings libproot.so` contains `5.1.107.98` (NOT the 5.1.107.105 currently on Termux master). The binary was therefore built from an older Termux proot package.
+- Termux termux-packages history (`gh api repos/termux/termux-packages/commits?path=packages/proot/build.sh`): commit `9aedff9c28af3ca93c42eb2c3074221893232ae9` (2026-10-19) `bump(main/proot): 5.1.107.98`.
+- build.sh at that commit: `TERMUX_PKG_VERSION="5.1.107.98"`, `TERMUX_PKG_SRCURL=https://github.com/termux/proot/archive/v${TERMUX_PKG_VERSION}.zip`, `TERMUX_PKG_SHA256=9de61bddd6f5016d065e2755b72ff4747290e5f992562f031785b107b51d02ba`, `TERMUX_PKG_LICENSE="GPL-2.0"`, `TERMUX_PKG_DEPENDS="libandroid-shmem, libtalloc"`, `TERMUX_PKG_EXTRA_MAKE_ARGS="-C src PROOT_WITH_LIBANDROID_SHMEM=true"`, `export PROOT_UNBUNDLE_LOADER=$TERMUX_PREFIX/libexec/proot`.
+- ELF `.comment` in the donor binary shows Android NDK clang r574158c (21.0.0) and r584948b (22.0.1) — consistent with Termux CI builds (static-linked deps compiled by different NDK revisions).
+- Status: donor binary version string matches Termux proot 5.1.107.98; the build recipe commit is pinned. Reproducing the exact binary from source still requires running the Termux build at that commit (not done on M1; no heavy local toolchain).
+
+### talloc — donor binary version 2.5.0, upstream LGPL-3.0
+- Disassembled `talloc_version_major` / `talloc_version_minor` in `libtalloc.so` (ELF .text, AArch64): `movz w0, #2` and `movz w0, #5` → **talloc 2.5.0**.
+- Termux libtalloc history: commit `bddd9721910e` (2026-10-01) `bump(main/libtalloc): 2.5.0`; build.sh at that commit: `TERMUX_PKG_VERSION=2.5.0`, `TERMUX_PKG_SRCURL="https://www.samba.org/ftp/talloc/talloc-${TERMUX_PKG_VERSION}.tar.gz"`, `TERMUX_PKG_SHA256=912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007`, `TERMUX_PKG_LICENSE="GPL-3.0"`.
+- Downloaded `talloc-2.5.0.tar.gz` (SHA256 `912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007` verified) and read its `LICENSE`: **GNU LESSER GENERAL PUBLIC LICENSE Version 3, 29 June 2007** → upstream talloc 2.5.0 is LGPL-3.0 (LGPL-3.0-or-later).
+- androc `NOTICE` and `THIRD_PARTY_LICENSES.md` (commit `bd01929841ab…`) declare talloc `LGPL-3.0+` / `LGPL-3.0 (or later)`.
+- Resolution: the Termux `build.sh` `GPL-3.0` string is Termux packaging metadata inconsistent with the upstream talloc LICENSE; the actual license of the talloc library is **LGPL-3.0-or-later** (upstream LICENSE + androc NOTICE). The donor binary matches talloc 2.5.0 by version symbols.
+
+### androc native library licenses (androc NOTICE @ commit bd01929841ab, 2026-11-28)
+- `libproot.so`, `libproot_loader.so` — proot — GPL-2.0 (termux/proot)
+- `libtalloc.so` — talloc — LGPL-3.0+ (talloc.samba.org)
+- `libstdcxx.so`, `libgcc_s.so` — GCC runtime — GPL-3.0 with GCC runtime exception
+- `libc++_shared.so` — LLVM libc++ — Apache-2.0 with LLVM exception
+- `libld_musl.so` — musl — MIT (musl.libc.org)
+- `librg.so` — ripgrep — MIT / Unlicense
+- `libandroid-shmem.so` — Termux libandroid-shmem — BSD-3-Clause (Termux build.sh `TERMUX_PKG_LICENSE="BSD 3-Clause"`, v0.7)
+- `libgit.so`, `libocshell.so`, `libtagfix.so` — small launcher scripts written for the androc project — MIT
+- androc app itself — MIT (androc LICENSE). jniLibs present since androc initial commit `e95034c345` (2026-11-09); androc v0.7.5 commit `bd01929841ab` is 2026-11-28.
+- Note: the androc NOTICE declares these licenses but does not publish the exact Termux package versions of its bundled native libs; the proot/talloc version evidence above comes from the binaries themselves.
+
+### Remaining R153 obligations
+- Reproduce proot 5.1.107.98 + talloc 2.5.0 from the pinned Termux recipes (build.sh + patches at the recorded commits) on a GitHub-hosted runner and compare ELF hashes (not done; would be a new CI job).
+- Supply the corresponding source / written offer for GPL-2.0 proot + LGPL-3.0-or-later talloc + GPL-3.0-with-exception libstdcxx/libgcc_s before any public distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED remains true).
+- Publisher identity trust for androc (third-party) still requires Owner adjudication.
