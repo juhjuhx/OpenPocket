@@ -1,6 +1,6 @@
 # SUPPLY_CHAIN_PROVENANCE.md — R34 Runtime Asset Source Traceability (C122)
 
-> Status: PARTIAL — pinned source provenance confirmed for build-input assets (bridge, zstd-jni, termlib, graphics-path, rootfs archive); donor-binary correspondence UNRESOLVED for proot, proot_loader, talloc, and 12 androc native libraries. Alpine rootfs 116-package tracing pending CI-side rootfs analysis (C132).
+> Status: PARTIAL — pinned source provenance confirmed for build-input assets (bridge, zstd-jni, termlib, graphics-path, rootfs archive); donor-binary correspondence UNRESOLVED for proot, proot_loader, talloc, and 12 androc native libraries. Alpine rootfs 116-package inventory and historical APKBUILD tracing DONE in CI (run 49984171374, source a55bc12): alpine 3.20.9, aports 3.20-stable, 116/116 packages with license/origin/commit and APKBUILD fetched at each package's recorded commit. Full corresponding-source obligations still NOT fulfilled.
 > Builder: DSH (sole Writer). Branch: fix/openpocket-r33-runtime-uat.
 > No public artifact or release. THIRD_PARTY_REDISTRIBUTION_BLOCKED=true.
 
@@ -50,18 +50,21 @@ No floating references. No `curl | sh`. No unpinned rootfs. No main-track depend
 - **rootfs**: `https://github.com/a2heng/androc-market/releases/download/runtime-rootfs-1/runtime-rootfs.tar.xz`, SHA256 `b8fd57b6…`, bytes 48,836,824, repacked `xz -dc | zstd -19 -T0` (zstd 1.5.7 pinned) → `64941a3f…` 45,973,945 B.
 - **OpenCode binary cross-check**: `https://github.com/anomalyco/opencode/releases/download/v2.4.2/opencode-linux-arm64-musl.tar.gz`, SHA256 `0e818d34…`, bytes 127,701,019; extracted `libopencode2_bin.so` SHA256 `f223e81d…` 264,903,784 B matches lock (not embedded in APK — runtime loads it separately).
 
-## Pending: Alpine rootfs 116-package license tracing (CI-side)
+## Alpine rootfs 116-package inventory (CI-side, DONE — R14-A / C132)
 
-`docs/security/ALPINE_ROOTFS_PACKAGES.json` currently holds only `name` + `version` for 116 packages (schema `openpocket-alpine-rootfs-inventory-v1`, rootfs SHA256 `64941a3f…`, source `apk db /lib/apk/db/installed inside rootfs.tar.zst`).
+`docs/security/ALPINE_ROOTFS_PACKAGES.json` now records all 116 packages of the rootfs, each with:
+`name`, `version`, `arch`, `license`, `origin`, `commit` (from `/lib/apk/db/installed`), plus the
+historical APKBUILD evidence: `apkbuild_url`, `apkbuild_ref`, `apkbuild_kind` (`commit` or `branch`),
+`apkbuild_license`, `apkbuild_source`, `apkbuild_pkgver`, `apkbuild_pkgrel`, `apkbuild_fetched`.
 
-Per C122, each package needs: architecture, license, origin, source repository, build recipe (APKBUILD). This requires:
-1. Download `runtime-rootfs.tar.xz` (48 MB) on GitHub-hosted runner.
-2. Parse `/lib/apk/db/installed` inside rootfs for name/version/arch/origin.
-3. Map each package to its APKBUILD in Alpine aports repo (git.a.o or GitHub mirror) for license + source URL + build recipe.
-4. Produce machine-readable inventory supplementing ALPINE_ROOTFS_PACKAGES.json.
-5. Do NOT execute untrusted rootfs binaries; do NOT extract to host system directories.
+- Rootfs: `rootfs.tar.xz` SHA256 `b8fd57b6…` → rootfs.tar.zst SHA256 `64941a3f…`
+- Alpine release: `3.20.9`; aports branch: `3.20-stable`
+- Guards: package count must be 116; identity (name+version+arch) unique; `C:`-prefixed records parse as one package; fail-closed on mismatch.
+- APKBUILD source order: GitHub mirror `alpinelinux/aports` at the package's recorded aports **commit** first, then GitLab, then the `3.20-stable` branch fallback; never moving `master`.
+- CI run `49984171374` (source `a55bc12`): 116/116 packages, 116/116 APKBUILD fetched, package + alpine-inventory jobs SUCCESS.
+- Self-test (`scripts/ci/alpine_inventory.py selftest`) proves lowercase `o`/`c` parsing, count guard, duplicate identity, missing-name guard, commit-first ordering, branch parser.
 
-This is CI-side work (large archive download + ELF/package analysis) and is blocked until a GitHub runner job is allocated for it. It does not block C120/C121 packaging, but blocks full supply-chain closure for public distribution.
+Not yet fulfilled: full corresponding-source archives for all 116 packages, per-package obligation decisions, and written offer. `THIRD_PARTY_REDISTRIBUTION_BLOCKED=true` remains until resolved.
 
 ## License conflicts requiring Controller decision
 

@@ -59,9 +59,9 @@
       "entries": 7409,
       "license": "mixed per package",
       "packageCount": 116,
-      "packageInventory": "docs/security/ALPINE_ROOTFS_PACKAGES.json",
-      "status": "VERIFIED_HASH_PACKAGE_LICENSE_UNRESOLVED",
-      "obligation": "per-package licenses (MIT/BSD/GPL); 116 packages inventory lacks architecture/license/origin/source-repo/build-recipe \u2014 pending GitHub runner analysis per C122 (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
+      "packageInventory": "docs/security/ALPINE_ROOTFS_PACKAGES.json (116 packages, alpine 3.20.9, aports 3.20-stable)",
+      "status": "VERIFIED_HASH_PACKAGE_LICENSES_INVENTORIED",
+      "obligation": "per-package license/origin/commit recorded for 116/116 packages; APKBUILD fetched at historical aports commits (CI run 49984171374). Full upstream source archive / written offer NOT fulfilled \u2014 THIRD_PARTY_REDISTRIBUTION_BLOCKED.",
       "corresponding_source": "NOT_FULFILLED \u2014 116 packages, per-package license/source tracing pending (C132)"
     },
     {

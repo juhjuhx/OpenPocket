@@ -1,5 +1,12 @@
 # R34 Progress State
 
+## R14 Owner Candidate Delivery (this session)
+- R14-A: `scripts/ci/alpine_inventory.py` fixed — lowercase `o`/`c` apk db fields, `C:`-prefixed record parsing (old parser produced 232 for 116), 116-count guard, unique identity guard, historical APKBUILD fetch (GitHub mirror `alpinelinux/aports` at package aports commit, then `3.20-stable` branch fallback, never master), selftest (6 checks), full JSON persistence.
+- R14-A CI: run `49984171374` on `a55bc12` — `package` success, `alpine-inventory` success; 116/116 packages, 116/116 APKBUILD fetched; Alpine 3.20.9, aports `3.20-stable`; `docs/security/ALPINE_ROOTFS_PACKAGES.json` updated (116 packages, name/version/arch/license/origin/commit + apkbuild evidence).
+- `scripts/ci/delivery_sign.py` committed (`ac48c0a`, remote read-back; CI run `49974809771` SUCCESS) — Owner Candidate private delivery signing/verification contract (verify identity → apksigner sign with Owner keystore → re-verify Owner fingerprint `7780da26…bb92` → zipalign 16 → receipt). Never uploads APK/keystore/password.
+- R14-B: M1 free ~24.45 GiB → ~24.5 GiB after removing `scripts/ci/__pycache__`, `mobile/android/.gradle`, `/tmp/rootfs.tar.xz` (48 MB) and small `/tmp` remnants; 6 historical ZIPs verified NOT on GitHub (unique local copies) → kept; AVD 6.2 GB untouched (requires private backup + restore verification before removal); B003 quarantined.
+- Gates: `LIVE_PROVIDER_VERIFIED=NO`, `PHYSICAL_DEVICE_VERIFIED=NO`, `RELEASE_READY=NO`, `PUBLIC_DISTRIBUTION=HOLD`; 30 GiB is an operational target, not a delivery blocker.
+
 ## R11 GitHub-native Android packaging (R11-A/R11-B)
 - Source HEAD `f527ea69005b856b3ed8bde0429bc8a415653ab9` (branch `fix/openpocket-r33-runtime-uat`, PR #3)
 - R11 packaging source `72c6135974033faa0b3b80047352f5b025265c3f` (CI run `49802100312`, CI-built APK `4f9049a6…4547`)
