@@ -94,6 +94,8 @@ THIRD_PARTY_REDISTRIBUTION_BLOCKED remains true until all above resolved.
 - ELF `.comment` in the donor binary shows Android NDK clang r574158c (21.0.0) and r584948b (22.0.1) — consistent with Termux CI builds (static-linked deps compiled by different NDK revisions).
 - Status: donor binary version string matches Termux proot 5.1.107.98; the build recipe commit is pinned. Reproducing the exact binary from source still requires running the Termux build at that commit (not done on M1; no heavy local toolchain).
 
+- Archive verification (R153, 2026-12-17): downloaded `https://github.com/termux/proot/archive/v5.1.107.98.zip` → SHA256 `9de61bddd6f5016d065e2755b72ff4747290e5f992562f031785b107b51d02ba` (matches Termux build.sh pin). Termux package dirs at the recorded commits (`packages/proot@9aedff9c28af`, `packages/libtalloc@bddd9721910e`) contain only `build.sh` (+ `termux-chroot` for proot) and no patch files — the builds are direct from upstream archives with build.sh flags.
+
 ### talloc — donor binary version 2.5.0, upstream LGPL-3.0
 - Disassembled `talloc_version_major` / `talloc_version_minor` in `libtalloc.so` (ELF .text, AArch64): `movz w0, #2` and `movz w0, #5` → **talloc 2.5.0**.
 - Termux libtalloc history: commit `bddd9721910e` (2026-10-01) `bump(main/libtalloc): 2.5.0`; build.sh at that commit: `TERMUX_PKG_VERSION=2.5.0`, `TERMUX_PKG_SRCURL="https://www.samba.org/ftp/talloc/talloc-${TERMUX_PKG_VERSION}.tar.gz"`, `TERMUX_PKG_SHA256=912afa237510ae542a7733998eb18a12bcda35ab6729c8e2ddb43e8d0ebab007`, `TERMUX_PKG_LICENSE="GPL-3.0"`.
