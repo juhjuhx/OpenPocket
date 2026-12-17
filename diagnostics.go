@@ -12,6 +12,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
+	"net/url"
 	"os"
 	"regexp"
 	"sort"
@@ -162,10 +164,23 @@ func jsonl(lines []diagEvent) []byte {
 	return b.Bytes()
 }
 
+// probeDNS attempts a loopback DNS lookup for the given host; result is
+// safe-by-construction (only host + lookup status, no user data).
+func probeDNS(host string) string {
+	if host == "" {
+		return "unknown"
+	}
+	_, e := net.LookupHost(host)
+	if e != nil {
+		return "lookup_failed"
+	}
+	return "lookup_ok"
+}
+
 // buildDiagnosticBundle assembles only safe, locally observed content.
 // rt is reserved for future build-identity extension; never place its Auth,
 // Base credentials, APILocation or any secret into the bundle.
-func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalStore) map[string][]byte {
+func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalStore) map[string]any {
 	// RG339-03/I11: the trace is the REAL production event chain, not a
 	// reconstruction of the journal's last state.
 	trace := RequestEventJSON()
@@ -198,13 +213,42 @@ func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalSto
 		"Generated locally; no secrets, credentials, prompts or conversation content are included.\n" +
 		"request-trace.jsonl carries identity + error codes only.\n" +
 		"runtime-health.json is a point-in-time observation, not a turn-readiness guarantee.\n"
-	files := map[string][]byte{
+	files := map[string]any{
 		"request-trace.jsonl":    jsonlAny(trace),
 		"runtime-health.json":    healthJSON,
 		"build-identity.json":    identityJSON,
 		"resource-snapshot.json": resJSON,
 		"README-DIAGNOSTICS.txt": []byte(readme),
 	}
+
+	// R17 FINAL FIX diagnostics: add event counts + journal state snapshot
+	eventCounts := map[string]int{}
+	if store != nil && store.Broken() == nil {
+		snap := store.snapshot()
+		for id := range snap.Requests {
+			r := snap.Requests[id]
+			if r == nil {
+				continue
+			}
+			eventCounts[r.State]++
+		}
+	}
+	eventCountsJSON, _ := json.MarshalIndent(eventCounts, "", "  ")
+	files["event-counts.json"] = eventCountsJSON
+
+	// DNS probe for the runtime base host (loopback host extracted from rt.Base)
+	if rt != nil && rt.Base != "" {
+		host := rt.Base
+		if strings.HasPrefix(host, "http://") || strings.HasPrefix(host, "https://") {
+			if u, e := url.Parse(host); e == nil {
+				host = u.Hostname()
+			}
+		}
+		dns := map[string]string{"host": host, "lookup": probeDNS(host)}
+		dnsJSON, _ := json.MarshalIndent(dns, "", "  ")
+		files["dns-result.json"] = dnsJSON
+	}
+
 	// Deterministic SHA256SUMS over all other files.
 	names := make([]string, 0, len(files))
 	for n := range files {
@@ -213,14 +257,24 @@ func buildDiagnosticBundle(rt *Runtime, health map[string]any, store *JournalSto
 	sort.Strings(names)
 	var sums bytes.Buffer
 	for _, n := range names {
-		fmt.Fprintf(&sums, "%s  %s\n", sha256Hex(files[n]), n)
+		var payload []byte
+		switch v := files[n].(type) {
+		case []byte:
+			payload = v
+		case string:
+			payload = []byte(v)
+		default:
+			payload, _ = json.Marshal(v)
+		}
+		fmt.Fprintf(&sums, "%s  %s\n", sha256Hex(payload), n)
 	}
 	files["SHA256SUMS"] = sums.Bytes()
+
 	return files
 }
 
 // writeDiagnosticZip streams a bounded ZIP and returns its SHA256.
-func writeDiagnosticZip(w io.Writer, files map[string][]byte) (string, error) {
+func writeDiagnosticZip(w io.Writer, files map[string]any) (string, error) {
 	names := make([]string, 0, len(files))
 	for n := range files {
 		names = append(names, n)
@@ -229,13 +283,22 @@ func writeDiagnosticZip(w io.Writer, files map[string][]byte) (string, error) {
 	var tee bytes.Buffer
 	zw := zip.NewWriter(io.MultiWriter(w, &tee))
 	for _, n := range names {
+		var payload []byte
+		switch v := files[n].(type) {
+		case []byte:
+			payload = v
+		case string:
+			payload = []byte(v)
+		default:
+			payload, _ = json.Marshal(v)
+		}
 		fh := &zip.FileHeader{Name: n, Method: zip.Deflate}
 		fh.SetModTime(time.Unix(0, 0).UTC())
 		fw, e := zw.CreateHeader(fh)
 		if e != nil {
 			return "", e
 		}
-		if _, e = fw.Write(files[n]); e != nil {
+		if _, e = fw.Write(payload); e != nil {
 			return "", e
 		}
 	}

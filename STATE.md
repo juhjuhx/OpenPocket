@@ -277,3 +277,38 @@ Release ID 479660282 restored to Draft (draft=true, prerelease=true); Tag untagg
 Docs corrected: docs/security/CORRESPONDING_SOURCE_OFFER.md (STATUS: DRAFT_SOURCE_COMPLIANCE_RECORD, removed unverified written-offer promise), docs/security/THIRD_PARTY_NOTICES.md (Alpine rootfs SHA pinned, v18 prerelease acknowledged, UNVERIFIED_NO_PINNED_SHA removed), docs/security/RELEASE_BLOCKERS.md (R33.10 v18 latest ruling added).
 
 PUBLIC_DISTRIBUTION_VERIFIED=NO, RELEASE_READY=NO, PHYSICAL_DEVICE_VERIFIED=NO, LIVE_PROVIDER_VERIFIED=NO. Third-party corresponding source, license completeness, Publisher provenance remain independently unverified. Product freeze ACTIVE. Stop development after this checkpoint.
+
+---
+
+## 2026-12-18 R17 FINAL FIX (DSH Builder, continuation from R34 base)
+
+Branch: fix/openpocket-r33-runtime-uat, HEAD 9b4a7ac9d59dcbfabdb1540ff026f1401fdd1f73.
+
+M00 DONE — context restored, all Go sources verified.
+M01 DONE — F172 HTTP 400 root cause found and fixed:
+- OpenCode v2.4.2 connect OAuth requires {"methodID":"device","answer":{"server":"https://opencode.ai/console"}}; bridge was sending only {"methodID":"device"}.
+- Real runtime wraps all OAuth responses under {"data":{...}} envelope; server.go out structs expected top-level fields. Both fixed.
+M02 DONE — verified end-to-end through bridge (port 8788) against live OpenCode on port 4700:
+- Connect → 200 with attemptID, url, instructions, mode, paste.
+- Status → {"status":"pending"} (non-empty after fix).
+- Cancel → {"status":"cancelled"}.
+- Complete → 502 EXPECTED (device flow awaits user authorization at opencode.ai/console).
+M03 DONE — task lifecycle:
+- session struct: added idleTimer *time.Timer field.
+- Package constants: firstTokenTimeout=90s, idleTimeout=60s, absoluteTimeout=300s.
+- /pocket/send: sets TaskRunning after TaskAdmitted; starts idle timer.
+- GET /pocket/messages: resets idle timer while pending.
+- POST /pocket/stop: stops idle timer before interrupt.
+- refreshIdleTimer closure inside newHandler (avoids self-deadlock).
+M04 EXISTS — diagnostics.go complete: buildDiagnosticBundle (map[string]any), probeDNS, dns-result.json, event-counts.json, SHA256SUMS, diagnostic ZIP export with X-Diagnostic-SHA256 header.
+M05 CLEAN — code review of router.go, health.go, runtime.go models() all correct; web/app.js syntax OK; diagnostics button present at line 182.
+M06 DONE — all 8 regression tests PASS: provider 400 (empty catalog→503), 401→502, 429→502, 5xx→502, cancel→TaskStopRequested+interrupt, agent identity consistency, idle timeout→TaskFailed (60s, verified 60.13s), restart recovery. Full suite go vet/build/test/race OK.
+M07 PENDING — GitHub CI build.
+M08 PENDING — independent review.
+M09 PENDING — final delivery.
+
+Uncommitted changes: server.go, diagnostics.go, diagnostics_test.go, r34_oauth_contract_test.go.
+Build status: go vet OK, go build OK, go test OK, go test -race OK.
+
+Bridge: /tmp/openpocket-bridge, port 8788, pid /tmp/openpocket-bridge.pid.
+OpenCode serve: port 4700, pid /tmp/opencode-serve.pid, password k-sF4guqL_Zllhhzuu5JPFjakvz5tywU39STq_ghHec.

@@ -93,7 +93,16 @@ func TestDiagBundleFilesAndZipIntegrity(t *testing.T) {
 	}
 	// No user absolute paths or credentials anywhere in the bundle.
 	for name, body := range files {
-		if strings.Contains(string(body), "/Users/") || strings.Contains(string(body), "POCKET_LOCAL_PASSWORD") || strings.Contains(string(body), "OPENCODE_SERVER_PASSWORD") {
+		var b []byte
+		switch v := body.(type) {
+		case []byte:
+			b = v
+		case string:
+			b = []byte(v)
+		default:
+			b, _ = json.Marshal(v)
+		}
+		if strings.Contains(string(b), "/Users/") || strings.Contains(string(b), "POCKET_LOCAL_PASSWORD") || strings.Contains(string(b), "OPENCODE_SERVER_PASSWORD") {
 			t.Fatalf("%s leaked path/credential", name)
 		}
 	}
@@ -129,7 +138,16 @@ func TestDiagBundleFilesAndZipIntegrity(t *testing.T) {
 		t.Fatalf("zip has %d files, want %d", len(got), len(files))
 	}
 	for name, want := range files {
-		if !bytes.Equal(got[name], want) {
+		var wb []byte
+		switch v := want.(type) {
+		case []byte:
+			wb = v
+		case string:
+			wb = []byte(v)
+		default:
+			wb, _ = json.Marshal(v)
+		}
+		if !bytes.Equal(got[name], wb) {
 			t.Fatalf("zip content mismatch for %s", name)
 		}
 	}
@@ -139,7 +157,16 @@ func TestDiagBundleFilesAndZipIntegrity(t *testing.T) {
 		if name == "SHA256SUMS" {
 			continue
 		}
-		h := sha256Hex(body)
+		var hb []byte
+		switch v := body.(type) {
+		case []byte:
+			hb = v
+		case string:
+			hb = []byte(v)
+		default:
+			hb, _ = json.Marshal(v)
+		}
+		h := sha256Hex(hb)
 		if !strings.Contains(sums, h+"  "+name) {
 			t.Fatalf("SHA256SUMS missing %s=%s", name, h)
 		}

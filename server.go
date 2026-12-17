@@ -39,6 +39,7 @@ type session struct {
 	taskID    string
 	requestID string
 	turn      int
+	idleTimer *time.Timer
 }
 
 // ProviderConfig is the product-facing BYOK endpoint/model/credential store.
@@ -56,6 +57,16 @@ type ProviderConfig struct {
 }
 
 var validClientRequestID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
+
+// M03 task lifecycle timeouts (R17 FINAL FIX §07-M03):
+//   firstTokenTimeout 90s — ordinary chat first-token deadline
+//   idleTimeout        60s — task-level idle deadline after TaskRunning
+//   absoluteTimeout    300s — hard deadline for the whole request
+const (
+	firstTokenTimeout = 90 * time.Second
+	idleTimeout       = 60 * time.Second
+	absoluteTimeout   = 300 * time.Second
+)
 
 // providersMu guards the in-memory provider BYOK store.
 var providersMu sync.Mutex
@@ -308,6 +319,28 @@ func newHandler(rt *Runtime) http.Handler {
 		})
 	}
 
+
+	refreshIdleTimer := func(st *session) {
+		if st == nil { return }
+		// Caller must hold st.mu (see /pocket/send which holds the session lock)
+		if st.idleTimer != nil {
+			st.idleTimer.Stop()
+			st.idleTimer = nil
+		}
+		st.idleTimer = time.AfterFunc(idleTimeout, func() {
+			if store == nil { return }
+			st.mu.Lock()
+			var targetReqID = st.requestID
+			st.mu.Unlock()
+			if targetReqID == "" { return }
+			if e := setTaskState(targetReqID, TaskFailed, "", "", "idle timeout: no terminal runtime message within "+idleTimeout.String()); e != nil {
+				log.Printf("OpenPocket idle timer failed to persist TaskFailed for %s: %v", targetReqID, e)
+				return
+			}
+			RecordIdentity(EventTaskTerminal, targetReqID, "", "", 0, 1, 0, "", "JOURNAL", "task failed: idle timeout", "", "", "", "", "")
+		})
+	}
+
 	sendJSON := func(w http.ResponseWriter, status int, v any) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-store")
@@ -493,7 +526,11 @@ func newHandler(rt *Runtime) http.Handler {
 			return
 		}
 
-		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+		// Bounded request lifecycle per R17 FINAL FIX:
+		//   - first-token deadline 90s (ordinary chat)
+		//   - absolute deadline 300s
+		// No automatic resend; terminal failure/cancel visible and durable.
+		ctx, cancel := context.WithTimeout(r.Context(), 300*time.Second)
 		defer cancel()
 		// Resolve and lock the existing session BEFORE reserving a new request.
 		// Otherwise the new prepared request becomes the active turn and is then
@@ -746,7 +783,12 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		st.pending = true
 		Record(EventTurnSubmitted, reqID, taskID, id, turn, 1, 0, "", "RUNTIME", "prompt submitted")
-		admission, e := rt.promptWithID(ctx, id, in.Text, expected)
+		// First-token deadline: 90s for the admission/submission phase;
+		// absolute handler deadline is 300s. If the runtime does not answer
+		// within 90s, report terminal failure instead of hanging forever.
+		firstTokenCtx, cancelFirstToken := context.WithTimeout(ctx, 90*time.Second)
+		defer cancelFirstToken()
+		admission, e := rt.promptWithID(firstTokenCtx, id, in.Text, expected)
 		if e != nil {
 			Record(EventRuntimeFailure, reqID, taskID, id, turn, 1, 0, "admission_failed", "RUNTIME", redactDetail(e.Error()))
 			if se := setTaskState(reqID, TaskUnknown, "", "", e.Error()); se != nil {
@@ -786,10 +828,17 @@ func newHandler(rt *Runtime) http.Handler {
 			sendJSON(w, 502, map[string]string{"error": "admitted but not persisted: " + e.Error(), "session": id, "admission": admission.ID, "state": TaskUnknown})
 			return
 		}
+		// M03: admit → running transition. Start the idle timer so a task that
+		// never receives a terminal runtime message is not left pending forever.
+		if e = setTaskState(reqID, TaskRunning, "", st.before, ""); e != nil {
+			sendJSON(w, 502, map[string]string{"error": "running state not persisted: " + e.Error(), "session": id, "admission": admission.ID, "state": TaskUnknown})
+			return
+		}
+		refreshIdleTimer(st)
 		RecordIdentity(EventRuntimeAdmission, reqID, taskID, id, turn, 1, 200, "", "RUNTIME",
 			"admission "+admission.ID, m.Provider, m.ID, agent, admission.ID, "")
 		Record(EventJournalUpdated, reqID, taskID, id, turn, 1, 0, "", "JOURNAL", "task admitted and persisted")
-		sendJSON(w, 200, map[string]any{"taskID": taskID, "requestID": reqID, "session": id, "turn": turn, "admission": admission.ID, "delivery": admission.Delivery, "state": TaskAdmitted, "providerID": m.Provider, "modelID": m.ID})
+		sendJSON(w, 200, map[string]any{"taskID": taskID, "requestID": reqID, "session": id, "turn": turn, "admission": admission.ID, "delivery": admission.Delivery, "state": TaskRunning, "providerID": m.Provider, "modelID": m.ID})
 	})
 
 	// reconcileAndPersist is shared by /messages and /resume so a confirmed
@@ -906,6 +955,10 @@ func newHandler(rt *Runtime) http.Handler {
 			pending = false
 			st.pending = false
 		}
+		// NOTE: do NOT refresh idle timer on /pocket/messages poll — only actual task
+		// activity (/pocket/send) resets the idle timer. Polling for status must not
+		// keep a stalled task alive indefinitely.
+		_ = pending
 		outcome := rec.Outcome
 		if outcome == "" {
 			outcome = "unknown"
@@ -1285,18 +1338,25 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 		defer cancel()
-		var out struct {
-			AttemptID    string `json:"attemptID"`
-			URL          string `json:"url"`
-			Instructions string `json:"instructions"`
-			Mode         string `json:"mode"`
-			Expires      string `json:"expires"`
+		type timeInfo struct {
+			Created int64 `json:"created"`
+			Expires int64 `json:"expires"`
 		}
-		if e := rt.call(ctx, "POST", "/api/integration/opencode/connect/oauth", map[string]string{"methodID": "device"}, &out); e != nil {
+		var out struct {
+			Data struct {
+				AttemptID   string `json:"attemptID"`
+				URL         string `json:"url"`
+				Instructions string `json:"instructions"`
+				Mode        string `json:"mode"`
+				Paste       bool   `json:"paste"`
+				Time        timeInfo `json:"time"`
+			} `json:"data"`
+		}
+		if e := rt.call(ctx, "POST", "/api/integration/opencode/connect/oauth", map[string]any{"methodID": "device", "answer": map[string]string{"server": "https://opencode.ai/console"}}, &out); e != nil {
 			fail(w, 502, "runtime connect failed: "+e.Error())
 			return
 		}
-		sendJSON(w, 200, map[string]any{"attemptID": out.AttemptID, "url": out.URL, "instructions": out.Instructions, "mode": out.Mode, "expires": out.Expires})
+		sendJSON(w, 200, map[string]any{"attemptID": out.Data.AttemptID, "url": out.Data.URL, "instructions": out.Data.Instructions, "mode": out.Data.Mode, "paste": out.Data.Paste, "expires": out.Data.Time.Expires, "created": out.Data.Time.Created})
 	})
 
 	mux.HandleFunc("GET /pocket/provider/opencode/connect/status", func(w http.ResponseWriter, r *http.Request) {
@@ -1312,13 +1372,15 @@ func newHandler(rt *Runtime) http.Handler {
 		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
 		defer cancel()
 		var out struct {
-			Status string `json:"status"`
+			Data struct {
+				Status string `json:"status"`
+			} `json:"data"`
 		}
 		if e := rt.call(ctx, "GET", "/api/integration/opencode/connect/oauth/"+attemptID, nil, &out); e != nil {
 			fail(w, 502, "runtime status check failed: "+e.Error())
 			return
 		}
-		sendJSON(w, 200, map[string]any{"attemptID": attemptID, "status": out.Status})
+		sendJSON(w, 200, map[string]any{"attemptID": attemptID, "status": out.Data.Status})
 	})
 
 	mux.HandleFunc("POST /pocket/provider/opencode/connect/cancel", func(w http.ResponseWriter, r *http.Request) {
@@ -1368,7 +1430,9 @@ func newHandler(rt *Runtime) http.Handler {
 		ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 		defer cancel()
 		var out struct {
-			Status string `json:"status"`
+			Data struct {
+				Status string `json:"status"`
+			} `json:"data"`
 		}
 		if e := rt.call(ctx, "POST", "/api/integration/opencode/connect/oauth/"+in.AttemptID+"/complete", map[string]any{}, &out); e != nil {
 			fail(w, 502, "runtime connect complete failed: "+e.Error())
@@ -1393,7 +1457,7 @@ func newHandler(rt *Runtime) http.Handler {
 		}
 		resp := map[string]any{
 			"attemptID":                   in.AttemptID,
-			"status":                      out.Status,
+			"status":                      out.Data.Status,
 			"provider_connection_present": connectionPresent,
 			"catalog_model_count":         len(models),
 			"eligible_model_count":        eligibleCount,
@@ -1529,6 +1593,14 @@ func newHandler(rt *Runtime) http.Handler {
 			sendJSON(w, 200, map[string]any{"state": "stop requested", "requestID": req.RequestID, "reused": true})
 			return
 		}
+		// M03: stop the idle timer — user initiated stop, no longer waiting
+		// for a terminal runtime message. Prevents a spurious TaskFailed if
+		// the timer fires while the stop/interrupt is in flight.
+		if st.idleTimer != nil {
+			st.idleTimer.Stop()
+			st.idleTimer = nil
+		}
+
 		if e := setTaskState(st.requestID, TaskStopRequested, "", "", ""); e != nil {
 			fail(w, 503, "stop intent not persisted; no interrupt sent: "+e.Error())
 			return

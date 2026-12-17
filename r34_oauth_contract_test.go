@@ -29,14 +29,14 @@ func TestR34OAuthLifecycle(t *testing.T) {
 				"needs_auth":         !connected,
 			}}})
 		case r.URL.Path == "/api/integration/opencode/connect/oauth" && r.Method == "POST":
-			w.Write([]byte(`{"attemptID":"att_1","url":"https://opencode.ai/device","instructions":"Enter code ABCD","mode":"device","expires":"2026-12-14T00:00:00Z"}`))
+			w.Write([]byte(`{"data":{"attemptID":"att_1","url":"https://opencode.ai/device","instructions":"Enter code ABCD","mode":"auto","paste":true,"time":{"created":1734153600,"expires":1734157200}}}`))
 		case strings.HasSuffix(r.URL.Path, "/complete"):
 			atomic.AddInt32(&completes, 1)
 			statusValue = "complete"
-			w.Write([]byte(`{"status":"complete"}`))
+			json.NewEncoder(w).Encode(map[string]any{"data": map[string]string{"status": statusValue}})
 		case r.URL.Path == "/api/integration/opencode/connect/oauth/att_1" && r.Method == "GET":
 			atomic.AddInt32(&statusPolls, 1)
-			json.NewEncoder(w).Encode(map[string]string{"status": statusValue})
+			json.NewEncoder(w).Encode(map[string]any{"data": map[string]string{"status": statusValue}})
 		case r.URL.Path == "/api/integration/opencode/connect/oauth/att_1" && r.Method == "DELETE":
 			atomic.AddInt32(&cancels, 1)
 			statusValue = "cancelled"
@@ -74,7 +74,7 @@ func TestR34OAuthLifecycle(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &start); err != nil {
 		t.Fatal(err)
 	}
-	if start["attemptID"] != "att_1" || start["mode"] != "device" || start["url"] == "" {
+	if start["attemptID"] != "att_1" || start["mode"] != "auto" || start["url"] == "" {
 		t.Fatalf("bad start payload: %v", start)
 	}
 	body := w.Body.String()
