@@ -39,7 +39,10 @@ ROOTFS_SHA256 = "b8fd57b6bc06967a2a41e51b35fc8d02120c2e5c46c0ae4af8800080506ad2b
 ROOTFS_BYTES = 48836824
 EXPECTED_COUNT = 116
 
-APORTS_RAW = "https://gitlab.alpinelinux.org/alpine/aports/-/raw/{ref}/{repo}/{pkg}/APKBUILD"
+# Alpine aports is mirrored on GitHub (alpinelinux/aports) and hosted on GitLab.
+# The GitHub raw mirror is preferred (reliable from GitHub-hosted runners).
+APORTS_MIRROR_RAW = "https://raw.githubusercontent.com/alpinelinux/aports/{ref}/{repo}/{pkg}/APKBUILD"
+APORTS_GITLAB_RAW = "https://gitlab.alpinelinux.org/alpine/aports/-/raw/{ref}/{repo}/{pkg}/APKBUILD"
 APORTS_REPOS = ("main", "community")
 
 # apk db single-letter fields we care about. Note lowercase o (origin) and
@@ -150,21 +153,31 @@ def validate_records(records: list[dict], expected_count: int) -> None:
         seen.add(identity)
 
 
+def apkbuild_candidates(pkg_name: str, commit: str, branch: str) -> list[tuple[str, str, str]]:
+    """Ordered candidate URLs: historical aports commit first (GitHub mirror,
+    then GitLab), then the matching release branch. Never moving master."""
+    candidates = []
+    if commit and commit != "UNRESOLVED":
+        for repo in APORTS_REPOS:
+            candidates.append((APORTS_MIRROR_RAW.format(ref=commit, repo=repo, pkg=pkg_name), "commit", commit))
+        for repo in APORTS_REPOS:
+            candidates.append((APORTS_GITLAB_RAW.format(ref=commit, repo=repo, pkg=pkg_name), "commit", commit))
+    for repo in APORTS_REPOS:
+        candidates.append((APORTS_MIRROR_RAW.format(ref=branch, repo=repo, pkg=pkg_name), "branch", branch))
+    for repo in APORTS_REPOS:
+        candidates.append((APORTS_GITLAB_RAW.format(ref=branch, repo=repo, pkg=pkg_name), "branch", branch))
+    return candidates
+
+
 def fetch_apkbuild_historical(pkg_name: str, commit: str, branch: str) -> dict:
     """Fetch the historical APKBUILD: try the pinned aports commit first, then
     the matching release branch. Never fetch moving master."""
     tried = []
-    candidates = []
-    if commit and commit != "UNRESOLVED":
-        for repo in APORTS_REPOS:
-            candidates.append((APORTS_RAW.format(ref=commit, repo=repo, pkg=pkg_name), "commit", commit))
-    for repo in APORTS_REPOS:
-        candidates.append((APORTS_RAW.format(ref=branch, repo=repo, pkg=pkg_name), "branch", branch))
-    for url, kind, ref in candidates:
+    for url, kind, ref in apkbuild_candidates(pkg_name, commit, branch):
         tried.append({"url": url, "kind": kind, "ref": ref})
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "openpocket-ci-alpine/1"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 content = resp.read().decode("utf-8", errors="replace")
             return {"fetched": True, "url": url, "kind": kind, "ref": ref, "content": content, "tried": tried}
         except Exception as e:  # noqa: BLE001
@@ -210,7 +223,8 @@ def release_branch(alpine_version: str) -> str:
     m = re.match(r"^(\d+)\.(\d+)", alpine_version or "")
     if not m:
         return ""
-    return f"v{m.group(1)}.{m.group(2)}"
+    # Alpine aports stable branches are named like "3.20-stable".
+    return f"{m.group(1)}.{m.group(2)}-stable"
 
 
 def cmd_trace(args) -> int:
@@ -359,18 +373,16 @@ def cmd_selftest(args) -> int:
         if "FAIL-CLOSED" not in str(e):
             raise
 
-    # 5. historical ref preference: commit must be preferred over branch
-    candidates = []
-    commit, branch = "deadbeef", "v3.21"
-    for repo in APORTS_REPOS:
-        candidates.append((APORTS_RAW.format(ref=commit, repo=repo, pkg="musl"), "commit", commit))
-    for repo in APORTS_REPOS:
-        candidates.append((APORTS_RAW.format(ref=branch, repo=repo, pkg="musl"), "branch", branch))
+    # 5. historical ref preference: commit must be preferred over branch, never master
+    commit, branch = "deadbeef", "3.20-stable"
+    candidates = apkbuild_candidates("musl", commit, branch)
     if candidates[0][1] != "commit" or "/deadbeef/" not in candidates[0][0]:
         fail("selftest: historical commit is not preferred")
+    if any("/master/" in c[0] for c in candidates):
+        fail("selftest: moving master branch must never be a candidate")
 
     # 6. release branch parser
-    if release_branch("3.21.3") != "v3.21" or release_branch("") != "":
+    if release_branch("3.21.3") != "3.21-stable" or release_branch("") != "":
         fail("selftest: release branch parser failed")
 
     print(json.dumps({"selftest": "ok", "checks": 6}, sort_keys=True))
