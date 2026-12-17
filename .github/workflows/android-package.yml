@@ -231,6 +231,23 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
+      - name: Alpine inventory selftest (fail-closed guards)
+        shell: bash
+        run: python3 -B scripts/ci/alpine_inventory.py selftest
+
       - name: Run Alpine rootfs 116-package inventory
         shell: bash
-        run: python3 -B scripts/ci/alpine_inventory.py --out "$RUNNER_TEMP/alpine-inventory.json"
+        run: |
+          set -euo pipefail
+          python3 -B scripts/ci/alpine_inventory.py trace \
+            --expected-count 116 \
+            --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --out "$RUNNER_TEMP/alpine-inventory.json"
+          echo "=== ALPINE_INVENTORY_JSON_BEGIN ==="
+          cat "$RUNNER_TEMP/alpine-inventory.json"
+          echo "=== ALPINE_INVENTORY_JSON_END ==="
+
+      - name: Cleanup runner temp
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/alpine-inventory.json" "$RUNNER_TEMP/rootfs.tar.xz"
