@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""AVD private migration and restore verification (R14-C / C133).
+"""AVD private migration and restore verification (R14-C / C133 / R152).
 
 The b1_avd Android emulator data (userdata-qemu.img.qcow2, ~6.2 GiB) holds the
 only copy of the emulator app state and test evidence. It must NOT be deleted
 or treated as a cache. This script only ever COPIES; it never deletes the
 source AVD.
+
+Safety properties enforced by this script:
+- Refuses to run if an emulator/qemu process is using the source AVD.
+- Fails on empty source (no silent success).
+- Rejects overlapping source/dest paths (dest inside src or src inside dest).
+- Detects symlinks in the source and fails closed (never follows symlinks).
+- Collects ALL files recursively (including hidden files) for copy and verify.
+- Verify is bidirectional: every source file must exist in dest with matching
+  sha256, and every dest file must exist in source (no extra files).
 
 Subcommands:
   plan   --avd-dir DIR [--hash-data]
@@ -14,7 +23,8 @@ Subcommands:
          Require no running emulator; copy the AVD, write a sha256 manifest,
          and verify the copy byte-for-byte against the source.
   verify --src DIR --dest DIR
-         Recompute and compare every file sha256 between source and copy.
+         Bidirectionally recompute and compare every file sha256 between
+         source and copy.
 """
 import argparse
 import hashlib
@@ -42,12 +52,32 @@ def sha256_file(path: pathlib.Path) -> str:
     return h.hexdigest()
 
 
-def emulator_running(avd_name: str = "b1_avd") -> bool:
+def emulator_running() -> bool:
+    """Return True if any emulator/qemu process is running.
+
+    Uses adb if available, otherwise falls back to pgrep. Broad pgrep patterns
+    like 'emulator' can match unrelated processes; we check both adb (precise)
+    and pgrep (fallback) but require either to confirm.
+    """
+    # Precise check via adb
     try:
-        r = subprocess.run(["pgrep", "-fl", "qemu|emulator"], capture_output=True, text=True)
-        return bool(r.stdout.strip())
-    except OSError:
-        return False
+        r = subprocess.run(["adb", "devices", "-l"], capture_output=True, text=True, timeout=10)
+        if r.returncode == 0 and r.stdout.strip():
+            lines = [l for l in r.stdout.strip().splitlines()[1:] if l.strip()]
+            if lines:
+                return True
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+    # Fallback: check for qemu/emulator processes (narrow pattern)
+    try:
+        r = subprocess.run(["pgrep", "-fl", "qemu-system"], capture_output=True, text=True, timeout=10)
+        if r.returncode == 0 and r.stdout.strip():
+            return True
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+    return False
 
 
 def classify(name: str) -> str:
@@ -60,20 +90,61 @@ def classify(name: str) -> str:
     return "other"
 
 
+def check_path_overlap(src: pathlib.Path, dest: pathlib.Path) -> None:
+    """Fail if dest is inside src or src is inside dest (path overlap)."""
+    try:
+        src_resolved = src.resolve()
+        dest_resolved = dest.resolve()
+    except OSError:
+        src_resolved = src
+        dest_resolved = dest
+
+    # dest inside src?
+    try:
+        dest_resolved.relative_to(src_resolved)
+        fail(f"destination {dest} is inside source {src} (path overlap)")
+    except ValueError:
+        pass
+
+    # src inside dest?
+    try:
+        src_resolved.relative_to(dest_resolved)
+        fail(f"source {src} is inside destination {dest} (path overlap)")
+    except ValueError:
+        pass
+
+
+def check_no_symlinks(root: pathlib.Path) -> None:
+    """Fail if any symlink is found under root (never follow symlinks)."""
+    for p in root.rglob("*"):
+        if p.is_symlink():
+            fail(f"symlink detected in source: {p} — refusing to follow symlinks")
+
+
+def walk_files(root: pathlib.Path) -> list[pathlib.Path]:
+    """Collect ALL files recursively, including hidden files, excluding symlinks."""
+    files = []
+    for p in root.rglob("*"):
+        if p.is_file() and not p.is_symlink():
+            files.append(p)
+    return sorted(files)
+
+
 def cmd_plan(args) -> int:
     avd = pathlib.Path(args.avd_dir)
     if not avd.is_dir():
         fail(f"AVD dir not found: {avd}")
     rows = []
-    for p in sorted(avd.iterdir()):
-        if p.is_file():
-            size = p.stat().st_size
-            row = {"name": p.name, "kind": "file", "class": classify(p.name), "bytes": size}
-            if args.hash_data and p.name in BIG_UNIQUE:
-                row["sha256"] = sha256_file(p)
-            rows.append(row)
-        elif p.is_dir():
-            total = sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
+    for p in walk_files(avd):
+        size = p.stat().st_size
+        row = {"name": p.name, "kind": "file", "class": classify(p.name), "bytes": size}
+        if args.hash_data and p.name in BIG_UNIQUE:
+            row["sha256"] = sha256_file(p)
+        rows.append(row)
+    # Include directories too
+    for p in sorted(avd.rglob("*")):
+        if p.is_dir():
+            total = sum(f.stat().st_size for f in p.rglob("*") if f.is_file() and not f.is_symlink())
             rows.append({"name": p.name + "/", "kind": "dir", "class": classify(p.name), "bytes": total})
     total = sum(r["bytes"] for r in rows)
     out = {
@@ -91,10 +162,6 @@ def cmd_plan(args) -> int:
     return 0
 
 
-def walk_files(root: pathlib.Path) -> list[pathlib.Path]:
-    return sorted(p for p in root.rglob("*") if p.is_file())
-
-
 def cmd_copy(args) -> int:
     src = pathlib.Path(args.src)
     dest = pathlib.Path(args.dest)
@@ -102,6 +169,14 @@ def cmd_copy(args) -> int:
         fail(f"source AVD dir not found: {src}")
     if emulator_running():
         fail("an emulator process is running; stop it before copying the AVD")
+    # Empty source guard
+    src_files = walk_files(src)
+    if not src_files:
+        fail(f"source directory is empty: {src}")
+    # Path overlap check
+    check_path_overlap(src, dest)
+    # Symlink detection
+    check_no_symlinks(src)
     if dest.exists() and any(dest.iterdir()):
         fail(f"destination is not empty: {dest}")
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -126,15 +201,27 @@ def cmd_copy(args) -> int:
 def cmd_verify(args) -> int:
     src = pathlib.Path(args.src)
     dest = pathlib.Path(args.dest)
+    if not src.is_dir():
+        fail(f"source dir not found: {src}")
+    if not dest.is_dir():
+        fail(f"destination dir not found: {dest}")
+    src_files = walk_files(src)
+    dest_files = walk_files(dest)
     bad = []
-    for f in walk_files(src):
-        rel = f.relative_to(src).as_posix()
-        g = dest / rel
-        if not g.is_file():
-            bad.append(f"{rel}:missing")
+    # Every source file must exist in dest with matching sha256
+    src_map = {f.relative_to(src).as_posix(): f for f in src_files}
+    dest_map = {f.relative_to(dest).as_posix(): f for f in dest_files}
+    for rel, f in src_map.items():
+        g = dest_map.get(rel)
+        if g is None:
+            bad.append(f"{rel}:missing-in-dest")
             continue
         if sha256_file(f) != sha256_file(g):
             bad.append(f"{rel}:sha256")
+    # Every dest file must exist in src (no extra files)
+    for rel in dest_map:
+        if rel not in src_map:
+            bad.append(f"{rel}:extra-in-dest")
     print(json.dumps({"verify": "ok" if not bad else "failed", "bad": bad}, sort_keys=True))
     return 0 if not bad else 2
 
