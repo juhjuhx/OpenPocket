@@ -139,7 +139,7 @@ def main() -> int:
     if not pkg or not sdk or not target:
         fail("could not parse aapt2 badging output")
     manifest_xml = run([str(aapt2), "dump", "xmltree", "--file", "AndroidManifest.xml", str(apk)])
-    extract_native = "extractNativeLibs(0x0101055a)=true" in manifest_xml or "extractNativeLibs" in manifest_xml
+    extract_native = bool(re.search(r"extractNativeLibs\(0x[0-9a-fA-F]+\)=true", manifest_xml))
 
     env_info = {}
     for name, cmd in (("go", ["go", "version"]), ("java", ["java", "-version"])):

@@ -79,7 +79,7 @@ def verify_apk_identity(apk: pathlib.Path, build_tools: pathlib.Path, expected_v
         fail("could not parse aapt2 badging output")
 
     manifest_xml = run([str(aapt2), "dump", "xmltree", "--file", "AndroidManifest.xml", str(apk)])
-    extract_native = "extractNativeLibs(0x0101055a)=true" in manifest_xml
+    extract_native = bool(re.search(r"extractNativeLibs\(0x[0-9a-fA-F]+\)=true", manifest_xml))
 
     if expected_version_code is not None and int(pkg.group(2)) != expected_version_code:
         fail(f"versionCode {pkg.group(2)} != expected {expected_version_code}")
@@ -150,12 +150,11 @@ def main() -> int:
     if signed_identity["cert_sha256"] != args.expected_signer_sha256:
         fail(f"signer fingerprint {signed_identity['cert_sha256']} != expected Owner {args.expected_signer_sha256}")
 
-    # 4. zipalign check (16)
+    # 4. zipalign check: 4-byte alignment + 16 KB page alignment for
+    # uncompressed shared libraries (the product requirement for 16 KB pages).
     zipalign = bt / "zipalign"
     if zipalign.is_file():
-        zout = run([str(zipalign), "-c", "16", str(apk)])
-        if "Verification successfully" not in zout:
-            fail(f"zipalign check failed: {zout[-500:]}")
+        run([str(zipalign), "-c", "-P", "16", "4", str(apk)])
 
     receipt = {
         "schema": "openpocket-delivery-receipt-v1",
@@ -169,7 +168,8 @@ def main() -> int:
         "signer_cert_dn": signed_identity["cert_dn"],
         "owner_signer_match": signed_identity["cert_sha256"] == EXPECTED_OWNER_CERT_SHA256,
         "scheme_v2": signed_identity["scheme_v2"],
-        "zipalign_16": True,
+        "zipalign_4": True,
+        "page_align_16kb": True,
         "target_sdk": signed_identity["target_sdk"],
         "native_code": signed_identity["native_code"],
         "permissions": signed_identity["permissions"],
