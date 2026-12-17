@@ -303,11 +303,11 @@ M03 DONE — task lifecycle:
 M04 EXISTS — diagnostics.go complete: buildDiagnosticBundle (map[string]any), probeDNS, dns-result.json, event-counts.json, SHA256SUMS, diagnostic ZIP export with X-Diagnostic-SHA256 header.
 M05 CLEAN — code review of router.go, health.go, runtime.go models() all correct; web/app.js syntax OK; diagnostics button present at line 182.
 M06 DONE — all 8 regression tests PASS: provider 400 (empty catalog→503), 401→502, 429→502, 5xx→502, cancel→TaskStopRequested+interrupt, agent identity consistency, idle timeout→TaskFailed (60s, verified 60.13s), restart recovery. Full suite go vet/build/test/race OK.
-M07 PENDING — GitHub CI build.
+M07 BLOCKED — GitHub CI build. Changes committed as eec37d2 on fix/openpocket-r33-runtime-uat but cannot push: no HTTPS credentials, no SSH key, gh CLI not logged in. Local verify.sh passes (matches CI verify.yml: go test/vet/build OK, node --check OK). Push requires Owner to provide git credentials or trigger CI via GitHub Actions workflow_dispatch on PR #3.
 M08 PENDING — independent review.
 M09 PENDING — final delivery.
 
-Uncommitted changes: server.go, diagnostics.go, diagnostics_test.go, r34_oauth_contract_test.go.
+Committed head: eec37d2 (fix/openpocket-r33-runtime-uat, up-to-date with origin).
 Build status: go vet OK, go build OK, go test OK, go test -race OK.
 
 Bridge: /tmp/openpocket-bridge, port 8788, pid /tmp/openpocket-bridge.pid.
