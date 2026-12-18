@@ -195,7 +195,7 @@ jobs:
           cd mobile/android
           chmod +x gradlew
           ./gradlew --no-daemon \
-            :app:trialRelease \
+            :app:assembleTrialRelease \
             :app:verifyRuntimeAssets \
             :app:verifyPackagedApk \
             :app:trialReleaseUnitTest
