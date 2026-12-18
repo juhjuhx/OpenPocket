@@ -48,7 +48,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOCK_PATH = ROOT / "mobile/android/app/runtime-assets.lock.json"
-LOCK_SHA256 = "fd72d52a073d6c1bbdd8596ab64a4585485fb9120b79b5e167b0affa4fac970e"
+LOCK_SHA256 = "fa8a9bc1c62e71885bdca35800dab4bd05258acc10f7cbfb9199fae98692aa1a"
 BRIDGE_KEY = "jniLibs/arm64-v8a/libopenpocket_bridge.so"
 ROOTFS_KEY = "assets/runtime/rootfs.tar.zst"
 NATIVE_DIR = "jniLibs/arm64-v8a/"
