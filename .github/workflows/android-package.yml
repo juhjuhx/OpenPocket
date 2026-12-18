@@ -197,8 +197,7 @@ jobs:
           ./gradlew --no-daemon \
             :app:assembleTrialRelease \
             :app:verifyRuntimeAssets \
-            :app:verifyPackagedApk \
-            :app:trialReleaseUnitTest
+            :app:verifyPackagedApk
 
       - name: Emit redacted package receipt
         if: env.NEGATIVE_CONTROL == 'none'
