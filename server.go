@@ -40,6 +40,7 @@ type session struct {
 	requestID string
 	turn      int
 	idleTimer *time.Timer
+	idleGeneration int64
 }
 
 // ProviderConfig is the product-facing BYOK endpoint/model/credential store.
@@ -322,22 +323,32 @@ func newHandler(rt *Runtime) http.Handler {
 
 	refreshIdleTimer := func(st *session) {
 		if st == nil { return }
-		// Caller must hold st.mu (see /pocket/send which holds the session lock)
+		// Caller must hold st.mu (see /pocket/send which holds the session lock).
+		// Capture an immutable generation + requestID/taskID at creation time so a
+		// stale callback from a previous timer cannot mark a newer request as
+		// TaskFailed (R181 timer identity race).
 		if st.idleTimer != nil {
 			st.idleTimer.Stop()
 			st.idleTimer = nil
 		}
+		st.idleGeneration++
+		gen := st.idleGeneration
+		reqID := st.requestID
+		taskID := st.taskID
 		st.idleTimer = time.AfterFunc(idleTimeout, func() {
 			if store == nil { return }
 			st.mu.Lock()
-			var targetReqID = st.requestID
+			curGen := st.idleGeneration
+			curReqID := st.requestID
+			curTaskID := st.taskID
 			st.mu.Unlock()
-			if targetReqID == "" { return }
-			if e := setTaskState(targetReqID, TaskFailed, "", "", "idle timeout: no terminal runtime message within "+idleTimeout.String()); e != nil {
-				log.Printf("OpenPocket idle timer failed to persist TaskFailed for %s: %v", targetReqID, e)
+			if gen != curGen || reqID != curReqID || taskID != curTaskID { return }
+			if curReqID == "" { return }
+			if e := setTaskState(curReqID, TaskFailed, "", "", "idle timeout: no terminal runtime message within "+idleTimeout.String()); e != nil {
+				log.Printf("OpenPocket idle timer failed to persist TaskFailed for %s: %v", curReqID, e)
 				return
 			}
-			RecordIdentity(EventTaskTerminal, targetReqID, "", "", 0, 1, 0, "", "JOURNAL", "task failed: idle timeout", "", "", "", "", "")
+			RecordIdentity(EventTaskTerminal, curReqID, curTaskID, "", 0, 1, 0, "", "JOURNAL", "task failed: idle timeout", "", "", "", "", "")
 		})
 	}
 

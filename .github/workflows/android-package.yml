@@ -209,6 +209,31 @@ jobs:
             --build-tools "$ANDROID_HOME/build-tools/35.0.0" \
             --out "$RUNNER_TEMP/apk-receipt.json"
 
+      - name: Generate APK SHA256SUMS
+        if: env.NEGATIVE_CONTROL == 'none'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd mobile/android
+          apk_path="app/build/outputs/apk/release/app-release.apk"
+          test -f "$apk_path" || { echo "APK not found at $apk_path"; exit 1; }
+          echo "apk_bytes=$(stat -c%s "$apk_path")" >> "$GITHUB_ENV"
+          cd "$(dirname "$apk_path")"
+          sha256sum app-release.apk > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload APK artifact
+        if: env.NEGATIVE_CONTROL == 'none'
+        uses: actions/upload-artifact@a8a3f3ad30e3422c9c7b888a1161f645157f3dce
+        with:
+          name: OpenPocket-APK-${{ github.run_attempt }}
+          path: |
+            mobile/android/app/build/outputs/apk/release/app-release.apk
+            mobile/android/app/build/outputs/apk/release/SHA256SUMS
+            ${{ runner.temp }}/apk-receipt.json
+          retention-days: 7
+          overwrite: true
+
       - name: Cleanup runner temp
         if: always()
         shell: bash
