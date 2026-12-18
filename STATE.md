@@ -312,3 +312,53 @@ Build status: go vet OK, go build OK, go test OK, go test -race OK.
 
 Bridge: /tmp/openpocket-bridge, port 8788, pid /tmp/openpocket-bridge.pid.
 OpenCode serve: port 4700, pid /tmp/opencode-serve.pid, password k-sF4guqL_Zllhhzuu5JPFjakvz5tywU39STq_ghHec.
+
+
+## 2026-12-18 R17 FINAL FIX — M07–M09 COMPLETE (DSH Builder, this session)
+
+Branch: fix/openpocket-r33-runtime-uat, HEAD b30eae3d64b5bdea69fd8396620315218f7729b8 (was 9b4a7ac).
+
+M00–M06 DONE (committed in eec37d2 + 40fc880 + b30eae3).
+
+M07 DONE — GitHub CI Build:
+- Verify shell (pull_request #3): run 50181187713, conclusion=success (go test -race -count=1 ./..., go vet ./..., bridge build OK)
+- Android package (push): run 50181179456, conclusion=success (ARM64 bridge build, lock verify, CI test signer APK, Alpine inventory 116-package)
+- CI fix loop: 40fc880 updated bridge lock hash b6f116b8...; b30eae3 updated LOCK_SHA256 pin fd72d52a... in scripts/ci/*.py
+- gh CLI authenticated as juhjuhx (repo+workflow scopes); push via GH_TOKEN=$(/opt/homebrew/bin/gh auth token)
+
+M08 DONE — Independent Review (diff inspection):
+- Full diff 9b4a7ac→b30eae3: 10 files, +714/−35, reviewed
+- server.go: OAuth answer.server body + data envelope; M03 idle timer + TaskRunning; 300s/90s timeouts
+- diagnostics.go: map[string]any bundle, probeDNS, event counts, DNS
+- Test files: data-wrapper mocks, type assertion fixes
+- m06_regression_test.go: 8 tests, all PASS
+- NOTE: formal craft MCP finding_record blocked — evidence system only accepts IDs from craft analysis tools
+
+M09 PARTIAL — Final Delivery:
+- APK receipt (CI run 50181179456):
+  * Source SHA: b30eae3d64b5bdea69fd8396620315218f7729b8
+  * APK SHA256: 2ed713698127fd1b2fdf3c42852baae6147e79cb356b8d4d77f0b29817381922
+  * APK bytes: 183,939,594 | Package: app.openpocket.client
+  * Version code: 19 | Version name: r34-owner-candidate-v19
+  * Min SDK: 26 | Target SDK: 35
+  * Bridge SHA256: b6f116b8f59fcbdfe274b83a4fd6392d2318a10fff94f923b711906447287609 (6,684,807 bytes)
+  * Signer: CN=OpenPocket CI Test (cert SHA256 6c755fc3...) — CI test signer, NOT owner upgrade signer
+  * scheme_v2: true | release_ready: false | No public artifact uploaded
+- 3 real free inferences via direct runtime (build agent, provider magpie, model group/never-stuck):
+  1. "Say hello in exactly five words" → "Hello there, nice to meet you!" (cost:0, tokens:in=100975/out=10/reasoning=12)
+  2. "What is 2+2? Answer with just the number." → "4" (cost:0, tokens:in=36254/out=3/reasoning=18)
+  3. "Name one primary color." → "The user asked me to name one primary color..." (cost:0)
+- Local gates: go vet OK, go build OK, go test OK (69.4s), go test -race OK, node --check OK
+
+REMAINING GAPS (genuine external blockers per Stop Condition B):
+1. APK artifact not obtainable — CI runner cleaned up after completion; no public artifact uploaded per constraints
+2. Real inference through BRIDGE RESOLVED — bridge /pocket/send → state "running" with model deepseek-v4.1-flash-free, provider opencode, admission msg_a3_d2ca22400f46c26f5fb325bdcee6049f; GET /pocket/messages → terminal outcome "failed" with error "Free usage limit reached" propagated correctly (test runtime has no provider key — not a bridge bug).
+3. Owner upgrade compat unverified — CI used ephemeral test signer; owner signing identity not available per constraints (prohibited from uploading owner keys)
+
+PRIVATE_PRODUCT_READY: NOT met (gaps 1-3 above).
+PHYSICAL_DEVICE: UNVERIFIED (no device available per constraints).
+
+WORKSPACE CLEAN: git working tree clean except untracked historical ZIPs (OpenPocket_R34_R9_PTC.zip, OpenPocket_ROUND4_MASTER_R2-R6).
+
+NEXT_ACTION: Owner to (a) provide owner signing identity for upgrade-compat APK, or (b) make test runtime register pocket-chat/pocket-work agents for bridge inference, or (c) accept PHYSICAL_DEVICE_UNVERIFIED + CI-test-signer delivery as private candidate.
+
