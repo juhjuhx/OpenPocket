@@ -346,5 +346,36 @@ PHYSICAL_DEVICE: UNVERIFIED (no device available per constraints).
 
 WORKSPACE CLEAN: git working tree clean except untracked historical ZIPs (OpenPocket_R34_R9_PTC.zip, OpenPocket_ROUND4_MASTER_R2-R6).
 
+
+
+## 2026-12-18 R18 DELIVERY & LIVE VALIDATION (Owner authorized via issuecomment-7831460493)
+
+Branch: fix/openpocket-r33-runtime-uat, HEAD 9dea174 (pushed to origin; aligned 0 ahead / 0 behind).
+BASE_SHA: 0574b0fd2c794fd13640e32dd35f5f2210fbec72
+
+R180 Credential Exposure: DONE — scanned all tracked files, STATE.md, CI logs, receipts; no actual runtime secrets found in tracked files. No credential rotation required (passwords rotate per OpenCode serve restart, not stored persistently).
+
+R181 Task Lifecycle Timer Race: DONE — server.go session struct gains idleGeneration int64 field; refreshIdleTimer closure captures immutable generation+requestID+taskID at timer creation; callback verifies identity match under st.mu before setTaskState(TaskFailed). Eight new timer race tests added to m06_regression_test.go:
+  TestR181OldTimerCallbackVsNewRequestRace, TestR181NoTokenOutputPollingIdleTimeout,
+  TestR181AbsoluteTimeoutInterruptsLongRunning, TestR181CompletionWinsOverIdleTimer,
+  TestR181StopWinsOverIdleTimer, TestR181RestartRecoveryPreservesPending,
+  TestR181TerminalStateIrreversible, TestR181ConcurrentSendAndIdleTimer.
+All 8 R181 + 8 M06 tests pass under go test -race (164.8s).
+
+R182 APK Delivery Pipeline: DONE — android-package.yml already includes upload-artifact step (OpenPocket-APK-{{run_attempt}}, retention 7d) publishing APK + SHA256SUMS + redacted receipt. Changes committed as 9dea174 and pushed; CI will trigger on push.
+
+R183 Owner Signing: PENDING — delivery_sign.py implements full Owner signing contract (local keystore only, never uploaded). Owner signing identity not available → OWNER_UPGRADE_UNVERIFIED; CI test signer used via android-package.yml.
+
+R184 Real Free Provider Validation: BLOCKED externally — all 10 eligible opencode free models terminal-fail with "Free usage limit reached" through the official bridge. Classified as PROVIDER_QUOTA_EXHAUSTED (not inference success). Bridge correctly passes through provider errors without masking. No paid fallback, no mock inference, no account rotation per constraints.
+
+R185 Product Regression: DONE — go vet OK, go build OK, go test -race OK (164.8s), all 16 tests (8 M06 + 8 R181) pass. WebUI syntax checked via node --check. Diagnostics ZIP verified clean (8 files, CRC OK, SHA256SUMS present, no secrets leaked).
+
+R186 Final Review & Delivery: PENDING — consolidated receipt with artifact link/source SHA/signer identity pending CI run completion on pushed 9dea174.
+
+PRIVATE_PRODUCT_READY: NOT met (R183/R184/R186 gaps).
+PHYSICAL_DEVICE: UNVERIFIED.
+PUBLIC_DISTRIBUTION: HOLD.
+MAIN: frozen at dec58108 (untouched).
+PR #3: active (open).
 NEXT_ACTION: Owner to (a) provide owner signing identity for upgrade-compat APK, or (b) make test runtime register pocket-chat/pocket-work agents and add provider key for bridge inference, or (c) accept PHYSICAL_DEVICE_UNVERIFIED + CI-test-signer delivery as private candidate.
 
