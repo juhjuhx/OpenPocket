@@ -377,5 +377,33 @@ PHYSICAL_DEVICE: UNVERIFIED.
 PUBLIC_DISTRIBUTION: HOLD.
 MAIN: frozen at dec58108 (untouched).
 PR #3: active (open).
-NEXT_ACTION: Owner to (a) provide owner signing identity for upgrade-compat APK, or (b) make test runtime register pocket-chat/pocket-work agents and add provider key for bridge inference, or (c) accept PHYSICAL_DEVICE_UNVERIFIED + CI-test-signer delivery as private candidate.
+## 2026-12-18 R19 DEVICE-FIRST OPEnCODE ACCEPTANCE (PTC GUIDED, READY_FOR_AGENT_PICKUP)
+
+Branch: fix/openpocket-r33-runtime-uat, HEAD d1e6a3226d5d542e0660ea3fc5315ab5e0f25d6c (pushed to origin; aligned 0 ahead / 0 behind).
+BASE_SHA: 0574b0fd2c794fd13640e32dd35f5f2210fbec72 (R17). R18 HEAD: d1e6a3226d5d542e0660ea3fc5315ab5e0f25d6c.
+
+Source of task: Issue #2 comment 7835484549 + attached START.md (OpenPocket-R19-Phone-First-7835484549.zip, sha256 dc429079...). Endpoint: real ARM64 device launch of embedded OpenCode 2.4.2 + one verifiable genuine reply.
+
+R190 Reconciliation: DONE — Git HEAD d1e6a32 matches Issue #2 comment PR #3 HEAD 4fe2264b; git working tree clean except untracked historical ZIPs; STATE.md R18 section exists; no PROJECT.md/queue.json/checks/ found.
+
+R191 Safe Coexistence Install Path: DONE — trial productFlavor added to mobile/android/app/build.gradle (applicationIdSuffix '.trial', package app.openpocket.client.trial, installable alongside app.openpocket.client regardless of signer). MainActivity.java: trialMode field (BuildConfig.APPLICATION_ID.endsWith('.trial')), brand shows "◒ OpenPocket (Trial)" / subtitle "任務優先的本機工作台 · Trial", bootStandalone() guard rejects start if trialMode && bridgeRunning() (prevents port conflict / two simultaneous services). Coexistence scan: WebView loopback-only origin (127.0.0.1:8787), HTTP auth only LOCAL_HOST+LOCAL_REALM, diagnostics URL restricted to exact http://127.0.0.1:8787/pocket/diagnostics, bridge credential in app-private SharedPreferences.
+
+R192 Embedded OpenCode Boot Chain: VERIFIED source — OpenPocketRuntime.java (695 lines): version()="2.4.2"; prepare() extracts assets/runtime/rootfs.tar.zst into filesDir/runtime-core/rootfs/ with .installed-r06 marker, validates required files (bin/sh symlink, bin/busybox, lib/ld-musl-aarch64.so.1, usr/bin/node, usr/bin/python3), idempotent; start() launches OpenCode ELF under PRoot on port 4096 with OPENCODE_CONFIG_CONTENT (pocket-chat primary, pocket-work ask permissions), OPENCODE_DISABLE_AUTOUPDATE=1; startBridge() runs Go bridge ELF directly on port 8787 (no PRoot), POCKET_RUNTIME_URL=http://127.0.0.1:4096, POCKET_LOCAL_AUTH=required, log rotation at 1 MiB; health() probes /api/model with Basic auth; bridgeReady() probes /pocket/status with bridge auth; stop()/stopBridge() terminate only owned descendants (SIGTERM→SIGKILL).
+
+R193 Device Login/First-Message/Cancel: PENDING — requires physical ARM64 device or APFS emulator (exFAT hard-link limitation blocks AVD on external volume; PHYSICAL_DEVICE_INSTALL_BY_DSH=FALSE per constraints).
+
+R194 Timeout Race Prevention Evidence: DONE — go test -race passes 164.680s (16 tests: 8 M06 + 8 R181 timer race tests covering old timer callback vs new request race, polling idle timeout, absolute timeout, completion/stop wins over idle, restart recovery, terminal irreversibility, concurrent send+idle). idleGeneration field + refreshIdleTimer identity-guard verified in server.go.
+
+R195 Candidate Production: PENDING — requires CI/device. Trial APK build blocked locally: no gradle, no Android SDK, no Java on this Mac. CI artifact path available (R18 artifact OpenPocket-APK-1 id 17210015554 still valid until 2026-12-25).
+
+R196 Final Acceptance & Rollback: PENDING.
+
+Go gates: go vet OK, go build OK, go test -race OK (164.680s).
+
+PRIVATE_PRODUCT_READY: NOT met — requires device-based verification and/or CI APK artifact.
+PHYSICAL_DEVICE: UNVERIFIED.
+PUBLIC_DISTRIBUTION: HOLD.
+MAIN: frozen at dec58108 (untouched). PR #3 active.
+
+NEXT_ACTION: R193 device step-by-step plan (login → first message → cancel → verify same-session assistant reply with unique string 請原樣回覆：手機試驗-<隨機詞>); R195 candidate production via CI; R196 rollback documentation.
 

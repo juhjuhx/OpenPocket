@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
     private Button retry;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private boolean standaloneStarted;
+    /** True when built with the trial productFlavor (app.openpocket.client.trial). */
+    private final boolean trialMode = BuildConfig.APPLICATION_ID.endsWith(".trial");
 
     @Override
     protected void onCreate(Bundle state) {
@@ -98,10 +100,11 @@ public class MainActivity extends Activity {
     private void showModes() {
         LinearLayout l = column();
         l.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand = text("◒ OpenPocket", 26, INK);
+        String brandText = trialMode ? "◒ OpenPocket (Trial)" : "◒ OpenPocket";
+        TextView brand = text(brandText, 26, INK);
         brand.setTypeface(Typeface.DEFAULT_BOLD);
         l.addView(brand);
-        l.addView(text("任務優先的本機工作台", 14, MUTED));
+        l.addView(text("任務優先的本機工作台" + (trialMode ? " · Trial" : ""), 14, MUTED));
 
         LinearLayout local = card();
         local.addView(text("在本機執行", 18, INK));
@@ -153,6 +156,10 @@ public class MainActivity extends Activity {
 
     /** Prepare → OpenCode → bridge → authenticated readiness, in that order. */
     private void bootStandalone() {
+        if (trialMode && OpenPocketRuntime.bridgeRunning()) {
+            fail("試用版偵測到本機工作台已在執行，請先停止後再啟動。");
+            return;
+        }
         status("準備 Runtime 檔案…");
         String prepared = OpenPocketRuntime.prepare(this);
         if (!prepared.contains("prepared") && !prepared.contains("ready")) {

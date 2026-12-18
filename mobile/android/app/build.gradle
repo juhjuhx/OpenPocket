@@ -26,6 +26,23 @@ android {
             keyPassword 'android'
         }
     }
+    flavorDimensions += 'mode'
+    productFlavors {
+        main {
+            dimension 'mode'
+            // Default production build: applicationId = app.openpocket.client
+            // Same signer as v19 CI release (CI test signer). Same-signer upgrade
+            // to existing v19 install is possible only if the device already has
+            // the exact same signer; otherwise do NOT overwrite — use trial flavor.
+        }
+        trial {
+            dimension 'mode'
+            applicationIdSuffix '.trial'
+            // Independent trial package: app.openpocket.client.trial
+            // Can be installed alongside app.openpocket.client regardless of signer.
+            // Never reads old package data; never runs two services simultaneously.
+        }
+    }
     buildTypes {
         debug { signingConfig signingConfigs.debug }
         release {
