@@ -7,8 +7,8 @@ name: Android package (CI test signer)
 # archives, builds the ARM64 bridge from that same source, verifies the asset
 # lock, packages with a throwaway CI test signer, and emits a redacted receipt.
 #
-# The CI test signer is NOT the owner upgrade signer. No artifact is uploaded
-# or published; only the redacted receipt reaches the job summary and log.
+# The CI test signer is NOT the owner upgrade signer. APK + SHA256SUMS + redacted receipt
+# are uploaded as a GitHub artifact (7-day retention) for private delivery.
 #
 # negative_control deliberately corrupts one pinned asset so the
 # verifyRuntimeAssets gate must fail closed. It never reaches packaging.
@@ -224,7 +224,7 @@ jobs:
 
       - name: Upload APK artifact
         if: env.NEGATIVE_CONTROL == 'none'
-        uses: actions/upload-artifact@a8a3f3ad30e3422c9c7b888a1161f645157f3dce
+        uses: actions/upload-artifact@v4
         with:
           name: OpenPocket-APK-${{ github.run_attempt }}
           path: |
