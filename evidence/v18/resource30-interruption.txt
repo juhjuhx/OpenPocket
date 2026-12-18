@@ -1,0 +1,22 @@
+R33.10 v18 resource run — interruption record
+=============================================
+
+The 30-minute sampler was stopped at t=1200s because the emulated Android
+system restarted underneath it, not because the product failed.
+
+Evidence of the environment fault:
+
+  * from t=1260 onward the app PID is gone and the sampler records NA rows
+  * logcat shows a new system_server (pid 16076 replacing 545) and a fresh
+    LOCKED_BOOT_COMPLETED / BOOT_COMPLETED sequence at 20:47-20:48
+  * the guest kernel load average reached 34 (22/1056 tasks running), and the
+    host was at 12-18 with the emulator alone taking 109% CPU
+
+The preserved series `resource30-interrupted.tsv` holds 23 samples. Samples
+t=60..1140 are real measurements of the v18 runtime; t=1200 onward are NA and
+carry no information.
+
+This file exists so the interrupted run is not presented as a completed
+30-minute test. A replacement run is made on the recovered device and its
+output replaces resource30.tsv; this record and the interrupted series stay
+beside it.

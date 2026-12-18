@@ -74,6 +74,7 @@ type Request struct {
 	Delivery            string `json:"delivery,omitempty"`
 	ProviderID          string `json:"providerID,omitempty"`
 	ModelID             string `json:"modelID,omitempty"`
+	AgentID             string `json:"agentID,omitempty"`
 	Checkpoint          string `json:"checkpoint,omitempty"`
 	Error               string `json:"error,omitempty"`
 	Terminal            bool   `json:"terminal,omitempty"`

@@ -1,0 +1,121 @@
+{
+  "inventoryId": "r30-storage-001",
+  "createdAt": "2026-12-03T07:12:00+08:00",
+  "builder": "DSH",
+  "scope": "OpenPocket-related assets only; other projects' private data excluded",
+  "phase": "STORAGE_BEFORE (R30-27)",
+  "volumes": [
+    {
+      "path": "/",
+      "volume": "Macintosh HD - Data",
+      "identifier": "disk3s5",
+      "filesystem": "APFS",
+      "sizeBytes": 244795670528,
+      "usedBytes": 202084585472,
+      "availableBytes": 20391085056,
+      "capacityPercent": 91,
+      "writable": true,
+      "openPocketAssets": [
+        "/Users/huang/Desktop/OpenPocket"
+      ],
+      "notes": "Canonical workspace volume — 91% capacity, 19Gi free"
+    },
+    {
+      "path": "/Volumes/B003",
+      "volume": "B003",
+      "identifier": "disk4s2",
+      "filesystem": "NTFS (external, physical disk4)",
+      "sizeBytes": 274865754112,
+      "usedBytes": 69965037568,
+      "availableBytes": 185890500608,
+      "capacityPercent": 28,
+      "writable": true,
+      "openPocketAssets": [],
+      "notes": "EXTERNAL_STORAGE_NO_OPENPOCKET_ASSETS — unrelated personal data only, not an OpenPocket migration target"
+    }
+  ],
+  "assets": [
+    {
+      "path": "/Users/huang/Desktop/OpenPocket",
+      "volume": "disk3s5",
+      "category": "Canonical source workspace (Git)",
+      "trackedFiles": 306,
+      "untracked": [
+        ".openpocket-cli-data/",
+        "archive/",
+        "OpenPocket-R29-Final-Report-2026-12-03.zip"
+      ],
+      "inUse": true,
+      "rebuildable": true,
+      "redeemable": true,
+      "soleCopy": true,
+      "containsUserData": false,
+      "containsCredentials": false,
+      "sha256Head": "b437c39",
+      "decision": "retain as sole canonical workspace"
+    },
+    {
+      "path": "/Users/huang/Desktop/OpenPocket/archive/",
+      "volume": "disk3s5",
+      "category": "Untracked legacy build artifacts (R19 archive)",
+      "inUse": false,
+      "rebuildable": false,
+      "redeemable": true,
+      "soleCopy": true,
+      "containsUserData": false,
+      "containsCredentials": false,
+      "decision": "retain untracked per governance; not committed"
+    },
+    {
+      "path": "/Users/huang/Desktop/OpenPocket/dist/",
+      "volume": "disk3s5",
+      "category": "Delivery packages (r19-r23 source.zip, bundle, review-delivery.zip, RELEASE.txt, SHA256SUMS)",
+      "inUse": false,
+      "rebuildable": false,
+      "redeemable": true,
+      "soleCopy": true,
+      "containsUserData": false,
+      "containsCredentials": false,
+      "decision": "retain as delivery evidence; not committed to Git"
+    },
+    {
+      "path": "/Users/huang/Desktop/OpenPocket/.openpocket-cli-data/",
+      "volume": "disk3s5",
+      "category": "Untracked local CLI runtime data (profile, price-proof, admission, conversations)",
+      "inUse": true,
+      "rebuildable": true,
+      "redeemable": true,
+      "soleCopy": true,
+      "containsUserData": true,
+      "containsCredentials": true,
+      "decision": "retain untracked; LOCAL_ONLY; never publish to Git"
+    },
+    {
+      "path": "/Users/huang/Desktop/OpenPocket/.toolchain/",
+      "volume": "disk3s5",
+      "category": "Build toolchain and artifacts (Go SDK, Gradle, Android SDK, build logs, binaries)",
+      "inUse": true,
+      "rebuildable": true,
+      "redeemable": true,
+      "soleCopy": true,
+      "containsUserData": false,
+      "containsCredentials": false,
+      "decision": "retain active toolchain (Go, Gradle, Android SDK); old build logs/binaries classified SAFE_REBUILDABLE_CACHE — purge only with exact-path ledger per R30-30"
+    },
+    {
+      "path": "/Volumes/B003",
+      "volume": "disk4s2",
+      "category": "External storage — no OpenPocket assets",
+      "inUse": false,
+      "rebuildable": false,
+      "redeemable": false,
+      "soleCopy": false,
+      "containsUserData": true,
+      "containsCredentials": false,
+      "decision": "EXTERNAL_STORAGE_NO_OPENPOCKET_ASSETS — do not migrate OpenPocket here"
+    }
+  ],
+  "externalStorageBlocked": false,
+  "externalStorageNoOpenPocketAssets": true,
+  "migrationRequired": false
+}

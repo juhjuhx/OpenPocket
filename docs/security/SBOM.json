@@ -1,0 +1,133 @@
+{
+  "schema": "openpocket-r33.5-sbom-v1",
+  "generated": "2026-12-16",
+  "scope": "OpenPocket Lite R33.5 production candidate APK ecceabba8332e6e8f985b01c05028763a21de4affde51b4328c37834a08a4a15; plus R11 CI candidate 4f9049a6\u2026 (current) (CI test signer, not release-ready)",
+  "note": "All sha256 values below are real file hashes computed from .toolchain/r33-assets (the exact bytes staged into the APK). Replaces r33-sbom-v1 which carried patterned placeholder hashes for PRoot/loader (RG-333-07).",
+  "components": [
+    {
+      "name": "OpenCode Linux ARM64 musl",
+      "version": "2.4.2",
+      "role": "product runtime (upstream, pinned)",
+      "sha256": "0e818d340b8185938b614e0011cd845f1523533abe695f1f9a5cc2f78ddb3cf8",
+      "unpackedBinarySHA256": "f223e81d97279bf06f9171dd5f1846a13b358abe47837a3bcedd60af2bd16e48",
+      "unpackedBinaryBytes": 264903784,
+      "license": "MIT",
+      "source": "official OpenCode release (opencode-ai/opencode v2.4.2)",
+      "status": "VERIFIED_HASH",
+      "obligation": "third-party redistribution rights pending Owner adjudication (THIRD_PARTY_REDISTRIBUTION_BLOCKED)"
+    },
+    {
+      "name": "PRoot (Termux build)",
+      "version": "5.1.107.105 (Termux pin)",
+      "role": "user-space loader hosting Alpine rootfs + OpenCode",
+      "sha256": "68f1280728dd5e108f59c1a878f97b176e85e00e197ec0e68a5a47b0b0016b2e",
+      "bytes": 255240,
+      "license": "GPL-2.0",
+      "provenance": "Donor libproot.so embeds version string 5.1.107.98. Termux commit 9aedff9c28af3ca93c42eb2c3074221893232ae9 (2026-10-19) bumped proot to 5.1.107.98: SRCURL https://github.com/termux/proot/archive/v5.1.107.98.zip, SHA256 9de61bddd6f5016d065e2755b72ff4747290e5f992562f031785b107b51d02ba, LICENSE GPL-2.0, PROOT_WITH_LIBANDROID_SHMEM=true, PROOT_UNBUNDLE_LOADER. Exact binary reproduction not yet done.",
+      "status": "VERIFIED_HASH_UPSTREAM_VERSION_CANDIDATE_PINNED",
+      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
+      "source": "Termux proot package build.sh (termux/termux-packages master)",
+      "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
+      "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
+      "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
+      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)",
+      "corresponding_source": "PARTIAL \u2014 build recipe commit pinned (9aedff9c28af); reproduction + written offer NOT fulfilled"
+    },
+    {
+      "name": "PRoot loader",
+      "version": "5.1.107.105 (Termux pin)",
+      "role": "PRoot ELF loader stub",
+      "sha256": "1da54355333cca3fb6ee10e3b82a24df24fb230c99241ce83809bf9e240609b5",
+      "bytes": 18136,
+      "license": "GPL-2.0",
+      "provenance": "Termux proot 5.1.107.98 package (commit 9aedff9c28af) installs loader via PROOT_UNBUNDLE_LOADER; donor libproot_loader.so has no version string but is from the same package.",
+      "status": "VERIFIED_HASH_UPSTREAM_VERSION_CANDIDATE_PINNED",
+      "obligation": "GPL-2.0 corresponding-source offer required before any distribution (THIRD_PARTY_REDISTRIBUTION_BLOCKED)",
+      "source": "Termux proot package build.sh (termux/termux-packages master)",
+      "source_url": "https://raw.githubusercontent.com/termux/termux-packages/master/packages/proot/build.sh",
+      "upstream_tarball": "https://github.com/termux/proot/archive/v5.1.107.105.zip",
+      "upstream_tarball_sha256": "d41ccba799f2998b19f13b89cf1bcc756cdd1f264f8d74f41fbf6bcf77990971",
+      "build_script_sha256": "UNRESOLVED (fetch+hash on GitHub runner)",
+      "corresponding_source": "PARTIAL \u2014 build recipe commit pinned; reproduction + written offer NOT fulfilled"
+    },
+    {
+      "name": "Alpine musl rootfs",
+      "version": "runtime-rootfs-1",
+      "role": "runtime base userland",
+      "sha256": "64941a3f329023186c806e2760ad33e3b51f24ff4270d0a21fff6f818d3c24a8",
+      "bytes": 45973945,
+      "entries": 7409,
+      "license": "mixed per package",
+      "packageCount": 116,
+      "packageInventory": "docs/security/ALPINE_ROOTFS_PACKAGES.json (116 packages, alpine 3.20.9, aports 3.20-stable)",
+      "status": "VERIFIED_HASH_PACKAGE_LICENSES_INVENTORIED",
+      "obligation": "per-package license/origin/commit recorded for 116/116 packages; APKBUILD fetched at historical aports commits (CI run 49984171374). Full upstream source archive / written offer NOT fulfilled \u2014 THIRD_PARTY_REDISTRIBUTION_BLOCKED.",
+      "corresponding_source": "PARTIAL \u2014 116-package inventory + historical APKBUILD evidence complete; corresponding source offer NOT fulfilled"
+    },
+    {
+      "name": "OpenPocket Go Bridge (linux/arm64)",
+      "version": "r34-owner-candidate-v19 (source f527ea6)",
+      "role": "product HTTP adapter + web host",
+      "sha256": "67cf4248095039c2c80813cb481eb7659dfe15694699b7760c9dd61c47e64c24",
+      "bytes": 6684807,
+      "license": "project license",
+      "source": "OpenPocket Go server/runtime main package, built in GitHub Actions",
+      "status": "VERIFIED_HASH_CI_BUILT",
+      "provenance": "built in GitHub Actions from source 72c6135 (Go 1.23.12, CGO_ENABLED=0 GOOS=linux GOARCH=arm64 -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\"); pinned in runtime-assets.lock.json",
+      "source_url": "https://github.com/juhjuhx/OpenPocket/commit/f527ea69005b856b3ed8bde0429bc8a415653ab9",
+      "build_flags": "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -ldflags=\"-s -w -buildid=\"",
+      "packaging_ci_run": "49802100312"
+    },
+    {
+      "name": "zstd-jni",
+      "version": "1.5.6-8",
+      "role": "rootfs decompression on device",
+      "sha256": "60bd321b8e0f119389b2819556c796bfef153b63b54ec1ca34aa4f95a64dddec",
+      "bytes": 600064,
+      "license": "Apache-2.0 (AAR wrapper) / BSD-2-Clause (native zstd upstream)",
+      "source": "Maven Central com.github.luben:zstd-jni:1.5.6-8 AAR",
+      "status": "VERIFIED_HASH_LICENSE_SPLIT_NOTED",
+      "source_url": "https://repo1.maven.org/maven2/com/github/luben/zstd-jni/1.5.6-8/zstd-jni-1.5.6-8.aar",
+      "aar_sha256": "d56f847e4d53d3486e46045cc0ca042b8f6cf52ab2ec3ad04f2be4188dbcea57",
+      "aar_bytes": 1106738,
+      "native_entry": "jni/arm64-v8a/libzstd-jni-1.5.6-8.so",
+      "native_sha256": "60bd321b8e0f119389b2819556c796bfef153b63b54ec1ca34aa4f95a64dddec",
+      "native_bytes": 600064,
+      "note": "AAR wrapper is Apache-2.0; the underlying native zstd library is BSD-2-Clause upstream \u2014 licenses not merged."
+    },
+    {
+      "name": "Android WebView (system)",
+      "role": "workbench UI host",
+      "version": "system-provided",
+      "license": "Android system component",
+      "status": "SYSTEM_COMPONENT"
+    }
+  ],
+  "externalGates": {
+    "THIRD_PARTY_REDISTRIBUTION_BLOCKED": true,
+    "note": "SBOM hashes prove byte identity only; they do not grant redistribution rights."
+  },
+  "r11_candidate": {
+    "source_sha": "72c6135974033faa0b3b80047352f5b025265c3f",
+    "ci_run": "49802100312",
+    "apk_sha256": "4f9049a6031fb2ffe0593835655ad6d521efc1932bfc5fd7619a05ddbb864547",
+    "apk_bytes": 183936850,
+    "version_code": 19,
+    "version_name": "r34-owner-candidate-v19",
+    "package": "app.openpocket.client",
+    "min_sdk": 26,
+    "target_sdk": 35,
+    "abi": "arm64-v8a",
+    "permissions": [
+      "android.permission.INTERNET"
+    ],
+    "signer_scope": "ci-test-ephemeral",
+    "signer_cert_sha256": "048e8f568fbba5adb37055c827cb3990f2ce1b48d0c0f94c199d82324c35051e",
+    "signer_dn": "CN=OpenPocket CI Test, OU=CI, O=OpenPocket, L=CI, ST=CI, C=TW",
+    "owner_upgrade_signer": false,
+    "release_ready": false,
+    "note": "CI test-signed candidate for packaging verification only; not distributed and not an owner upgrade APK.",
+    "cloud_restore_sources": "docs/security/RUNTIME_LOCK.json#cloud_restore_sources",
+    "licensing": "THIRD_PARTY_REDISTRIBUTION_BLOCKED remains true; hashes prove byte identity only."
+  }
+}

@@ -1,0 +1,13 @@
+COMMAND    PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+opencode 33687 huang    6u  IPv4 0xf6719897d022de47      0t0  TCP 127.0.0.1:4690 (LISTEN)
+opencode 33687 huang   10u  IPv4 0x34b6312bee589ccc      0t0  TCP 192.168.31.45:51006->104.18.10.66:443 (ESTABLISHED)
+
+FINDING: opencode v2.5.1 process held one ESTABLISHED outbound 443 connection
+(104.18.10.66, Cloudflare) during the fixture run — likely model registry /
+telemetry fetch by the harness itself. D02 gate requires non-loopback outbound
+blocked. The isolated-config run did not use any external model API (all
+provider requests hit 127.0.0.1:4691; cost 0; tokens 0), but the runtime
+process itself made an external TCP connection. Android-side enforcement uses
+PRoot/namespace isolation; desktop proof-of-limitation recorded per FINAL_DELTA
+"prove exact limitation". Gate status: DESKTOP-PARTIAL (turns REAL, outbound
+block NOT enforced on desktop), Android blocked pending device/E2E harness.

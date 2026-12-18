@@ -39,7 +39,7 @@ func TestCreateSendsRepoLocalLocationAndUsesDataID(t *testing.T) {
 	}))
 	defer s.Close()
 	rt := Runtime{Base: s.URL, Client: s.Client(), Location: "/repo/.gate-a1/workspace", Agent: "plan"}
-	id, err := rt.create(context.Background(), model("free", "opencode", 0, 0))
+	id, _, err := rt.create(context.Background(), "plan", model("free", "opencode", 0, 0))
 	if err != nil || id != "ses_real" {
 		t.Fatalf("id=%q err=%v", id, err)
 	}
@@ -62,7 +62,7 @@ func TestCreateRejectsDirectIDWithoutData(t *testing.T) {
 	}))
 	defer s.Close()
 	rt := Runtime{Base: s.URL, Client: s.Client()}
-	if id, err := rt.create(context.Background()); err == nil {
+	if id, _, err := rt.create(context.Background(), ""); err == nil {
 		t.Fatalf("accepted direct id %q", id)
 	}
 }
@@ -103,7 +103,7 @@ func TestBridgeReportsInterruptConfirmedNotStopped(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/model":
-			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
+			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"input":["text"],"output":["text"]}}]}`))
 		case "/api/session":
 			w.Write([]byte(`{"data":{"id":"ses_test"}}`))
 		case "/api/session/ses_test/message":
@@ -112,7 +112,11 @@ func TestBridgeReportsInterruptConfirmedNotStopped(t *testing.T) {
 			writeTestAdmission(w, r, "msg_fixture")
 		case "/api/session/ses_test/interrupt":
 			w.Write([]byte(`{"interrupted":true}`))
-		default:
+		case "/api/session/ses_test/permission":
+			w.Write([]byte(`{"data":[]}`))
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			http.NotFound(w, r)
 		}
 	}))
@@ -207,6 +211,8 @@ func TestBridgeMessagesExposeOutcome(t *testing.T) {
 				{"id":"msg_2","type":"assistant","content":[{"type":"text","text":"ok"}]},
 				{"id":"msg_1","type":"user","text":"hello"}
 			]}`))
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}

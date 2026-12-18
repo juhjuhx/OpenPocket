@@ -10,7 +10,10 @@ import (
 )
 
 func model(id, provider string, input, output float64) Model {
-	return Model{ID: id, Provider: provider, Enabled: true, Status: "active", Cost: []Cost{{Input: &input, Output: &output, Cache: map[string]any{"read": float64(0), "write": float64(0)}}}}
+	chat := "chat"
+	return Model{ID: id, Provider: provider, Enabled: true, Status: "active", Type: &chat,
+		Cost:         []Cost{{Input: &input, Output: &output, Cache: map[string]any{"read": float64(0), "write": float64(0)}}},
+		Capabilities: Capabilities{Input: []string{"text"}, Output: []string{"text"}}}
 }
 func TestRouter(t *testing.T) {
 	a := model("big-pickle", "opencode", 0, 0)
@@ -22,32 +25,32 @@ func TestRouter(t *testing.T) {
 	e.Enabled = false
 	f := model("old", "opencode", 0, 0)
 	f.Status = "deprecated"
-	got := pick([]Model{b, c, d, e, f, a}, "", nil)
+	got := pick([]Model{b, c, d, e, f, a}, "", nil, "")
 	if got == nil || got.ID != a.ID {
 		t.Fatalf("bad pick %v", got)
 	}
-	if pick([]Model{b, c, d, e, f}, "", nil) != nil {
+	if pick([]Model{b, c, d, e, f}, "", nil, "") != nil {
 		t.Fatal("unsafe fallback")
 	}
 }
 func TestRouterStickyAndCooldown(t *testing.T) {
 	a := model("a", "opencode", 0, 0)
 	b := model("b", "opencode", 0, 0)
-	if p := pick([]Model{a, b}, "opencode/b", nil); p == nil || p.ID != "b" {
+	if p := pick([]Model{a, b}, "opencode/b", nil, ""); p == nil || p.ID != "b" {
 		t.Fatal("lost sticky")
 	}
-	if p := pick([]Model{a, b}, "opencode/b", map[string]bool{"opencode/b": true}); p == nil || p.ID != "a" {
+	if p := pick([]Model{a, b}, "opencode/b", map[string]bool{"opencode/b": true}, ""); p == nil || p.ID != "a" {
 		t.Fatal("cooldown ignored")
 	}
 }
 func TestCacheCost(t *testing.T) {
 	m := model("free", "opencode", 0, 0)
 	m.Cost[0].Cache["read"] = float64(1)
-	if pick([]Model{m}, "", nil) != nil {
+	if pick([]Model{m}, "", nil, "") != nil {
 		t.Fatal("cache fee accepted")
 	}
 	m.Cost[0].Cache = nil
-	if pick([]Model{m}, "", nil) != nil {
+	if pick([]Model{m}, "", nil, "") != nil {
 		t.Fatal("unknown cache accepted")
 	}
 }
@@ -75,7 +78,9 @@ func TestRuntimeContract(t *testing.T) {
 			w.Write([]byte(`{"data":{"id":"msg_fixture","sessionID":"ses_test","delivery":"steer"}}`))
 		case "/api/session/ses_test/message":
 			w.Write([]byte(`{"data":[{"id":"msg_3","type":"idle","outcome":"succeeded"},{"id":"msg_2","type":"assistant","content":[{"type":"text","text":"world"}]},{"id":"msg_1","type":"user","text":"hello"}]}`))
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			w.WriteHeader(404)
 		}
 	}))
@@ -86,7 +91,7 @@ func TestRuntimeContract(t *testing.T) {
 	if err != nil || len(ms) != 1 {
 		t.Fatalf("models %v %v", ms, err)
 	}
-	id, err := rt.create(ctx)
+	id, _, err := rt.create(ctx, "")
 	if err != nil || id != "ses_test" {
 		t.Fatalf("create %s %v", id, err)
 	}
@@ -125,17 +130,21 @@ func TestDemoNoRuntime(t *testing.T) {
 
 func TestTaskAwareRoute(t *testing.T) {
 	a := model("chat", "opencode", 0, 0)
+	a.Capabilities.Input = []string{"text"}
+	a.Capabilities.Output = []string{"text"}
 	b := model("tools", "opencode", 0, 0)
+	b.Capabilities.Input = []string{"text"}
+	b.Capabilities.Output = []string{"text"}
 	b.Capabilities.Tools = true
-	p := choose([]Model{a, b}, "opencode/chat", "請修改程式並執行測試")
+	p := chooseTask([]Model{a, b}, "", "請修改程式並執行測試", "work", "", false)
 	if p == nil || p.ID != "tools" {
 		t.Fatal("tool capability not preferred")
 	}
-	p = choose([]Model{a}, "", "請修改程式")
+	p = chooseTask([]Model{a}, "", "請修改程式", "work", "", false)
 	if p != nil {
 		t.Fatal("tool task routed to incapable model")
 	}
-	p = choose([]Model{a, b}, "opencode/chat", "翻譯這句話")
+	p = chooseTask([]Model{a, b}, "opencode/chat", "翻譯這句話", "chat", "", false)
 	if p == nil || p.ID != "chat" {
 		t.Fatal("lost session preference")
 	}

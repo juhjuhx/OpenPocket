@@ -79,20 +79,23 @@ func main() {
 			log.Fatal("invalid repo root: ", e)
 		}
 		workspace := os.Getenv("POCKET_RUNTIME_WORKSPACE")
+		apiLocation := workspace // operator-supplied form, not EvalSymlinks-canonicalized
 		resolved, e := resolveWorkspace(repo, workspace)
 		if e != nil {
 			log.Fatal("invalid runtime workspace: ", e)
 		}
 		workspace = resolved
-		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Location: workspace, Repo: repo, Journal: filepath.Join(repo, ".gate-a1", "journal.json"), Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+		rt = &Runtime{Base: base, Auth: os.Getenv("POCKET_RUNTIME_AUTH"), Agent: os.Getenv("POCKET_RUNTIME_AGENT"), Location: workspace, APILocation: apiLocation, Repo: repo, Journal: filepath.Join(repo, ".gate-a1", "journal.json"), Client: &http.Client{Timeout: 25 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	}
 	localSecret, e := localAuthSecret()
 	if e != nil {
 		log.Fatal("local auth misconfigured: ", e)
 	}
-	if e := checkAuthModes(localSecret, os.Getenv("POCKET_PRIVATE_ORIGIN")); e != nil {
-		log.Fatal(e)
-	}
+	// Initialize the providersMu-guarded in-memory provider store before both
+	// mode branches so private HTTPS and local HTTP share one initialized map;
+	// never assign to a nil map in private mode.
+	providers = map[string]*ProviderConfig{}
+	nextProviderID = 1
 	if origin := os.Getenv("POCKET_PRIVATE_ORIGIN"); origin != "" {
 		password := os.Getenv("POCKET_PRIVATE_PASSWORD")
 		cert, key := os.Getenv("POCKET_TLS_CERT"), os.Getenv("POCKET_TLS_KEY")

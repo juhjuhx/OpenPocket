@@ -33,7 +33,7 @@ func TestFinalRestartAfterSucceededAllowsNextTurn(t *testing.T) {
 	handler := func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/model":
-			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
+			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"input":["text"],"output":["text"]}}]}`))
 		case "/api/session":
 			w.Write([]byte(`{"data":{"id":"ses_test","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
 		case "/api/session/ses_test":
@@ -48,7 +48,9 @@ func TestFinalRestartAfterSucceededAllowsNextTurn(t *testing.T) {
 			atomic.AddInt32(&prompts, 1)
 			admID = testPromptID(r)
 			writeTestAdmission(w, r, "msg_final")
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			http.NotFound(w, r)
 		}
 	}
@@ -86,7 +88,7 @@ func TestFinalResumeAfter502ThenNextTurn(t *testing.T) {
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/model":
-			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
+			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"input":["text"],"output":["text"]}}]}`))
 		case "/api/session":
 			w.Write([]byte(`{"data":{"id":"ses_test","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
 		case "/api/session/ses_test":
@@ -105,6 +107,8 @@ func TestFinalResumeAfter502ThenNextTurn(t *testing.T) {
 				return
 			}
 			writeTestAdmission(w, r, "msg_final")
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}
@@ -139,7 +143,7 @@ func TestFinalPendingPermissionEntersAwaitingAndResolves(t *testing.T) {
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.URL.Path == "/api/model":
-			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
+			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"input":["text"],"output":["text"]}}]}`))
 		case r.URL.Path == "/api/session":
 			w.Write([]byte(`{"data":{"id":"ses_test","location":{"directory":"/repo/.gate-a1/workspace"}}}`))
 		case r.URL.Path == "/api/session/ses_test":
@@ -171,6 +175,8 @@ func TestFinalPendingPermissionEntersAwaitingAndResolves(t *testing.T) {
 		case r.URL.Path == "/api/session/ses_test/prompt":
 			admID = testPromptID(r)
 			writeTestAdmission(w, r, "msg_final")
+		case r.URL.Path == "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			http.NotFound(w, r)
 		}

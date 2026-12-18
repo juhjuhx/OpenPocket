@@ -1,0 +1,42 @@
+{
+  "schema": "openpocket-r33.3-burnin-v1",
+  "generated": "2026-12-04",
+  "device": "emulator-5554 sdk_gphone64_arm64 Android 15 SDK 35 arm64-v8a",
+  "artifact": "dist/lite-r33.3/OpenPocket-Lite-R33.3-ARM64-OwnerCandidate.apk",
+  "artifactSHA": "6fbb888f03444ebe786834b9e593c50f47036f7cb36072bba0f544e64e76aa93",
+  "workload": "zero-inference: app + OpenCode 2.4.2 + PRoot + Go bridge idle, no model requests",
+  "durationSeconds": 1811,
+  "sampleCount": 31,
+  "sampleIntervalSeconds": 60,
+  "pssKB": {
+    "min": 72427,
+    "max": 79823,
+    "first": 72427,
+    "last": 79682
+  },
+  "fds": {
+    "min": 241,
+    "max": 242,
+    "first": 242,
+    "last": 241
+  },
+  "threads": {
+    "min": 49,
+    "max": 50,
+    "first": 50,
+    "last": 49
+  },
+  "nativeChildProcesses": "constant 3 (libproot, libopencode2_bin, libopenpocket_bridge)",
+  "crashes": 0,
+  "deadSamples": 0,
+  "steadyStateLast20min": {
+    "pssMin": 79680,
+    "pssMax": 79823,
+    "fdMin": 241,
+    "fdMax": 241,
+    "threadMin": 49,
+    "threadMax": 49
+  },
+  "leakVerdict": "NO_LEAK_DETECTED — FD and thread counts flat, PSS stable after warm-up",
+  "rawSamples": "docs/evidence/r33.3/burnin-30min-samples.tsv"
+}

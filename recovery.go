@@ -123,6 +123,13 @@ func reconcileTimeline(msgs []Message, req *Request) ReconcileResult {
 		}
 		return r
 	}
+	// R34-06 F06B: a known admission with no terminal idle keeps the durable
+	// stop intent instead of regressing to plain "running". The task is still
+	// pending, so the UI keeps the reconcile affordance rather than claiming a
+	// cancellation that has no termination evidence.
+	if req.State == TaskStopRequested {
+		return ReconcileResult{State: TaskStopRequested, Pending: true, Checkpoint: checkpoint}
+	}
 	return ReconcileResult{State: TaskRunning, Pending: true, Checkpoint: checkpoint}
 }
 

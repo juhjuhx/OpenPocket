@@ -1,0 +1,19 @@
+== empty text (must refuse, no session) ==
+{"error":"invalid prompt"}
+
+HTTP=400
+== wrong content type (must be 415, not a turn) ==
+{"error":"JSON required"}
+
+HTTP=415
+== bad clientRequestID ==
+{"error":"invalid clientRequestID"}
+
+HTTP=400
+== unknown session stop ==
+{"error":"unknown session"}
+
+HTTP=404
+== unauthenticated status ==
+{"error":"local authentication required"}
+HTTP=401

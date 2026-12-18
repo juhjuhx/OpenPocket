@@ -10,18 +10,24 @@ import (
 
 func TestExplicitWorkCapability(t *testing.T) {
 	a := model("chat", "opencode", 0, 0)
+	a.Capabilities.Input = []string{"text"}
+	a.Capabilities.Output = []string{"text"}
 	b := model("work", "opencode", 0, 0)
+	b.Capabilities.Input = []string{"text"}
+	b.Capabilities.Output = []string{"text"}
 	b.Capabilities.Tools = true
-	if m := chooseTask([]Model{a, b}, "opencode/chat", "hello", "work"); m == nil || m.ID != "work" {
+	if m := chooseTask([]Model{a, b}, "opencode/chat", "hello", "work", "", false); m == nil || m.ID != "work" {
 		t.Fatal(m)
 	}
-	if chooseTask([]Model{a}, "", "hello", "work") != nil {
+	if chooseTask([]Model{a}, "", "hello", "work", "", false) != nil {
 		t.Fatal("missing tools")
 	}
 }
 func TestUnknownIntent(t *testing.T) {
 	a := model("chat", "opencode", 0, 0)
-	if chooseTask([]Model{a}, "", "hello", "unknown") != nil {
+	a.Capabilities.Input = []string{"text"}
+	a.Capabilities.Output = []string{"text"}
+	if chooseTask([]Model{a}, "", "hello", "unknown", "", false) != nil {
 		t.Fatal("unknown intent")
 	}
 }
@@ -63,7 +69,7 @@ func BenchmarkRoute(b *testing.B) {
 	}
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
-		if chooseTask(m, "", "hello", "work") == nil {
+		if chooseTask(m, "", "hello", "work", "", false) == nil {
 			b.Fatal("route")
 		}
 	}
@@ -97,7 +103,9 @@ func TestR1SendPollStop(t *testing.T) {
 			writeTestAdmission(w, r, "msg_fixture")
 		case "/api/session/ses_fixture/interrupt":
 			w.Write([]byte(`{"interrupted":true}`))
-		default:
+		case "/api/agent":
+		w.Write([]byte(`{"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			w.WriteHeader(404)
 		}
 	}))

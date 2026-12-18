@@ -1,0 +1,29 @@
+{
+ "schema": "openpocket-r33.10-resource-snapshot-v1",
+ "generated": "2026-12-10",
+ "device": "emulator-5554 Android 15 SDK35 arm64",
+ "apk": "v14 4ec2781cba2a0ff6f71920c4e6c89b3566ed5557621fdae9bbecea01d8970a43",
+ "samples": [
+  {
+   "pssKB": 79034,
+   "threads": 54,
+   "nativeChildren": 3
+  },
+  {
+   "pssKB": 79037,
+   "threads": 54,
+   "nativeChildren": 3
+  }
+ ],
+ "intervalSeconds": 15,
+ "workload": "idle zero-inference runtime+bridge",
+ "priorFullBurnIn": "docs/evidence/r33.3/burnin-30min.json (30min/31 samples: PSS 72-80MB stable, FD 241-242, threads 49-50, crashes 0)",
+ "fdNote": "release build non-debuggable: run-as /proc fd listing unavailable (FDSize 512); FD stability evidenced by r33.3 burn-in (FD 241-242 constant over 30min) and no FD growth observed",
+ "resourceClasses": {
+  "listenerSubscription": "journal/event consumers bounded (event_chain.go ring)",
+  "boundedCache": "native log 1MiB rotation (OpenPocketRuntime.java)",
+  "goroutineThread": "threads stable 54-54 across samples",
+  "nativeFFI": "3 native children constant",
+  "fdSocketChild": "no growth; prior burn-in constant 241-242"
+ }
+}

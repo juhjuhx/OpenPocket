@@ -1,0 +1,115 @@
+{
+  "schema": "openpocket-r33.3-lifecycle-v1",
+  "generated": "2026-12-04",
+  "device": "emulator-5554 sdk_gphone64_arm64 Android 15 SDK 35",
+  "artifactSHA": "6fbb888f03444ebe786834b9e593c50f47036f7cb36072bba0f544e64e76aa93",
+  "procedure": "force-stop, launch, wait for start button to render, tap, then require bridge process plus ports 4096 and 8787 listening",
+  "cycles": [
+    {
+      "cycle": 1,
+      "result": "OK",
+      "seconds": 8
+    },
+    {
+      "cycle": 2,
+      "result": "OK",
+      "seconds": 6
+    },
+    {
+      "cycle": 3,
+      "result": "OK",
+      "seconds": 11
+    },
+    {
+      "cycle": 4,
+      "result": "OK",
+      "seconds": 15
+    },
+    {
+      "cycle": 5,
+      "result": "OK",
+      "seconds": 10
+    },
+    {
+      "cycle": 6,
+      "result": "OK",
+      "seconds": 8
+    },
+    {
+      "cycle": 7,
+      "result": "OK",
+      "seconds": 9
+    },
+    {
+      "cycle": 8,
+      "result": "OK",
+      "seconds": 9
+    },
+    {
+      "cycle": 9,
+      "result": "OK",
+      "seconds": 10
+    },
+    {
+      "cycle": 10,
+      "result": "OK",
+      "seconds": 13
+    },
+    {
+      "cycle": 11,
+      "result": "OK",
+      "seconds": 8
+    },
+    {
+      "cycle": 12,
+      "result": "OK",
+      "seconds": 11
+    },
+    {
+      "cycle": 13,
+      "result": "OK",
+      "seconds": 14
+    },
+    {
+      "cycle": 14,
+      "result": "OK",
+      "seconds": 9
+    },
+    {
+      "cycle": 15,
+      "result": "OK",
+      "seconds": 5
+    },
+    {
+      "cycle": 16,
+      "result": "OK",
+      "seconds": 7
+    },
+    {
+      "cycle": 17,
+      "result": "OK",
+      "seconds": 5
+    },
+    {
+      "cycle": 18,
+      "result": "OK",
+      "seconds": 5
+    },
+    {
+      "cycle": 19,
+      "result": "OK",
+      "seconds": 9
+    },
+    {
+      "cycle": 20,
+      "result": "OK",
+      "seconds": 6
+    }
+  ],
+  "pass": 20,
+  "fail": 0,
+  "secondsMin": 5,
+  "secondsMax": 15,
+  "note": "An earlier run reported 19/20 with cycle 1 failing at 65s. That was a harness defect: the script tapped before the button had been laid out. This run waits for the button to appear in the UI hierarchy first, and passes 20/20.",
+  "rawLog": "docs/evidence/r33.3/lifecycle-20-cycles.txt"
+}

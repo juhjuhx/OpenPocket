@@ -1,0 +1,8 @@
+== restart runtime mid-session ==
+bridge secret rotated: NO
+mode runtime ready True eligible 11 tasks 6
+tasks persisted: 6
+  cr-burnin-5 admitted
+  cr-v17-cancel-1 interrupted
+  req-294f8c9a-81b8-4007-8e94-369e975a07ed succeeded
+  cr-v16-e2e-101 succeeded

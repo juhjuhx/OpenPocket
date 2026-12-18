@@ -1,0 +1,12 @@
+# R5-09 fresh regression 2026-12-04T09:45:09Z HEAD=f372253066a8746b7887fe79d44061c9bac150ac
+## go test -count=1
+ok  	openpocket	3.405s
+exit=0
+## go test -race
+ok  	openpocket	4.913s
+## node --check web/app.js
+node OK
+## go build -trimpath
+build OK
+## denominator
+top_level_tests=100 pass=100 fail=0 (go test -v ./, includes subtests in RUN count 222)

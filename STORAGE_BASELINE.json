@@ -1,0 +1,85 @@
+{
+  "task": "T02 STORAGE_BASELINE_AND_PURGE",
+  "capturedAt": "2026-12-08T19:05:00+08:00",
+  "volume": "/Users/huang/Desktop/OpenPocket",
+  "availableBytes": 14072233408,
+  "availableKiB": 13743392,
+  "usedKiB": 200009152,
+  "capacityPercent": 94,
+  "purgeCandidatesKiB": 5850360,
+  "purgeCandidatesBytes": 5990768640,
+  "purgeCandidatesGB": 5.58,
+  "projectedAvailableAfterPurgeKiB": 19593752,
+  "projectedAvailableAfterPurgeBytes": 20063802048,
+  "candidates": [
+    {
+      "path": "mobile/android/app/build",
+      "sizeKiB": 2313080,
+      "reason": "Gradle intermediates; APK already copied and SHA-pinned at dist/lite-r33.8; fully reproducible via Gradle assembleRelease"
+    },
+    {
+      "path": "dist/lite-r33.3",
+      "sizeKiB": 438928,
+      "reason": "Historical R33.3 evidence; superseded by R33.7/R33.8 deliveries; git history retains source"
+    },
+    {
+      "path": "dist/lite-r33.4",
+      "sizeKiB": 467688,
+      "reason": "Historical R33.4 evidence; superseded by R33.7/R33.8 deliveries; git history retains source"
+    },
+    {
+      "path": "dist/lite-r33.5",
+      "sizeKiB": 467656,
+      "reason": "Historical R33.5 evidence; superseded by R33.7/R33.8 deliveries; git history retains source"
+    },
+    {
+      "path": "dist/lite-r33.6",
+      "sizeKiB": 467616,
+      "reason": "Historical R33.6 evidence; superseded by R33.7/R33.8 deliveries; git history retains source"
+    },
+    {
+      "path": ".toolchain/b0",
+      "sizeKiB": 363096,
+      "reason": "Retired R0 baseline artifacts; superseded by R33 builds; no active reference"
+    },
+    {
+      "path": ".toolchain/r08-audit",
+      "sizeKiB": 12424,
+      "reason": "Retired R08 audit leftovers; no active reference"
+    },
+    {
+      "path": ".toolchain/r09-assets",
+      "sizeKiB": 18288,
+      "reason": "Retired R09 assets; superseded by r33-assets"
+    },
+    {
+      "path": ".toolchain/androc-reference",
+      "sizeKiB": 82784,
+      "reason": "Retired Androc research candidate; superseded by OpenCode 2.4.2 pinned runtime"
+    },
+    {
+      "path": ".toolchain/gradle-home-r338",
+      "sizeKiB": 1218800,
+      "reason": "Retired Gradle home for R33.8 build; no script references it; standard Gradle distribution in .toolchain/gradle-8.9 remains"
+    }
+  ],
+  "preserved": [
+    ".toolchain/gocache (401MB) — Go module cache, required for reproducible builds",
+    ".toolchain/go — Go toolchain, required",
+    ".toolchain/android-sdk — Android SDK, required for APK builds",
+    ".toolchain/gradle-8.9 — Gradle distribution, required",
+    ".toolchain/r33-assets — R33 APK assets (jniLibs, rootfs), required",
+    ".toolchain/b1-debug.keystore — signing keystore, required",
+    "dist/lite-r33.7 — R33.7 delivery artifacts, required for rollback baseline",
+    "dist/lite-r33.8 — R33.8 delivery artifacts, required for rollback baseline",
+    "docs/evidence/ — project evidence, required",
+    "git history — all commits, required",
+    "feat/openpocket-magpie-r34 — isolated R34 branch, NOT touched"
+  ],
+  "constraints": [
+    "No external projects, shared caches, containers, Git history, keystore, or unique Runtime removed",
+    "No R34 branch touched",
+    "Only project-exclusive, reproducible or retired intermediate files removed",
+    "No global go clean -cache, no git clean -fdx, no reset --hard"
+  ]
+}

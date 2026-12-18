@@ -1,0 +1,15 @@
+== F07 negative: redirect must be refused ==
+diagnostics HTTP=200 redirects=0
+== F08 refusal contract ==
+{"error":"invalid prompt"}
+
+HTTP=400
+{"error":"JSON required"}
+
+HTTP=415
+== F10 health classification fields ==
+  runtime_port_state = reachable
+  runtime_auth_state = reachable
+  last_error_stage = 
+  last_error_code = 
+  ready_for_submission = True

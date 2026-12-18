@@ -10,17 +10,93 @@ type Cost struct {
 	Output *float64       `json:"output"`
 	Cache  map[string]any `json:"cache"`
 }
+
+type Capabilities struct {
+	Tools  bool     `json:"tools"`
+	Input  []string `json:"input"`
+	Output []string `json:"output"`
+}
+
 type Model struct {
-	ID           string `json:"id"`
-	Provider     string `json:"providerID"`
-	Name         string `json:"name"`
-	Enabled      bool   `json:"enabled"`
-	Status       string `json:"status"`
-	Cost         []Cost `json:"cost"`
-	Capabilities struct {
-		Tools bool     `json:"tools"`
-		Input []string `json:"input"`
-	} `json:"capabilities"`
+	ID           string       `json:"id"`
+	Provider     string       `json:"providerID"`
+	Name         string       `json:"name"`
+	Type         *string      `json:"type,omitempty"`
+	Enabled      bool         `json:"enabled"`
+	Status       string       `json:"status"`
+	Cost         []Cost       `json:"cost"`
+	Capabilities Capabilities `json:"capabilities"`
+}
+
+// hasTextModality reports whether "text" appears in the capability list.
+func hasTextModality(values []string) bool {
+	for _, value := range values {
+		if value == "text" {
+			return true
+		}
+	}
+	return false
+}
+
+// modelRefusalReason classifies why a catalog model cannot be routed.
+// Returns "" when the model is eligible for routing.
+// This is the canonical production classifier; eligible() is its boolean view.
+func modelRefusalReason(m Model) string {
+	if m.ID == "" {
+		return "model id empty"
+	}
+	if !m.Enabled {
+		return "provider not supported"
+	}
+	if m.Provider != "opencode" && m.Provider != "opencode-go" {
+		return "provider not supported"
+	}
+	if m.Status != "active" && m.Status != "alpha" && m.Status != "beta" {
+		return "unknown status"
+	}
+	if m.Type != nil && *m.Type != "chat" {
+		return "not a chat model"
+	}
+	if len(m.Cost) == 0 {
+		return "input/output unknown"
+	}
+	for _, c := range m.Cost {
+		if c.Input == nil || c.Output == nil {
+			return "input/output unknown"
+		}
+		if *c.Input != 0 || *c.Output != 0 {
+			return "input/output non-zero"
+		}
+		if !zeroCache(c.Cache) {
+			return "cache unknown or non-zero"
+		}
+	}
+	if !hasTextModality(m.Capabilities.Input) || !hasTextModality(m.Capabilities.Output) {
+		return "text input/output unsupported or unknown"
+	}
+	return ""
+}
+
+// routeRefusalReason is a task-specific wrapper around the canonical classifier.
+func routeRefusalReason(m Model) string {
+	return modelRefusalReason(m)
+}
+
+// eligible returns true only when the model passes every routing condition.
+func eligible(m Model) bool {
+	return modelRefusalReason(m) == ""
+}
+
+// refusalReasons evaluates every candidate model and returns per-model refusal
+// reasons so diagnostics can show why each model was not selected.
+func refusalReasons(models []Model) map[string]string {
+	out := make(map[string]string, len(models))
+	for _, m := range models {
+		if r := modelRefusalReason(m); r != "" {
+			out[m.key()] = r
+		}
+	}
+	return out
 }
 
 func (m Model) key() string { return m.Provider + "/" + m.ID }
@@ -49,77 +125,157 @@ func zeroCache(v any) bool {
 	write, hasWrite := x["write"]
 	return hasRead && hasWrite && numericZero(read) && numericZero(write)
 }
-func eligible(m Model) bool {
-	if !m.Enabled || m.ID == "" || (m.Provider != "opencode" && m.Provider != "opencode-go") || (m.Status != "active" && m.Status != "alpha" && m.Status != "beta") || len(m.Cost) == 0 {
-		return false
-	}
-	for _, c := range m.Cost {
-		if c.Input == nil || c.Output == nil || *c.Input != 0 || *c.Output != 0 || !zeroCache(c.Cache) {
-			return false
-		}
-	}
-	return true
-}
-func pick(models []Model, sticky string, blocked map[string]bool) *Model {
-	var best *Model
+
+// pick applies the fixed selection strategy:
+// 1. User explicitly specified + compliant model.
+// 2. This session's last successful model, if still compliant.
+// 3. Other compliant models from the upstream catalog.
+// Unknown or failed models never fabricate a success record.
+func pick(models []Model, sticky string, blocked map[string]bool, userRequested string) *Model {
+	candidates := make([]Model, 0, len(models))
 	for _, m := range models {
 		if !eligible(m) || blocked[m.key()] {
 			continue
 		}
-		if m.key() == sticky {
-			return &m
-		}
-		if best == nil {
-			copy := m
-			best = &copy
-		}
+		candidates = append(candidates, m)
 	}
-	return best
-}
 
-// Route only on declared capabilities; never guess availability from a model name.
-func choose(models []Model, sticky, text string) *Model {
-	lower := strings.ToLower(text)
-	toolTask := false
-	for _, term := range []string{"執行測試", "修改程式", "程式開發", "修改檔案", "run tests", "edit code", "write code"} {
-		if strings.Contains(lower, term) {
-			toolTask = true
-			break
-		}
-	}
-	if toolTask {
-		filtered := []Model{}
-		for _, m := range models {
-			if m.Capabilities.Tools {
-				filtered = append(filtered, m)
-			}
-		}
-		models = filtered
-	}
-	return pick(models, sticky, nil)
-}
-
-// Explicit work intent requires tool support; normal text uses the existing router.
-func chooseTask(models []Model, sticky, text, intent string) *Model {
-	switch intent {
-	case "", "chat", "write", "research":
-		return choose(models, sticky, text)
-	case "work", "document":
-		var best *Model
-		for _, m := range models {
-			if !m.Capabilities.Tools || !eligible(m) {
-				continue
-			}
-			if sticky == "" || m.key() == sticky {
+	// Strategy 1: user explicitly specified and compliant.
+	if userRequested != "" {
+		for _, m := range candidates {
+			if m.ID == userRequested || m.key() == userRequested {
 				return &m
 			}
-			if best == nil {
-				copy := m
-				best = &copy
+		}
+	}
+
+	// Strategy 2: this session's last successful model, if still available.
+	if sticky != "" {
+		for _, m := range candidates {
+			if m.key() == sticky {
+				return &m
 			}
 		}
-		return best
-	default:
-		return nil
 	}
+
+	// Strategy 3: compliant models in catalog order (real success evidence
+	// is tracked by the journal/caller, not re-derived here).
+	for i := range candidates {
+		return &candidates[i]
+	}
+	return nil
+}
+
+// RouteRefusal is a typed, stable reason a request was not routed. It is safe
+// to surface to the UI: no credential, prompt or tool payload is included.
+type RouteRefusal string
+
+const (
+	RouteOK                   RouteRefusal = ""
+	RouteUnknownIntent        RouteRefusal = "UNKNOWN_INTENT"
+	RouteWebSearchUnavailable RouteRefusal = "WEB_SEARCH_UNAVAILABLE"
+	RouteModelUnavailable     RouteRefusal = "MODEL_UNAVAILABLE"
+)
+
+// agentForIntent maps a send intent to the OpenCode agent that must be
+// selected at session creation. OpenCode v2.4.2 selects an agent on session
+// creation; /prompt does not accept a session-agent override.
+func agentForIntent(intent string) string {
+	switch intent {
+	case "work", "document":
+		return "pocket-work"
+	default:
+		return "pocket-chat"
+	}
+}
+
+// chooseTaskReason is the single selection entry point: it returns the chosen
+// model and a typed refusal reason. chooseTask is its boolean-compatible view.
+func chooseTaskReason(models []Model, sticky, intent, userRequested string, websearchAvailable bool) (*Model, RouteRefusal) {
+	needsTools := false
+	switch intent {
+	case "", "chat", "write":
+	case "work", "document", "research":
+		needsTools = true
+	default:
+		return nil, RouteUnknownIntent
+	}
+	// Registration alone is never proof of authorization, zero cost or
+	// reachability. Until those are observed, research refuses before any
+	// session or prompt is created.
+	if intent == "research" && !websearchAvailable {
+		return nil, RouteWebSearchUnavailable
+	}
+
+	candidates := make([]Model, 0, len(models))
+	for _, m := range models {
+		if !eligible(m) {
+			continue
+		}
+		if needsTools && !m.Capabilities.Tools {
+			continue
+		}
+		candidates = append(candidates, m)
+	}
+	if userRequested != "" {
+		for _, m := range candidates {
+			if m.key() == userRequested {
+				copy := m
+				return &copy, RouteOK
+			}
+		}
+		return nil, RouteModelUnavailable
+	}
+	if sticky != "" {
+		for _, m := range candidates {
+			if m.key() == sticky {
+				copy := m
+				return &copy, RouteOK
+			}
+		}
+	}
+	if len(candidates) == 0 {
+		return nil, RouteModelUnavailable
+	}
+	copy := candidates[0]
+	return &copy, RouteOK
+}
+
+// chooseTask routes by explicit intent with hard prohibitions:
+//   - research requires real websearch Provider + tools + cost evidence;
+//     otherwise WEB_SEARCH_UNAVAILABLE (never silently degrade).
+//   - Unknown intent never falls through to chat routing.
+//   - Model name containing "free" is never treated as proof of zero cost.
+//   - No paid substitute is ever hidden.
+//   - No automatic resubmission of a prompt.
+//   - After Admission exists, no model switch to re-run the same task.
+//
+// chooseTask routes by explicit intent with hard prohibitions:
+//   - research requires real websearch Provider + tools + cost evidence;
+//     otherwise WEB_SEARCH_UNAVAILABLE (never silently degrade).
+//   - Unknown intent never falls through to chat routing.
+//   - Model name containing "free" is never treated as proof of zero cost.
+//   - No paid substitute is ever hidden.
+//   - No automatic resubmission of a prompt.
+//   - After Admission exists, no model switch to re-run the same task.
+//
+// An explicit, canonical providerID/modelID is authoritative: if it is not a
+// compliant candidate for this intent, selection fails. Only an *automatic*
+// choice may fall back to the sticky model or catalog order.
+// chooseTask is the boolean-compatible view of the one canonical decision in
+// chooseTaskReason. Keeping a single implementation prevents the legacy helper
+// from drifting into a second, weaker routing policy.
+func chooseTask(models []Model, sticky, text, intent string, userRequested string, websearchAvailable bool) *Model {
+	m, _ := chooseTaskReason(models, sticky, intent, userRequested, websearchAvailable)
+	return m
+}
+
+// stringsContainsAny reports whether lower contains any of the given terms.
+func stringsContainsAny(lower string, terms []string) bool {
+	for _, t := range terms {
+		if strings.Contains(lower, t) {
+			return true
+		}
+	}
+	return false
 }

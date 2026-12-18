@@ -1,0 +1,60 @@
+{
+  "schema": "openpocket-agent-projection-v1",
+  "note": "allowlisted identity only; raw request/permission/system/instruction fields removed",
+  "agents": [
+    {
+      "id": "pocket-chat",
+      "name": "pocket-chat",
+      "mode": "primary",
+      "hidden": false
+    },
+    {
+      "id": "build",
+      "name": "Build",
+      "mode": "primary",
+      "hidden": false
+    },
+    {
+      "id": "general",
+      "name": "General",
+      "mode": "subagent",
+      "hidden": false
+    },
+    {
+      "id": "explore",
+      "name": "Explore",
+      "mode": "subagent",
+      "hidden": false
+    },
+    {
+      "id": "compaction",
+      "name": "Compaction",
+      "mode": "primary",
+      "hidden": true
+    },
+    {
+      "id": "title",
+      "name": "Title",
+      "mode": "primary",
+      "hidden": true
+    },
+    {
+      "id": "summary",
+      "name": "Summary",
+      "mode": "primary",
+      "hidden": true
+    },
+    {
+      "id": "plan",
+      "name": "Plan",
+      "mode": "primary",
+      "hidden": false
+    },
+    {
+      "id": "pocket-work",
+      "name": "pocket-work",
+      "mode": "primary",
+      "hidden": false
+    }
+  ]
+}

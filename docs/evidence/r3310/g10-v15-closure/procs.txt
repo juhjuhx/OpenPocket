@@ -1,0 +1,3 @@
+u0_a247       7486  7451   10856832   3328 do_wait             0 S libproot.so
+u0_a247       7491  7486    6104972 289100 do_epoll_wait       0 S libopencode2_bin.so
+u0_a247       7505  7451    1231340  11264 do_epoll_wait       0 S libopenpocket_bridge.so

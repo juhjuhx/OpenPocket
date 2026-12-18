@@ -1,0 +1,22 @@
+# R33.4 independent review — 2026-12-04
+**OWNER_TEST_CANDIDATE_WITH_LIMITATIONS / REQUEST_CHANGES. RELEASE_READY=NO.**
+Product delivery HEAD 61a690237168a05f86116a1c7b064e054a39d5bb, tree afd5802810753db3f3015367ccd13807273be1ce. APK 186400178 bytes, SHA256 54596c8091c19bd4fd96e76bc14c1b6cbef8cbe1c5453fa49c357db4d91d0334.
+## Verified
+- Actual APK/source/review archive CRC and SHA; source 315 files, nested source/desktop identical to standalone uploads. APK v2 RSA PKCS1 SHA256 signature and chunked content digest independently verified offline; test signer 7780da2615100897960292ffe9f2089a4998644905c1ab9e0e0b731c30a4bb92. Six manifest runtime entries match bytes; all three web assets match both binaries byte-for-byte. Not Android platform signature-tool replay.
+- Fresh isolated non-root Go tests: 122 tests/subtests PASS, vet/build/node syntax exit 0. Android run not independently replayed.
+- GitHub About description and nine topics verified; root 38 files, 47 blobs under legacy-root including move map. Builder moved 46 records. Main unchanged.
+- Builder-provided raw burn-in has 31 rows and 20 lifecycle PASS rows, matching APK SHA in header. App RSS first/last 216944/217056 kB, maximum 217108 kB. FD is zero throughout, not credible FD coverage; CPU/I/O/PSS/wakeups absent. No blanket no-leak claim.
+## Open findings
+| ID | Severity | Evidence |
+| --- | --- | --- |
+| RG-334-01 | P0 | server.go:971–1019,1021–1042,1067–1105 and task dispatch at 458–471: POST/DELETE still manipulate local map and persistence only; model query uses GET /api/model without selected Provider/Endpoint/Model/Auth, returns entire catalog, reports configured=true. Synthetic example.test/test-model returns unrelated ten OpenCode models. Native runtime auth/config/revoke not established. |
+| RG-334-02 | P0 | Auth json:"-" prevents new serialized bearer but loadProviders:1240–1266 never scrubs legacy auth fields. Upgrade leaves old plaintext until another successful write. Auto safe migration required; no uninstall or owner manual cleanup as default. saveProviders:1268–1286 is direct non-atomic WriteFile; mutation precedes persistence error, concurrent writes may lose updates. |
+| RG-334-03 | P1 | main.go:109 private HTTPS newHandler precedes global map initialization at 114–115; server.go:103/1256 can assign to nil map when persisted data present. Global provider state is not handler/workspace scoped. Prior finding remains. |
+| RG-334-04 | P1 | Bridge actual clean revision f372253066a8746b7887fe79d44061c9bac150ac; BUILD_INPUTS incorrectly calls it clean clone of HEAD 61a6902. Compare shows subsequent Gradle version and documentation/evidence changes, no listed Go/Web code changes. Desktop actual VCS 19e691b471620a02e47f19ccc8b54222da41c2ef modified=true. Distinguish bridge source, Android assembly source and delivery HEAD; rebuild desktop cleanly. |
+| RG-334-05 | P1 | Gate matrix head 7edc190, acceptance/handoff 19e691b, current delivery 61a6902; acceptance counts 11/2/1 are correct but REQ07 changed from conversation/task history to historical archive, REQ04 changed from Free-first to Provider, and G01–G16 PASS contradict actual gaps. Manifest app.js 30060 vs actual 30026. Only 6 runtime entries in manifest vs 17 native entries + rootfs. Bundle and outer 20-entry checksum file not supplied this turn. |
+| RG-334-06 | P1 | Burn-in FD=0 each sample; CPU, I/O, PSS, wakeups absent. Lifecycle force-stop evidence not equivalent to graceful stop. Reuse existing raw logs; fix sampling and test normal shutdown. |
+| RG-334-07 | P1 | PRoot exact source revision unpinned; third-party redistribution remains blocked. Attachment transport remains partial, no live inference. |
+| RG-334-08 | P2 | Storage report: claimed removed 1251180544 bytes, free before 22641496064, after purge 22367330304, after purge/build 21639196672; final minus baseline = -1002299392 bytes. Do not claim net free space gained. Retired experiment source and r06 staging remain; archive verified historical material and retire active references before deleting. |
+| RG-334-09 | P2 | README root UPSTREAM_LICENSE_STATUS.md link broken by archive move; stale mobile/guide review links and outdated closure claims. Controller updates these documents; remaining live references need local audit. |
+## Scope
+No model inference, real device installation, product-source modification, main merge, CI dispatch or public release by reviewer. DSH remains sole product Builder. No new R34; repair only open gates. Do not enter real credentials before P0 closure.

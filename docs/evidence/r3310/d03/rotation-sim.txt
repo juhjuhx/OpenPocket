@@ -1,0 +1,4 @@
+# D03 rotation semantics simulation (Go mirror of OpenPocketRuntime drain)
+# MAX=100B, chunks 60B: 2 rotations, 120B dropped, final file bounded, pipe never closed.
+rotations=2 dropped=120 final_size=60 pipe_never_closed=true
+# Confirms draft logic bounds log size without closing the live child pipe (RG3310-02).

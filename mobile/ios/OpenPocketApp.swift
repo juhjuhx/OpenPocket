@@ -1,14 +1,15 @@
 import SwiftUI
 import SafariServices
 
-// Single app entry point. Mode selector: Connected Remote (existing, optional)
-// or C1 Direct Provider (independent, no home server). No auto inference.
+// Single app entry point. Connected Remote (existing, optional). C1 Direct Provider
+// retired per R30-09: no legal independent iOS Runtime evidence; Direct Provider
+// product entry removed. Show Unavailable / Connected 選配 status instead.
 @main struct OpenPocketApp: App {
     var body: some Scene { WindowGroup { RootView() } }
 }
 
 struct RootView: View {
-    enum Mode { case connected, direct }
+    enum Mode { case connected }
     @State private var mode: Mode? = nil
 
     var body: some View {
@@ -16,16 +17,13 @@ struct RootView: View {
             if let mode {
                 switch mode {
                 case .connected: ConnectionView(onBack: { self.mode = nil })
-                case .direct: C1DirectProviderEntry()
                 }
             } else {
                 VStack(spacing: 20) {
                     Text("OpenPocket").font(.largeTitle.weight(.semibold))
                     Button("私人工作台 (Connected)") { mode = .connected }
                         .buttonStyle(.borderedProminent)
-                    Button("Direct Provider (C1)") { mode = .direct }
-                        .buttonStyle(.bordered)
-                    Text("Direct Provider 直接連接合法雲端 Provider，不需家中電腦，但仍需網路。")
+                    Text("Direct Provider 已退役：此裝置尚無合法獨立 iOS Runtime 證據。請使用「私人工作台 (Connected)」連接遠端合法服務。")
                         .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }.padding(24)
             }

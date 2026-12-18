@@ -1,0 +1,4 @@
+vet=0
+test=0
+race=0
+build=0

@@ -42,7 +42,9 @@ func TestPermissionEndpointsRequireRegisteredSession(t *testing.T) {
 			w.Write([]byte(`{"data":[{"id":"perm-1","action":"write","resources":["a3.txt"]}]}`))
 		case strings.HasSuffix(r.URL.Path, "/reply"):
 			w.Write([]byte(`{}`))
-		default:
+		case r.URL.Path == "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
+	default:
 			http.NotFound(w, r)
 		}
 	}))
@@ -93,12 +95,14 @@ func TestRequestIDAtomicityUnderConcurrency(t *testing.T) {
 	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/model":
-			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}]}]}`))
+			w.Write([]byte(`{"data":[{"id":"free","providerID":"opencode","enabled":true,"status":"active","cost":[{"input":0,"output":0,"cache":{"read":0,"write":0}}],"capabilities":{"input":["text"],"output":["text"]}}]}`))
 		case "/api/session":
 			n := atomic.AddInt32(&prompts, 1)
 			w.Write([]byte(fmt.Sprintf(`{"data":{"id":"ses_p%d","location":{"directory":"/repo/.gate-a1/workspace"}}}`, n)))
 		case "/api/session/ses_p1/message", "/api/session/ses_p2/message":
 			w.Write([]byte(`{"data":[]}`))
+		case "/api/agent":
+			w.Write([]byte(`{"location":{"directory":"/repo/.gate-a1/workspace"},"data":[{"id":"pocket-chat","name":"pocket-chat","mode":"primary","hidden":false},{"id":"pocket-work","name":"pocket-work","mode":"primary","hidden":false}]}`))
 		default:
 			if strings.HasSuffix(r.URL.Path, "/prompt") {
 				writeTestAdmission(w, r, "msg_atomic")
