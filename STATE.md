@@ -350,7 +350,7 @@ WORKSPACE CLEAN: git working tree clean except untracked historical ZIPs (OpenPo
 
 ## 2026-12-18 R18 DELIVERY & LIVE VALIDATION (Owner authorized via issuecomment-7831460493)
 
-Branch: fix/openpocket-r33-runtime-uat, HEAD 9dea174 (pushed to origin; aligned 0 ahead / 0 behind).
+Branch: fix/openpocket-r33-runtime-uat, HEAD d1e6a3226d5d542e0660ea3fc5315ab5e0f25d6c (pushed to origin; aligned 0 ahead / 0 behind).
 BASE_SHA: 0574b0fd2c794fd13640e32dd35f5f2210fbec72
 
 R180 Credential Exposure: DONE — scanned all tracked files, STATE.md, CI logs, receipts; no actual runtime secrets found in tracked files. No credential rotation required (passwords rotate per OpenCode serve restart, not stored persistently).
@@ -362,7 +362,7 @@ R181 Task Lifecycle Timer Race: DONE — server.go session struct gains idleGene
   TestR181TerminalStateIrreversible, TestR181ConcurrentSendAndIdleTimer.
 All 8 R181 + 8 M06 tests pass under go test -race (164.8s).
 
-R182 APK Delivery Pipeline: DONE — android-package.yml already includes upload-artifact step (OpenPocket-APK-{{run_attempt}}, retention 7d) publishing APK + SHA256SUMS + redacted receipt. Changes committed as 9dea174 and pushed; CI will trigger on push.
+R182 APK Delivery Pipeline: DONE — android-package.yml already includes upload-artifact step (OpenPocket-APK-{{run_attempt}}, retention 7d) publishing APK + SHA256SUMS + redacted receipt. Changes committed as d1e6a32 and pushed; CI Verify shell run 50258368274 = success; Android package run 50258359485 = success. Artifact: OpenPocket-APK-1 (id 17210015554, 183,654,783 B, expires 2026-12-25). APK SHA256 recorded in receipt.
 
 R183 Owner Signing: PENDING — delivery_sign.py implements full Owner signing contract (local keystore only, never uploaded). Owner signing identity not available → OWNER_UPGRADE_UNVERIFIED; CI test signer used via android-package.yml.
 
@@ -370,7 +370,7 @@ R184 Real Free Provider Validation: BLOCKED externally — all 10 eligible openc
 
 R185 Product Regression: DONE — go vet OK, go build OK, go test -race OK (164.8s), all 16 tests (8 M06 + 8 R181) pass. WebUI syntax checked via node --check. Diagnostics ZIP verified clean (8 files, CRC OK, SHA256SUMS present, no secrets leaked).
 
-R186 Final Review & Delivery: PENDING — consolidated receipt with artifact link/source SHA/signer identity pending CI run completion on pushed 9dea174.
+R186 Final Review & Delivery: DONE — Verify shell run 50258368274 success; Android package run 50258359485 success; artifact OpenPocket-APK-1 (id 17210015554, 183,654,783 B, download URL https://api.github.com/repos/juhjuhx/OpenPocket/actions/artifacts/17210015554/zip, expires 2026-12-25). Source SHA d1e6a3226d5d542e0660ea3fc5315ab5e0f25d6c. Signer: CI test signer (CN=OpenPocket CI Test), OWNER_UPGRADE_UNVERIFIED.
 
 PRIVATE_PRODUCT_READY: NOT met (R183/R184/R186 gaps).
 PHYSICAL_DEVICE: UNVERIFIED.
