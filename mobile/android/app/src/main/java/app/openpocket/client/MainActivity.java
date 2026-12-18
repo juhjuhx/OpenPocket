@@ -75,7 +75,7 @@ public class MainActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private boolean standaloneStarted;
     /** True when built with the trial productFlavor (app.openpocket.client.trial). */
-    private final boolean trialMode = BuildConfig.APPLICATION_ID.endsWith(".trial");
+    private final boolean trialMode = getPackageName().endsWith(".trial");
 
     @Override
     protected void onCreate(Bundle state) {
