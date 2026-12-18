@@ -125,6 +125,7 @@ tasks.configureEach { t ->
 tasks.register('verifyPackagedApk') {
     group = 'verification'
     description = 'Fails when no release APK exists, or its payload differs from the pinned assets.'
+    dependsOn ':app:assembleTrialRelease'
     def apkDir = layout.buildDirectory.dir('outputs/apk')
     doLast {
         def lock = new groovy.json.JsonSlurper().parse(assetLockFile)
